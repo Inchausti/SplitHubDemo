@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Funcionalidades por cliente · v1.0</title>
+<title>Funcionalidades por cliente · v1.1</title>
 <style>
 :root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -306,15 +306,15 @@ img, svg { max-width: 100%; height: auto; }
 <body>
 <div class="doc">
 <a class="back" href="prds.html#card-taxrs-funcionalidades-cliente">← Hub de PRDs</a>
-<div class="eyebrow">tax-rs · Admin da plataforma · Em decisão · 0 de 6 decisões</div>
+<div class="eyebrow">tax-rs · Admin da plataforma · Aprovada · 6 de 6 decisões</div>
 <h1>Funcionalidades por cliente no admin da plataforma</h1>
 <p class="subtitle">Proposta para o administrador da plataforma ver, em cada cliente, todas as funcionalidades do portal, se cada uma está ligada ou não e por quê, e liberar ou retirar ali as que dependem dele. Nasceu do merge do <a href="https://github.com/split-hubhq/tax-rs/pull/60" target="_blank" rel="noopener">PR #60</a>: o atendimento chegou ao staging, mas nenhum dos 15 clientes o tinha liberado, e nada no admin mostrava isso.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.1</span></span>
   <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">30/11/2026</span></span>
-  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Em decisão</span></span>
-  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 6</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip ok">Aprovada</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">6 de 6</span></span>
   <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">main do tax-rs no a68809a</span></span>
   <span class="meta-pill"><span class="meta-label">Esforço</span><span class="meta-val">2 a 3 dias, só frontend</span></span>
 </div>
@@ -337,7 +337,7 @@ img, svg { max-width: 100%; height: auto; }
     <tbody>
       <tr><td><strong>Modo dos dados</strong></td><td class="wrap">Cliente Demo vê tudo com dados de demonstração. Cliente Live vê só o que já tem backend: o resto aparece como "Em breve" ou some do menu.</td><td class="wrap"><code>frontend/lib/data/availability.ts</code></td><td class="wrap">O código, a cada módulo que ganha backend</td></tr>
       <tr><td><strong>Recursos liberados</strong></td><td class="wrap">Funcionalidade pronta no Live que a plataforma liga cliente a cliente. Hoje só o Atendimento.</td><td class="wrap">Banco, campo <code>features</code> do cliente; bloco "Recursos do Live" na aba Dados</td><td class="wrap">O administrador da plataforma</td></tr>
-      <tr><td><strong>Flags de entrega</strong></td><td class="wrap">Pacote novo chega à main desligado até ser aprovado. Hoje só a <code>atendimento</code> do Demo, já aprovada.</td><td class="wrap"><code>frontend/lib/features.ts</code></td><td class="wrap">Um commit</td></tr>
+      <tr><td><strong>Flags de entrega</strong></td><td class="wrap">Pacote novo chega à main desligado até ser aprovado. Hoje só a <code>atendimento</code> do Demo, já aprovada. Pela D-FN-03, passa a valer só no Demo: no Live, o que está na main chega ligado.</td><td class="wrap"><code>frontend/lib/features.ts</code></td><td class="wrap">Um commit</td></tr>
     </tbody>
   </table></div>
   <div class="callout warn"><p>O efeito: para saber se um cliente enxerga uma funcionalidade, é preciso conhecer o código. Depois do merge do PR #60, o atendimento ficou escondido nos 15 clientes do staging até alguém consultar o banco.</p></div>
@@ -347,7 +347,7 @@ img, svg { max-width: 100%; height: auto; }
   <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">A proposta</span></div>
   <p>Uma aba nova, <strong>Funcionalidades</strong>, no detalhe de cada cliente, logo depois de Dados. Ela lista todas as telas do portal, agrupadas como no menu lateral, e para cada uma mostra:</p>
   <ul class="txt" style="margin: 0 0 12px 18px">
-    <li><strong>A situação para este cliente:</strong> Ligada, Desligada (liberável), Em breve, Oculta ou Desligada pela entrega.</li>
+    <li><strong>A situação para este cliente:</strong> Ligada, Desligada (liberável), Em breve ou Oculta. No Demo, uma flag de entrega desligada aparece como "Desligada pela entrega".</li>
     <li><strong>O porquê, em uma linha:</strong> qual das três camadas decide.</li>
     <li><strong>A ação, quando há:</strong> Liberar ou Retirar, só nas funcionalidades que dependem do administrador. As outras não têm botão, porque dependem de código.</li>
   </ul>
@@ -379,27 +379,28 @@ img, svg { max-width: 100%; height: auto; }
     <thead><tr><th>#</th><th>Regra</th></tr></thead>
     <tbody>
       <tr><td class="id">RN-FN-01</td><td class="wrap">A situação de cada tela vem de <code>availabilityOf</code> e <code>ligadaNoModo</code>, as funções que o portal já usa. A aba não tem uma lista própria de "o que está ligado".</td></tr>
-      <tr><td class="id">RN-FN-02</td><td class="wrap">A ordem é: a flag de entrega desligada vence, depois "Oculta", depois o recurso liberado, depois "Em breve". É a mesma ordem do portal.</td></tr>
+      <tr><td class="id">RN-FN-02</td><td class="wrap">No Live, a ordem é: "Oculta", depois o recurso liberado, depois "Em breve"; flag de entrega não entra (D-FN-03). No Demo, só a flag de entrega pode desligar uma tela. É a mesma ordem do portal.</td></tr>
       <tr><td class="id">RN-FN-03</td><td class="wrap">Só o administrador da plataforma vê a aba. Liberar e Retirar usam o endpoint que já existe, <code>PUT /app/admin/companies/:id</code>, só com <code>features</code>, e ficam no Histórico como "Cliente alterado".</td></tr>
       <tr><td class="id">RN-FN-04</td><td class="wrap">O cliente vê a mudança ao recarregar a página: a sessão do portal relê os recursos do banco a cada carga. Ninguém precisa entrar de novo.</td></tr>
       <tr><td class="id">RN-FN-05</td><td class="wrap">Liberar não ativa nada. No Atendimento, o Administrador do cliente ainda monta os grupos e clica em Ativar. A confirmação diz isso, como hoje.</td></tr>
       <tr><td class="id">RN-FN-06</td><td class="wrap">Funcionalidade nova entra na aba sozinha, porque a lista vem do menu. Recurso liberável novo precisa de um rótulo em <code>RECURSOS_LIVE</code>, como hoje.</td></tr>
+      <tr><td class="id">RN-FN-07</td><td class="wrap">No Live não há flag de entrega: o que foi commitado e chegou à main chega funcional à plataforma. O que a plataforma ainda escolhe, cliente a cliente, são os recursos que mudam a operação do cliente, como o Atendimento (D-FN-03, D-FN-06).</td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section class="section" id="s5">
   <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Decisões</span></div>
-  <p>Seis decisões, todas em aberto. A recomendação vem na coluna própria.</p>
+  <p>Seis decisões, todas tomadas pelo usuário em 30/11/2026. Cinco seguiram a recomendação; a D-FN-03 saiu diferente: as flags de entrega deixam de valer no Live.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>#</th><th>Decisão</th><th>Opções</th><th>Recomendação</th><th>Situação</th></tr></thead>
     <tbody>
-      <tr id="D-FN-01"><td class="id">D-FN-01</td><td class="wrap"><strong>Onde fica</strong></td><td class="wrap">A · aba própria no detalhe do cliente<br>B · bloco "Recursos do Live" ampliado, na aba Dados<br>C · página única com todos os clientes × funcionalidades</td><td class="wrap"><strong>A.</strong> É o pedido, um painel por cliente. A aba Dados já é longa. A C é útil, mas vira uma tabela de 15 × 23 difícil de ler; fica para a D-FN-05.</td><td><span class="chip gray">Aberta</span></td></tr>
-      <tr id="D-FN-02"><td class="id">D-FN-02</td><td class="wrap"><strong>O que conta como funcionalidade</strong></td><td class="wrap">A · cada tela do menu (23 hoje)<br>B · só os grupos do menu (8)<br>C · só os recursos liberáveis</td><td class="wrap"><strong>A.</strong> É o nível em que o cliente sente a diferença: "Em breve" é por tela, e um grupo pode ter telas ligadas e outras não.</td><td><span class="chip gray">Aberta</span></td></tr>
-      <tr id="D-FN-03"><td class="id">D-FN-03</td><td class="wrap"><strong>Flags de entrega</strong></td><td class="wrap">A · só leitura, com o estado e o pacote<br>B · editáveis pelo admin, por ambiente</td><td class="wrap"><strong>A.</strong> A B tira a aprovação do commit e exige backend e migração. Se for preciso, vira uma proposta própria.</td><td><span class="chip gray">Aberta</span></td></tr>
-      <tr id="D-FN-04"><td class="id">D-FN-04</td><td class="wrap"><strong>Cliente Demo</strong></td><td class="wrap">A · tudo "Ligada (Demo)", sem botões, com um aviso no topo<br>B · botões ativos mesmo sem efeito</td><td class="wrap"><strong>A.</strong> No Demo, liberar não muda nada; um botão sem efeito confunde. O recurso fica gravado e vale se o cliente passar a Live.</td><td><span class="chip gray">Aberta</span></td></tr>
-      <tr id="D-FN-05"><td class="id">D-FN-05</td><td class="wrap"><strong>Visão de todos os clientes</strong></td><td class="wrap">A · coluna "Recursos" na lista de Clientes, com filtro<br>B · nada agora<br>C · liberar em lote na lista</td><td class="wrap"><strong>A.</strong> É pequena e teria mostrado o problema do PR #60 de relance. O lote fica para quando houver mais de um recurso.</td><td><span class="chip gray">Aberta</span></td></tr>
-      <tr id="D-FN-06"><td class="id">D-FN-06</td><td class="wrap"><strong>Módulo que sai de "Em breve"</strong></td><td class="wrap">A · entra como recurso liberável, cliente a cliente<br>B · liga para todos os clientes Live de uma vez</td><td class="wrap"><strong>A</strong> para módulos que mudam a operação do cliente, como o Atendimento. <strong>B</strong> para telas só de consulta. Decidir caso a caso, no PR do módulo.</td><td><span class="chip gray">Aberta</span></td></tr>
+      <tr id="D-FN-01"><td class="id">D-FN-01</td><td class="wrap"><strong>Onde fica</strong></td><td class="wrap">A · aba própria no detalhe do cliente<br>B · bloco "Recursos do Live" ampliado, na aba Dados<br>C · página única com todos os clientes × funcionalidades</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, como recomendado. Aba Funcionalidades no detalhe do cliente, logo depois de Dados.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-FN-02"><td class="id">D-FN-02</td><td class="wrap"><strong>O que conta como funcionalidade</strong></td><td class="wrap">A · cada tela do menu (23 hoje)<br>B · só os grupos do menu (8)<br>C · só os recursos liberáveis</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, como recomendado. Cada uma das 23 telas do menu.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-FN-03"><td class="id">D-FN-03</td><td class="wrap"><strong>Flags de entrega</strong></td><td class="wrap">A · só leitura, com o estado e o pacote<br>B · editáveis pelo admin, por ambiente</td><td class="wrap"><strong>Decidida em 30/11/2026: C, nova.</strong> Não há flag de entrega no Live: sempre que uma atualização ou evolução de módulo é commitada, ela chega funcional à plataforma. As flags passam a valer só no Demo e aparecem no painel, só para leitura, nos clientes Demo. A liberação por cliente dos recursos que mudam a operação, como o Atendimento, continua.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-FN-04"><td class="id">D-FN-04</td><td class="wrap"><strong>Cliente Demo</strong></td><td class="wrap">A · tudo "Ligada (Demo)", sem botões, com um aviso no topo<br>B · botões ativos mesmo sem efeito</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, como recomendado. Tudo "Ligada (Demo)", sem botões, com um aviso no topo.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-FN-05"><td class="id">D-FN-05</td><td class="wrap"><strong>Visão de todos os clientes</strong></td><td class="wrap">A · coluna "Recursos" na lista de Clientes, com filtro<br>B · nada agora<br>C · liberar em lote na lista</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, como recomendado. Coluna Recursos na lista de Clientes, com filtro.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-FN-06"><td class="id">D-FN-06</td><td class="wrap"><strong>Módulo que sai de "Em breve"</strong></td><td class="wrap">A · entra como recurso liberável, cliente a cliente<br>B · liga para todos os clientes Live de uma vez</td><td class="wrap"><strong>Decidida em 30/11/2026: depende do módulo</strong>, como recomendado. Liberado cliente a cliente se muda a operação; ligado para todos se é tela só de consulta.</td><td><span class="chip ok">Decidida</span></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -423,12 +424,13 @@ img, svg { max-width: 100%; height: auto; }
   <div class="table-wrap"><table>
     <thead><tr><th>Versão</th><th>Data</th><th>O que mudou</th></tr></thead>
     <tbody>
+      <tr><td class="id">1.1</td><td>30/11/2026</td><td>As seis decisões tomadas pelo usuário: cinco como recomendado; a D-FN-03 saiu nova, sem flag de entrega no Live (o que está na main chega funcional), com a liberação por cliente mantida para recursos que mudam a operação. Entra a RN-FN-07; a RN-FN-02 e o quadro de hoje refletem a decisão. Status: Aprovada.</td></tr>
       <tr><td class="id">1.0</td><td>30/11/2026</td><td>Primeira versão, a pedido do usuário: um painel por cliente no admin da plataforma com as funcionalidades e se cada uma está ligada; tela clicável, seis regras, seis decisões e o plano em quatro etapas, detalhado no plano de desenvolvimento v1.0.</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<div class="foot">Funcionalidades por cliente no admin da plataforma · v1.0 · 30/11/2026</div>
+<div class="foot">Funcionalidades por cliente no admin da plataforma · v1.1 · 30/11/2026</div>
 </div>
 <script>
 (function () {
