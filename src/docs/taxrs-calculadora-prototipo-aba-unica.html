@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo da aba única</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5; --fmono:'JetBrains Mono', ui-monospace, monospace; --veu:rgba(19,23,32,.18); --sombra:0 12px 40px rgba(19,23,32,.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; --veu:rgba(0,0,0,.45); --sombra:0 12px 40px rgba(0,0,0,.5); } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; --veu:rgba(0,0,0,.45); --sombra:0 12px 40px rgba(0,0,0,.5); }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--txt1); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+button { font:inherit; color:inherit; cursor:pointer; }
+a { color:var(--blue); }
+code, .mono { font-family:var(--fmono); font-size:12px; }
+
+.topo { position:sticky; top:0; z-index:20; background:var(--sur); border-bottom:1px solid var(--brd); padding:10px 16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.topo h1 { font-size:15px; margin:0; margin-right:auto; }
+.topo h1 small { display:block; font-weight:400; color:var(--txt3); font-size:12px; }
+.seg { display:inline-flex; border:1px solid var(--brd); border-radius:8px; overflow:hidden; }
+.seg button { border:0; background:transparent; padding:6px 12px; font-size:13px; }
+.seg button + button { border-left:1px solid var(--brd); }
+.seg button[aria-pressed="true"] { background:var(--teal); color:var(--sur); font-weight:600; }
+.cfg { font-size:12px; color:var(--txt2); display:flex; gap:6px; align-items:center; }
+
+.casca { display:grid; grid-template-columns:200px 1fr; min-height:calc(100vh - 58px); }
+.menu { border-right:1px solid var(--brd); background:var(--sur); padding:12px 8px; }
+.menu button { display:block; width:100%; text-align:left; border:0; background:transparent; padding:8px 10px; border-radius:6px; color:var(--txt2); }
+.menu button[aria-current="page"] { background:var(--teal-d); color:var(--teal); font-weight:600; }
+.menu .rot { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--txt3); padding:10px 10px 4px; }
+main { padding:18px 20px 40px; min-width:0; }
+
+.faixa-prop { background:var(--blue-d); border:1px solid var(--brd); border-radius:8px; padding:10px 14px; font-size:13px; color:var(--txt2); margin-bottom:14px; }
+.faixa-prop b { color:var(--txt1); }
+.cab { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.cab h2 { margin:0; font-size:20px; color:var(--teal); }
+.cab p { margin:0; color:var(--txt3); font-size:13px; }
+.abas { display:flex; gap:4px; border-bottom:1px solid var(--brd); margin-bottom:14px; overflow-x:auto; }
+.abas button { border:0; background:transparent; padding:8px 14px; color:var(--txt2); border-bottom:2px solid transparent; white-space:nowrap; }
+.abas button[aria-selected="true"] { color:var(--teal); border-bottom-color:var(--teal); font-weight:600; }
+.abas .some { text-decoration:line-through; color:var(--txt3); cursor:default; }
+
+.kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+.kpi { background:var(--sur); border:1px solid var(--brd); border-radius:8px; padding:10px 12px; text-align:left; }
+.kpi[aria-pressed="true"] { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); }
+.kpi .n { font-size:20px; font-weight:700; }
+.kpi .l { font-size:12px; color:var(--txt3); }
+.filtros { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+.filtros select, .filtros input { font:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--brd); border-radius:6px; background:var(--sur); color:var(--txt1); }
+.filtros input { flex:1; min-width:180px; }
+.acoes { display:flex; gap:8px; align-items:center; margin-left:auto; }
+.btn { border:1px solid var(--brd); background:var(--sur); border-radius:6px; padding:6px 12px; font-size:13px; }
+.btn.pri { background:var(--teal); border-color:var(--teal); color:var(--sur); font-weight:600; }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+
+.caixa { background:var(--sur); border:1px solid var(--brd); border-radius:10px; }
+.twrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--txt3); padding:9px 10px; border-bottom:1px solid var(--brd); background:var(--sur2); white-space:nowrap; }
+td { padding:9px 10px; border-bottom:1px solid var(--brd); vertical-align:top; }
+tr:last-child td { border-bottom:0; }
+td.r, th.r { text-align:right; }
+.link { border:0; background:none; padding:0; color:var(--blue); text-decoration:underline dotted; font-family:var(--fmono); font-size:12px; }
+.exp { border:0; background:none; padding:0 6px 0 0; color:var(--txt2); }
+tr.aberta-linha td { background:var(--sur2); }
+.sub { padding:12px 14px 14px 40px; background:var(--sur2); }
+.sub-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+
+.selo { display:flex; flex-direction:column; gap:2px; }
+.chip { display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:99px; white-space:nowrap; }
+.ok { background:var(--green-d); color:var(--green); }
+.warn { background:var(--amber-d); color:var(--amber); }
+.err { background:var(--red-d); color:var(--red); }
+.neu { background:var(--gray-d); color:var(--gray); }
+.inf { background:var(--blue-d); color:var(--blue); }
+.etapas { font-size:12px; color:var(--txt2); }
+.etapas .x { color:var(--red); font-weight:600; }
+.etapas .v { color:var(--green); font-weight:600; }
+
+.kanban { display:grid; grid-template-columns:repeat(4, minmax(220px,1fr)); gap:12px; overflow-x:auto; }
+.col { background:var(--sur2); border-radius:10px; padding:10px; min-height:200px; }
+.col h3 { margin:0 0 8px; font-size:13px; display:flex; justify-content:space-between; }
+.card { display:block; width:100%; text-align:left; background:var(--sur); border:1px solid var(--brd); border-radius:8px; padding:10px; margin-bottom:8px; }
+.card:hover { border-color:var(--teal); }
+.card .t { font-weight:600; font-size:13px; }
+.card .m { font-size:12px; color:var(--txt3); }
+
+.veu { position:fixed; inset:0; background:var(--veu); z-index:40; display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal { background:var(--sur); border-radius:12px; box-shadow:var(--sombra); width:min(1080px,100%); max-height:calc(100vh - 32px); display:flex; flex-direction:column; }
+.modal-cab { display:flex; gap:12px; align-items:flex-start; padding:14px 18px; border-bottom:1px solid var(--brd); }
+.modal-cab h3 { margin:0; font-size:16px; }
+.modal-cab .x { margin-left:auto; border:0; background:none; font-size:20px; color:var(--txt3); }
+.modal-corpo { display:grid; grid-template-columns:280px 1fr; min-height:0; overflow:hidden; flex:1; }
+.modal-esq { border-right:1px solid var(--brd); padding:16px; overflow-y:auto; }
+.modal-dir { padding:16px 18px; overflow-y:auto; }
+.rot-c { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--txt3); }
+.campo { margin-bottom:10px; }
+.bloco { border:1px solid var(--brd); border-radius:10px; padding:14px; margin-bottom:14px; }
+.bloco h4 { margin:0 0 6px; font-size:13px; color:var(--teal); }
+.grid3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin:8px 0; }
+.passo { margin:10px 0; }
+.passo b { display:block; }
+.passo .quem { font-size:11px; border:1px solid var(--brd); border-radius:99px; padding:0 6px; color:var(--txt3); margin-left:6px; }
+.hist { list-style:none; margin:0; padding:0; }
+.hist li { border-left:2px solid var(--brd); padding:2px 0 10px 12px; font-size:13px; }
+.hist li span { display:block; font-size:11px; color:var(--txt3); }
+
+.gaveta { position:fixed; top:0; right:0; bottom:0; width:min(460px,100%); background:var(--sur); box-shadow:var(--sombra); z-index:41; display:flex; flex-direction:column; }
+.gaveta .modal-cab { flex:none; }
+.gaveta .corpo { padding:14px 16px; overflow-y:auto; flex:1; }
+.gaveta .abas { margin:0 16px; }
+.gaveta .twrap th:nth-child(2), .gaveta .twrap td:nth-child(2), .gaveta .twrap th:nth-child(3), .gaveta .twrap td:nth-child(3) { display:none; }
+
+.toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--txt1); color:var(--sur); padding:8px 16px; border-radius:8px; font-size:13px; z-index:60; }
+.ganha { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; font-size:13px; }
+.ganha div { border:1px solid var(--brd); border-radius:8px; padding:10px 12px; background:var(--sur); }
+.ganha b { display:block; margin-bottom:2px; }
+
+@media (max-width:760px) {
+  .casca { grid-template-columns:1fr; }
+  .menu { border-right:0; border-bottom:1px solid var(--brd); display:flex; gap:4px; overflow-x:auto; padding:6px 10px; }
+  .menu .rot { display:none; }
+  .menu button { width:auto; white-space:nowrap; }
+  main { padding:14px 16px 32px; }
+  .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .modal-corpo { grid-template-columns:1fr; overflow-y:auto; }
+  .modal-esq { border-right:0; border-bottom:1px solid var(--brd); }
+  .grid3, .sub-grid, .ganha { grid-template-columns:1fr; }
+  .acoes { margin-left:0; }
+  .sub { padding-left:14px; }
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>Conciliação e Inconsistências · protótipo clicável<small>Proposta taxrs-calculadora-rtc v1.13, seção 20.2 · dados de exemplo, nada é gravado</small></h1>
+  <div class="seg" role="group" aria-label="Proposta">
+    <button id="pA" aria-pressed="true">Proposta A · selo das duas etapas</button>
+    <button id="pC" aria-pressed="false">Proposta C · linha expansível</button>
+  </div>
+  <label class="cfg">Com inconsistência aberta, a CAPUR
+    <select id="pausa"><option value="1">fica pendente</option><option value="0">segue</option></select>
+  </label>
+</header>
+<div class="casca">
+  <nav class="menu" aria-label="Menu">
+    <div class="rot">Apuração assistida</div>
+    <button data-tela="conc" aria-current="page">Conciliação</button>
+    <button data-tela="inc">Inconsistências</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="camada"></div>
+
+<script>
+(function () {
+  "use strict";
+  var rs = function (v) { return "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  // tributo: { e1: ok | x | nc (não conferido), causa, dest, calc, inc }
+  var DFS = [
+    { num: 1001, tipo: "NF-e", forn: "Alfa Componentes", reg: "Regular", base: 1000, cfin: "CFIN OK", CBS: { e1: "ok", dest: 9, calc: 9 }, IBS: { e1: "ok", dest: 1, calc: 1 } },
+    { num: 1002, tipo: "NF-e", forn: "Beta Logística", reg: "Regular", base: 1000, cfin: "Ag. comprovante", CBS: { e1: "x", causa: "Alíquota", dest: 10, calc: 9, inc: "INC-004101" }, IBS: { e1: "ok", dest: 1, calc: 1 } },
+    { num: 1003, tipo: "NFS-e", forn: "Delta Serviços", reg: "Regular", base: 2000, cfin: "CFIN OK", CBS: { e1: "ok", dest: 18, calc: 18 }, IBS: { e1: "ok", dest: 2, calc: 2 } },
+    { num: 1004, tipo: "NF-e", forn: "Épsilon Metais", reg: "Regular", base: 2000, cfin: "Ag. comprovante", CBS: { e1: "ok", dest: 18, calc: 18 }, IBS: { e1: "x", causa: "Alíquota", dest: 4, calc: 2, inc: "INC-004102" } },
+    { num: 1005, tipo: "CT-e", forn: "Zeta Embalagens", reg: "Simples", base: 1000, cfin: "Ag. pagamento", CBS: { e1: "nc", dest: 9, calc: null }, IBS: { e1: "nc", dest: 1, calc: null } },
+    { num: 1006, tipo: "NF-e", forn: "Eta Química", reg: "Regular", base: 1000, cfin: "Ag. comprovante", CBS: { e1: "x", causa: "Classificação", dest: 9, calc: 9, inc: "INC-004103" }, IBS: { e1: "ok", dest: 1, calc: 1 } },
+    { num: 1007, tipo: "NF-e", forn: "Gama Insumos", reg: "Regular", base: 1000, cfin: "Ag. comprovante", CBS: { e1: "x", causa: "Base", dest: 10, calc: 9, inc: "INC-004105" }, IBS: { e1: "x", causa: "Base", dest: 2, calc: 1, inc: "INC-004106" } },
+    { num: 1008, tipo: "CT-e", forn: "Teta Transportes", reg: "Regular", base: 1000, cfin: "CFIN OK", CBS: { e1: "ok", dest: 9, calc: 9 }, IBS: { e1: "ok", dest: 1, calc: 1 } },
+    { num: 1009, tipo: "NF-e", forn: "Iota Papel", reg: "Simples", base: 1000, cfin: "Ag. pagamento", CBS: { e1: "x", causa: "Regime", dest: 10, calc: 0, inc: "INC-004107" }, IBS: { e1: "ok", dest: 0, calc: 0 } },
+    { num: 1010, tipo: "NF-e", forn: "Kapa Energia", reg: "Regular", base: 3000, cfin: "CFIN OK", CBS: { e1: "ok", dest: 27, calc: 27 }, IBS: { e1: "ok", dest: 3, calc: 3 } }
+  ];
+  var TITULO = { "Alíquota": "Alíquota incorreta", "Base": "Base divergente do cálculo oficial", "Classificação": "Classificação reprovada na regra oficial", "Regime": "Regime do emitente incoerente" };
+  var CONTATO = { 1006: null };
+
+  var INCS = [];
+  DFS.forEach(function (d) {
+    ["CBS", "IBS"].forEach(function (t) {
+      var x = d[t];
+      if (x.inc) INCS.push({ id: x.inc, num: d.num, t: t, causa: x.causa, st: "aberta", hist: [{ q: "02/12/2026 07:00", o: "Aberta pela etapa 1 da CAPUR · calculadora da Receita Federal" }] });
+    });
+  });
+
+  var S = { prop: "A", tela: "conc", abaInc: "kanban", kpi: null, f: { tipo: "", capur: "", cfin: "", e1: "", reg: "", inc: "", q: "" }, sel: {}, abertas: {}, card: null, gaveta: null, abaGav: "achado", pausa: true, reproc: {} };
+
+  var incDe = function (id) { return INCS.filter(function (i) { return i.id === id; })[0]; };
+  var dfDe = function (n) { return DFS.filter(function (d) { return d.num === n; })[0]; };
+  var ST = { aberta: ["Aberta", "err"], aguardando: ["Aguardando fornecedor", "warn"], analise: ["Em análise", "inf"], resolvida: ["Resolvida", "ok"] };
+
+  function capur(d, t) {
+    var x = d[t], i = x.inc && incDe(x.inc);
+    if (x.e1 === "nc") return { rot: "Não conferida", c: "neu" };
+    if (i && i.st !== "resolvida") {
+      if (S.pausa) return { rot: "Pausada", c: "warn", inc: i };
+      return { rot: "Ag. apuração do ente", c: "inf", inc: i };
+    }
+    return { rot: "Conciliada", c: "ok", inc: i };
+  }
+  function e1De(d, t) {
+    var x = d[t], i = x.inc && incDe(x.inc);
+    if (x.e1 === "nc") return "nc";
+    if (x.e1 === "x" && i && i.st !== "resolvida") return "x";
+    return "ok";
+  }
+  function e1Df(d) { var a = e1De(d, "CBS"), b = e1De(d, "IBS"); return a === "x" || b === "x" ? "x" : a === "nc" && b === "nc" ? "nc" : "ok"; }
+
+  function filtrados() {
+    var f = S.f;
+    return DFS.filter(function (d) {
+      if (f.tipo && d.tipo !== f.tipo) return false;
+      if (f.reg && d.reg !== f.reg) return false;
+      if (f.cfin && d.cfin !== f.cfin) return false;
+      if (f.capur && capur(d, "CBS").rot !== f.capur && capur(d, "IBS").rot !== f.capur) return false;
+      var e = e1Df(d);
+      if (f.e1 && e !== f.e1) return false;
+      if (S.kpi === "ok" && e !== "ok") return false;
+      if (S.kpi === "x" && e !== "x") return false;
+      if (S.kpi === "nc" && e !== "nc") return false;
+      if (S.kpi === "simples" && d.reg !== "Simples") return false;
+      if (f.inc) { var tem = ["CBS", "IBS"].some(function (t) { var i = d[t].inc && incDe(d[t].inc); return i && i.st === f.inc; }); if (!tem) return false; }
+      if (f.q && (String(d.num) + " " + d.forn).toLowerCase().indexOf(f.q.toLowerCase()) < 0) return false;
+      return true;
+    });
+  }
+
+  function kpis() {
+    var c = { ok: 0, x: 0, nc: 0 }, simp = 0;
+    DFS.forEach(function (d) { c[e1Df(d)]++; if (d.reg === "Simples") simp += d.CBS.dest + d.IBS.dest; });
+    var k = function (id, n, l) { return '<button class="kpi" data-kpi="' + id + '" aria-pressed="' + (S.kpi === id) + '"><div class="n">' + n + '</div><div class="l">' + l + "</div></button>"; };
+    return '<div class="kpis">' + k("ok", c.ok, "Conformes na etapa 1") + k("x", c.x, "Divergentes na etapa 1") + k("nc", c.nc, "Não conferidos") + k("simples", rs(simp), "Simples · conta conferida") + "</div>";
+  }
+
+  function opt(nome, campo, vals) {
+    return '<select data-f="' + campo + '" aria-label="' + nome + '"><option value="">' + nome + ": todos</option>" + vals.map(function (v) { var val = v[0], lab = v[1]; return '<option value="' + esc(val) + '"' + (S.f[campo] === val ? " selected" : "") + ">" + esc(lab) + "</option>"; }).join("") + "</select>";
+  }
+  function filtros(comReproc) {
+    var nSel = Object.keys(S.sel).filter(function (k) { return S.sel[k]; }).length;
+    return '<div class="filtros">' +
+      '<input data-f="q" placeholder="Buscar DF ou fornecedor" value="' + esc(S.f.q) + '">' +
+      opt("Tipo de DF", "tipo", [["NF-e", "NF-e"], ["NFS-e", "NFS-e"], ["CT-e", "CT-e"]]) +
+      opt("CAPUR", "capur", [["Conciliada", "Conciliada"], ["Pausada", "Pausada"], ["Ag. apuração do ente", "Ag. apuração do ente"], ["Não conferida", "Não conferida"]]) +
+      opt("CFIN", "cfin", [["CFIN OK", "CFIN OK"], ["Ag. comprovante", "Ag. comprovante"], ["Ag. pagamento", "Ag. pagamento"]]) +
+      opt("Etapa 1", "e1", [["ok", "Conforme"], ["x", "Divergente"], ["nc", "Não conferida"]]) +
+      opt("Regime", "reg", [["Regular", "Regular"], ["Simples", "Simples"]]) +
+      opt("Inconsistência", "inc", [["aberta", "Aberta"], ["aguardando", "Aguardando fornecedor"], ["resolvida", "Resolvida"]]) +
+      (comReproc ? '<div class="acoes"><button class="btn pri" data-acao="reproc"' + (nSel ? "" : " disabled") + ">Reprocessar a etapa 1" + (nSel ? " (" + nSel + ")" : "") + "</button></div>" : "") +
+      "</div>";
+  }
+
+  function seloA(d, t) {
+    var c = capur(d, t), x = d[t];
+    var et = x.e1 === "nc" ? '<span class="etapas">Cálculo não conferido</span>' :
+      '<span class="etapas">' + (e1De(d, t) === "x" ? '<span class="x">' + esc(x.causa) + " ✗</span>" : '<span class="v">Cálculo ✓</span>') + (S.reproc[d.num] ? " · reprocessado" : "") + "</span>";
+    var inc = c.inc ? '<button class="link" data-inc="' + c.inc.id + '">' + c.inc.id + "</button> <span class=\"chip " + ST[c.inc.st][1] + '">' + ST[c.inc.st][0] + "</span>" : "";
+    return '<div class="selo"><span><span class="chip ' + c.c + '">' + c.rot + "</span></span>" + et + (inc ? "<span>" + inc + "</span>" : "") + "</div>";
+  }
+  function cfinChip(v) { return '<span class="chip ' + (v === "CFIN OK" ? "ok" : "warn") + '">' + v + "</span>"; }
+  function capurDf(d) {
+    var a = capur(d, "CBS"), b = capur(d, "IBS");
+    var pior = [a, b].filter(function (c) { return c.rot === "Pausada"; })[0] || [a, b].filter(function (c) { return c.rot !== "Conciliada"; })[0] || a;
+    return '<span class="chip ' + pior.c + '">' + pior.rot + "</span>";
+  }
+
+  function telaConcA() {
+    var ls = filtrados();
+    var todos = ls.length && ls.every(function (d) { return S.sel[d.num]; });
+    var linhas = ls.map(function (d) {
+      return "<tr><td><input type=\"checkbox\" data-sel=\"" + d.num + '"' + (S.sel[d.num] ? " checked" : "") + ' aria-label="Selecionar ' + d.tipo + " " + d.num + '"></td>' +
+        '<td><button class="link" data-df="' + d.num + '">' + d.tipo + " " + d.num + "</button></td><td>" + esc(d.forn) + '<div class="etapas">' + d.reg + "</div></td>" +
+        "<td>" + seloA(d, "CBS") + "</td><td>" + seloA(d, "IBS") + "</td><td>" + cfinChip(d.cfin) + "</td></tr>";
+    }).join("");
+    return faixa("A") + cab() + abasConc() + kpis() + filtros(true) +
+      '<div class="caixa twrap"><table><thead><tr><th><input type="checkbox" data-selall' + (todos ? " checked" : "") + ' aria-label="Selecionar todos"></th><th>DF</th><th>Fornecedor</th><th>CAPUR · CBS (duas etapas)</th><th>CAPUR · IBS (duas etapas)</th><th>CFIN</th></tr></thead><tbody>' +
+      (linhas || '<tr><td colspan="6">Nenhum DF com esses filtros.</td></tr>') + "</tbody></table></div>" + ganha("A");
+  }
+
+  function telaConcC() {
+    var ls = filtrados();
+    var linhas = ls.map(function (d) {
+      var e = e1Df(d), ab = !!S.abertas[d.num];
+      var causa = ["CBS", "IBS"].filter(function (t) { return e1De(d, t) === "x"; }).map(function (t) { return d[t].causa.toLowerCase(); });
+      var et = e === "x" ? '<span class="etapas"><span class="x">✗ ' + esc(causa.filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ")) + "</span></span>" : e === "nc" ? '<span class="etapas">Não conferido</span>' : '<span class="etapas"><span class="v">✓</span></span>';
+      var tr = '<tr class="' + (ab ? "aberta-linha" : "") + '"><td><button class="exp" data-exp="' + d.num + '" aria-expanded="' + ab + '" aria-label="Abrir as duas etapas do ' + d.num + '">' + (ab ? "▾" : "▸") + "</button>" +
+        '<input type="checkbox" data-sel="' + d.num + '"' + (S.sel[d.num] ? " checked" : "") + ' aria-label="Selecionar ' + d.num + '"></td>' +
+        '<td><button class="link" data-df="' + d.num + '">' + d.tipo + " " + d.num + "</button></td><td>" + esc(d.forn) + "</td><td>" + capurDf(d) + "</td><td>" + et + "</td><td>" + cfinChip(d.cfin) + "</td></tr>";
+      if (ab) tr += '<tr><td colspan="6" class="sub"><div class="sub-grid">' + ["CBS", "IBS"].map(function (t) { return blocoTrib(d, t); }).join("") + "</div></td></tr>";
+      return tr;
+    }).join("");
+    return faixa("C") + cab() + abasConc() + kpis() + filtros(true) +
+      '<div class="caixa twrap"><table><thead><tr><th></th><th>DF</th><th>Fornecedor</th><th>CAPUR</th><th>Etapa 1</th><th>CFIN</th></tr></thead><tbody>' +
+      (linhas || '<tr><td colspan="6">Nenhum DF com esses filtros.</td></tr>') + "</tbody></table></div>" + ganha("C");
+  }
+
+  function blocoTrib(d, t) {
+    var x = d[t], c = capur(d, t);
+    var inc = c.inc ? '<div style="margin-top:6px"><button class="link" data-inc="' + c.inc.id + '">' + c.inc.id + " · " + esc(TITULO[c.inc.causa]) + " →</button> <span class=\"chip " + ST[c.inc.st][1] + '">' + ST[c.inc.st][0] + "</span></div>" : "";
+    return '<div class="bloco" style="margin:0;background:var(--sur)"><h4>' + t + ' · <span class="chip ' + c.c + '">' + c.rot + "</span></h4>" +
+      '<div class="etapas">Etapa 1 · calculadora: ' + (x.e1 === "nc" ? "não conferida" : e1De(d, t) === "x" ? '<span class="x">' + esc(x.causa) + " ✗</span>" : '<span class="v">conforme ✓</span>') + "</div>" +
+      '<div class="etapas">Destacado ' + rs(x.dest) + " · calculado " + (x.calc === null ? "—" : rs(x.calc)) + "</div>" +
+      '<div class="etapas">Etapa 2 · apuração do ente: pendente</div>' + inc + "</div>";
+  }
+
+  function faixa(p) {
+    return '<div class="faixa-prop">' + (p === "A"
+      ? "<b>Proposta A · Listagem com a CAPUR em duas etapas (recomendada).</b> A aba Cálculo oficial deixa de existir: o selo das duas etapas e o link da inconsistência ficam na própria Listagem. O card da inconsistência abre em modal largo."
+      : "<b>Proposta C · Listagem com linha expansível.</b> A Listagem ganha a coluna Etapa 1; abrir a linha mostra as duas etapas por tributo, com o link da inconsistência. O card da inconsistência abre numa gaveta lateral.") + "</div>";
+  }
+  function cab() { return '<div class="cab"><h2>Conciliação</h2><p>Os DFs com a CAPUR em duas etapas e a CFIN, numa aba só</p></div>'; }
+  function abasConc() { return '<div class="abas" role="tablist"><button role="tab" aria-selected="false" disabled>Visão geral</button><button role="tab" aria-selected="true">Listagem</button><button role="tab" class="some" aria-selected="false" disabled title="Some nas duas propostas">Cálculo oficial</button></div>'; }
+  function ganha(p) {
+    return p === "A"
+      ? '<div class="ganha"><div><b>Ganha</b>Toda a informação das duas abas fica visível na mesma lista, sem alternar nem abrir linha.</div><div><b>Perde</b>A linha fica mais larga; em 375 px o selo vira duas linhas na célula.</div></div>'
+      : '<div class="ganha"><div><b>Ganha</b>A lista fica estreita e a Listagem de hoje quase não muda.</div><div><b>Perde</b>A causa e o valor só aparecem ao abrir a linha; várias divergências pedem abrir uma por uma.</div></div>';
+  }
+
+  // ── Inconsistências ──
+  function telaInc() {
+    var abas = '<div class="abas" role="tablist"><button role="tab" aria-selected="false" disabled>Visão geral</button>' +
+      '<button role="tab" data-abainc="kanban" aria-selected="' + (S.abaInc === "kanban") + '">Kanban</button>' +
+      '<button role="tab" data-abainc="lista" aria-selected="' + (S.abaInc === "lista") + '">Listagem</button>' +
+      '<button role="tab" class="some" aria-selected="false" disabled title="Retirada na v1.13">Da CAPUR</button></div>';
+    var corpo;
+    if (S.abaInc === "kanban") {
+      corpo = '<div class="kanban">' + Object.keys(ST).map(function (st) {
+        var cs = INCS.filter(function (i) { return i.st === st; });
+        return '<div class="col"><h3>' + ST[st][0] + "<span>" + cs.length + "</span></h3>" + cs.map(function (i) {
+          var d = dfDe(i.num);
+          return '<button class="card" data-card="' + i.id + '"><div class="m mono">' + i.id + '</div><div class="t">' + esc(TITULO[i.causa]) + " · " + i.t + '</div><div class="m">' + d.tipo + " " + d.num + " · " + esc(d.forn) + '</div><div class="m">' + (d[i.t].dest === d[i.t].calc ? "Valor confere · a classificação não" : "Diferença " + rs(Math.abs(d[i.t].dest - (d[i.t].calc || 0)))) + "</div></button>";
+        }).join("") + "</div>";
+      }).join("") + "</div>";
+    } else {
+      corpo = '<div class="caixa twrap"><table><thead><tr><th>ID</th><th>DF vinculado</th><th>Tipo</th><th>Fornecedor</th><th class="r">Diferença</th><th>Status</th></tr></thead><tbody>' + INCS.map(function (i) {
+        var d = dfDe(i.num);
+        return '<tr><td><button class="link" data-card="' + i.id + '">' + i.id + '</button></td><td><button class="link" data-df="' + d.num + '">' + d.tipo + " " + d.num + "</button></td><td>" + esc(TITULO[i.causa]) + " · " + i.t + "</td><td>" + esc(d.forn) + '</td><td class="r">' + rs(Math.abs(d[i.t].dest - (d[i.t].calc || 0))) + '</td><td><span class="chip ' + ST[i.st][1] + '">' + ST[i.st][0] + "</span></td></tr>";
+      }).join("") + "</tbody></table></div>";
+    }
+    return faixa(S.prop) + '<div class="cab"><h2>Inconsistências</h2><p>As da calculadora junto com todas as outras, no Kanban e na Listagem</p></div>' + abas + corpo;
+  }
+
+  function achado(i) {
+    var d = dfDe(i.num), x = d[i.t];
+    var txt = {
+      "Alíquota": "A calculadora calculou a " + i.t + " em " + rs(x.calc) + "; o fornecedor destacou " + rs(x.dest) + ". A base confere; a diferença está na alíquota aplicada.",
+      "Base": "A base da " + i.t + " no DF não fecha com a base do cálculo oficial: destacado " + rs(x.dest) + ", calculado " + rs(x.calc) + ".",
+      "Classificação": "A cClassTrib informada não é aceita pela regra oficial para este NCM e CST. O valor confere, a classificação não.",
+      "Regime": "O emitente informa o Simples Nacional, mas o DF traz destaque de regime regular. O crédito segue a regra do Simples."
+    }[i.causa];
+    return '<div class="grid3"><div><div class="rot-c">Destacado</div>' + rs(x.dest) + '</div><div><div class="rot-c">Calculado</div>' + (x.calc === null ? "—" : rs(x.calc)) + '</div><div><div class="rot-c">Apurado pelo ente</div>—</div></div>' +
+      "<p style=\"margin:6px 0 10px\">" + txt + "</p>" +
+      '<div class="twrap"><table><thead><tr><th>Item</th><th>NCM · CST · cClassTrib</th><th class="r">Base</th><th class="r">Destacado</th><th class="r">Calculado</th><th class="r">Diferença</th></tr></thead><tbody><tr><td>1</td><td class="mono">3926.90.90 · 000 · 000001</td><td class="r">' + rs(d.base) + '</td><td class="r">' + rs(x.dest) + '</td><td class="r">' + (x.calc === null ? "—" : rs(x.calc)) + '</td><td class="r"><b>' + rs(Math.abs(x.dest - (x.calc || 0))) + "</b></td></tr></tbody></table></div>";
+  }
+  function comoResolver(i) {
+    var sem = CONTATO.hasOwnProperty(i.num) && !CONTATO[i.num];
+    var pode = i.st === "aberta";
+    return '<div class="passo"><b>Pedir ao fornecedor o documento de ajuste<span class="quem">Fornecedor</span></b><span class="etapas">' + (sem ? "Fornecedor sem contato válido: cadastre o e-mail antes de enviar." : "O e-mail sai com o DF, o cálculo e o que corrigir.") + '</span><div style="margin-top:6px"><button class="btn pri" data-acao="mail"' + (pode && !sem ? "" : " disabled") + ">Enviar e-mail ao fornecedor</button> " +
+      '<button class="btn" data-acao="resp"' + (i.st === "aguardando" ? "" : " disabled") + ">Simular resposta do fornecedor</button></div></div>" +
+      '<div class="passo"><b>Esperar a apuração do ente<span class="quem">Receita Federal · Comitê Gestor</span></b><span class="etapas">A etapa 2 dá a palavra final; a CBS é da Receita Federal e o IBS, do Comitê Gestor.</span></div>' +
+      '<div class="passo"><b>Reprocessar o cálculo<span class="quem">Analista fiscal</span></b><span class="etapas">Depois de corrigir o cadastro, a tabela oficial ou a versão da calculadora.</span><div style="margin-top:6px"><button class="btn" data-acao="reproc1"' + (i.st === "resolvida" ? " disabled" : "") + ">Reprocessar cálculo</button></div></div>";
+  }
+  function historico(i) { return '<ul class="hist">' + i.hist.slice().reverse().map(function (h) { return "<li><span>" + h.q + "</span>" + esc(h.o) + "</li>"; }).join("") + "</ul>"; }
+
+  function modalA(i) {
+    var d = dfDe(i.num);
+    return '<div class="veu" data-fechar><div class="modal" role="dialog" aria-modal="true" aria-label="' + i.id + '">' +
+      '<div class="modal-cab"><div><div class="mono" style="color:var(--txt3)">' + i.id + ' · <span class="chip ' + ST[i.st][1] + '">' + ST[i.st][0] + "</span></div><h3>" + esc(TITULO[i.causa]) + " · " + i.t + '</h3><div class="etapas">' + esc(d.forn) + '</div></div><button class="x" data-fechar aria-label="Fechar">×</button></div>' +
+      '<div class="modal-corpo"><div class="modal-esq">' +
+      '<div class="campo"><div class="rot-c">DF vinculado</div><button class="link" data-df="' + d.num + '">' + d.tipo + " " + d.num + "</button></div>" +
+      '<div class="campo"><div class="rot-c">Família</div>B · Confronto com o Fisco</div>' +
+      '<div class="campo"><div class="rot-c">Valor em risco</div>' + rs(Math.abs(d[i.t].dest - (d[i.t].calc || 0))) + "</div>" +
+      '<div class="campo"><div class="rot-c">Origem</div>Etapa 1 da CAPUR · calculadora da Receita Federal</div>' +
+      '<div class="campo"><div class="rot-c">Status / mover coluna</div><select data-mover aria-label="Mover coluna">' + Object.keys(ST).map(function (s) { return '<option value="' + s + '"' + (s === i.st ? " selected" : "") + ">" + ST[s][0] + "</option>"; }).join("") + "</select></div>" +
+      '</div><div class="modal-dir"><div class="bloco"><h4>O que foi encontrado</h4>' + achado(i) + '</div><div class="bloco"><h4>Como resolver</h4>' + comoResolver(i) + "</div>" +
+      '<div class="rot-c" style="margin-bottom:8px">Histórico do ciclo</div>' + historico(i) + "</div></div></div></div>";
+  }
+  function gavetaC(i) {
+    var d = dfDe(i.num), a = S.abaGav;
+    var ab = function (id, l) { return '<button role="tab" data-abagav="' + id + '" aria-selected="' + (a === id) + '">' + l + "</button>"; };
+    var corpo = a === "achado" ? achado(i) : a === "resolver" ? comoResolver(i) : historico(i);
+    return '<div class="veu" data-fechar style="justify-content:flex-end;padding:0"></div><aside class="gaveta" role="dialog" aria-modal="true" aria-label="' + i.id + '">' +
+      '<div class="modal-cab"><div><div class="mono" style="color:var(--txt3)">' + i.id + ' · <span class="chip ' + ST[i.st][1] + '">' + ST[i.st][0] + "</span></div><h3>" + esc(TITULO[i.causa]) + " · " + i.t + '</h3><div class="etapas"><button class="link" data-df="' + d.num + '">' + d.tipo + " " + d.num + "</button> · " + esc(d.forn) + '</div></div><button class="x" data-fechar aria-label="Fechar">×</button></div>' +
+      '<div class="abas" role="tablist">' + ab("achado", "O que foi encontrado") + ab("resolver", "Como resolver") + ab("hist", "Histórico") + "</div>" +
+      '<div class="corpo">' + corpo + "</div></aside>";
+  }
+  function detalheDf(d) {
+    var refs = ["CBS", "IBS"].map(function (t) { var c = capur(d, t); return c.inc ? '<button class="link" data-inc="' + c.inc.id + '">' + c.inc.id + " · " + esc(TITULO[c.inc.causa]) + " · " + t + " · " + ST[c.inc.st][0] + " →</button>" : ""; }).filter(Boolean);
+    return '<div class="veu" data-fechar><div class="modal" role="dialog" aria-modal="true" aria-label="' + d.tipo + " " + d.num + '" style="width:min(760px,100%)">' +
+      '<div class="modal-cab"><div><div class="mono" style="color:var(--txt3)">Detalhe do DF</div><h3>' + d.tipo + " " + d.num + " · " + esc(d.forn) + '</h3><div class="etapas">' + d.reg + " · base " + rs(d.base) + " · " + d.cfin + '</div></div><button class="x" data-fechar aria-label="Fechar">×</button></div>' +
+      '<div class="modal-dir">' + (refs.length ? '<div class="bloco" style="background:var(--amber-d)"><h4>Inconsistências deste DF</h4>' + refs.join("<br>") + "</div>" : "") +
+      '<div class="sub-grid">' + ["CBS", "IBS"].map(function (t) { return blocoTrib(d, t); }).join("") + "</div></div></div></div>";
+  }
+
+  // ── render e eventos ──
+  var main = document.getElementById("main"), camada = document.getElementById("camada");
+  function render() {
+    document.getElementById("pA").setAttribute("aria-pressed", S.prop === "A");
+    document.getElementById("pC").setAttribute("aria-pressed", S.prop === "C");
+    Array.prototype.forEach.call(document.querySelectorAll(".menu button"), function (b) { b.setAttribute("aria-current", b.dataset.tela === S.tela ? "page" : "false"); });
+    main.innerHTML = S.tela === "conc" ? (S.prop === "A" ? telaConcA() : telaConcC()) : telaInc();
+    var h = "";
+    if (S.df) h = detalheDf(dfDe(S.df));
+    else if (S.card) h = S.prop === "A" ? modalA(incDe(S.card)) : gavetaC(incDe(S.card));
+    camada.innerHTML = h;
+  }
+  var toastT;
+  function toast(m) {
+    var t = document.querySelector(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+  function abrirInc(id) { S.df = null; S.tela = "inc"; S.card = id; S.abaGav = "achado"; render(); }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("button, [data-fechar], input[type=checkbox]");
+    if (!el) return;
+    if (el.id === "pA" || el.id === "pC") { S.prop = el.id === "pA" ? "A" : "C"; S.card = null; S.df = null; render(); return; }
+    if (el.dataset.tela) { S.tela = el.dataset.tela; S.card = null; S.df = null; render(); return; }
+    if (el.hasAttribute("data-fechar") && (el === e.target || el.classList.contains("x"))) { S.card = null; S.df = null; render(); return; }
+    if (el.dataset.kpi) { S.kpi = S.kpi === el.dataset.kpi ? null : el.dataset.kpi; render(); return; }
+    if (el.dataset.inc) { abrirInc(el.dataset.inc); return; }
+    if (el.dataset.card) { S.df = null; S.card = el.dataset.card; S.abaGav = "achado"; render(); return; }
+    if (el.dataset.df) { S.card = null; S.df = Number(el.dataset.df); render(); return; }
+    if (el.dataset.exp) { S.abertas[el.dataset.exp] = !S.abertas[el.dataset.exp]; render(); return; }
+    if (el.dataset.abainc) { S.abaInc = el.dataset.abainc; render(); return; }
+    if (el.dataset.abagav) { S.abaGav = el.dataset.abagav; render(); return; }
+    if (el.dataset.sel) { S.sel[el.dataset.sel] = el.checked; render(); return; }
+    if (el.hasAttribute("data-selall")) { filtrados().forEach(function (d) { S.sel[d.num] = el.checked; }); render(); return; }
+    var i = S.card && incDe(S.card);
+    switch (el.dataset.acao) {
+      case "reproc":
+        var ns = Object.keys(S.sel).filter(function (k) { return S.sel[k]; });
+        ns.forEach(function (n) { S.reproc[n] = true; });
+        S.sel = {}; render(); toast(ns.length + " DF reprocessado(s) na etapa 1 · nenhum mudou de resultado"); return;
+      case "mail":
+        i.st = "aguardando"; i.hist.push({ q: "02/12/2026 09:00", o: "E-mail ao fornecedor enviado pelo analista fiscal" }); render(); toast("E-mail enviado · a inconsistência foi para Aguardando fornecedor"); return;
+      case "resp":
+        i.st = "resolvida"; i.hist.push({ q: "03/12/2026 10:00", o: "Fornecedor emitiu documento de ajuste · etapa 1 reprocessada, conforme" }); render(); toast("Resolvida · a CAPUR do DF volta a seguir"); return;
+      case "reproc1":
+        i.hist.push({ q: "02/12/2026 11:00", o: "Cálculo reprocessado · resultado igual" }); render(); toast("Reprocessado · o resultado não mudou"); return;
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.id === "pausa") { S.pausa = el.value === "1"; render(); toast(S.pausa ? "Com inconsistência aberta, a CAPUR fica pendente" : "Com inconsistência aberta, a CAPUR segue para a etapa 2"); return; }
+    if (el.dataset.f && el.tagName === "SELECT") { S.f[el.dataset.f] = el.value; render(); return; }
+    if (el.hasAttribute("data-mover")) { var i = incDe(S.card); i.st = el.value; i.hist.push({ q: "02/12/2026 12:00", o: "Movida para " + ST[el.value][0] }); render(); }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target.dataset.f === "q") { S.f.q = e.target.value; var pos = e.target.selectionStart; render(); var n = document.querySelector('[data-f="q"]'); n.focus(); n.setSelectionRange(pos, pos); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && (S.card || S.df)) { S.card = null; S.df = null; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>
