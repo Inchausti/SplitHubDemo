@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora da Receita no Live · v1.12</title>
+<title>Calculadora da Receita no Live · v1.13</title>
 <style>
 :root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -28,6 +28,18 @@ h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; te
 .chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); }
 .chip.red { background: var(--red-d); color: var(--red); } .chip.gray { background: var(--gray-d); color: var(--gray); }
 .chip.info { background: var(--blue-d); color: var(--blue); } .chip.teal { background: var(--teal-d); color: var(--teal); }
+.mk { border: 1px solid var(--brd); border-radius: 8px; background: var(--sur); padding: 12px; margin: 10px 0 6px; overflow-x: auto; }
+.mk-kpis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.mk-kpi { font-size: 11px; border: 1px solid var(--brd); border-radius: 6px; padding: 4px 8px; color: var(--txt2); }
+.mk-kpi b { color: var(--txt1); margin-left: 4px; } .mk-kpi.red b { color: var(--red); } .mk-kpi.gray b { color: var(--gray); } .mk-kpi.info b { color: var(--blue); }
+.mk-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--txt3); margin-bottom: 8px; }
+.mk-btn { border: 1px solid var(--brd); border-radius: 6px; padding: 2px 8px; color: var(--txt1); }
+.mk-seg b { color: var(--txt1); }
+.mk-t { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 11.5px; }
+.mk-t th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); padding: 4px 6px; border-bottom: 1px solid var(--brd); }
+.mk-t td { padding: 6px; border-bottom: 1px solid var(--brd); color: var(--txt2); }
+.mk-sub td { background: var(--sur2); font-size: 11px; }
+.mk-nota { font-size: 12px; color: var(--txt3); }
 .toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
 .toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
 .toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
@@ -279,16 +291,22 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <p class="subtitle">A Receita Federal publicou como código aberto a calculadora do regime regular da reforma: CBS, IBS e Imposto Seletivo da LC 214/2025. Este documento estuda o código (versão 1.7.3, de 26/11/2026), lista cada validação que ela faz e propõe como o Live do tax-rs passa a usá-la. A proposta tem dois usos: o cálculo oficial como primeira etapa da CAPUR e um validador de DF-e que o próprio cliente usa. Desde a v1.6, estuda também a calculadora do Simples Nacional e propõe a rota de cada tributo pelo regime que o emitente declarou no DF (seção 17); as decisões dessa rota foram tomadas na v1.7.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.12</span> <a href="versoes/taxrs-calculadora-rtc-v1.11.html" style="font-size:11px;color:var(--txt3)">v1.11</a> <a href="versoes/taxrs-calculadora-rtc-v1.10.html" style="font-size:11px;color:var(--txt3)">v1.10</a> <a href="versoes/taxrs-calculadora-rtc-v1.9.html" style="font-size:11px;color:var(--txt3)">v1.9</a> <a href="versoes/taxrs-calculadora-rtc-v1.8.html" style="font-size:11px;color:var(--txt3)">v1.8</a> <a href="versoes/taxrs-calculadora-rtc-v1.7.html" style="font-size:11px;color:var(--txt3)">v1.7</a> <a href="versoes/taxrs-calculadora-rtc-v1.6.html" style="font-size:11px;color:var(--txt3)">v1.6</a> <a href="versoes/taxrs-calculadora-rtc-v1.5.html" style="font-size:11px;color:var(--txt3)">v1.5</a> <a href="versoes/taxrs-calculadora-rtc-v1.4.html" style="font-size:11px;color:var(--txt3)">v1.4</a> <a href="versoes/taxrs-calculadora-rtc-v1.3.html" style="font-size:11px;color:var(--txt3)">v1.3</a> <a href="versoes/taxrs-calculadora-rtc-v1.2.html" style="font-size:11px;color:var(--txt3)">v1.2</a> <a href="versoes/taxrs-calculadora-rtc-v1.1.html" style="font-size:11px;color:var(--txt3)">v1.1</a> <a href="versoes/taxrs-calculadora-rtc-v1.0.html" style="font-size:11px;color:var(--txt3)">v1.0</a></span>
-  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">28/11/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.13</span> <a href="versoes/taxrs-calculadora-rtc-v1.12.html" style="font-size:11px;color:var(--txt3)">v1.12</a> <a href="versoes/taxrs-calculadora-rtc-v1.11.html" style="font-size:11px;color:var(--txt3)">v1.11</a> <a href="versoes/taxrs-calculadora-rtc-v1.10.html" style="font-size:11px;color:var(--txt3)">v1.10</a> <a href="versoes/taxrs-calculadora-rtc-v1.9.html" style="font-size:11px;color:var(--txt3)">v1.9</a> <a href="versoes/taxrs-calculadora-rtc-v1.8.html" style="font-size:11px;color:var(--txt3)">v1.8</a> <a href="versoes/taxrs-calculadora-rtc-v1.7.html" style="font-size:11px;color:var(--txt3)">v1.7</a> <a href="versoes/taxrs-calculadora-rtc-v1.6.html" style="font-size:11px;color:var(--txt3)">v1.6</a> <a href="versoes/taxrs-calculadora-rtc-v1.5.html" style="font-size:11px;color:var(--txt3)">v1.5</a> <a href="versoes/taxrs-calculadora-rtc-v1.4.html" style="font-size:11px;color:var(--txt3)">v1.4</a> <a href="versoes/taxrs-calculadora-rtc-v1.3.html" style="font-size:11px;color:var(--txt3)">v1.3</a> <a href="versoes/taxrs-calculadora-rtc-v1.2.html" style="font-size:11px;color:var(--txt3)">v1.2</a> <a href="versoes/taxrs-calculadora-rtc-v1.1.html" style="font-size:11px;color:var(--txt3)">v1.1</a> <a href="versoes/taxrs-calculadora-rtc-v1.0.html" style="font-size:11px;color:var(--txt3)">v1.0</a></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">30/11/2026</span></span>
   <span class="meta-pill"><span class="meta-label">Calculadora</span><span class="meta-val"><code>ReceitaFederal/calculadora-rtc-regime-regular</code> 1.7.3 (<code>0d4b073</code>)</span></span>
   <span class="meta-pill"><span class="meta-label">Simples Nacional</span><span class="meta-val"><code>ReceitaFederal/calculadora-rtc-simples-nacional</code> 1.0.2 (<code>a926d5a</code>)</span></span>
   <span class="meta-pill"><span class="meta-label">tax-rs</span><span class="meta-val"><code>main</code> no <code>a81fdd6</code></span></span>
-  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">46 de 46</span> <span class="chip warn">Aguardando aceite</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">46 de 53</span> <span class="chip warn">7 em aberto (v1.13)</span></span>
 </div>
 
 <div class="callout warn">
-  <div class="ct">v1.12 · as 8 decisões do e-mail ao fornecedor tomadas</div>
+  <div class="ct">v1.13 · inconsistências no Kanban, aba única, pausa e e-mail por tipo</div>
+  <ul class="plain">
+    <li><strong>Pedido do usuário (30/11/2026), depois de avaliar o Demo:</strong> tirar a aba Da CAPUR e manter todas as inconsistências no Kanban e na Listagem; propor uma aba única que una a Listagem e o Cálculo oficial na Conciliação; tornar configurável se a CAPUR fica pausada ou segue com a inconsistência aberta; levar do detalhe do DF direto à inconsistência; configurar por tipo de erro se o e-mail ao fornecedor é automático ou do analista.</li>
+    <li><strong>Nova seção 20</strong>, com a aba única em três opções (recomendada a A) e as configurações. Quatro das cinco mudanças já estão no Demo do tax-rs; a aba única é só proposta.</li>
+    <li><strong>Decisões novas:</strong> D-CR-47 a 53, em aberto, na <a href="#s20-6">20.6</a>. Mudam o que as seções 19.2 e 19.4 diziam da página própria da ocorrência e do envio só pelo analista. Pela D-CR-13, nenhum módulo do hub foi alterado. O plano de desenvolvimento foi à v1.4.</li>
+  </ul>
+  <h3>v1.12 · as 8 decisões do e-mail ao fornecedor tomadas</h3>
   <ul class="plain">
     <li><strong>D-CR-39 a D-CR-46 decididas, todas como recomendado:</strong> escolhidas pelo usuário em 29/11/2026 (seção 12.3). O e-mail sai pelo SplitHub, com cópia e resposta para o analista; o destinatário vem do contato fiscal do cadastro; o envio põe a inconsistência em "Aguardando fornecedor" sem resolvê-la; o texto vem pronto por tipo, editável; o anexo é o resumo em PDF, sem o XML; a resposta é registrada pelo analista; o prazo é de 5 dias úteis, com lembrete por clique; e a entrega fica na CR-2b e na CR-2d. As 46 decisões do estudo estão tomadas.</li>
     <li><strong>Nada muda no protótipo:</strong> ele já mostrava as recomendações. O plano de desenvolvimento foi à v1.3, com as D-CR-39 a 46 como fato.</li>
@@ -388,6 +406,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
     <li><a href="#s17"><span class="toc-num">17</span>Simples Nacional: a rota por regime na etapa 1</a></li>
     <li><a href="#s18"><span class="toc-num">18</span>Consulta das tabelas oficiais</a></li>
     <li><a href="#s19"><span class="toc-num">19</span>Inconsistência: link, status, ações e e-mail ao fornecedor</a></li>
+    <li><a href="#s20"><span class="toc-num">20</span>Evolução: inconsistências no Kanban, aba única, pausa e e-mail por tipo</a></li>
   </ul>
 </div>
 
@@ -410,6 +429,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
   </div>
   <p><strong>Fornecedor do Simples (v1.6).</strong> A calculadora do regime regular não lê o regime do emitente. Mandar a ela um DF de optante abriria divergência falsa. A <a href="#s17">seção 17</a> propõe ler o regime no DF e mandar cada tributo à calculadora certa, com a do Simples Nacional ao lado da do regime regular. As 16 decisões dessa rota foram tomadas na v1.7, todas como recomendado.</p>
   <p><strong>Tabelas oficiais (v1.9).</strong> A etapa 1 mostra códigos que o analista precisa entender para orientar o fornecedor. A <a href="#s18">seção 18</a> propõe consultar, na data do fato gerador, o que a tabela oficial diz da cClassTrib, da NCM e da NBS, sem sair do produto. As oito decisões dela foram tomadas na v1.10.</p>
+  <p><strong>Evolução (v1.13).</strong> As inconsistências da calculadora ficam no Kanban e na Listagem, sem aba própria; a Conciliação ganha a proposta de uma aba única; a empresa escolhe se a CAPUR pausa ou segue com a inconsistência aberta e, por tipo de erro, se o e-mail ao fornecedor sai sozinho (<a href="#s20">seção 20</a>, sete decisões em aberto).</p>
   <p><strong>Inconsistência e e-mail ao fornecedor (v1.11).</strong> Toda divergência da calculadora abre inconsistência, e as telas da CAPUR mostram o link e o status dela. O card diz o que foi encontrado, item a item, e as ações para resolver; quando a ação é do fornecedor, o analista manda o pedido por e-mail sem sair do produto (<a href="#s19">seção 19</a>).</p>
 </div>
 
@@ -812,7 +832,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <!-- 12 -->
 <div class="section" id="s12">
   <div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Decisões</span></div>
-  <p>São 46 decisões, todas tomadas. As 12 primeiras foram decididas em 28/11/2026; a D-CR-14 foi decidida no mesmo dia (a A), e as 16 do Simples Nacional, na 12.1, também, todas como recomendado (v1.7). A D-CR-13 foi decidida por último (v1.8): as mudanças vão aos PRDs só depois do aceite da proposta. As oito da consulta das tabelas oficiais, na 12.2, também, todas como recomendado (v1.10). As oito do e-mail ao fornecedor, na 12.3, foram decididas em 29/11/2026, todas como recomendado (v1.12). Três respostas trouxeram ajustes à recomendação: a tolerância (D-CR-04) e a regra da D-CR-10 viraram configuração da empresa, e a D-CR-06 ganhou o reprocessamento por lista de DFs.</p>
+  <p>São 53 decisões. As sete da v1.13 (D-CR-47 a 53) estão em aberto e ficam na <a href="#s20-6">seção 20.6</a>, junto do pedido que as originou. As 46 abaixo estão todas tomadas. As 12 primeiras foram decididas em 28/11/2026; a D-CR-14 foi decidida no mesmo dia (a A), e as 16 do Simples Nacional, na 12.1, também, todas como recomendado (v1.7). A D-CR-13 foi decidida por último (v1.8): as mudanças vão aos PRDs só depois do aceite da proposta. As oito da consulta das tabelas oficiais, na 12.2, também, todas como recomendado (v1.10). As oito do e-mail ao fornecedor, na 12.3, foram decididas em 29/11/2026, todas como recomendado (v1.12). Três respostas trouxeram ajustes à recomendação: a tolerância (D-CR-04) e a regra da D-CR-10 viraram configuração da empresa, e a D-CR-06 ganhou o reprocessamento por lista de DFs.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Id</th><th>Pergunta</th><th>Decisão</th><th>Como fica</th></tr></thead>
     <tbody>
@@ -1430,6 +1450,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <!-- 19 -->
 <div class="section" id="s19">
   <div class="sec-hdr"><span class="sec-num">19</span><span class="sec-title">Inconsistência: link, status, ações e e-mail ao fornecedor</span></div>
+  <div class="callout warn"><div class="ct">Revista na v1.13</div><p>A página própria da ocorrência e a aba Da CAPUR saem: a inconsistência é um card do Kanban, e o e-mail pode sair sozinho, por tipo. Ver a <a href="#s20">seção 20</a>.</p></div>
   <div class="callout ok"><div class="ct">Decidida (v1.12)</div><p>O pedido do usuário está decidido, e as oito perguntas de como fazer também: D-CR-39 a D-CR-46, na seção 12.3, todas como recomendado em 29/11/2026. O protótipo da seção 16 já mostra tudo nas três propostas, e a jornada J-CR-10 percorre o caminho.</p></div>
   <h3>19.1 O que muda</h3>
   <ul class="plain">
@@ -1478,7 +1499,129 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
   </table></div>
 </div>
 
-<div class="foot">SplitHub · tax-rs · Calculadora da Receita Federal no Live · v1.12 · 29/11/2026</div>
+<!-- 20 -->
+<div class="section" id="s20">
+  <div class="sec-hdr"><span class="sec-num">20</span><span class="sec-title">Evolução: inconsistências no Kanban, aba única, pausa e e-mail por tipo</span></div>
+  <div class="callout warn"><div class="ct">Em decisão (v1.13)</div><p>Pedido do usuário em 30/11/2026, depois de avaliar a calculadora no Demo. Quatro das cinco mudanças estão definidas pelo pedido e já estão no Demo do tax-rs. A quinta, a aba única da Conciliação, é uma proposta com três opções. As decisões do como são a D-CR-47 a D-CR-53, na <a href="#s20-6">20.6</a>, todas em aberto. Pela D-CR-13, nada disso entra nos PRDs antes do aceite.</p></div>
+
+  <h3>20.1 O que muda</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Pedido</th><th>Como fica</th><th>Substitui</th><th>No Demo</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><strong>1 · Sem a aba Da CAPUR</strong></td><td class="wrap">As inconsistências da calculadora entram no Kanban e na Listagem de Inconsistências, junto com as demais, na família B · Fisco. O card traz o bloco da calculadora: o que foi encontrado, como resolver, o contato com o fornecedor, o e-mail e a resposta.</td><td class="wrap">A aba "Da CAPUR" e a página própria da ocorrência (19.2, proposta A)</td><td><span class="chip ok">Feito</span></td></tr>
+      <tr><td class="wrap"><strong>2 · Aba única na Conciliação</strong></td><td class="wrap">A Listagem e o Cálculo oficial viram uma aba só, com o mesmo nível de informação (<a href="#s20-2">20.2</a>).</td><td class="wrap">A aba "Cálculo oficial" ao lado da Listagem</td><td><span class="chip warn">Proposta</span></td></tr>
+      <tr><td class="wrap"><strong>3 · Pausar ou seguir</strong></td><td class="wrap">A empresa escolhe, em Configurações › Conferência de cálculo, se a CAPUR fica pausada enquanto a inconsistência da etapa 1 estiver aberta ou se segue pela etapa 2, com a marca (<a href="#s20-3">20.3</a>).</td><td class="wrap">Comportamento fixo da tabela 6.2</td><td><span class="chip ok">Feito</span></td></tr>
+      <tr><td class="wrap"><strong>4 · Do DF à inconsistência</strong></td><td class="wrap">O detalhe do DF mostra, no topo, as inconsistências dele (número, tipo, tributo e status), e cada uma abre o card no Kanban. Os links do selo e do resumo da etapa 1 também levam ao card.</td><td class="wrap">O link para a página própria (19.2)</td><td><span class="chip ok">Feito</span></td></tr>
+      <tr><td class="wrap"><strong>5 · E-mail automático por tipo</strong></td><td class="wrap">Para cada tipo de erro da calculadora, a empresa escolhe se o e-mail ao fornecedor sai sozinho quando a inconsistência abre ou se fica com o analista (<a href="#s20-4">20.4</a>).</td><td class="wrap">O envio só pelo analista (19.4)</td><td><span class="chip ok">Feito</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s20-2">20.2 A aba única da Conciliação</h3>
+  <p>Hoje são duas abas sobre os mesmos DFs. A <strong>Listagem</strong> traz cada DF com a CAPUR e a CFIN por tributo, os filtros de tipo de DF, CAPUR, CFIN e parcela divergente, e abre o detalhe do DF. O <strong>Cálculo oficial</strong> traz o selo das duas etapas por tributo, o link da inconsistência, os indicadores da etapa 1, o KPI do Simples, os filtros por resultado e por regime, e o reprocessamento por lista. A aba única precisa manter tudo isso sem duplicar coluna nem filtro.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Informação</th><th>Listagem hoje</th><th>Cálculo oficial hoje</th><th>Na aba única</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap">CAPUR por tributo</td><td class="wrap">Status da CAPUR</td><td class="wrap">Selo das duas etapas, com a causa</td><td class="wrap">O selo das duas etapas substitui o status: diz o mesmo e mais</td></tr>
+      <tr><td class="wrap">CFIN</td><td class="wrap">Status da CFIN</td><td class="wrap">—</td><td class="wrap">Igual à Listagem</td></tr>
+      <tr><td class="wrap">Inconsistência</td><td class="wrap">Filtro "Inconsistência CAPUR"</td><td class="wrap">Link com o número e o status</td><td class="wrap">Link na célula da CAPUR e filtro por status da inconsistência</td></tr>
+      <tr><td class="wrap">Indicadores</td><td class="wrap">—</td><td class="wrap">Conformes, divergentes, não conferidos, KPI do Simples</td><td class="wrap">Faixa de indicadores no topo, que também filtra</td></tr>
+      <tr><td class="wrap">Filtros</td><td class="wrap">Tipo de DF, CAPUR, CFIN, parcela divergente</td><td class="wrap">Resultado da etapa 1, regime</td><td class="wrap">Todos, num só painel de filtros</td></tr>
+      <tr><td class="wrap">Ação em lote</td><td class="wrap">—</td><td class="wrap">Reprocessar por lista (chaves, CSV ou seleção)</td><td class="wrap">Seleção nas linhas e "Reprocessar a etapa 1" na barra de ações</td></tr>
+      <tr><td class="wrap">Detalhe</td><td class="wrap">Detalhe do DF</td><td class="wrap">Página do DF com as duas etapas</td><td class="wrap">Um detalhe só, com as inconsistências no topo (20.1, item 4)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>Opção A · Listagem com a CAPUR em duas etapas (recomendada)</h4>
+  <p>A Listagem continua sendo a aba, e a coluna CAPUR passa a ser o selo das duas etapas, com o link da inconsistência. Os indicadores do Cálculo oficial viram uma faixa no topo, e os filtros dele entram no painel de filtros. O reprocessamento por lista vira uma ação sobre as linhas selecionadas. A aba "Cálculo oficial" deixa de existir.</p>
+  <div class="mk" aria-label="Esboço da opção A">
+    <div class="mk-kpis"><span class="mk-kpi">Conformes <b>6</b></span><span class="mk-kpi red">Divergentes <b>7</b></span><span class="mk-kpi gray">Não conferidos <b>2</b></span><span class="mk-kpi info">Simples · conta conferida <b>R$ 50,00</b></span></div>
+    <div class="mk-bar"><span>Filtros: Tipo de DF · CAPUR · CFIN · Etapa 1 · Regime · Inconsistência</span><span class="mk-btn">Reprocessar a etapa 1 (2 selecionados)</span></div>
+    <table class="mk-t"><thead><tr><th></th><th>DF</th><th>Fornecedor</th><th>CAPUR · CBS</th><th>CAPUR · IBS</th><th>CFIN</th></tr></thead>
+      <tbody>
+        <tr><td>☑</td><td>NF-e 1002</td><td>Beta Logística</td><td><span class="chip warn">Pausada</span> Cálculo ✗ · <u>INC-004101 · Aberta</u></td><td><span class="chip ok">Conciliada</span> Cálculo ✓</td><td><span class="chip gray">Ag. comprovante</span></td></tr>
+        <tr><td>☑</td><td>NF-e 1007</td><td>Gama Insumos</td><td><span class="chip warn">Pausada</span> Base ✗ · <u>INC-004105 · Aberta</u></td><td><span class="chip warn">Pausada</span> Base ✗ · <u>INC-004106 · Aberta</u></td><td><span class="chip gray">Ag. comprovante</span></td></tr>
+        <tr><td>☐</td><td>NF-e 1001</td><td>Alfa Componentes</td><td><span class="chip ok">Conciliada</span> Cálculo ✓</td><td><span class="chip ok">Conciliada</span> Cálculo ✓</td><td><span class="chip ok">CFIN OK</span></td></tr>
+      </tbody></table>
+  </div>
+  <p class="mk-nota">Ganha: uma lista só, sem perder coluna; o Live já tem a Listagem. Perde: a linha fica mais larga, e em 375 px o selo das duas etapas vira duas linhas na célula.</p>
+
+  <h4>Opção B · Uma aba com duas visões</h4>
+  <p>Uma aba só, com um seletor "Visão: Conciliação | Cálculo oficial" no topo. As duas visões dividem os filtros, a seleção e a busca; muda só o conjunto de colunas. Os indicadores aparecem nas duas.</p>
+  <div class="mk" aria-label="Esboço da opção B">
+    <div class="mk-bar"><span class="mk-seg"><b>Conciliação</b> | Cálculo oficial</span><span>Filtros e seleção valem nas duas visões</span></div>
+    <table class="mk-t"><thead><tr><th>DF</th><th>Fornecedor</th><th>CAPUR</th><th>CFIN</th><th>Parcela divergente</th></tr></thead>
+      <tbody><tr><td>NF-e 1002</td><td>Beta Logística</td><td><span class="chip warn">Pausada</span></td><td><span class="chip gray">Ag. comprovante</span></td><td>CBS</td></tr></tbody></table>
+  </div>
+  <p class="mk-nota">Ganha: cada visão fica enxuta. Perde: continuam sendo duas telas, só que atrás de um seletor; o usuário pediu uma aba "com o mesmo nível de informação", e aqui ele ainda alterna.</p>
+
+  <h4>Opção C · Listagem com linha expansível</h4>
+  <p>A Listagem fica como está, com uma coluna a mais (Etapa 1: ✓, ✗ ou não conferido). Ao abrir a linha, aparece embaixo o bloco das duas etapas por tributo, com a causa e o link da inconsistência.</p>
+  <div class="mk" aria-label="Esboço da opção C">
+    <table class="mk-t"><thead><tr><th></th><th>DF</th><th>Fornecedor</th><th>CAPUR</th><th>Etapa 1</th><th>CFIN</th></tr></thead>
+      <tbody>
+        <tr><td>▾</td><td>NF-e 1002</td><td>Beta Logística</td><td><span class="chip warn">Pausada</span></td><td>✗ alíquota</td><td><span class="chip gray">Ag. comprovante</span></td></tr>
+        <tr class="mk-sub"><td></td><td colspan="5">CBS: destacado R$ 10,00 · calculado R$ 9,00 · <u>INC-004101 · Aberta</u> &nbsp;|&nbsp; IBS: conforme, R$ 1,00</td></tr>
+      </tbody></table>
+  </div>
+  <p class="mk-nota">Ganha: a lista fica estreita. Perde: a causa só aparece ao abrir a linha, e a leitura de várias divergências pede abrir uma por uma.</p>
+  <p><strong>Recomendação: opção A.</strong> É a única em que toda a informação das duas abas fica visível na mesma lista, sem alternar nem abrir linha. A largura é resolvida com o selo compacto que o Cálculo oficial já usa.</p>
+
+  <h3 id="s20-3">20.3 Pausar ou seguir com a inconsistência aberta</h3>
+  <p>Em Configurações › Conferência de cálculo, um bloco novo: <em>"Com inconsistência da etapa 1 aberta, a CAPUR"</em>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Opção</th><th>O que acontece</th><th>Status da CAPUR</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><strong>Fica pausada até a inconsistência ser resolvida</strong> (padrão proposto, D-CR-47)</td><td class="wrap">Nada é conciliado enquanto a inconsistência estiver aberta, mesmo que a apuração do ente chegue. O que a etapa 2 diria continua à vista no rótulo.</td><td class="wrap">"Pausada · aguardando a inconsistência INC-004101 · apuração do ente: Divergente · causa: valor do fornecedor"</td></tr>
+      <tr><td class="wrap"><strong>Segue com a inconsistência aberta</strong></td><td class="wrap">A etapa 2 concilia pela apuração do ente, como na tabela 6.2, com a marca do cálculo. A inconsistência continua no Kanban até ser tratada.</td><td class="wrap">"Conciliada · risco de revisão", "Divergente · causa: valor do fornecedor" etc.</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><strong>O que pausa:</strong> alíquota, base, classificação reprovada e regime incoerente. "Não conferido" (CAL-007, MEI) nunca abre inconsistência e nunca pausa.</li>
+    <li><strong>Com a D-CR-10:</strong> quando a regra é "o ente prevalece" e o ente apura igual ao destacado, a inconsistência é superada pelo ente e a pausa sai (D-CR-48). Com "manter aberta como risco", a inconsistência segue aberta e a CAPUR fica pausada.</li>
+    <li><strong>Auditoria:</strong> a troca entra na auditoria da configuração, com o antes, o depois e quem trocou. A pausa vale na hora para toda CAPUR com inconsistência aberta.</li>
+  </ul>
+
+  <h3 id="s20-4">20.4 E-mail ao fornecedor por tipo de erro</h3>
+  <p>No mesmo lugar, uma tabela com os tipos de erro da calculadora e, para cada um, o envio: <em>Pelo analista</em> ou <em>Automático ao abrir</em>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tipo de erro</th><th>Inconsistências</th><th>Envio padrão proposto (D-CR-49)</th></tr></thead>
+    <tbody>
+      <tr><td>Alíquota incorreta</td><td><code>capur_cbs_aliquota</code> · <code>capur_ibs_aliquota</code></td><td>Pelo analista</td></tr>
+      <tr><td>Base divergente do cálculo oficial</td><td><code>capur_cbs_base</code> · <code>capur_ibs_base</code></td><td>Pelo analista</td></tr>
+      <tr><td>Classificação reprovada na regra oficial</td><td><code>capur_classificacao</code> (REG-…)</td><td>Pelo analista</td></tr>
+      <tr><td>Regime do emitente incoerente</td><td><code>capur_regime</code> (VSN-018)</td><td>Pelo analista</td></tr>
+      <tr><td>CAPUR divergente do ente</td><td><code>capur_cbs_divergente</code> · <code>capur_ibs_divergente</code></td><td>Pelo analista</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><strong>Automático:</strong> o SplitHub envia a mensagem pronta do tipo (D-CR-42), com o resumo em PDF (D-CR-43), quando a inconsistência abre. Ela fica "Aguardando fornecedor" (D-CR-41), e o histórico diz que o envio foi automático, pela configuração do tipo.</li>
+    <li><strong>Sem contato fiscal no cadastro:</strong> o automático não sai, o histórico diz por quê e o envio fica com o analista (D-CR-50).</li>
+    <li><strong>Só as novas:</strong> vale para as inconsistências abertas depois de gravar; as que já estão abertas não recebem e-mail de uma vez (D-CR-51).</li>
+    <li><strong>Lembrete continua manual:</strong> o automático é só o primeiro e-mail; a D-CR-45 (lembrete por clique) não muda.</li>
+  </ul>
+
+  <h3>20.5 O card no Kanban</h3>
+  <p>A inconsistência da calculadora é um card como os outros: entra na coluna do status (Aberta, Aguardando emitente quando há e-mail, Em análise, Resolvida), tem prioridade pelo valor destacado, aparece nos filtros por família e por tipo, e segue o atendimento quando ele está ligado. Os quatro tipos que o catálogo não tinha entram na família B · Fisco: <code>capur_cbs_base</code>, <code>capur_ibs_base</code>, <code>capur_classificacao</code> e <code>capur_regime</code>. O card abre com o bloco da calculadora e o botão "Abrir o DF no Cálculo oficial". O endereço antigo da aba Da CAPUR leva ao Kanban.</p>
+
+  <h3 id="s20-6">20.6 Decisões da v1.13 · 0 de 7</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>Pergunta</th><th>Opções</th><th>Recomendação</th></tr></thead>
+    <tbody>
+      <tr id="D-CR-47"><td class="id">D-CR-47</td><td class="wrap">Qual o padrão da pausa?</td><td class="wrap">(a) Pausar até resolver · (b) Seguir com a inconsistência aberta</td><td class="wrap"><span class="chip warn">(a) Pausar</span> Conciliar com o cálculo divergente põe o crédito em risco de glosa; quem prefere seguir escolhe na configuração.</td></tr>
+      <tr id="D-CR-48"><td class="id">D-CR-48</td><td class="wrap">A regra "o ente prevalece" (D-CR-10) tira a pausa?</td><td class="wrap">(a) Sim: o ente apura igual ao destacado, a inconsistência é superada e a CAPUR concilia com ressalva · (b) Não: a pausa só sai quando o analista resolve</td><td class="wrap"><span class="chip warn">(a) Sim</span> É o que a D-CR-10 já decidiu; a pausa não deve desfazer outra configuração da empresa.</td></tr>
+      <tr id="D-CR-49"><td class="id">D-CR-49</td><td class="wrap">Qual o padrão do e-mail por tipo?</td><td class="wrap">(a) Todos pelo analista; a empresa liga o automático tipo a tipo · (b) Alíquota, base e regime automáticos; classificação e divergência do ente pelo analista</td><td class="wrap"><span class="chip warn">(a) Todos pelo analista</span> Mandar e-mail a terceiro em nome do cliente pede escolha explícita dele.</td></tr>
+      <tr id="D-CR-50"><td class="id">D-CR-50</td><td class="wrap">E o fornecedor sem contato fiscal?</td><td class="wrap">(a) O automático não sai, o histórico explica e o envio fica com o analista · (b) A inconsistência ganha a marca "sem contato" e um filtro próprio</td><td class="wrap"><span class="chip warn">(a) Fica com o analista</span> A (b) cabe depois, se a falta de contato for comum.</td></tr>
+      <tr id="D-CR-51"><td class="id">D-CR-51</td><td class="wrap">Ligar o automático vale para as já abertas?</td><td class="wrap">(a) Só para as abertas depois de gravar · (b) Também para as abertas sem e-mail, com confirmação e a contagem</td><td class="wrap"><span class="chip warn">(a) Só as novas</span> Evita disparar dezenas de e-mails de uma vez por uma troca de configuração.</td></tr>
+      <tr id="D-CR-52"><td class="id">D-CR-52</td><td class="wrap">Como fica a aba única da Conciliação?</td><td class="wrap">(a) Opção A, Listagem com a CAPUR em duas etapas · (b) Opção B, uma aba com duas visões · (c) Opção C, linha expansível</td><td class="wrap"><span class="chip warn">(a) Opção A</span> Toda a informação na mesma lista, sem alternar nem abrir linha (20.2).</td></tr>
+      <tr id="D-CR-53"><td class="id">D-CR-53</td><td class="wrap">Mover o card no Kanban muda a inconsistência da calculadora?</td><td class="wrap">(a) Sim: o card é a inconsistência; levar a "Resolvida" pede o desfecho do tipo, e "Aguardando emitente" é o mesmo sub-estado do e-mail · (b) Não: o card só se move pelas ações do bloco da calculadora</td><td class="wrap"><span class="chip warn">(a) Sim</span> Um lugar só para tratar; no Demo de hoje, mover o card ainda não muda o bloco da calculadora.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>20.7 Etapas e PRDs</h3>
+  <p>As mudanças entram nas etapas que já existem, sem etapa nova: a aba única e o link do DF na CR-2b, junto com o selo e o card; a pausa e o e-mail por tipo na configuração da conferência (CR-2b) e na CR-2d, que já tem o provedor de e-mail. Nos PRDs, depois do aceite, mudam a Conciliação (aba única, pausa), as Inconsistências (os quatro tipos, o card da calculadora no Kanban, o fim da aba Da CAPUR) e as Configurações (os dois blocos novos). O plano de desenvolvimento foi à v1.4 com isso.</p>
+</div>
+
+<div class="foot">SplitHub · tax-rs · Calculadora da Receita Federal no Live · v1.13 · 30/11/2026</div>
 </div>
 <script>
 (function () {
