@@ -155,7 +155,8 @@ window.shFeature && shFeature.registrar({"id": "AV-DF", "nome": "Detalhe do docu
       ? (ent ? P.quadro(nf, X.valores(nf)) : P.quadroDeb(nf, null))
       : ((ent && window.shParcial ? window.shParcial.secaoDF(nf) : '') + '<div class="mbox-section-label">Registros fiscais</div>'
         + (ctx.rfsHtml || '<div class="pp-mut">Nenhum registro fiscal neste documento.</div>'));
-    var aps = comPart && ent ? rfs : [];
+    // AV-HU: com o histórico único, a apuração entra na aba Histórico e as abas de Apuração saem
+    var aps = comPart && ent && !(X.historicoUnico && X.historicoUnico()) ? rfs : [];
     var abas = [['part', comPart ? 'Partição' : 'Registros fiscais'], ['al', rotAlertas(L)], ['evl-eventos', 'Eventos e ajustes<span data-evaj-n></span>'], ['hist', 'Histórico · ' + evs.length]]
       .concat(aps.map(function (rf) { return ['ap-' + P.trib(rf), 'Apuração · ' + P.trib(rf).toUpperCase()]; }))
       .concat([['evl-tempo', 'Linha do tempo']]);

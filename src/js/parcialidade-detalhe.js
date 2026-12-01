@@ -292,7 +292,7 @@
       desc: esc(m.causa) + (m.vinculo ? ' · ' + esc(m.vinculo) : '') + (m.prazoArt54 ? ' · limite do art. 54 desta fatia: ' + br(m.prazoArt54) : ''),
       ator: fonte, modulo: 'Movimentos de valor', cls: tipo === 'GLOSA' || tipo === 'PRESCRIÇÃO' ? 'erro' : 'ok',
       trib: t, rfId: rf.id, fase: fase, origem: /Receita Federal|Comitê Gestor/.test(fonte) ? 'orgao' : 'plataforma',
-      valor: m.valor, de: m.de, para: m.para, mov: true
+      valor: m.valor, de: m.de, para: m.para, mov: true, m: m
     };
   }
   function mesmoDia(a, b) { return String(a || '').slice(0, 10) === String(b || '').slice(0, 10); }
@@ -327,6 +327,60 @@
     });
   }
 
+  /* ── pacote AV-HU (js/historico-unico.js): Histórico e apuração numa aba só ── */
+  function unico() { return !!(X.historicoUnico && X.historicoUnico()); }
+  var CONC_ST = { confirmada: 'ok', inconsistencia: 'erro', pendente: 'pending' };
+  // as conciliações de apuração e financeira, que só apareciam na aba de Apuração
+  function concEventos(rf, nf) {
+    var t = trib(rf), out = [];
+    [['Conciliação de apuração', rf._concRegApur || nf._concRegApur], ['Conciliação financeira', rf._concRegFin || nf._concRegFin]].forEach(function (x) {
+      var c = x[1]; if (!c || !c.concTs) return;
+      out.push({ ts: String(c.concTs), tipo: 'CONCILIAÇÃO', titulo: x[0],
+        desc: 'Situação: ' + esc(c.concStatus || 'pendente') + (c.concId ? ' · ' + esc(c.concId) : ''),
+        ator: 'SplitHub · Conciliação', modulo: 'Conciliação', cls: CONC_ST[c.concStatus] === 'erro' ? 'erro' : 'ok',
+        trib: t, rfId: rf.id, fase: 'outros', origem: 'plataforma', valor: 0, conc: c });
+    });
+    return out;
+  }
+  // o saldo de cada parcela depois de cada movimento e o mês da apuração, por tributo
+  function marcarApuracao(c) {
+    c.rfs.forEach(function (rf) {
+      if (!rf.balances) return;
+      registrosApuracao(rf, c.nf).forEach(function (r) {
+        if (!r.m) return;
+        c.evs.forEach(function (e) { if (e.m === r.m) { e._depois = r.depois; e._per = r.per; } });
+      });
+    });
+  }
+  function depoisHtml(e) {
+    if (!e._depois) return '<span class="pp-mut">—</span>';
+    if (!e._depois.length) return '<span class="pp-mut">sem saldo</span>';
+    return e._depois.map(function (d) { return '<div class="pp-parc">' + dot(parc(d.k).cor) + esc(parc(d.k).rot) + ' <span class="pp-num">' + money(d.v) + '</span></div>'; }).join('');
+  }
+  function depoisTxt(e) { return e._depois ? e._depois.map(function (d) { return P.rot(d.k) + ' ' + d.v.toFixed(2); }).join(' | ') : ''; }
+  // um cartão por tributo, nunca somados: o apurado, o saldo agora e a conferência
+  function cartoes(c) {
+    var rfs = c.rfs.filter(function (rf) { return rf.balances; });
+    if (!rfs.length) return '';
+    return '<div class="hu-cards">' + rfs.map(function (rf) {
+      var t = trib(rf), b = rf.balances, fecha = Math.abs(P.apurado(b) - r2(rf.valor)) < 0.01;
+      var parcs = P.PARC.filter(function (p) { return b[p.k] > 0.005; }).map(function (p) {
+        return '<div class="hu-r"><span class="pp-parc">' + dot(p.cor) + esc(p.rot) + '</span><span class="pp-num">' + money(b[p.k]) + '</span></div>';
+      }).join('');
+      return '<button type="button" class="hu-card" data-hu="' + t + '" title="Filtrar a trilha por ' + t.toUpperCase() + '" onclick="window.shDetalhe.huFiltrar(this)">'
+        + '<div class="hu-h">' + chipTrib(t) + '<strong class="pp-forte-t">' + ORG[t] + '</strong>'
+        + '<span class="pp-conf ' + (fecha ? 'ok' : 'err') + '">' + (fecha ? '✓ fecha com o apurado' : '✕ não fecha com o apurado') + '</span></div>'
+        + '<div class="hu-r"><span>Apurado</span><span class="pp-num">' + money(rf.valor) + '</span></div>' + parcs + '</button>';
+    }).join('') + '</div>';
+  }
+  // o cartão filtra a trilha pelo tributo; clicado de novo, volta a Todos
+  X.huFiltrar = function (el) {
+    var box = el.closest('[data-pp-trilha]'); if (!box) return;
+    var t = el.getAttribute('data-hu'), btn = box.querySelector('[data-tv="' + t + '"]');
+    if (btn && btn.classList.contains('on')) btn = box.querySelector('[data-tv="todos"]');
+    if (btn) X.filtrarTrilha(btn);
+  };
+
   X.eventos = function (nf, rfAlvo) {
     var out = [], doc = false;
     var rfs = rfAlvo ? [rfAlvo] : (nf.registrosFiscais || []);
@@ -355,13 +409,14 @@
           var me = movEv(m, rf);
           if (m.de === null) {   // abertura: o valor entra a apropriar junto com o registro fiscal
             var g = deles.filter(function (x) { return x.tipo === 'GERAÇÃO RF'; })[0];
-            if (g) { g.valor = m.valor; g.de = null; g.para = 'pending'; g.mov = true; return; }
+            if (g) { g.valor = m.valor; g.de = null; g.para = 'pending'; g.mov = true; g.m = m; return; }
           }
           // ato do órgão já contado pelo módulo (glosa, ressarcimento): o movimento vira o valor do ato
           var ato = deles.filter(function (x) { return !x.mov && x.tipo === me.tipo && mesmoDia(x.ts, me.ts); })[0];
-          if (ato) { ato.valor = me.valor; ato.de = me.de; ato.para = me.para; ato.mov = true; return; }
+          if (ato) { ato.valor = me.valor; ato.de = me.de; ato.para = me.para; ato.mov = true; ato.m = m; return; }
           deles.push(me);
         });
+        if (unico()) concEventos(rf, nf).forEach(function (e) { deles.push(e); });
       }
       out = out.concat(deles);
     });
@@ -505,7 +560,8 @@
 
   /* ── histórico do ciclo: trilha de auditoria (proposta 3) ─────────────── */
   function trilha(c, key) {
-    var evs = ordenar(c.evs.slice(), true);
+    var evs = ordenar(c.evs.slice(), true), uni = unico();
+    if (uni) marcarApuracao(c);
     // no RF com abas no topo (AV-RF, D-RF-06): Todos, o tributo do registro e o documento
     var tribOps = c.modo === 'df' ? [['todos', 'Todos']].concat(c.rfs.map(function (rf) { return [trib(rf), trib(rf).toUpperCase()]; })).concat([['doc', 'DF']])
       : c.modo === 'rf' && c.semSituacao ? [['todos', 'Todos'], [trib(c.rf), trib(c.rf).toUpperCase()], ['doc', 'DF']] : null;
@@ -513,16 +569,18 @@
     var tool = '<div class="pp-tool">'
       + (tribOps ? '<span class="pp-seg">' + tribOps.map(function (o, i) { return '<button data-tv="' + o[0] + '" class="' + (i ? '' : 'on') + '" onclick="window.shDetalhe.filtrarTrilha(this)">' + o[1] + '</button>'; }).join('') + '</span>' : '')
       + '<span>' + ORIGENS.filter(function (o) { return usadas[o[0]]; }).map(function (o) { return '<button class="pp-chip on" data-ov="' + o[0] + '" onclick="window.shDetalhe.filtrarTrilha(this)">' + o[1] + ' · ' + usadas[o[0]] + '</button>'; }).join(' ') + '</span>'
+      + (uni ? '<button class="pp-chip" data-soap title="Só os movimentos de valor e as conciliações, como na antiga aba de Apuração" onclick="window.shDetalhe.filtrarTrilha(this)">Só a apuração</button>' : '')
       + '<span class="pp-seg"><button class="on" data-ord="desc" onclick="window.shDetalhe.ordemTrilha(this)">Recentes primeiro</button><button data-ord="asc" onclick="window.shDetalhe.ordemTrilha(this)">Antigos primeiro</button></span>'
       + '<button class="pp-btn" onclick="window.shDetalhe.csvEventos(\'' + key + '\')">Exportar CSV</button></div>';
     var rows = evs.map(function (e) {
-      return '<tr data-trib="' + (e.trib || 'doc') + '" data-orig="' + e.origem + '" data-ts="' + esc(e.ts || '') + '" onclick="this.classList.toggle(\'aberto\')">'
-        + '<td class="pp-num pp-mut">' + brTs(e.ts) + '</td><td>' + chipTrib(e.trib) + '</td><td class="pp-mut">' + ORIGEM_ROT[e.origem] + '</td>'
+      return '<tr data-trib="' + (e.trib || 'doc') + '" data-orig="' + e.origem + '"' + (e.m || e.conc ? ' data-ap="1"' : '') + ' data-ts="' + esc(e.ts || '') + '" onclick="this.classList.toggle(\'aberto\')">'
+        + '<td class="pp-num pp-mut">' + brTs(e.ts) + (uni && e._per ? '<div class="hu-per">apuração ' + e._per + '</div>' : '') + '</td><td>' + chipTrib(e.trib) + '</td><td class="pp-mut">' + ORIGEM_ROT[e.origem] + '</td>'
         + '<td><strong class="pp-forte-t">' + esc(e.titulo) + '</strong> ' + statusErp(e)
-        + (e.alerta && !c.semSituacao ? ' <span class="pp-st pp-st-' + NIVEL[e.alerta][1] + '">' + NIVEL[e.alerta][0] + '</span>' : '') + (e.card ? refCard(e.card) : '') + '<div class="pp-ev-desc">' + e.desc + (e.descEntrega ? ' · ' + e.descEntrega : '') + '</div></td>'
-        + '<td>' + (e.valor > 0 && e.para !== undefined ? efeitoHtml(e) : '<span class="pp-mut">—</span>') + '</td><td class="pp-mut">' + esc(e.ator) + '</td></tr>';
+        + (e.alerta && !c.semSituacao ? ' <span class="pp-st pp-st-' + NIVEL[e.alerta][1] + '">' + NIVEL[e.alerta][0] + '</span>' : '') + (e.card ? refCard(e.card) : '') + (e.conc ? ' <span class="pp-st pp-st-' + (CONC_ST[e.conc.concStatus] || 'pending') + '">' + esc(e.conc.concStatus || 'pendente') + '</span>' : '') + '<div class="pp-ev-desc">' + e.desc + (e.descEntrega ? ' · ' + e.descEntrega : '') + '</div></td>'
+        + '<td>' + (e.valor > 0 && e.para !== undefined ? efeitoHtml(e) : '<span class="pp-mut">—</span>') + '</td>'
+        + (uni ? '<td>' + depoisHtml(e) + '</td>' : '') + '<td class="pp-mut">' + esc(e.ator) + '</td></tr>';
     }).join('');
-    return '<div data-pp-trilha>' + tool + '<div class="pp-scroll"><table class="pp-tab pp-trilha-t"><thead><tr><th>Data e hora</th><th>Tributo</th><th>Origem</th><th>Evento</th><th>Valor e efeito</th><th>Quem registrou</th></tr></thead><tbody>'
+    return '<div data-pp-trilha>' + (uni ? cartoes(c) : '') + tool + '<div class="pp-scroll"><table class="pp-tab pp-trilha-t' + (uni ? ' hu-t' : '') + '"><thead><tr><th>Data e hora</th><th>Tributo</th><th>Origem</th><th>Evento</th><th>Valor e efeito</th>' + (uni ? '<th>Saldo do tributo depois</th>' : '') + '<th>Quem registrou</th></tr></thead><tbody>'
       + rows + '</tbody></table></div><div class="pp-nota" data-cont>' + evs.length + ' de ' + evs.length + ' registros · clique numa linha para ler a descrição inteira</div></div>';
   }
   X.filtrarTrilha = function (el) {
@@ -531,9 +589,11 @@
     else el.classList.toggle('on');
     var tv = box.querySelector('[data-tv].on'), t = tv ? tv.getAttribute('data-tv') : 'todos';
     var origs = []; cada(box.querySelectorAll('[data-ov].on'), function (b) { origs.push(b.getAttribute('data-ov')); });
+    var soAp = !!box.querySelector('[data-soap].on');
+    cada(box.querySelectorAll('[data-hu]'), function (b) { b.classList.toggle('on', b.getAttribute('data-hu') === t); });
     var rows = box.querySelectorAll('tbody tr'), n = 0;
     cada(rows, function (tr) {
-      var ok = (t === 'todos' || tr.getAttribute('data-trib') === t) && origs.indexOf(tr.getAttribute('data-orig')) >= 0;
+      var ok = (t === 'todos' || tr.getAttribute('data-trib') === t) && origs.indexOf(tr.getAttribute('data-orig')) >= 0 && (!soAp || tr.hasAttribute('data-ap'));
       tr.style.display = ok ? '' : 'none'; if (ok) n++;
     });
     box.querySelector('[data-cont]').textContent = n + ' de ' + rows.length + ' registros · clique numa linha para ler a descrição inteira';
@@ -559,10 +619,15 @@
   function semTags(s) { var d = document.createElement('div'); d.innerHTML = String(s || ''); return d.textContent; }
   X.csvEventos = function (key) {
     var c = X._cache[key]; if (!c) return;
-    var linhas = [['data_hora', 'tributo', 'origem', 'fase', 'evento', 'valor', 'de', 'para', 'entrega_erp', 'descricao', 'quem_registrou']];
+    var uni = unico(); if (uni) marcarApuracao(c);
+    var linhas = [['data_hora', 'tributo', 'origem', 'fase', 'evento', 'valor', 'de', 'para', 'entrega_erp', 'descricao', 'quem_registrou']
+      .concat(uni ? ['apuracao', 'saldo_depois', 'fonte', 'vinculo', 'limite_art54', 'conciliacao'] : [])];
     c.evs.forEach(function (e) {
-      linhas.push([e.ts || '', (e.trib || 'df').toUpperCase(), ORIGEM_ROT[e.origem], e.fase, e.titulo, e.valor > 0 ? e.valor.toFixed(2) : '',
-        e.de ? P.rot(e.de) : '', e.para ? P.rot(e.para) : '', e.entrega || '', semTags(e.desc + (e.descEntrega ? ' · ' + e.descEntrega : '')), e.ator]);
+      var l = [e.ts || '', (e.trib || 'df').toUpperCase(), ORIGEM_ROT[e.origem], e.fase, e.titulo, e.valor > 0 ? e.valor.toFixed(2) : '',
+        e.de ? P.rot(e.de) : '', e.para ? P.rot(e.para) : '', e.entrega || '', semTags(e.desc + (e.descEntrega ? ' · ' + e.descEntrega : '')), e.ator];
+      if (uni) l = l.concat([e._per || '', depoisTxt(e), e.m ? (e.m.fonte || '') : '', e.m ? (e.m.vinculo || '') : (e.conc ? e.conc.concId || '' : ''),
+        e.m && e.m.prazoArt54 ? e.m.prazoArt54 : '', e.conc ? e.conc.concStatus || '' : '']);
+      linhas.push(l);
     });
     baixarCsv('historico-' + key + '.csv', linhas);
   };
