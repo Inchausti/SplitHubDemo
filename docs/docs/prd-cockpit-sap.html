@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cockpit Split Hub para SAP · v0.5</title>
+<style>
+/* Padrão visual do Hub de PRDs (mesmas variáveis, componentes e tema claro/escuro). */
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+.sub-t { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin: 18px 0 8px; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.txt { margin: 0 0 12px 18px; font-size: 13px; color: var(--txt2); }
+ul.txt li { margin: 4px 0; }
+ul.txt li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 190px; }
+td:first-child { min-width: 130px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); white-space: nowrap; }
+td.num { text-align: right; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); }
+.chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.chip.red { background: var(--red-d); color: var(--red); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+/* mockups das telas SAP GUI */
+.mk { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 18px; margin: 14px 0; }
+.mk-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.mk-cli { font-weight: 800; font-size: 15px; }
+.mk-sw { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--brd); border-radius: 6px; overflow: hidden; }
+.mk-sw span { font-size: 12px; padding: 5px 10px; background: var(--sur); color: var(--txt2); }
+.mk-sw span.on { background: var(--teal-d); color: var(--teal); font-weight: 700; }
+.mk-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.mk-btn { font-size: 11.5px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); }
+.mk-btn.pri { background: var(--teal); border-color: var(--teal); color: var(--sur); }
+.mk-q { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.mk-q b { font-size: 12px; }
+.mk-in { flex: 1 1 260px; border: 1.5px solid var(--blue); border-radius: 6px; padding: 5px 10px; font-size: 12px; color: var(--txt3); background: var(--sur); }
+.mk-res { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 620px) { .mk-res { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mk-kpi { border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px; background: var(--sur2); }
+.mk-kpi.err { border-color: var(--red); }
+.mk-kpi b { display: block; font-size: 20px; color: var(--txt1); }
+.mk-kpi span { font-size: 11px; color: var(--txt3); }
+.mk-f { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; color: var(--txt3); margin-bottom: 4px; }
+.mk-nota { font-size: 11.5px; color: var(--txt3); margin-top: 8px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.dot.ok { background: var(--green); } .dot.amb { background: var(--amber); } .dot.red { background: var(--red); }
+tr.sel td { background: var(--teal-d); }
+/* detalhe do documento */
+.m { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; margin: 14px 0; overflow: hidden; }
+.m-h { padding: 12px 14px; border-bottom: 1px solid var(--brd); }
+.m-id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); overflow-wrap: anywhere; }
+.m-tt { font-size: 15px; font-weight: 700; color: var(--txt1); }
+.kvg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 8px 14px; padding: 12px 14px; border-bottom: 1px solid var(--brd); }
+.kv .k { font-size: 10.5px; color: var(--txt3); }
+.kv .v { font-size: 12.5px; color: var(--txt1); font-weight: 600; overflow-wrap: anywhere; }
+.m-tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--brd); padding: 0 8px; }
+.m-tab { font-size: 12.5px; font-weight: 600; white-space: nowrap; padding: 8px 11px; border-bottom: 2px solid transparent; color: var(--txt3); }
+.m-tab.on { color: var(--txt1); border-bottom-color: var(--teal); }
+.m-body { padding: 8px 14px 12px; }
+.ev { display: grid; grid-template-columns: 8px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--brd); font-size: 12.5px; }
+.ev:last-child { border-bottom: 0; }
+.ev-i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+.ev b { color: var(--txt1); font-weight: 600; }
+.ev .q { color: var(--txt2); font-family: var(--ff-mono); font-size: 11.5px; }
+.ev.cab { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--txt3); padding-top: 4px; }
+@media (max-width: 640px) {
+  .ev { grid-template-columns: 8px minmax(0, 1fr) auto; }
+  .ev .q { grid-column: 2 / -1; }
+  .ev.cab { display: none; }
+  .doc, .section { overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="prds.html#card-cockpit-sap">← Hub de PRDs</a>
+<div class="eyebrow">SAP · Cockpit Split Hub · ECC e S/4HANA · Em elaboração · 13 de 29 decisões</div>
+<h1>Cockpit Split Hub para SAP</h1>
+<p class="subtitle">Add-on ABAP, no namespace /SPH/, que liga o SAP ECC e o S/4HANA à plataforma Split Hub: na Onda 1 extrai documentos fiscais, eventos, XMLs e comprovação de pagamento; na Onda 2 recebe a apuração assistida, as guias RAD e os dados contabilizados e conciliados e os entrega ao SAP.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">0.5</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">30/11/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Em elaboração</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">13 de 29</span></span>
+  <span class="meta-pill"><span class="meta-label">Ondas</span><span class="meta-val">1 · Extração · 2 · Retorno</span></span>
+  <span class="meta-pill"><span class="meta-label">SAP</span><span class="meta-val">ECC 6.0 EHP5+ e S/4HANA</span></span>
+  <span class="meta-pill"><span class="meta-label">Namespace</span><span class="meta-val">/SPH/ (sugerido)</span></span>
+  <span class="meta-pill"><span class="meta-label">Interface</span><span class="meta-val">SAP GUI</span></span>
+  <span class="meta-pill"><span class="meta-label">API</span><span class="meta-val">api.splithub.com.br</span></span>
+</div>
+
+<nav class="toc"><div class="toc-title">Conteúdo</div><ul class="toc-list">
+  <li><a href="#s1"><span class="toc-num">01</span>Resumo</a></li>
+  <li><a href="#s2"><span class="toc-num">02</span>Contexto, problema e objetivos</a></li>
+  <li><a href="#s3"><span class="toc-num">03</span>Personas e histórias de usuário</a></li>
+  <li><a href="#s4"><span class="toc-num">04</span>Escopo por onda</a></li>
+  <li><a href="#s5"><span class="toc-num">05</span>Fontes de documentos, eventos e XML</a></li>
+  <li><a href="#s6"><span class="toc-num">06</span>Requisitos funcionais</a></li>
+  <li><a href="#s7"><span class="toc-num">07</span>Regras de negócio</a></li>
+  <li><a href="#s8"><span class="toc-num">08</span>Telas</a></li>
+  <li><a href="#s9"><span class="toc-num">09</span>Arquitetura, Clean Core e namespace</a></li>
+  <li><a href="#s10"><span class="toc-num">10</span>Integração com a API Split Hub</a></li>
+  <li><a href="#s11"><span class="toc-num">11</span>Etapas</a></li>
+  <li><a href="#s12"><span class="toc-num">12</span>Decisões</a></li>
+  <li><a href="#s13"><span class="toc-num">13</span>Riscos e limites</a></li>
+  <li><a href="#s14"><span class="toc-num">14</span>Premissas e dependências</a></li>
+  <li><a href="#s15"><span class="toc-num">15</span>Fontes</a></li>
+</ul></nav>
+
+<section class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Resumo</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Indicador</th><th>Valor</th><th>Detalhe</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Ondas</td><td>2</td><td>Onda 1 extrai do SAP; Onda 2 recebe da plataforma</td></tr>
+      <tr><td class="id">Fontes</td><td>4</td><td>Nota Fiscal do ERP, GRC NF-e, DRC e mensageria de terceiros</td></tr>
+      <tr><td class="id">Documentos</td><td>3</td><td>NF-e (produto), NFS-e (serviço) e CT-e, emitidos e recebidos</td></tr>
+      <tr><td class="id">Requisitos</td><td>31</td><td>21 funcionais e 10 não funcionais</td></tr>
+      <tr><td class="id">Histórias</td><td>9</td><td>6 da Onda 1 e 3 da Onda 2</td></tr>
+      <tr><td class="id">Decisões</td><td>13 de 29</td><td>16 em aberto; 4 bloqueiam o início do desenvolvimento</td></tr>
+    </tbody>
+  </table></div>
+  <p>O cockpit é um único pacote ABAP que roda igual no ECC (a partir do EHP5, de 2010) e no S/4HANA. Ele lê as tabelas da localização Brasil, do GRC e do DRC sem alterar nada no standard, envia tudo à API do Split Hub em lote D-1 e dá ao usuário uma transação SAP GUI com pesquisa rápida, contadores de status e linha do tempo de eventos.</p>
+  <p><strong>A proposta em uma linha por onda.</strong></p>
+  <ul class="txt">
+    <li><strong>Onda 1:</strong> captura o XML autorizado de NF-e, NFS-e e CT-e emitidos e recebidos, os eventos de cancelamento, manifestação e da reforma e a comprovação de pagamento, e envia por job em D-1.</li>
+    <li><strong>Onda 2:</strong> lê da plataforma créditos e débitos da apuração assistida, guias DARF do RAD e dados contabilizados e conciliados, mostra no cockpit e entrega ao processo que atualiza o SAP, sem gravar em tabela standard.</li>
+  </ul>
+  <div class="callout warn"><p><strong>Para começar o desenvolvimento faltam</strong> o ambiente DEV (D-20), o contrato de eventos (D-22), o endpoint de comprovação de pagamento a fornecedor (D-23) e a reserva do namespace /SPH/ na SAP.</p></div>
+</section>
+
+<section class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Contexto, problema e objetivos</span></div>
+  <p>A Reforma Tributária do Consumo (EC 132/2023 e LC 214/2025) cria a CBS e o IBS com recolhimento por split payment. Apurar crédito e débito passa a exigir o cruzamento de documentos, eventos e pagamentos, que hoje estão espalhados em várias transações e tabelas do SAP e, muitas vezes, em mais de uma mensageria.</p>
+  <p><strong>Problema.</strong> O usuário fiscal não tem uma visão única dos documentos emitidos e recebidos, dos eventos e das comprovações de pagamento, nem um canal padronizado para enviá-los ao Split Hub e receber de volta a apuração e a conciliação.</p>
+  <h3 class="sub-t">Objetivos</h3>
+  <ul class="txt">
+    <li>Extrair, de forma confiável e rastreável, documentos emitidos, documentos recebidos com seus eventos e dados de comprovação de pagamento (Onda 1).</li>
+    <li>Receber da plataforma a apuração assistida, os dados contabilizados e os conciliados, e entregá-los ao SAP (Onda 2).</li>
+    <li>Dar ao usuário uma interface integrada ao SAP, com filtros, para achar documentos, eventos e status sem sair do sistema.</li>
+    <li>Fazer isso com um único código-fonte para ECC e S/4HANA, em namespace próprio e aderente ao Clean Core.</li>
+  </ul>
+  <h3 class="sub-t">Métricas de sucesso <span>metas a definir com os pilotos</span></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Métrica</th><th>Como medir</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Envio sem intervenção</td><td class="wrap">Documentos do período aceitos pelo Split Hub sem reprocessamento manual, sobre o total enviado</td></tr>
+      <tr><td class="id">Pagamento comprovado</td><td class="wrap">Pagamentos com comprovante vinculado a um documento fiscal, sobre o total pago</td></tr>
+      <tr><td class="id">Tempo de busca</td><td class="wrap">Tempo para o analista achar um documento e seus eventos no cockpit</td></tr>
+      <tr><td class="id">Tempo de instalação</td><td class="wrap">Do transporte ao primeiro lote D-1 aceito num cliente novo</td></tr>
+      <tr><td class="id">Clean Core</td><td class="wrap">Achados de modificação de objeto standard na verificação ATC: zero</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Personas e histórias de usuário</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Persona</th><th>Necessidade principal</th><th>O que faz no cockpit</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Analista fiscal</td><td class="wrap">Achar rápido um documento, ver os eventos e saber se já foi enviado</td><td class="wrap">Pesquisa por chave, CNPJ e período; linha do tempo de eventos; reenvio</td></tr>
+      <tr><td class="id">Contas a pagar e receber</td><td class="wrap">Garantir que todo pagamento tem comprovação ligada ao documento</td><td class="wrap">Pagamentos sem comprovante; comprovação por documento; exportação</td></tr>
+      <tr><td class="id">Contador e controller</td><td class="wrap">Conferir apuração e conciliação antes de fechar o período (Onda 2)</td><td class="wrap">Créditos e débitos por período; guias DARF; divergências; entrega ao SAP</td></tr>
+      <tr><td class="id">Suporte SAP e Basis</td><td class="wrap">Operar e monitorar as integrações</td><td class="wrap">Jobs, lotes, log, fontes e conexões</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>História</th><th>Pronto quando</th><th>Onda</th><th>Requisitos</th></tr></thead>
+    <tbody>
+      <tr><td class="id">HU-01</td><td class="wrap">Como analista fiscal, quero achar um documento digitando só a chave de acesso</td><td class="wrap">Uma chave de 44 dígitos na pesquisa rápida abre o detalhe com dados, eventos e status de envio</td><td>1</td><td>RF-07, RF-21</td></tr>
+      <tr><td class="id">HU-02</td><td class="wrap">Como analista fiscal, quero ver os erros do envio de ontem e reenviá-los de uma vez</td><td class="wrap">A variante "Erros de ontem (D-1)" lista só os erros do lote anterior; o reenvio em massa gera novo lote com resultado por documento</td><td>1</td><td>RF-07, RF-08</td></tr>
+      <tr><td class="id">HU-03</td><td class="wrap">Como analista fiscal, quero ver todos os eventos de um documento recebido em ordem</td><td class="wrap">A aba Eventos mostra tipo, data e hora, protocolo e status de envio, do mais antigo ao mais novo</td><td>1</td><td>RF-02, RF-17</td></tr>
+      <tr><td class="id">HU-04</td><td class="wrap">Como contas a pagar, quero listar pagamentos sem comprovante enviado</td><td class="wrap">A visão Pagamentos filtra "sem comprovante" e mostra documento fiscal, pagamento, valor e banco</td><td>1</td><td>RF-03</td></tr>
+      <tr><td class="id">HU-05</td><td class="wrap">Como suporte SAP, quero agendar o envio D-1 e acompanhar cada lote</td><td class="wrap">O job roda na janela configurada; a visão Lotes mostra enviados, aceitos, rejeitados e o log</td><td>1</td><td>RF-04, RF-06, RF-18</td></tr>
+      <tr><td class="id">HU-06</td><td class="wrap">Como suporte SAP, quero configurar as fontes (GRC, DRC, terceiros) por empresa e filial</td><td class="wrap">A mesma chave de acesso vinda de duas fontes é enviada uma só vez</td><td>1</td><td>RF-19, RF-20</td></tr>
+      <tr><td class="id">HU-07</td><td class="wrap">Como controller, quero consultar créditos e débitos de CBS e IBS por período e situação</td><td class="wrap">A visão mostra os saldos por situação e abre o documento SAP de origem</td><td>2</td><td>RF-10, RF-13</td></tr>
+      <tr><td class="id">HU-08</td><td class="wrap">Como contas a pagar, quero ver as guias DARF do RAD a vencer</td><td class="wrap">A visão lista número, vencimento, tributo, valor e situação, com filtro por vencimento</td><td>2</td><td>RF-10, RF-14</td></tr>
+      <tr><td class="id">HU-09</td><td class="wrap">Como contador, quero revisar os dados contabilizados antes de entregá-los</td><td class="wrap">O cockpit mostra os dados e os entrega ao processo de atualização, sem gravar em tabela standard</td><td>2</td><td>RF-11, RF-14</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Escopo por onda</span></div>
+  <p>A Onda 1 só envia (SAP → Split Hub); a Onda 2 fecha o ciclo (Split Hub → SAP). As duas usam a mesma base: namespace, tabelas de controle, log, monitor e pesquisa.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Onda</th><th>Módulo</th><th>Entrega</th><th>Origem ou destino no SAP</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1</td><td>Documentos emitidos</td><td class="wrap">NF-e, NFS-e e CT-e emitidos, com cabeçalho, itens, impostos, status SEFAZ e XML autorizado</td><td class="wrap">Nota Fiscal + GRC NF-e ou DRC (seção 05)</td></tr>
+      <tr><td class="id">1</td><td>Documentos recebidos e eventos</td><td class="wrap">Documentos de entrada, eventos (cancelamento, CC-e, manifestação, eventos da reforma) e XMLs</td><td class="wrap">Nota Fiscal de entrada + GRC NF-e Inbound, DRC Inbound ou terceiros</td></tr>
+      <tr><td class="id">1</td><td>Comprovação de pagamento</td><td class="wrap">Compensações em FI ligadas aos documentos, com data, valor, forma, banco e comprovante</td><td class="wrap">BSAK/BSAD e BKPF (ECC) ou ACDOCA (S/4); REGUH e PAYR</td></tr>
+      <tr><td class="id">1</td><td>Base comum</td><td class="wrap">Namespace, tabelas de controle, log, reprocessamento, jobs, monitor e autorizações</td><td>—</td></tr>
+      <tr><td class="id">2</td><td>Apuração assistida</td><td class="wrap">Créditos e débitos de CBS e IBS e guias DARF do RAD, por período, empresa e filial</td><td>Tabelas /SPH/</td></tr>
+      <tr><td class="id">2</td><td>Contabilizados</td><td class="wrap">Dados recebidos, revisados e entregues ao processo que atualiza o SAP</td><td class="wrap">Sem gravação pelo cockpit (D-29)</td></tr>
+      <tr><td class="id">2</td><td>Conciliados</td><td class="wrap">Conciliação documento × pagamento × split, com divergências em destaque</td><td>Tabelas /SPH/ ligadas ao documento SAP</td></tr>
+      <tr><td class="id">2</td><td>Entrega ao SAP</td><td class="wrap">Classes e views públicas do namespace para outros relatórios e processos</td><td>Namespace /SPH/</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t">Fora de escopo</h3>
+  <ul class="txt">
+    <li>Cálculo de CBS e IBS dentro do SAP: continua no motor fiscal do cliente ou no Split Hub.</li>
+    <li>Emissão e autorização de documentos na SEFAZ: continua no GRC, no DRC ou na solução atual.</li>
+    <li>Qualquer alteração em objeto ou tabela standard, inclusive a atualização do FI com os dados da Onda 2.</li>
+    <li>Interface Fiori: a lógica fica pronta para ela, mas a implementação não entra.</li>
+    <li>NFC-e (a confirmar em D-21) e carga de dados anteriores ao mês corrente.</li>
+  </ul>
+</section>
+
+<section class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Fontes de documentos, eventos e XML</span></div>
+  <p>Um cliente pode usar GRC, DRC, os dois, mais de um sistema de cada ou uma mensageria de terceiros. As fontes são configuradas por empresa e filial, e o ERP não guarda o XML autorizado: o cockpit sempre o busca na mensageria e o liga ao documento pela chave de acesso.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fonte</th><th>Onde roda</th><th>Documentos e status</th><th>Eventos</th><th>XML</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Nota Fiscal (ERP)</td><td class="wrap">ECC e S/4HANA, mesmas tabelas</td><td class="wrap"><code>J_1BNFDOC</code>, <code>J_1BNFLIN</code>, <code>J_1BNFSTX</code>, <code>J_1BNFE_ACTIVE</code>, <code>J_1BNFE_HISTORY</code></td><td class="wrap">Eventos de saída no ERP (<code>J_1BNFE_EVENT</code>, a validar)</td><td>Não guarda; busca na mensageria</td></tr>
+      <tr><td class="id">GRC NF-e</td><td class="wrap">Em geral num sistema ABAP separado</td><td class="wrap">Saída <code>/XNFE/OUTNFEHD</code>, <code>/XNFE/OUTCTEHD</code>; entrada <code>/XNFE/INNFEHD</code>, <code>/XNFE/INCTEHD</code></td><td class="wrap">Tabelas de eventos <code>/XNFE/*</code> (a validar)</td><td class="wrap">Tabelas de XML <code>/XNFE/*</code> (a validar), lidas por RFC do namespace</td></tr>
+      <tr><td class="id">DRC</td><td class="wrap">ECC (por notas SAP) e S/4HANA; parte pode ficar na nuvem SAP</td><td class="wrap">eDocument: <code>EDOCUMENT</code>, <code>EDOCUMENTHISTORY</code>; tabelas Brasil <code>EDOBR*</code> (a validar)</td><td class="wrap">Eventos e manifestação do DRC Inbound (a validar)</td><td class="wrap"><code>EDOCUMENTFILE</code> ou API da nuvem DRC (D-17)</td></tr>
+      <tr><td class="id">Terceiros</td><td>Sistema do fornecedor</td><td class="wrap">Adapter por fornecedor (API ou tabelas)</td><td>Pelo mesmo adapter</td><td>Fornecido pela mensageria</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><p>Os nomes marcados "a validar" serão conferidos num sistema de referência de cada fonte (D-16). O mapeamento campo a campo está no anexo "Mapeamento de campos" do documento editável deste PRD.</p></div>
+</section>
+
+<section class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Requisitos funcionais</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>Requisito</th><th>Onda</th><th>Prioridade</th></tr></thead>
+    <tbody>
+      <tr><td class="id">RF-01</td><td class="wrap">Extrair documentos emitidos (NF-e, NFS-e e CT-e) com cabeçalho, itens, impostos, partes e status de autorização</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-02</td><td class="wrap">Extrair documentos recebidos e todos os eventos vinculados, com sequência e data e hora de cada evento</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-03</td><td class="wrap">Extrair a comprovação de pagamento a partir da compensação em FI e capturar o comprovante de pagamento</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-04</td><td class="wrap">Extração incremental por data de criação ou alteração, sem reenviar o que já foi aceito</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-05</td><td class="wrap">Carga inicial do mês corrente por empresa e filial; cargas avulsas de outros períodos sob demanda</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-06</td><td class="wrap">Envio em lote D-1 por job periódico (SM36) e execução manual pelo cockpit, com paralelismo configurável</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-07</td><td class="wrap">Controle por documento: status (pendente, enviado, aceito, rejeitado, erro), protocolo, data de envio e de retorno</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-08</td><td class="wrap">Reprocessamento individual e em massa de documentos com erro ou rejeitados</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-09</td><td class="wrap">BAdI própria para o cliente complementar campos sem alterar o código do produto</td><td>1</td><td><span class="chip gray">Desejável</span></td></tr>
+      <tr><td class="id">RF-10</td><td class="wrap">Receber créditos e débitos da apuração assistida e as guias RAD por período, empresa e filial, guardando versões</td><td>2</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-11</td><td class="wrap">Receber dados contabilizados, apresentá-los para revisão e entregá-los por BAdI ou classe pública ao processo que atualiza o SAP; o cockpit não grava em tabela standard</td><td>2</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-12</td><td class="wrap">Receber dados conciliados (documento × pagamento × split) e destacar divergências</td><td>2</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-13</td><td class="wrap">Ligar cada registro recebido ao documento SAP de origem, com navegação de ida e volta</td><td>2</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-14</td><td class="wrap">Disponibilizar os dados recebidos por classe ou view pública do namespace</td><td>2</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-15</td><td class="wrap">Validar o que chega (estrutura, duplicidade, período fechado) antes de gravar</td><td>2</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-16</td><td class="wrap">Capturar o XML autorizado, com protocolo, de cada documento emitido e recebido, da fonte configurada</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-17</td><td class="wrap">Capturar o XML de cada evento (cancelamento, CC-e, manifestação, eventos da reforma) ligado à chave de acesso</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-18</td><td class="wrap">Enviar os XMLs à API do Split Hub com hash e controle de duplicidade</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-19</td><td class="wrap">Configurar uma ou mais fontes ao mesmo tempo (GRC, DRC, terceiros, vários sistemas de cada) por empresa, filial e período</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-20</td><td class="wrap">Ler o GRC NF-e instalado em sistema separado por RFC do próprio namespace</td><td>1</td><td><span class="chip red">Obrigatório</span></td></tr>
+      <tr><td class="id">RF-21</td><td class="wrap">Exibir e baixar o XML no detalhe do documento e do evento</td><td>1</td><td><span class="chip gray">Desejável</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Regras de negócio</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>Regra</th><th>Fonte</th></tr></thead>
+    <tbody>
+      <tr><td class="id">RN-CKP-01</td><td class="wrap">A chave de acesso é a chave única entre fontes: a mesma chave vinda do GRC e do DRC é enviada uma só vez</td><td>D-03, RF-19</td></tr>
+      <tr><td class="id">RN-CKP-02</td><td class="wrap">O envio é em lote D-1 por job disparado pelo SAP; não há envio online</td><td>D-07</td></tr>
+      <tr><td class="id">RN-CKP-03</td><td class="wrap">O delta usa a data de criação ou alteração; documento já aceito só volta a ser enviado se mudar ou ganhar evento</td><td>RF-04</td></tr>
+      <tr><td class="id">RN-CKP-04</td><td class="wrap">A carga inicial é o mês corrente; outros períodos só por carga avulsa</td><td>D-08</td></tr>
+      <tr><td class="id">RN-CKP-05</td><td class="wrap">O XML enviado é o final, com protocolo; um ZIP leva no máximo 10.000 XMLs e 50 MB, e o lote maior é quebrado</td><td><a href="https://split-hubhq.github.io/docs/ingestao-dfs.html">Ingestão DFs</a></td></tr>
+      <tr><td class="id">RN-CKP-06</td><td class="wrap">Todo POST, PATCH e confirmação levam Idempotency-Key igual ao id do lote, para reenviar sem duplicar</td><td><a href="https://split-hubhq.github.io/docs/ingestao-dfs.html">Ingestão DFs</a></td></tr>
+      <tr><td class="id">RN-CKP-07</td><td class="wrap">O token OAuth é reaproveitado e renovado cerca de 2 minutos antes de vencer; <code>401 token_expired</code> renova e repete</td><td><a href="https://split-hubhq.github.io/docs/autenticacao.html">Autenticação</a></td></tr>
+      <tr><td class="id">RN-CKP-08</td><td class="wrap">Cancelamento, manifestação e eventos da reforma são enviados no formato do contrato de eventos</td><td>D-22</td></tr>
+      <tr><td class="id">RN-CKP-09</td><td class="wrap">Crédito e débito recebidos só substituem o registro se o <code>record_version</code> for maior; a conferência usa os saldos, não o status resumo; no IBS, <code>null</code> não é zero</td><td><a href="https://split-hubhq.github.io/docs/garantia-credito.html">Garantia de crédito</a></td></tr>
+      <tr><td class="id">RN-CKP-10</td><td class="wrap">O cockpit nunca grava em tabela standard; os dados da Onda 2 são entregues a quem atualiza o SAP</td><td>D-10, D-29</td></tr>
+      <tr><td class="id">RN-CKP-11</td><td class="wrap">Nenhum objeto standard é modificado; tudo que varia entre ECC, S/4HANA e fontes fica nos adapters</td><td>Clean Core</td></tr>
+      <tr><td class="id">RN-CKP-12</td><td class="wrap">Rejeições da API (<code>contract_not_found</code>, <code>recipient_not_registered</code>, <code>invalid_access_key</code>…) aparecem em português claro, com a ação sugerida</td><td>RF-07</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Telas</span></div>
+  <p>Uma única transação SAP GUI, <code>/SPH/COCKPIT</code>, com visões por assunto, contadores de status no topo, lista ALV no centro e detalhe em abas. A pesquisa rápida resolve a maioria das buscas sem abrir a tela de seleção.</p>
+  <h3 class="sub-t">8.1 · Tela principal, visão Documentos recebidos</h3>
+  <div class="mk">
+    <div class="mk-top"><span class="mk-cli">Cockpit Split Hub · /SPH/COCKPIT</span>
+      <span class="mk-sw"><span>Emitidos</span><span class="on">Recebidos</span><span>Eventos</span><span>Pagamentos</span><span>Lotes</span><span>Onda 2</span></span></div>
+    <div class="mk-bar"><span class="mk-btn pri">Executar</span><span class="mk-btn">Enviar</span><span class="mk-btn">Reenviar</span><span class="mk-btn">Ignorar</span><span class="mk-btn">Exportar</span><span class="mk-btn">Log</span><span class="mk-btn">Variantes</span></div>
+    <div class="mk-q"><b>Pesquisa rápida</b><span class="mk-in">Chave de acesso, nº do documento, CNPJ ou DOCNUM</span><span class="mk-btn">Buscar</span></div>
+    <div class="mk-res">
+      <div class="mk-kpi"><b>214</b><span>Pendentes</span></div>
+      <div class="mk-kpi"><b>1.980</b><span>Enviados</span></div>
+      <div class="mk-kpi"><b>1.892</b><span>Aceitos</span></div>
+      <div class="mk-kpi err"><b>88</b><span>Com erro</span></div>
+    </div>
+    <div class="mk-f">Filtros: <span class="chip info">Empresa 1000</span><span class="chip info">Filial 0001</span><span class="chip info">Nov/2026</span><span>+ filtro</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Tipo</th><th>Nº/Série</th><th>Chave de acesso</th><th>Emissão</th><th>Emitente</th><th>Valor (R$)</th><th>Eventos</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot ok"></span>Aceito</td><td>NF-e</td><td>4521/1</td><td class="id">35261112…45219</td><td>27/11/2026</td><td>Fornecedor Alfa</td><td class="num">12.450,00</td><td class="num">2</td></tr>
+        <tr><td><span class="dot red"></span>Erro</td><td>NF-e</td><td>4530/1</td><td class="id">35261112…45305</td><td>27/11/2026</td><td>Fornecedor Alfa</td><td class="num">3.200,00</td><td class="num">1</td></tr>
+        <tr><td><span class="dot amb"></span>Pendente</td><td>CT-e</td><td>88012/2</td><td class="id">41261198…80124</td><td>27/11/2026</td><td>Transportes Beta</td><td class="num">1.870,50</td><td class="num">1</td></tr>
+        <tr><td><span class="dot ok"></span>Aceito</td><td>NFS-e</td><td>1107/1</td><td class="id">31261176…11071</td><td>26/11/2026</td><td>Serviços Gama</td><td class="num">9.800,00</td><td class="num">1</td></tr>
+        <tr class="sel"><td><span class="dot ok"></span>Aceito</td><td>NF-e</td><td>77802/3</td><td class="id">35261154…78023</td><td>26/11/2026</td><td>Indústria Delta</td><td class="num">45.300,00</td><td class="num">4</td></tr>
+        <tr><td><span class="dot red"></span>Erro</td><td>NF-e</td><td>77810/3</td><td class="id">35261154…78104</td><td>26/11/2026</td><td>Indústria Delta</td><td class="num">6.150,00</td><td class="num">1</td></tr>
+        <tr><td><span class="dot amb"></span>Pendente</td><td>NF-e</td><td>2031/1</td><td class="id">33261133…20318</td><td>25/11/2026</td><td>Comercial Épsilon</td><td class="num">980,00</td><td class="num">1</td></tr>
+        <tr><td><span class="dot ok"></span>Aceito</td><td>CT-e</td><td>88020/2</td><td class="id">41261198…80205</td><td>25/11/2026</td><td>Transportes Beta</td><td class="num">2.410,00</td><td class="num">2</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mk-nota">8 de 2.194 documentos · total exibido R$ 82.160,50 · duplo clique abre o detalhe. Dados fictícios.</div>
+  </div>
+  <h3 class="sub-t">8.2 · Detalhe do documento, aba Eventos</h3>
+  <div class="m">
+    <div class="m-h"><div class="m-id">3526 1154 3210 9800 0145 5500 3000 0778 0210 0007 8023</div><div class="m-tt">NF-e 77802/3 recebida · Indústria Delta S.A.</div>
+      <div class="mk-bar" style="margin:8px 0 0"><span class="mk-btn">Reenviar</span><span class="mk-btn">Baixar XML</span><span class="mk-btn">Abrir no SAP</span></div></div>
+    <div class="kvg">
+      <div class="kv"><div class="k">CNPJ</div><div class="v">54.321.098/0001-45</div></div>
+      <div class="kv"><div class="k">Emissão</div><div class="v">26/11/2026</div></div>
+      <div class="kv"><div class="k">Valor total</div><div class="v">R$ 45.300,00</div></div>
+      <div class="kv"><div class="k">CBS / IBS (R$)</div><div class="v">407,70 / 45,30</div></div>
+      <div class="kv"><div class="k">Fonte</div><div class="v">DRC Inbound</div></div>
+      <div class="kv"><div class="k">Status Split Hub</div><div class="v"><span class="chip ok">Aceito</span></div></div>
+    </div>
+    <div class="m-tabs"><span class="m-tab">Dados fiscais</span><span class="m-tab">Itens</span><span class="m-tab on">Eventos (4)</span><span class="m-tab">Pagamentos</span><span class="m-tab">Envio ao Split Hub</span><span class="m-tab">XML</span></div>
+    <div class="m-body">
+      <div class="ev cab"><span></span><span>Evento</span><span>Data e hora</span><span>Protocolo</span><span>Envio</span></div>
+      <div class="ev"><span class="ev-i"></span><b>Autorização de uso</b><span>26/11/2026 10:42</span><span class="q">135260012345678</span><span class="chip ok">Enviado</span></div>
+      <div class="ev"><span class="ev-i"></span><b>Ciência da operação</b><span>26/11/2026 15:10</span><span class="q">135260012398765</span><span class="chip ok">Enviado</span></div>
+      <div class="ev"><span class="ev-i"></span><b>Confirmação da operação</b><span>27/11/2026 09:05</span><span class="q">135260012411223</span><span class="chip ok">Enviado</span></div>
+      <div class="ev"><span class="ev-i"></span><b>Evento da reforma tributária</b><span>28/11/2026 08:30</span><span class="q">135260012450011</span><span class="chip warn">Pendente</span></div>
+      <div class="mk-nota">Dados fictícios.</div>
+    </div>
+  </div>
+  <h3 class="sub-t">8.3 · Visões, colunas e filtros</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Visão</th><th>Colunas principais</th><th>Filtros próprios</th><th>Ações</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Emitidos</td><td class="wrap">Status, tipo, chave, nº/série, emissão, destinatário, valor, IBS/CBS, status no Split Hub</td><td class="wrap">Tipo, CFOP, UF de destino, status SEFAZ</td><td class="wrap">Enviar, reenviar, ver XML</td></tr>
+      <tr><td class="id">Recebidos</td><td class="wrap">Status, tipo, chave, emitente, emissão, valor, manifestação, eventos, fonte</td><td class="wrap">Fonte, situação da manifestação, com ou sem evento</td><td class="wrap">Enviar, reenviar, ver XML, abrir a entrada no SAP</td></tr>
+      <tr><td class="id">Eventos</td><td class="wrap">Tipo de evento, chave, data e hora, protocolo, status de envio</td><td class="wrap">Tipo de evento, período, status</td><td>Reenviar evento</td></tr>
+      <tr><td class="id">Pagamentos</td><td class="wrap">Documento de pagamento, data, valor, forma, banco, documento fiscal, comprovante</td><td class="wrap">Com ou sem comprovante, forma, banco</td><td class="wrap">Enviar comprovante, abrir documento FI</td></tr>
+      <tr><td class="id">Lotes</td><td class="wrap">Lote, data, quantidade, aceitos, rejeitados, duração</td><td>Data, status</td><td class="wrap">Reprocessar lote, ver log</td></tr>
+      <tr><td class="id">Créditos e débitos</td><td class="wrap">Tributo, chave, período, situação, saldos</td><td class="wrap">Período, tributo, situação</td><td>Ver documento de origem</td></tr>
+      <tr><td class="id">Guias DARF</td><td class="wrap">Número, vencimento, tributo, valor, situação</td><td class="wrap">Período, situação, vencimento</td><td class="wrap">Entregar ao processo de pagamento</td></tr>
+      <tr><td class="id">Contabilizados e conciliados</td><td class="wrap">Documento, conta, valor, divergência</td><td class="wrap">Período, tipo de divergência</td><td class="wrap">Entregar ao processo de atualização</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t">8.4 · Pesquisa e filtros</h3>
+  <ul class="txt">
+    <li><strong>Pesquisa rápida:</strong> um campo reconhece o que foi digitado: 44 dígitos é chave de acesso, 14 é CNPJ, 11 é CPF, 10 é DOCNUM; número com série busca o documento.</li>
+    <li><strong>Filtros detalhados:</strong> tela de seleção em abas: Organização (empresa, filial, CNPJ), Documento (tipo, chave, nº/série, DOCNUM, direção, CFOP, NCM), Datas (emissão, entrada, lançamento, pagamento, envio), Parceiro, Eventos, Pagamento, Integração (status, lote, protocolo, erro) e Onda 2 (período, aprovação, divergência).</li>
+    <li><strong>Variantes prontas:</strong> "Erros de ontem (D-1)", "Recebidos sem manifestação", "Pagos sem comprovante enviado", "Cancelados no mês"; cada usuário salva as suas.</li>
+    <li><strong>Na lista:</strong> semáforo de status, contadores que filtram ao clicar, layouts ALV por usuário, totais no rodapé, número SAP como link para a transação standard e log SLG1 por lote e documento.</li>
+  </ul>
+</section>
+
+<section class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Arquitetura, Clean Core e namespace</span></div>
+  <p>O cockpit é um único pacote em <code>/SPH/</code>, separado em interface, núcleo e adapters; só os adapters sabem se o sistema é ECC ou S/4HANA e de qual fonte vêm os documentos.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Camada</th><th>O que faz</th><th>Onde</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Interface</td><td class="wrap">Transação SAP GUI com seleção, contadores, ALV, detalhe e ações; lógica em classes separadas da tela, pronta para um Fiori futuro</td><td>/SPH/UI</td></tr>
+      <tr><td class="id">Núcleo</td><td class="wrap">Extração D-1, montagem do ZIP, chamadas à API, recepção da Onda 2, tabelas de controle, log, jobs e BAdI própria</td><td>/SPH/CORE</td></tr>
+      <tr><td class="id">Adapter ECC</td><td class="wrap">Open SQL sobre BSAK, BSAD e BKPF; sintaxe ABAP 7.02</td><td>/SPH/ECC</td></tr>
+      <tr><td class="id">Adapter S/4HANA</td><td class="wrap">CDS views liberadas e ACDOCA</td><td>/SPH/S4</td></tr>
+      <tr><td class="id">Adapter GRC</td><td class="wrap">Módulos RFC instalados no GRC quando ele roda em outro sistema</td><td>/SPH/GRC</td></tr>
+      <tr><td class="id">Adapters DRC e terceiros</td><td class="wrap">Leitura do eDocument, da nuvem DRC ou da mensageria do fornecedor</td><td>/SPH/CORE</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t">Princípios de Clean Core</h3>
+  <ul class="txt">
+    <li><strong>Namespace próprio:</strong> pacotes, tabelas, classes, transações e autorizações em <code>/SPH/</code>.</li>
+    <li><strong>Zero modificação:</strong> nenhum objeto standard alterado, nenhum enhancement implícito, nenhum INSERT ou UPDATE em tabela standard.</li>
+    <li><strong>Leitura por interfaces estáveis:</strong> no S/4HANA, CDS e APIs liberadas; no ECC, Open SQL dentro do adapter.</li>
+    <li><strong>Sem escrita no standard:</strong> os dados da Onda 2 vão para quem atualiza o SAP, que deve usar BAPI ou API oficial.</li>
+    <li><strong>Extensão pelo cliente:</strong> BAdIs do namespace, sem cópia de código.</li>
+  </ul>
+  <h3 class="sub-t">Namespace</h3>
+  <p>A SAP aceita de 3 a 8 caracteres entre as barras (5 a 10 com elas), e o prefixo conta no tamanho de cada objeto: numa tabela de 16 caracteres, <code>/SPH/</code> deixa 11 para o nome e <code>/SPLITHUB/</code> deixaria 6.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Opção</th><th>Caracteres</th><th>Sobra numa tabela</th><th>Situação</th></tr></thead>
+    <tbody>
+      <tr><td class="id">/SPH/</td><td>3</td><td>11</td><td><span class="chip ok">Sugerida</span></td></tr>
+      <tr><td class="id">/SHB/</td><td>3</td><td>11</td><td><span class="chip gray">Alternativa</span></td></tr>
+      <tr><td class="id">/SPLH/</td><td>4</td><td>10</td><td><span class="chip gray">Alternativa</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Convenção proposta: pacotes <code>/SPH/CORE</code>, <code>/SPH/UI</code>, <code>/SPH/ECC</code>, <code>/SPH/S4</code>, <code>/SPH/GRC</code>; transação <code>/SPH/COCKPIT</code>; tabelas <code>/SPH/T_</code> + objeto; classes <code>/SPH/CL_</code> + responsabilidade. A reserva ainda não foi feita.</p>
+  <h3 class="sub-t">Requisitos não funcionais</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>Tema</th><th>Requisito</th></tr></thead>
+    <tbody>
+      <tr><td class="id">RNF-01</td><td>Compatibilidade</td><td class="wrap">Um código-fonte para ECC 6.0 EHP5 em diante (SAP_BASIS 7.02) e S/4HANA; núcleo sem sintaxe 7.40 nem CDS</td></tr>
+      <tr><td class="id">RNF-02</td><td>Banco de dados</td><td class="wrap">ECC sobre qualquer banco suportado; recursos de HANA só no adapter S/4</td></tr>
+      <tr><td class="id">RNF-03</td><td>Interface</td><td class="wrap">SAP GUI padrão; lógica separada da tela para um Fiori futuro, não implementado agora</td></tr>
+      <tr><td class="id">RNF-04</td><td>Segurança</td><td class="wrap">Autorizações próprias por empresa, filial e atividade; HTTPS com certificado (STRUST)</td></tr>
+      <tr><td class="id">RNF-05</td><td>Integração</td><td class="wrap">HTTPS direto (SM59), SAP PI/PO e SAP CPI, configuráveis e entregues em fases; credenciais fora do código</td></tr>
+      <tr><td class="id">RNF-06</td><td>Desempenho</td><td class="wrap">Extração em pacotes e paralela; meta de volume do maior piloto (D-08)</td></tr>
+      <tr><td class="id">RNF-07</td><td>Rastreabilidade</td><td class="wrap">Log por lote e documento, com payload enviado e recebido pelo prazo de retenção (D-15)</td></tr>
+      <tr><td class="id">RNF-08</td><td>Idioma</td><td>Português e inglês, por classes de mensagem e textos</td></tr>
+      <tr><td class="id">RNF-09</td><td>Entrega</td><td class="wrap">Add-on por transporte ou SAINT/SPAM, com versão semântica e notas de versão</td></tr>
+      <tr><td class="id">RNF-10</td><td>Regulação</td><td class="wrap">Atender toda a regulamentação da reforma aplicável aos dados tratados, com leiautes versionados</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s10">
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Integração com a API Split Hub</span></div>
+  <p>O contrato publicado cobre o envio de documentos (Onda 1) e a leitura de créditos, débitos e guias RAD (Onda 2). Autenticação OAuth 2.0 <code>client_credentials</code> em <code>POST /public/oauth/token</code>; o token vale cerca de 12 minutos e é reaproveitado. A chamada do token é feita pelo próprio cockpit, sem depender do cliente OAuth do SAP, que não existe nos releases mais antigos.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Função</th><th>Endpoint</th><th>Como o cockpit usa</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Envio D-1 dos XMLs</td><td class="wrap"><code>POST /v1/uploads</code> → <code>POST /v1/ingestions</code> → <code>POST /v1/ingestions/{id}/confirm</code> → <code>GET /v1/ingestions/{id}</code></td><td class="wrap">Um ZIP por lote; status consultado a cada 10 s, dobrando até 2 min; rejeitados lidos em <code>/unusable</code></td></tr>
+      <tr><td class="id">Envio estruturado</td><td class="wrap"><code>POST /v1/fiscal-documents</code> e <code>/batch</code> (até 500); <code>PATCH /{id}</code></td><td class="wrap">Só para documento sem XML ou correção; exige <code>contract_id</code></td></tr>
+      <tr><td class="id">Status</td><td class="wrap"><code>GET /v1/fiscal-documents</code> e <code>/{id}</code></td><td>Atualiza o status no cockpit</td></tr>
+      <tr><td class="id">Comprovante RAD</td><td class="wrap"><code>POST /v1/rad/proofs</code></td><td class="wrap">Quando o ERP paga a guia: <code>darf_id</code> mais bloco pix ou boleto</td></tr>
+      <tr><td class="id">Guias DARF</td><td class="wrap"><code>GET /v1/rad/guides</code></td><td>Onda 2: entregues ao processo de pagamento</td></tr>
+      <tr><td class="id">Créditos e débitos</td><td class="wrap"><code>GET /v1/credits</code>, <code>GET /v1/debits</code></td><td>Onda 2: leitura D-1 por cursor</td></tr>
+      <tr><td class="id">Webhooks</td><td class="wrap"><code>credit.*</code>, <code>debit.*</code>, <code>rad.*</code></td><td class="wrap">Em discussão (D-28); exigem endpoint de entrada no SAP</td></tr>
+      <tr><td class="id">Eventos</td><td>Contrato em elaboração</td><td>D-22</td></tr>
+      <tr><td class="id">Pagamento a fornecedor</td><td>Sem endpoint</td><td>D-23</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><p>Escopos por onda: <code>dfs:write</code> e <code>dfs:read</code> na Onda 1; <code>apuracoes:read</code>, <code>supplier_guias:read</code> e <code>supplier_guias:pay</code> na Onda 2; <code>webhooks:*</code> só se webhooks forem adotados. Haverá sandbox da API antes dos testes integrados.</p></div>
+</section>
+
+<section class="section" id="s11">
+  <div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Etapas</span></div>
+  <p>Sete etapas, sem datas definidas; cada uma pode ser demonstrada sozinha no sandbox.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Etapa</th><th>Entrega</th><th>Pronto quando</th><th>Depende de</th></tr></thead>
+    <tbody>
+      <tr><td class="id">CKP-0 · Fundação</td><td class="wrap">Namespace reservado, DEV no EHP5, tabelas de controle, log, autorizações e o esqueleto da transação</td><td class="wrap">A transação abre no ECC e no S/4HANA com o mesmo transporte, sem objeto fora de /SPH/</td><td class="wrap">D-20, reserva do /SPH/</td></tr>
+      <tr><td class="id">CKP-1 · Emitidos e XML</td><td class="wrap">Extração de NF-e, NFS-e e CT-e emitidos, captura do XML no GRC ou DRC, envio D-1 por ZIP</td><td class="wrap">HU-05: lote D-1 aceito no sandbox, com log por documento</td><td>CKP-0, sandbox</td></tr>
+      <tr><td class="id">CKP-2 · Recebidos e eventos</td><td class="wrap">Recebidos, eventos, várias fontes sem duplicar, adapter de terceiros</td><td>HU-03 e HU-06</td><td>CKP-1, D-22</td></tr>
+      <tr><td class="id">CKP-3 · Pagamentos</td><td class="wrap">Compensação em FI, comprovante e comprovante RAD</td><td>HU-04</td><td>CKP-1, D-05, D-23</td></tr>
+      <tr><td class="id">CKP-4 · Cockpit e piloto</td><td class="wrap">Pesquisa rápida, visões, variantes e reprocessamento; piloto com um cliente ECC e um S/4HANA</td><td class="wrap">HU-01 e HU-02; métricas da seção 02 medidas no piloto</td><td>CKP-1 a CKP-3</td></tr>
+      <tr><td class="id">CKP-5 · Onda 2, leitura</td><td class="wrap">Créditos, débitos e guias RAD em tabelas /SPH/, com visões no cockpit</td><td>HU-07 e HU-08</td><td>CKP-4, D-28</td></tr>
+      <tr><td class="id">CKP-6 · Onda 2, entrega</td><td class="wrap">Contabilizados e conciliados revisados e entregues ao processo de atualização</td><td>HU-09</td><td>CKP-5, D-11, D-12, D-29</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s12">
+  <div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Decisões</span></div>
+  <p>Treze de 29 decididas em 30/11/2026. As em aberto D-20, D-22 e D-23 bloqueiam o início do desenvolvimento.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>Pergunta</th><th>Decisão</th><th>Como fica</th></tr></thead>
+    <tbody>
+      <tr><td class="id">D-01</td><td class="wrap">Qual a versão mínima do ECC?</td><td class="wrap"><span class="chip ok">Decidida</span> ECC a partir de 2010: ECC 6.0 EHP5, SAP_BASIS 7.02 (confirmar no DEV)</td><td>RNF-01</td></tr>
+      <tr><td class="id">D-02</td><td>Qual o namespace?</td><td class="wrap"><span class="chip ok">Decidida</span> /SPH/ como sugestão; reserva na SAP pendente</td><td>Seção 09</td></tr>
+      <tr><td class="id">D-03</td><td class="wrap">De onde vêm os recebidos e os eventos?</td><td class="wrap"><span class="chip ok">Decidida</span> GRC, DRC, os dois ou mais de um sistema de cada</td><td>RF-19, RF-20</td></tr>
+      <tr><td class="id">D-04</td><td>Qual o contrato da API?</td><td class="wrap"><span class="chip ok">Decidida</span> O contrato publicado do Split Hub</td><td>Seção 10</td></tr>
+      <tr><td class="id">D-05</td><td class="wrap">O que compõe a comprovação de pagamento?</td><td class="wrap"><span class="chip warn">Em aberto</span> Compensação em FI decidida; falta a origem do comprovante (retorno CNAB, extrato ou anexo no FI)</td><td>RF-03</td></tr>
+      <tr><td class="id">D-06</td><td>Quais documentos entram?</td><td class="wrap"><span class="chip ok">Decidida</span> NF-e (produto), NFS-e (serviço) e CT-e</td><td>RF-01</td></tr>
+      <tr><td class="id">D-07</td><td>O SAP envia ou o Split Hub busca?</td><td class="wrap"><span class="chip ok">Decidida</span> O SAP envia por job, em lote D-1</td><td>RN-CKP-02</td></tr>
+      <tr><td class="id">D-08</td><td class="wrap">Qual a carga inicial e o volume diário?</td><td class="wrap"><span class="chip warn">Em aberto</span> Carga inicial do mês corrente decidida; falta o volume do maior cliente</td><td>RF-05, RNF-06</td></tr>
+      <tr><td class="id">D-09</td><td>SAP GUI ou Fiori?</td><td class="wrap"><span class="chip ok">Decidida</span> SAP GUI; pronto para Fiori, sem implementar</td><td>RNF-03</td></tr>
+      <tr><td class="id">D-10</td><td class="wrap">O cockpit lança os dados contabilizados?</td><td class="wrap"><span class="chip ok">Decidida</span> Apresenta e integra com o SAP, sem atualizar tabelas</td><td>RF-11, RN-CKP-10</td></tr>
+      <tr><td class="id">D-11</td><td class="wrap">Como vem a apuração assistida e quem aprova?</td><td><span class="chip warn">Em aberto</span></td><td>RF-10</td></tr>
+      <tr><td class="id">D-12</td><td class="wrap">"Entregar ao SAP" inclui processos standard (guias, obrigações)?</td><td><span class="chip warn">Em aberto</span></td><td>RF-14</td></tr>
+      <tr><td class="id">D-13</td><td class="wrap">Em que fase entra cada modo de integração?</td><td class="wrap"><span class="chip warn">Em aberto</span> HTTPS, PI/PO e CPI previstos; proposta: HTTPS e PI/PO na Onda 1, CPI depois</td><td>RNF-05</td></tr>
+      <tr><td class="id">D-14</td><td class="wrap">Quais perfis de autorização e segregação de funções?</td><td><span class="chip warn">Em aberto</span></td><td>RNF-04</td></tr>
+      <tr><td class="id">D-15</td><td class="wrap">Por quanto tempo guardar payloads e logs?</td><td><span class="chip warn">Em aberto</span></td><td>RNF-07</td></tr>
+      <tr><td class="id">D-16</td><td class="wrap">Haverá sistemas de referência de GRC e DRC?</td><td><span class="chip warn">Em aberto</span></td><td>Seção 05</td></tr>
+      <tr><td class="id">D-17</td><td class="wrap">No DRC na nuvem, o XML fica no ERP?</td><td><span class="chip warn">Em aberto</span></td><td>RF-16</td></tr>
+      <tr><td class="id">D-18</td><td>Mensageria de terceiros entra?</td><td class="wrap"><span class="chip ok">Decidida</span> Sim, por adapter</td><td>RF-19</td></tr>
+      <tr><td class="id">D-19</td><td class="wrap">A API recebe XML ou dados estruturados?</td><td class="wrap"><span class="chip ok">Decidida</span> XML em ZIP; JSON só sem XML</td><td>RN-CKP-05</td></tr>
+      <tr><td class="id">D-20</td><td>Qual o ambiente DEV?</td><td class="wrap"><span class="chip warn">Em aberto</span> Haverá DEV próprio; faltam sistema e release</td><td>CKP-0</td></tr>
+      <tr><td class="id">D-21</td><td class="wrap">De onde vem a NFS-e? A NFC-e fica fora?</td><td><span class="chip warn">Em aberto</span></td><td>RF-01</td></tr>
+      <tr><td class="id">D-22</td><td>Como enviar os eventos?</td><td class="wrap"><span class="chip warn">Em aberto</span> Escopo decidido (cancelamento, manifestação, reforma); contrato em elaboração</td><td>RF-02, RF-17</td></tr>
+      <tr><td class="id">D-23</td><td class="wrap">Qual endpoint recebe o pagamento a fornecedor?</td><td><span class="chip warn">Em aberto</span></td><td>RF-03</td></tr>
+      <tr><td class="id">D-24</td><td class="wrap">O cockpit envia fornecedores e contratos?</td><td><span class="chip warn">Em aberto</span></td><td>RN-CKP-12</td></tr>
+      <tr><td class="id">D-25</td><td>Há sandbox da API?</td><td class="wrap"><span class="chip ok">Decidida</span> Sim, será disponibilizado</td><td>CKP-1</td></tr>
+      <tr><td class="id">D-26</td><td class="wrap">De onde vêm contabilizados e conciliados?</td><td class="wrap"><span class="chip ok">Decidida</span> Da plataforma; o cockpit apresenta e entrega, sem gravar</td><td>RF-11, RF-12</td></tr>
+      <tr><td class="id">D-27</td><td class="wrap">A documentação da API será corrigida?</td><td class="wrap"><span class="chip ok">Decidida</span> Sim: campos IBS/CBS, erro do lote e assinatura de webhooks</td><td>Seção 10</td></tr>
+      <tr><td class="id">D-28</td><td class="wrap">Usar webhooks para atualizar o cockpit?</td><td class="wrap"><span class="chip warn">Em aberto</span> Até decidir, leitura por GET em D-1</td><td>CKP-5</td></tr>
+      <tr><td class="id">D-29</td><td class="wrap">Quem atualiza as tabelas do SAP com os contabilizados?</td><td><span class="chip warn">Em aberto</span></td><td>CKP-6</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s13">
+  <div class="sec-hdr"><span class="sec-num">13</span><span class="sec-title">Riscos e limites</span></div>
+  <ul class="txt">
+    <li><strong>ECC 7.02 como mínimo.</strong> Sem sintaxe nova nem CDS no núcleo, o código fica mais longo; o DEV precisa estar no menor release para não usar o que o EHP5 não tem.</li>
+    <li><strong>Tabelas "a validar".</strong> Os nomes das tabelas de eventos e XML do GRC e do DRC variam por versão; sem sistemas de referência (D-16), o mapeamento pode mudar.</li>
+    <li><strong>Muitas fontes.</strong> GRC, DRC, vários sistemas e terceiros multiplicam adapters e testes; a chave de acesso evita envio duplicado, mas não diferenças de conteúdo entre fontes.</li>
+    <li><strong>API ainda incompleta.</strong> Eventos e pagamento a fornecedor não têm endpoint; essas partes da Onda 1 dependem do time da plataforma.</li>
+    <li><strong>Notas SAP da reforma.</strong> Campos de CST, cClassTrib e tipos de imposto IBS e CBS dependem das notas aplicadas em cada cliente.</li>
+    <li><strong>Volume.</strong> Clientes grandes podem gerar jobs longos; paralelismo, pacotes e janela configurável reduzem o impacto.</li>
+    <li><strong>Atualização do FI fora do cockpit.</strong> Sem um responsável definido (D-29), os dados da Onda 2 chegam mas não são usados no FI.</li>
+    <li><strong>Mudanças de leiaute.</strong> Notas técnicas novas podem mudar XML e eventos; o mapeamento é versionado e mudanças após o escopo entram como change request.</li>
+  </ul>
+</section>
+
+<section class="section" id="s14">
+  <div class="sec-hdr"><span class="sec-num">14</span><span class="sec-title">Premissas e dependências</span></div>
+  <ul class="txt">
+    <li><strong>Produto, não projeto:</strong> o cockpit é um add-on padronizado; customização só por BAdI e configuração.</li>
+    <li><strong>Localização Brasil ativa:</strong> a Nota Fiscal SAP é a base dos documentos.</li>
+    <li><strong>Documentos já estão no SAP:</strong> chegam pelo GRC, pelo DRC ou por terceiros; o cockpit não consulta a SEFAZ.</li>
+    <li><strong>Cálculo fora do cockpit:</strong> CBS e IBS seguem calculados no motor fiscal do cliente ou no Split Hub.</li>
+    <li><strong>Conectividade:</strong> o SAP chega ao Split Hub por HTTPS direto, PI/PO ou CPI.</li>
+    <li><strong>Regulação:</strong> o cockpit atende a LC 214/2025, seus regulamentos e as notas técnicas vigentes.</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dependência</th><th>Quem entrega</th><th>Bloqueia</th><th>Decisão</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Reserva do /SPH/</td><td>Split Hub, junto à SAP</td><td>Qualquer objeto definitivo</td><td>D-02</td></tr>
+      <tr><td class="id">DEV no EHP5</td><td>Split Hub</td><td>Início do desenvolvimento</td><td>D-20</td></tr>
+      <tr><td class="id">Contrato de eventos</td><td>Plataforma Split Hub</td><td>RF-02, RF-17</td><td>D-22</td></tr>
+      <tr><td class="id">Endpoint de pagamento</td><td>Plataforma Split Hub</td><td>RF-03</td><td>D-23</td></tr>
+      <tr><td class="id">Sandbox da API</td><td>Plataforma Split Hub</td><td>Testes integrados</td><td>D-25</td></tr>
+      <tr><td class="id">Fornecedores e contratos</td><td>Split Hub e cliente</td><td>Aceite dos documentos</td><td>D-24</td></tr>
+      <tr><td class="id">Sistemas GRC e DRC</td><td>Pilotos ou parceiro</td><td>Validação das tabelas</td><td>D-16</td></tr>
+      <tr><td class="id">Atualização do FI</td><td>A definir</td><td>Uso da Onda 2 no FI</td><td>D-29</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s15">
+  <div class="sec-hdr"><span class="sec-num">15</span><span class="sec-title">Fontes</span></div>
+  <ul class="txt">
+    <li>API Split Hub: <a href="https://split-hubhq.github.io/docs/ingestao-dfs.html">Ingestão DFs</a>, <a href="https://split-hubhq.github.io/docs/autenticacao.html">Autenticação</a>, <a href="https://split-hubhq.github.io/docs/rad.html">RAD</a>, <a href="https://split-hubhq.github.io/docs/garantia-credito.html">Garantia de crédito</a>.</li>
+    <li>SAP: <a href="https://help.sap.com/saphelp_nw73/helpdata/en/57/38decf4eb711d182bf0000e829fbfe/content.htm">Reserva de namespaces</a> e <a href="https://userapps.support.sap.com/sap/support/knowledge/en/2648765">KBA 2648765</a> (tabelas de cabeçalho do GRC NF-e).</li>
+    <li>Base legal: EC 132/2023 e LC 214/2025.</li>
+    <li>Documento de trabalho: <a href="https://claude.ai/artifact/VqNgSTevkpKNxnFDDHyZzi">PRD editável do Cockpit</a>, com o anexo "Mapeamento de campos".</li>
+    <li>Decisões do produto de 30/11/2026, registradas na seção 12.</li>
+  </ul>
+</section>
+
+<div class="foot">Cockpit Split Hub para SAP · v0.5 · 30/11/2026 · Em elaboração</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jornada dos eventos no tax-rs · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 190px; }
+td:first-child { min-width: 130px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+
+/* escolha da tela e da situação */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+.seg button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--txt1); border-color: var(--txt1); color: var(--bg); }
+.seg .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--teal); margin-left: 6px; }
+.seg button[aria-pressed="true"] .tag { color: var(--teal); }
+.seg.sm { margin: 0 0 12px; align-items: center; }
+.seg.sm .seg-l { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); margin-right: 4px; }
+.seg.sm button { font-size: 12px; padding: 4px 11px; border-radius: 20px; }
+.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+@media (max-width: 640px) { .duas { grid-template-columns: minmax(0, 1fr); } }
+.pc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 10px 14px; min-width: 0; }
+.pc.ganha { border-color: var(--teal); }
+.pc.perde { border-color: var(--amber); }
+.pc .pct { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); margin-bottom: 4px; }
+.pc ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--txt2); }
+.pc li { margin: 3px 0; }
+.dica { font-size: 12.5px; color: var(--txt3); margin: 6px 0 10px; }
+
+/* a moldura e o modal do card */
+.fr { container-type: inline-size; border: 1px solid var(--brd); border-radius: 10px; background: var(--sur2); padding: 14px; min-width: 0; }
+.m { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; max-width: 920px; margin: 0 auto; min-width: 0; overflow: hidden; }
+.m-h { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-bottom: 1px solid var(--brd); min-width: 0; }
+.m-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--red-d); color: var(--red); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 14px; }
+.m-ht { min-width: 0; flex: 1 1 auto; }
+.m-id { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); }
+.m-tt { font-size: 15px; font-weight: 700; color: var(--txt1); line-height: 1.35; }
+.m-sub { font-size: 11.5px; color: var(--txt3); overflow-wrap: anywhere; }
+.m-x { color: var(--txt3); font-size: 15px; flex-shrink: 0; }
+.m-resumo { font: inherit; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); cursor: pointer; max-width: 100%; text-align: left; }
+.m-resumo .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--txt3); flex-shrink: 0; }
+.m-resumo.red .pt { background: var(--red); } .m-resumo.amb .pt { background: var(--amber); } .m-resumo.ok .pt { background: var(--blue); }
+.m-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 700px) { .m-cols { grid-template-columns: 280px minmax(0, 1fr); } .m-esq { border-right: 1px solid var(--brd); } }
+.m-esq, .m-dir { padding: 4px 14px 12px; min-width: 0; }
+.blk { padding: 10px 0; border-bottom: 1px solid var(--brd); min-width: 0; }
+.blk:last-child { border-bottom: 0; }
+.blk-t { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; justify-content: space-between; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 6px; }
+.blk-t span { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+.kvg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.kvg.tres { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.kv { min-width: 0; }
+.kv .k { font-size: 10.5px; color: var(--txt3); }
+.kv .v { font-size: 12.5px; color: var(--txt1); font-weight: 600; overflow-wrap: anywhere; }
+.kv .v a { color: var(--blue); font-weight: 500; font-size: 11.5px; margin-left: 4px; }
+.txt { font-size: 12.5px; color: var(--txt2); }
+.txt.mt { margin-top: 6px; }
+.cols5 { display: flex; flex-wrap: wrap; gap: 4px; }
+.cols5 span { font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--brd); color: var(--txt2); }
+.cols5 span.on { background: var(--teal); border-color: var(--teal); color: var(--sur); font-weight: 600; }
+.av { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--teal-d); color: var(--teal); font-size: 9px; font-weight: 700; margin-right: 5px; vertical-align: -5px; }
+.bts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.bt { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); }
+.acs { display: flex; flex-direction: column; gap: 6px; }
+.ac { font-size: 12px; color: var(--txt2); border: 1px solid var(--brd); border-radius: 6px; padding: 6px 8px; }
+.ac b { color: var(--txt1); display: block; font-size: 12.5px; }
+/* histórico */
+.ev { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--brd); min-width: 0; }
+.ev:last-child { border-bottom: 0; }
+.ev-i { width: 8px; height: 8px; border-radius: 50%; background: var(--txt3); margin-top: 6px; flex-shrink: 0; }
+.ev.red .ev-i { background: var(--red); } .ev.amb .ev-i { background: var(--amber); } .ev.ok .ev-i { background: var(--green); } .ev.teal .ev-i { background: var(--teal); }
+.ev-c { min-width: 0; }
+.ev-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 10.5px; color: var(--txt3); }
+.ev-h b { font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ev-t { font-size: 12.5px; color: var(--txt1); }
+/* o bloco do SLA de hoje, na coluna */
+.hj { outline: 2px dashed var(--amber); outline-offset: 4px; border-radius: 4px; }
+.hj-row { padding: 5px 0; }
+.hj-row1 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: space-between; }
+.hj-n { font-size: 12.5px; font-weight: 600; color: var(--txt1); }
+.hj-t { font-size: 11.5px; color: var(--txt3); }
+.hj-kv { margin-top: 6px; }
+.hj-kv .k { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.hj-kv .v { font-size: 12.5px; color: var(--txt1); }
+.hj-nota { font-size: 11.5px; color: var(--blue); margin-top: 6px; }
+.marca { font-size: 11.5px; color: var(--amber); margin-top: 10px; text-align: center; }
+/* as pílulas e a barra do prazo */
+.pl { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.pl.red { background: var(--red-d); color: var(--red); }
+.pl.amb { background: var(--amber-d); color: var(--amber); }
+.pl.ok { background: var(--blue-d); color: var(--blue); }
+.pl.done { background: var(--green-d); color: var(--green); }
+.pl.gray { background: var(--gray-d); color: var(--gray); }
+.pl.off { border: 1px dashed var(--brd); color: var(--txt3); padding: 1px 7px; }
+.pb { position: relative; height: 6px; border-radius: 3px; background: var(--sur2); margin: 7px 0 5px; }
+.pb span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--blue); }
+.pb.red span { background: var(--red); } .pb.amb span { background: var(--amber); } .pb.done span { background: var(--green); } .pb.gray span { background: var(--gray); }
+.pb i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--txt3); border-radius: 1px; }
+.pb-vz { height: 6px; margin: 7px 0 5px; border-top: 1px dashed var(--brd); transform: translateY(3px); }
+/* A · a faixa do SLA */
+.sf { padding: 12px 14px; border-bottom: 1px solid var(--brd); background: var(--bg); min-width: 0; }
+.sf-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 8px; }
+.sf-t { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.sf-r { font-size: 12px; color: var(--txt2); }
+.sf-h .lnk { margin-left: auto; }
+.lnk { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.sf-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@container (min-width: 620px) { .sf-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tl { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.tl.off { background: transparent; border-style: dashed; }
+.tl-h { display: flex; gap: 6px; align-items: center; justify-content: space-between; min-width: 0; }
+.tl-n { font-size: 11.5px; font-weight: 600; color: var(--txt2); min-width: 0; }
+.tl-v { font-size: 15px; font-weight: 700; color: var(--txt1); margin-top: 3px; line-height: 1.3; }
+.tl.red .tl-v { color: var(--red); } .tl.amb .tl-v { color: var(--amber); } .tl.off .tl-v { color: var(--txt3); font-size: 13px; font-weight: 600; }
+.tl-s { font-size: 11.5px; color: var(--txt3); }
+.sf-rod { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12px; color: var(--txt2); margin-top: 9px; }
+.sf-rod b { color: var(--txt1); font-weight: 600; }
+.sf-rod .k { color: var(--txt3); }
+.sf-re { font-size: 12px; color: var(--txt2); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--brd); }
+/* A compacta · o SLA numa linha, com os detalhes recolhidos */
+.sc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 2px 16px; padding: 7px 14px; border-bottom: 1px solid var(--brd); min-width: 0; }
+.sc-t { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.sc-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; min-width: 0; }
+.sc-i { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12.5px; line-height: 1.5; }
+.sc-i .d { align-self: center; width: 6px; height: 6px; border-radius: 50%; background: var(--txt3); flex-shrink: 0; }
+.sc-i.red .d { background: var(--red); } .sc-i.amb .d { background: var(--amber); } .sc-i.ok .d { background: var(--blue); }
+.sc-i.done .d { background: var(--green); } .sc-i.gray .d { background: var(--gray); }
+.sc-i.off .d { background: transparent; border: 1px solid var(--txt3); }
+.sc-n { color: var(--txt3); white-space: nowrap; }
+.sc-v { color: var(--txt2); min-width: 0; }
+.sc-i.red .sc-v { color: var(--red); font-weight: 600; } .sc-i.amb .sc-v { color: var(--amber); font-weight: 600; }
+.sc-i.off .sc-v, .sc-i.done .sc-v { color: var(--txt3); }
+.sc-x { font-size: 11.5px; color: var(--txt3); }
+.sc-mais { font: inherit; font-size: 12px; background: none; border: 0; padding: 2px 0; color: var(--txt3); cursor: pointer; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.sc-mais:hover, .sc-mais[aria-expanded="true"] { color: var(--txt1); }
+.sc-mais span { display: inline-block; transition: transform .15s; }
+.sc-mais[aria-expanded="true"] span { transform: rotate(180deg); }
+@container (max-width: 600px) {
+  .sc { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .sc-mais { grid-column: 2; grid-row: 1; }
+  .sc-l { grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: flex-start; }
+}
+.sc-det { padding: 6px 14px 10px; border-bottom: 1px solid var(--brd); font-size: 12px; color: var(--txt2); min-width: 0; }
+.sd-r { color: var(--txt3); margin-bottom: 2px; }
+.sd-r b { color: var(--txt2); font-weight: 600; }
+.sd-i { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px 14px; padding: 5px 0; align-items: center; min-width: 0; }
+@container (min-width: 600px) { .sd-i { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); } }
+.sd-n { color: var(--txt1); font-weight: 600; }
+.sd-q { color: var(--txt2); }
+.pb.fina { height: 3px; margin: 0; }
+.pb.fina i { top: -2px; bottom: -2px; }
+.pb-vz.fina { height: 0; margin: 0; transform: none; }
+@container (max-width: 599px) { .pb-vz.fina { display: none; } }
+.sd-c { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 5px; padding-top: 6px; border-top: 1px dashed var(--brd); }
+.sd-c .k { color: var(--txt3); }
+.sd-re { margin-top: 4px; }
+.sd-como { margin-top: 6px; }
+.como { margin-top: 8px; padding: 8px 12px; border-radius: 6px; background: var(--sur); border: 1px solid var(--brd); }
+.como ul { margin: 0 0 0 16px; font-size: 12px; color: var(--txt2); }
+.como li { margin: 2px 0; }
+/* B · abas */
+.m-tabs { display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 1px solid var(--brd); padding: 0 8px; }
+.m-tab { font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; padding: 8px 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--txt3); cursor: pointer; }
+.m-tab.on { color: var(--txt1); border-bottom-color: var(--teal); }
+.m-tab .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 5px; vertical-align: 1px; }
+.m-tab .dot.red { background: var(--red); } .m-tab .dot.amb { background: var(--amber); } .m-tab .dot.ok { background: var(--blue); }
+.m-body { padding: 12px 14px 14px; min-width: 0; }
+.sub-t { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin: 16px 0 6px; }
+.sub-t:first-child { margin-top: 0; }
+.sub-t span { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--txt2); }
+.rl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid var(--brd); align-items: center; min-width: 0; }
+.rl .rl-n { font-size: 12.5px; font-weight: 600; color: var(--txt1); }
+.rl .rl-p { justify-self: end; }
+.rl .rl-v { grid-column: 1 / -1; font-size: 12.5px; color: var(--txt1); }
+.rl .rl-q { grid-column: 1 / -1; font-size: 11.5px; color: var(--txt3); }
+.rl .rl-b { grid-column: 1 / -1; min-width: 0; }
+.rl.cab { display: none; }
+.rl.off .rl-n, .rl.off .rl-v { color: var(--txt3); }
+.rl.red .rl-v { color: var(--red); font-weight: 600; } .rl.amb .rl-v { color: var(--amber); font-weight: 600; }
+@container (min-width: 640px) {
+  .rl { grid-template-columns: minmax(0, 1.2fr) 96px minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 1fr); }
+  .rl .rl-p { justify-self: start; }
+  .rl .rl-v, .rl .rl-q, .rl .rl-b { grid-column: auto; }
+  .rl.cab { display: grid; padding: 0 0 5px; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--txt3); }
+}
+.lt { position: relative; height: 46px; margin: 4px 0 0; }
+.lt-in { position: absolute; top: 0; bottom: 0; left: 8px; right: 8px; }
+.lt-tr { position: absolute; left: 0; right: 0; top: 29px; height: 2px; background: var(--brd); border-radius: 1px; }
+.lt-dec { position: absolute; left: 0; top: 29px; height: 2px; background: var(--txt3); border-radius: 1px; }
+.lt-p { position: absolute; top: 22px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--txt3); background: var(--sur); color: var(--txt2); font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.lt-p.red { border-color: var(--red); color: var(--red); } .lt-p.amb { border-color: var(--amber); color: var(--amber); }
+.lt-p.ok { border-color: var(--blue); color: var(--blue); } .lt-p.done { border-color: var(--green); color: var(--green); }
+.lt-p.teto { border-color: var(--teal); color: var(--teal); } .lt-p.cred { border-color: var(--txt1); color: var(--txt1); }
+.lt-hj { position: absolute; top: 14px; bottom: 0; width: 2px; margin-left: -1px; background: var(--teal); }
+.lt-hj span { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: var(--teal); white-space: nowrap; }
+.lt-hj.esq span { left: -1px; transform: none; }
+.lt-hj.dir span { left: auto; right: -1px; transform: none; }
+.lt-lg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 4px 14px; list-style: none; margin-top: 8px; }
+.lt-lg li { display: flex; gap: 6px; align-items: baseline; font-size: 12px; color: var(--txt2); min-width: 0; }
+.lt-lg .n { font-family: var(--ff-mono); font-size: 10.5px; font-weight: 700; color: var(--txt3); flex-shrink: 0; width: 14px; }
+.lt-lg b { color: var(--txt1); font-weight: 600; white-space: nowrap; }
+.dupla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+@container (min-width: 620px) { .dupla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cx { border: 1px solid var(--brd); border-radius: 8px; padding: 9px 12px; min-width: 0; }
+.cx-t { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 4px; }
+.cx-v { font-size: 12.5px; color: var(--txt1); }
+.cx-s { font-size: 11.5px; color: var(--txt3); margin-top: 2px; }
+.re { font-size: 12px; color: var(--txt2); margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: var(--blue-d); }
+.m-body ul.plain { margin-top: 0; }
+.m-body ul.plain li { font-size: 12px; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível — endpoint, chave,
+   JSON, ID — quebra dentro do próprio bloco em vez de empurrar a
+   página. Bloco largo rola dentro do seu container, nunca no body. */
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { overflow-wrap: normal; }
+ul.plain li, ul.plain li > * { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+.twrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .doc, .section { overflow-wrap: anywhere; }
+  .fr { padding: 8px; }
+  .m-h, .sf, .sc, .sc-det, .m-body, .m-esq, .m-dir { padding-left: 10px; padding-right: 10px; }
+}
+/* ── mockup da aba Funcionalidades ── */
+.mk { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 18px; margin: 14px 0; }
+.mk-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.mk-cli { font-weight: 800; font-size: 15px; }
+.mk-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--brd); margin-bottom: 14px; }
+.mk-tab { font-size: 12px; padding: 6px 10px; color: var(--txt3); border-bottom: 2px solid transparent; }
+.mk-tab.on { color: var(--txt1); font-weight: 700; border-color: var(--teal); }
+.mk-res { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+@media (max-width: 620px) { .mk-res { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mk-kpi { border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px; background: var(--sur2); }
+.mk-kpi b { display: block; font-size: 20px; color: var(--txt1); }
+.mk-kpi span { font-size: 11px; color: var(--txt3); }
+.mk-sw { display: inline-flex; border: 1px solid var(--brd); border-radius: 6px; overflow: hidden; }
+.mk-sw button { font: inherit; font-size: 12px; padding: 5px 10px; background: var(--sur); color: var(--txt2); border: 0; cursor: pointer; }
+.mk-sw button.on { background: var(--teal-d); color: var(--teal); font-weight: 700; }
+.mk-btn { font: inherit; font-size: 11.5px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); cursor: pointer; }
+.mk-btn.pri { background: var(--teal); border-color: var(--teal); color: var(--sur); }
+.mk-grp td { background: var(--sur2); font-weight: 700; color: var(--txt1); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; }
+.chip.red { background: var(--red-d); color: var(--red); }
+.mk-nota { font-size: 11.5px; color: var(--txt3); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="prds.html#card-taxrs-eventos-rtc">← Hub de PRDs</a>
+<div class="eyebrow">tax-rs · Demo · Eventos fiscais · Aguardando aprovação · 7 de 10 decisões</div>
+<h1>Jornada dos eventos no tax-rs</h1>
+<p class="subtitle">Estudo e proposta para o tax-rs Demo tratar os eventos da NF-e criados pela Reforma Tributária (112150, 112110, 211128, 212110, 212120, 110001, 412120 e 412130) e as notas de crédito e de débito, do recebimento ao efeito no crédito, no débito e na apuração.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">30/11/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Aguardando aprovação</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">7 de 10</span></span>
+  <span class="meta-pill"><span class="meta-label">Módulos</span><span class="meta-val">Eventos fiscais, Crédito, Débitos, PCONT, Inconsistências</span></span>
+  <span class="meta-pill"><span class="meta-label">NT</span><span class="meta-val">2025.002-RTC v1.53</span></span>
+  <span class="meta-pill"><span class="meta-label">Cartilha</span><span class="meta-val">Apuração do IBS, vol. 1, v1.00</span></span>
+  <span class="meta-pill"><span class="meta-label">tax-rs</span><span class="meta-val">main em e84bcf1 (Demo)</span></span>
+</div>
+
+<nav class="toc"><div class="toc-title">Conteúdo</div><ul class="toc-list">
+  <li><a href="#s1"><span class="toc-num">01</span>Resumo</a></li>
+  <li><a href="#s2"><span class="toc-num">02</span>O que a NT e a Cartilha publicaram</a></li>
+  <li><a href="#s3"><span class="toc-num">03</span>Os eventos priorizados</a></li>
+  <li><a href="#s4"><span class="toc-num">04</span>O que o Demo faz hoje</a></li>
+  <li><a href="#s5"><span class="toc-num">05</span>A jornada comum</a></li>
+  <li><a href="#s6"><span class="toc-num">06</span>Jornadas por evento</a></li>
+  <li><a href="#s7"><span class="toc-num">07</span>Notas de crédito e de débito</a></li>
+  <li><a href="#s8"><span class="toc-num">08</span>Regras de negócio</a></li>
+  <li><a href="#s9"><span class="toc-num">09</span>Telas: novas e alteradas</a></li>
+  <li><a href="#s10"><span class="toc-num">10</span>Mapa de impacto</a></li>
+  <li><a href="#s11"><span class="toc-num">11</span>Etapas</a></li>
+  <li><a href="#s12"><span class="toc-num">12</span>Decisões</a></li>
+  <li><a href="#s13"><span class="toc-num">13</span>Riscos e limites</a></li>
+  <li><a href="#s14"><span class="toc-num">14</span>Mudanças propostas nos PRDs</a></li>
+  <li><a href="#s15"><span class="toc-num">15</span>Fontes</a></li>
+</ul></nav>
+
+<section class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Resumo</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Indicador</th><th>Valor</th><th>Detalhe</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Eventos</td><td>8</td><td>6 priorizados e 2 do Fisco</td></tr>
+      <tr><td class="id">Tipos de nota</td><td>14</td><td>8 de débito e 6 de crédito</td></tr>
+      <tr><td class="id">Telas novas</td><td>6</td><td>1 delas em stand-by com a API</td></tr>
+      <tr><td class="id">Telas alteradas</td><td>9</td><td>Esteira a Configurações</td></tr>
+    </tbody>
+  </table></div>
+  <p>Os seis eventos priorizados mexem em três coisas diferentes: quando o débito conta (112150), se um crédito pode ser usado (112110, 211128, 212110 e 212120) e se um evento anterior continua valendo (110001). O Demo já recebe os seis, mas trata quase todos como marcação: nenhum deles muda hoje a competência, o crédito disponível ou o débito que o usuário vê em Crédito, Débitos e PCONT.</p>
+  <p><strong>A proposta em uma linha por evento.</strong></p>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>112150:</strong> move débito e crédito para o mês da nova data de entrega.</li>
+    <li><strong>112110:</strong> libera o crédito presumido do adquirente no mês da data do evento.</li>
+    <li><strong>211128:</strong> quem aceita a nota de crédito assume o débito; quem a emitiu libera o crédito.</li>
+    <li><strong>212110 e 212120:</strong> cada sucessora concorda com o crédito de outra; com o deferimento do Fisco (412120 e 412130), a transferência vale.</li>
+    <li><strong>110001:</strong> desfaz o evento cancelado em todas as telas em que ele tinha efeito.</li>
+  </ul>
+</section>
+
+<section class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">O que a NT e a Cartilha publicaram</span></div>
+  <p>A NT 2025.002-RTC v1.53 define o leiaute e as regras de cada evento; a Cartilha de Apuração do IBS explica o efeito na apuração assistida e traz cenários com números. A Cartilha foi escrita sobre a NT v1.30.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Item</th><th>NT v1.53</th><th>Cartilha vol. 1</th></tr></thead>
+    <tbody>
+      <tr><td class="id">112150</td><td class="wrap">8.18: campo dPrevEntrega; serve para remover o débito do mês previsto inicialmente</td><td class="wrap">1.1 e 4.12: ordem dPrevEntrega, dhSaiEnt, dhEmi; mudança de mês muda a competência; Cenário 1</td></tr>
+      <tr><td class="id">112110</td><td>8.3: indQuitacao = 1</td><td class="wrap">Sem item próprio; princípio do crédito condicionado à extinção do débito (1)</td></tr>
+      <tr><td class="id">211128</td><td class="wrap">8.5: indAceitacao 0 ou 1; valores lançados a débito na apuração de quem aceita</td><td class="wrap">3.1, 3.3 e 4.5: exigido quando o crédito do emitente da nota precisa de contrapartida; Cenário 5</td></tr>
+      <tr><td class="id">212110 · 212120</td><td class="wrap">8.9 e 8.10: indAceitacao da sucessora (tpAutor 8)</td><td class="wrap">3.4 e 4.9: anuência das demais sucessoras sobre a nota de crédito tipo 05</td></tr>
+      <tr><td class="id">412120 · 412130</td><td class="wrap">8.11 e 8.12: indDeferimento, cMotivo 1 ou 2</td><td class="wrap">4.10: deferimento é condição para o efeito</td></tr>
+      <tr><td class="id">110001</td><td class="wrap">8.13: tpEventoAut, nProtEvento; mesmo autor; rejeições 459, 460, 1113, 1178</td><td>Sem item próprio</td></tr>
+      <tr><td class="id">Notas de crédito e de débito</td><td class="wrap">finNFe 5 e 6, tpNFCredito 01 a 06, tpNFDebito 01 a 08</td><td class="wrap">2 e 3: efeito de cada tipo; Cenários 2 e 5</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><p>A NT v1.53 não traz regras de validação específicas para 112150, 112110, 211128, 212110 e 212120 além do leiaute; as validações desta proposta (seção 08) são da plataforma.</p></div>
+</section>
+
+<section class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Os eventos priorizados</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Código</th><th>Evento</th><th>Autor</th><th>Grupo</th><th>Espera o órgão</th><th>Liga-se a</th><th>Jornada</th></tr></thead>
+    <tbody>
+      <tr><td class="id">112150</td><td class="wrap">Atualização da data de previsão de entrega</td><td>Emitente</td><td>Atributo, muda competência</td><td>Não</td><td>NF-e de venda</td><td>J-EVR-01</td></tr>
+      <tr><td class="id">112110</td><td class="wrap">Informação de efetivo pagamento integral para liberar crédito presumido do adquirente</td><td>Emitente</td><td>Atributo</td><td>Não</td><td>NF-e de venda</td><td>J-EVR-02</td></tr>
+      <tr><td class="id">211128</td><td class="wrap">Aceite de débito na apuração por emissão de nota de crédito</td><td>Destinatário da nota de crédito</td><td>Valor</td><td>Sim</td><td>Nota de crédito</td><td>J-EVR-03</td></tr>
+      <tr><td class="id">212110 · 212120</td><td class="wrap">Manifestação sobre pedido de transferência de crédito de IBS · de CBS em sucessão</td><td>Sucessora</td><td>Titularidade</td><td>Sim, pelo 412</td><td>Nota de crédito tipo 05</td><td>J-EVR-04</td></tr>
+      <tr><td class="id">412120 · 412130</td><td class="wrap">Manifestação do Fisco sobre o pedido de transferência de IBS · de CBS</td><td>Fisco</td><td>Titularidade</td><td>É o órgão</td><td>Nota de crédito tipo 05</td><td>J-EVR-05</td></tr>
+      <tr><td class="id">110001</td><td>Cancelamento de evento</td><td>Autor do evento cancelado</td><td>Reversão</td><td>Se o cancelado já executou</td><td>Evento cancelado</td><td>J-EVR-06</td></tr>
+    </tbody>
+  </table></div>
+  <p>Os grupos decidem o caminho: <strong>Atributo</strong> vale na autorização; <strong>Valor</strong> só aplica quando cada órgão confirma, CBS na Receita Federal e IBS no Comitê Gestor; <strong>Titularidade</strong> depende das sucessoras e do Fisco; <strong>Reversão</strong> desfaz outro evento.</p>
+</section>
+
+<section class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">O que o Demo faz hoje</span></div>
+  <p>O Demo já recebe os seis eventos priorizados por API simulada, CSV e leitura do órgão, mas só o 110001 chega até o efeito; os eventos de sucessão nem entram na esteira. Leitura do código em <code>frontend/lib/domain/engine/eventos/</code>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ponto</th><th>Hoje</th><th>O que acrescenta</th></tr></thead>
+    <tbody>
+      <tr><td class="id">112150</td><td class="wrap">Atributo: registra a nova data; nada muda de competência. A causa C-1 está escrita como "espera decisão"</td><td class="wrap">Move débito e crédito de competência; ativa a C-1</td></tr>
+      <tr><td class="id">112110</td><td class="wrap">Atributo: "marcar o documento como pago integralmente" nos dois lados</td><td class="wrap">Libera o crédito presumido do adquirente no mês do evento</td></tr>
+      <tr><td class="id">211128</td><td class="wrap">Valor, só no sentido fornecedor → adquirente; a prévia mostra o sinal de redução</td><td class="wrap">Os dois sentidos, o não aceite e o vínculo com a nota de crédito</td></tr>
+      <tr><td class="id">212110 · 212120</td><td class="wrap">Só na prévia de ação ("titularidade: sucedida → sucessora"); fora da esteira</td><td class="wrap">Entram na esteira e numa transferência por sucedida</td></tr>
+      <tr><td class="id">412120 · 412130</td><td>Não existem</td><td>Fecham a transferência</td></tr>
+      <tr><td class="id">110001</td><td class="wrap">Reversão pronta: cancela o que ainda esperava o órgão ou reverte o executado; alerta C-4</td><td class="wrap">Mostra o desfazimento em Crédito, Débitos e PCONT</td></tr>
+      <tr><td class="id">Notas de crédito e de débito</td><td class="wrap">Não são documentos; aparecem como "pedir nota de crédito ao ERP"</td><td class="wrap">Viram NF-e de finalidade 5 e 6 ligadas à original</td></tr>
+      <tr><td class="id">Crédito, Débitos, PCONT</td><td>Não citam eventos</td><td class="wrap">Origem do estado, competência anterior, mudanças por eventos e notas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><p>O cliente Live não vê nada disso: Apuração Assistida fica "Em breve" no Live até o backend de eventos existir (decisão D-DM-09 do repositório).</p></div>
+</section>
+
+<section class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">A jornada comum</span></div>
+  <p>Todo evento passa por cinco passos: <strong>chega</strong>, é <strong>validado</strong>, é <strong>ligado</strong> a um documento, é <strong>distribuído</strong> pelo grupo e <strong>muda os registros</strong> da nota, que levam o efeito à apuração da competência.</p>
+  <p>O vínculo muda de evento para evento: 112150 e 112110 ligam à NF-e de venda; 211128, 212 e 412 ligam à nota de crédito; 110001 liga ao evento que cancela. As notas de crédito e de débito fazem o mesmo caminho, mas chegam pela ingestão de documentos (seção 07).</p>
+</section>
+
+<section class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Jornadas por evento</span></div>
+  <p>Cada jornada segue os passos da seção 05 e termina num critério de pronto. Os exemplos vêm da Cartilha quando ela tem o caso; os demais estão marcados como ilustrativos.</p>
+  <h3 class="sub-t" style="margin:18px 0 8px">6.1 · J-EVR-01 · 112150, nova previsão de entrega</h3>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Exemplo (Cartilha, Cenário 1).</strong> A granja vende 300 galinhas ao restaurante, frete CIF. A NF-e sai em 29/03/2026 com entrega prevista para 30/03 e IBS de R$ 117,60 (UF 84,00, município 33,60). O caminhão quebra, a entrega acontece em 01/04, e a granja registra o 112150 com dPrevEntrega 2026-04-01.</li>
+    <li><strong>Chegada e validação.</strong> Autor emitente, NF-e modelo 55.</li>
+    <li><strong>Vínculo.</strong> À NF-e da granja, pela chave; sem a nota, fila de órfãos.</li>
+    <li><strong>Distribuição.</strong> Atributo: vale na autorização. Competência atual Mar/2026, nova Abr/2026.</li>
+    <li><strong>Efeito.</strong> Os registros de débito (granja) e de crédito (restaurante) de IBS e CBS saem de Mar/2026 e entram em Abr/2026, sem mudar valor. Nova data no mesmo mês: só a ordem cronológica muda.</li>
+    <li><strong>Competência fechada.</strong> Março não muda; nasce o alerta C-1 · Deslocamento de competência.</li>
+    <li><strong>Novo 112150 ou 110001.</strong> Vale a data do evento mais recente; o 110001 devolve o valor à competência anterior.</li>
+  </ul>
+  <div class="callout"><p><strong>Pronto quando</strong> Débitos e Crédito mostram "Abr/2026, era Mar/2026", o PCONT de março mostra a saída e o de abril a entrada, e uma competência fechada gera C-1 em vez de mudar.</p></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">6.2 · J-EVR-02 · 112110, pagamento integral</h3>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Exemplo (ilustrativo).</strong> Venda a prazo em 10/03/2026 com crédito presumido para o adquirente de IBS R$ 120,00 e CBS R$ 180,00. O pagamento termina em 15/04 e o fornecedor registra o 112110 em 16/04.</li>
+    <li><strong>Chegada e validação.</strong> Autor emitente; indQuitacao diferente de 1 é recusado.</li>
+    <li><strong>Vínculo.</strong> À NF-e de venda.</li>
+    <li><strong>Distribuição.</strong> Atributo. O motor lê a data do evento e usa o mês dela: Abr/2026.</li>
+    <li><strong>Efeito.</strong> Adquirente: o crédito presumido passa de condicionado a disponível em Abr/2026. Fornecedor: só a marca de pagamento integral. Nota sem crédito presumido: aceito com aviso "nada a liberar".</li>
+    <li><strong>Competência fechada.</strong> O crédito não entra no mês fechado; alerta C-2 · Evento chegou depois do fechamento.</li>
+    <li><strong>110001.</strong> O presumido volta a condicionado.</li>
+  </ul>
+  <div class="callout"><p><strong>Pronto quando</strong> o crédito presumido aparece como condicionado antes do evento e disponível no mês da data do evento depois dele, com a Origem do estado "112110".</p></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">6.3 · J-EVR-03 · 211128, aceite da nota de crédito</h3>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Exemplo (Cartilha, Cenário 5, adaptado).</strong> Em 04/07/2026 a loja emite nota de crédito tipo 04 reduzindo IBS de R$ 122,80 (UF 87,71, município 35,09) destacado em dobro. Na Cartilha a compradora é consumidora final e não há aceite; aqui ela é uma empresa do regime regular que apropriou o crédito e registra o 211128 com aceite.</li>
+    <li><strong>Chegada e validação.</strong> Autor destinatário da nota de crédito; indAceitacao 0 ou 1.</li>
+    <li><strong>Vínculo.</strong> À nota de crédito, e por ela à nota original.</li>
+    <li><strong>Distribuição.</strong> Valor: espera cada órgão.</li>
+    <li><strong>Efeito.</strong> Quem aceita: débito de IBS 122,80 e da CBS correspondente na competência do evento. Quem emitiu a nota: o crédito sai de "aguardando aceite" e fica apropriável. Não aceite: nada é lançado e o crédito do emitente continua preso. Vale nos dois sentidos: nota tipo 04 do fornecedor (aceita o adquirente) e tipo 01 do adquirente (aceita o fornecedor).</li>
+    <li><strong>Sem aceite.</strong> Não há prazo-limite: o Demo mostra há quantos dias o aceite está pendente.</li>
+    <li><strong>110001.</strong> Sai o débito de quem aceitou; o crédito do emitente volta a aguardar.</li>
+  </ul>
+  <div class="callout"><p><strong>Pronto quando</strong> a nota de crédito mostra a situação do aceite, Crédito mostra "Aguardando aceite (211128)" do lado do emitente e Débitos mostra o débito por aceite do lado de quem aceita.</p></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">6.4 · J-EVR-04 · 212110 e 212120, manifestação da sucessora</h3>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Exemplo (ilustrativo).</strong> A Alfa foi cindida em Beta e Gama e teve o CNPJ baixado com IBS 50.000,00 e CBS 80.000,00 de crédito acumulado. Beta emite nota de crédito tipo 05 pedindo IBS 30.000,00 e CBS 48.000,00; Gama pede IBS 20.000,00 e CBS 32.000,00. Gama registra 212110 e 212120 com aceite na nota da Beta, e Beta faz o mesmo na nota da Gama.</li>
+    <li><strong>Chegada e validação.</strong> Autor sucessora (tpAutor 8); indAceitacao 0 ou 1.</li>
+    <li><strong>Vínculo.</strong> À nota de crédito tipo 05 de outra sucessora; a plataforma agrupa, por sucedida, as notas e as manifestações numa transferência.</li>
+    <li><strong>Distribuição.</strong> Titularidade, por tributo: o 212110 só conta para o IBS e o 212120 só para a CBS.</li>
+    <li><strong>Efeito.</strong> Sucessora que emitiu a nota: crédito "aguardando manifestações" até a última anuência e o deferimento do Fisco. Sucessora que manifesta: nenhum saldo dela muda. Sucedida: o crédito acumulado cai quando a transferência vale. Não aceite de qualquer sucessora: aquele tributo fica sem efeito. Soma das notas acima do crédito acumulado: aviso.</li>
+    <li><strong>110001.</strong> A anuência sai e a transferência volta a aguardar; efeito já numa competência fechada gera C-4.</li>
+  </ul>
+  <div class="callout"><p><strong>Pronto quando</strong> o quadro da transferência mostra, por tributo, quem já se manifestou, quem falta e se o Fisco deferiu.</p></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">6.5 · J-EVR-05 · 412120 e 412130, manifestação do Fisco</h3>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Chegada.</strong> Pela leitura do órgão ou pela API, autor Fisco (tpAutor 5).</li>
+    <li><strong>Vínculo.</strong> À mesma nota de crédito tipo 05 e à transferência.</li>
+    <li><strong>Efeito.</strong> Deferido (indDeferimento 1) e com todas as sucessoras de acordo naquele tributo: o crédito da sucessora vira apropriado no mês da data do evento do Fisco. Indeferido: o tributo fica sem efeito, com o motivo em Inconsistências; motivo 1 aponta a sucessora que não se manifestou.</li>
+    <li><strong>110001 do Fisco.</strong> Desfaz o deferimento; competência fechada gera C-4.</li>
+  </ul>
+  <div class="callout"><p><strong>Pronto quando</strong> um deferimento com todas as anuências muda o crédito da sucessora, e um indeferimento aparece em Inconsistências com o motivo.</p></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">6.6 · J-EVR-06 · 110001, cancelamento de evento</h3>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Exemplo (Cartilha, Cenário 1, adaptado).</strong> A granja registra por engano um 112150 com entrega em 01/04/2026, mas as galinhas chegaram em 30/03. Ela cancela com um 110001 (tpEventoAut 112150 e o protocolo dele): o débito de IBS de R$ 117,60 volta de abril para março.</li>
+    <li><strong>Chegada e validação.</strong> Mesmo autor e mesmo órgão do evento cancelado; não cancela outro 110001.</li>
+    <li><strong>Vínculo.</strong> Pela chave, tpEventoAut, nSeqEvento e nProtEvento, ao evento cancelado; não achou ou autor diferente: recusa.</li>
+    <li><strong>Distribuição.</strong> Reversão. Cancelado ainda esperando o órgão: nada a desfazer. Já executado: a reversão de valor espera de novo o órgão; a de atributo vale na hora.</li>
+    <li><strong>Efeito, conforme o cancelado.</strong> 112150: o valor volta à competência anterior. 112110: o presumido volta a condicionado. 211128: sai o débito de quem aceitou e o crédito do emitente volta a aguardar. 212 e 412: a transferência volta a aguardar.</li>
+    <li><strong>Competência fechada.</strong> Não muda; alerta C-4 · Reversão depois do fechamento.</li>
+  </ul>
+  <div class="callout"><p><strong>Pronto quando</strong> o evento cancelado aparece como "Revertido por" o 110001, e Crédito, Débitos e PCONT mostram a reversão como movimento próprio, sem apagar o do evento.</p></div>
+</section>
+
+<section class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Notas de crédito e de débito</span></div>
+  <p>As notas de crédito (finalidade 5) e de débito (finalidade 6) entram nesta proposta com todos os tipos (D-EVR-06): três dos eventos só funcionam ligados a elas, e as demais mudam crédito, débito e competência do mesmo jeito que um evento.</p>
+  <h3 class="sub-t" style="margin:18px 0 8px">Jornada J-EVR-07</h3>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Chegada.</strong> Pela ingestão de documentos, como qualquer NF-e, não pela entrada de eventos.</li>
+    <li><strong>Vínculo.</strong> Pela nota referenciada (NFref e item referenciado) à nota original e aos seus registros; sem a original, a nota espera como um órfão.</li>
+    <li><strong>Distribuição.</strong> Pelo tipo (tpNFDebito ou tpNFCredito).</li>
+    <li><strong>Efeito.</strong> Registros de débito ou de crédito, por tributo, na competência da tabela; se o tipo depende de evento, o efeito espera por ele.</li>
+    <li><strong>Cancelamento.</strong> Como NF-e (110111); o efeito sai, e competência fechada gera alerta.</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Nota</th><th>Tipo</th><th>Emitente</th><th>Destinatário</th><th>Competência</th><th>Depende de</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Débito</td><td class="wrap">01 Transferência de créditos para cooperativas</td><td>Débito, limitado ao crédito disponível</td><td>Crédito na cooperativa</td><td>Emissão*</td><td>—</td></tr>
+      <tr><td class="id">Débito</td><td class="wrap">02 Anulação de crédito por saídas imunes ou isentas</td><td>Débito que anula o crédito</td><td>—</td><td>Emissão*</td><td>—</td></tr>
+      <tr><td class="id">Débito</td><td>03 Débitos de notas não processadas</td><td class="wrap">Débito do documento faltante; emitente e destinatário são o mesmo</td><td>Sem crédito automático</td><td>Período de ajuste</td><td>—</td></tr>
+      <tr><td class="id">Débito</td><td>04 Multa e juros</td><td>Débito sobre os acréscimos</td><td class="wrap">Crédito do adquirente regular, após a extinção</td><td>Recebimento</td><td>—</td></tr>
+      <tr><td class="id">Débito</td><td>05 Transferência de crédito na sucessão</td><td>Débito na sucedida</td><td>Crédito na sucessora</td><td>Emissão*</td><td>—</td></tr>
+      <tr><td class="id">Débito</td><td>06 Pagamento antecipado</td><td class="wrap">Débito do adiantamento; a nota de fornecimento desconta o já destacado</td><td>Crédito na extinção</td><td>Recebimento</td><td>112140, se o fornecimento não ocorrer</td></tr>
+      <tr><td class="id">Débito</td><td>07 Perda em estoque</td><td>Estorno dos créditos do bem perdido</td><td>—</td><td>Emissão*</td><td>—</td></tr>
+      <tr><td class="id">Débito</td><td>08 Desenquadramento do Simples Nacional</td><td>Sem orientação na Cartilha</td><td>—</td><td>A definir (D-EVR-10)</td><td>—</td></tr>
+      <tr><td class="id">Crédito</td><td class="wrap">01 Multa e juros, emitida pelo adquirente</td><td>Crédito do adquirente</td><td>Débito no fornecedor</td><td>Emissão*</td><td class="wrap">211128 do fornecedor e extinção do débito</td></tr>
+      <tr><td class="id">Crédito</td><td class="wrap">02 Crédito presumido de IBS sobre saldo devedor na ZFM</td><td>Crédito presumido</td><td>—</td><td>Emissão*</td><td>—</td></tr>
+      <tr><td class="id">Crédito</td><td class="wrap">03 Retorno por recusa total ou não localização</td><td>Desfaz o débito da entrega que não houve</td><td>—</td><td>Emissão*</td><td>—</td></tr>
+      <tr><td class="id">Crédito</td><td>04 Redução de valores</td><td class="wrap">Reduz o débito destacado a maior ou da entrega parcial</td><td class="wrap">Débito no adquirente que tinha apropriado crédito</td><td>Emissão*</td><td>211128 do adquirente</td></tr>
+      <tr><td class="id">Crédito</td><td class="wrap">05 Transferência de crédito na sucessão, pela sucessora</td><td>Crédito na sucessora</td><td>Redução do crédito acumulado da sucedida</td><td>Data do deferimento do Fisco*</td><td>212110, 212120, 412120, 412130</td></tr>
+      <tr><td class="id">Crédito</td><td>06 Retorno por recusa parcial</td><td>Desfaz o débito da parte recusada</td><td>—</td><td>Emissão*</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <p><small>* Proposta: a Cartilha só fixa a competência de multa e juros e do pagamento antecipado (recebimento) e das notas não processadas (período de ajuste). Nos demais, "Emissão" é o mês da data de emissão (D-EVR-10).</small></p>
+  <div class="callout"><p><strong>Pronto quando</strong> a nota original mostra as notas ligadas, cada nota de crédito ou de débito mostra o tipo e a situação (aplicada, aguardando evento, sem efeito), e Crédito, Débitos e PCONT mostram o efeito com a nota como Origem do estado.</p></div>
+</section>
+
+<section class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Regras de negócio</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>Regra</th><th>Fonte</th></tr></thead>
+    <tbody>
+      <tr><td class="id">RN-EVR-01</td><td class="wrap">Evento só entra autorizado: com protocolo e data de autorização</td><td>NT 8</td></tr>
+      <tr><td class="id">RN-EVR-02</td><td class="wrap">O autor tem de ser o permitido para o código: emitente (112150, 112110), destinatário da nota de crédito (211128), sucessora (212110, 212120), Fisco (412120, 412130), o autor do evento cancelado (110001)</td><td>NT 8.3 a 8.18</td></tr>
+      <tr><td class="id">RN-EVR-03</td><td class="wrap">O vínculo é pela chave: NF-e de venda (112150, 112110), nota de crédito (211128, 212, 412) ou evento cancelado (110001). Sem o documento, fila de órfãos por até 30 dias</td><td class="wrap"><a href="prd-eventos-fiscais.html">PRD Eventos fiscais</a></td></tr>
+      <tr><td class="id">RN-EVR-04</td><td class="wrap">Chave natural: chave de acesso, código e sequência; repetido não gera efeito novo</td><td>Plataforma</td></tr>
+      <tr><td class="id">RN-EVR-05</td><td class="wrap">IBS e CBS nunca se somam; cada tributo é confirmado pelo seu órgão</td><td class="wrap"><a href="prd-eventos-fiscais.html">PRD Eventos fiscais</a></td></tr>
+      <tr><td class="id">RN-EVR-06</td><td class="wrap">Evento de Valor só muda saldo depois da confirmação do órgão; Atributo vale na autorização</td><td class="wrap"><a href="prd-eventos-fiscais.html">PRD Eventos fiscais</a></td></tr>
+      <tr><td class="id">RN-EVR-07</td><td class="wrap">O 112150 move débito e crédito da nota para o mês da nova data de entrega; mesmo mês, só a ordem cronológica muda</td><td class="wrap">NT 8.18, Cartilha 4.12, D-EVR-01 e D-EVR-02</td></tr>
+      <tr><td class="id">RN-EVR-08</td><td class="wrap">O crédito presumido liberado pelo 112110 entra no mês da data do evento</td><td>D-EVR-03</td></tr>
+      <tr><td class="id">RN-EVR-09</td><td class="wrap">O 211128 lança a débito, na apuração de quem aceita, o valor da nota de crédito e libera o crédito do emitente; não aceite não lança nada; não há prazo-limite para o aceite</td><td>NT 8.5, Cartilha 4.5, D-EVR-05</td></tr>
+      <tr><td class="id">RN-EVR-10</td><td class="wrap">A transferência na sucessão vale por tributo só com a anuência de todas as sucessoras e o deferimento do Fisco, limitada ao crédito acumulado da sucedida</td><td>Cartilha 3.4, 4.9, 4.10</td></tr>
+      <tr><td class="id">RN-EVR-11</td><td class="wrap">O 110001 desfaz o efeito do evento cancelado; não cancela outro 110001; o evento cancelado fica registrado como revertido</td><td>NT 8.13</td></tr>
+      <tr><td class="id">RN-EVR-12</td><td class="wrap">Competência fechada nunca reabre: o efeito vira alerta de competência (C-1 deslocamento, C-2 chegada depois do fechamento, C-3 confirmação depois do fechamento, C-4 reversão depois do fechamento)</td><td class="wrap"><a href="prd-eventos-fiscais.html">PRD Eventos fiscais</a>, D-14</td></tr>
+      <tr><td class="id">RN-EVR-13</td><td class="wrap">Notas de crédito e de débito seguem a tabela de tipos da seção 07; as que dependem de evento esperam por ele</td><td>Cartilha 2 e 3</td></tr>
+      <tr><td class="id">RN-EVR-14</td><td class="wrap">Nenhum status é gravado à mão: o efeito entra como fato do registro e o estado sai do fold</td><td>Regra do tax-rs</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Telas: novas e alteradas</span></div>
+  <p>Seis telas novas e nove alteradas. Os mockups desenhados estão no canvas Eventos · Totais (proposta).</p>
+  <h3 class="sub-t" style="margin:18px 0 8px">9.1 · Telas novas</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tela</th><th>Onde</th><th>O que mostra</th><th>Mockup</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Detalhe do evento</td><td class="wrap">Eventos fiscais, página própria no lugar do modal</td><td class="wrap">Faixas Crédito, Débito e Apuração com antes, depois e diferença por tributo; linha do tempo</td><td>Sim</td></tr>
+      <tr><td class="id">Mudança de competência</td><td>Pelo detalhe do evento ou pelo PCONT</td><td class="wrap">Origem e destino lado a lado, saldo antes e depois, notas movidas</td><td>Sim, no PCONT</td></tr>
+      <tr><td class="id">Transferência de crédito na sucessão</td><td>Crédito</td><td class="wrap">Por sucedida: notas tipo 05, valor por tributo, limite e lista de manifestações e do Fisco</td><td>Não</td></tr>
+      <tr><td class="id">Detalhe da nota de crédito ou de débito</td><td>A partir da nota original</td><td class="wrap">Finalidade e tipo, nota original, itens referenciados, situação</td><td>Não</td></tr>
+      <tr><td class="id">Totais dos eventos</td><td>Aba em Eventos fiscais</td><td class="wrap">Indicadores com valor por tributo, efeito em crédito e débito, quebra por tipo</td><td>Sim</td></tr>
+      <tr><td class="id">Enviar eventos (JSON)</td><td>Ao lado de "Importar CSV"</td><td class="wrap">Lote no formato da API e a resposta de cada evento</td><td>Sim, em stand-by com a API</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">9.2 · Telas alteradas</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tela</th><th>O que entra de novo</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Esteira de eventos</td><td class="wrap">Coluna Impacto; filtros "muda competência" e por área; eventos de sucessão e do Fisco; ligação 110001 ↔ cancelado; link para a nota de crédito</td></tr>
+      <tr><td class="id">Detalhe da nota (DF)</td><td class="wrap">Aba "Notas ligadas"; campo "Entrega prevista" com histórico; selo de pagamento integral; aceite e manifestações</td></tr>
+      <tr><td class="id">Detalhe do registro (RF)</td><td class="wrap">Movimento por evento ou nota com código e link</td></tr>
+      <tr><td class="id">Crédito</td><td class="wrap">Colunas Fase e Origem do estado; situações "Presumido condicionado ao pagamento", "Aguardando aceite (211128)" e "Aguardando manifestações da sucessão"; cartão de ajustes por eventos; filtros</td></tr>
+      <tr><td class="id">Débitos</td><td class="wrap">Coluna Efeito de evento; "Abr/2026, era Mar/2026"; débito por aceite; reversão</td></tr>
+      <tr><td class="id">PCONT</td><td class="wrap">Bloco "Mudanças por eventos e notas"; aviso antes de fechar; linha própria de reversão</td></tr>
+      <tr><td class="id">Inconsistências</td><td class="wrap">C-1 ativa; nota de crédito não aceita ou sem aceite (dias em aberto); sucessão parada; Fisco indeferiu; nota sem a original; nota de débito tipo 01 acima do crédito</td></tr>
+      <tr><td class="id">Configurações › Organização</td><td class="wrap">Relação sucedida e sucessoras, com CNPJ, data do ato e manifestações</td></tr>
+      <tr><td class="id">Configurações › Eventos fiscais</td><td class="wrap">Seção "Entrada por API", em stand-by com a API</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s10">
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Mapa de impacto</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tela</th><th>112150</th><th>112110</th><th>211128</th><th>212 · 412</th><th>110001</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Esteira</td><td>Impacto e competência</td><td>Impacto por lado</td><td>Dois sentidos, não aceite</td><td>Entram na esteira</td><td>Ligação com o cancelado</td><td>Link da nota de crédito</td></tr>
+      <tr><td class="id">Detalhe do evento</td><td>Faixa Apuração</td><td>Faixa Crédito</td><td>Faixa Débito ou Crédito</td><td>O que falta para valer</td><td>Faixas do cancelado, invertidas</td><td>—</td></tr>
+      <tr><td class="id">Detalhe da nota</td><td>Entrega prevista</td><td>Selo de pagamento</td><td>Aceite e nota original</td><td>Nota tipo 05</td><td>Revertido</td><td>Notas ligadas</td></tr>
+      <tr><td class="id">Crédito</td><td>Competência</td><td>Condicionado → disponível</td><td>Aguardando aceite</td><td>Quadro da sucessão</td><td>Reversão</td><td>Origem do estado</td></tr>
+      <tr><td class="id">Débitos</td><td>"era Mês"</td><td>—</td><td>Débito por aceite</td><td>—</td><td>Reversão</td><td>Origem do estado</td></tr>
+      <tr><td class="id">PCONT</td><td>Dois meses</td><td>Presumido liberado</td><td>Débito ou crédito</td><td>Crédito transferido</td><td>Linha de reversão</td><td>Linha por nota</td></tr>
+      <tr><td class="id">Inconsistências</td><td>C-1</td><td>Pendência do fornecedor</td><td>Sem aceite, não aceita</td><td>Parada, indeferida</td><td>C-4</td><td>Sem original</td></tr>
+      <tr><td class="id">Configurações</td><td>—</td><td>—</td><td>—</td><td>Sucedida e sucessoras</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s11">
+  <div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Etapas</span></div>
+  <p>Sete etapas, todas só no Demo; cada uma pode ser demonstrada sozinha.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Etapa</th><th>Entrega</th><th>Pronto quando</th><th>Depende de</th></tr></thead>
+    <tbody>
+      <tr><td class="id">EVR-0 · Base</td><td class="wrap">Detalhe do evento em página; coluna Impacto na Esteira; Fase e Origem do estado em Crédito; Efeito de evento em Débitos; bloco "Mudanças por eventos e notas" no PCONT</td><td class="wrap">Todo saldo mudado por evento mostra o evento e leva ao detalhe</td><td>—</td></tr>
+      <tr><td class="id">EVR-1 · 112150</td><td class="wrap">Mudança de competência de débito e crédito; visão origem e destino; C-1 ativa; "Entrega prevista" no detalhe da nota</td><td>Critério da J-EVR-01</td><td>EVR-0</td></tr>
+      <tr><td class="id">EVR-2 · 110001</td><td class="wrap">Reversão visível em todas as telas; ligação entre o 110001 e o cancelado</td><td class="wrap">Critério da J-EVR-06, com o 112150 como caso</td><td>EVR-1</td></tr>
+      <tr><td class="id">EVR-3 · 112110</td><td class="wrap">Estado "presumido condicionado ao pagamento" e liberação no mês do evento; selo na nota</td><td>Critério da J-EVR-02</td><td>EVR-0</td></tr>
+      <tr><td class="id">EVR-4 · 211128</td><td class="wrap">Notas de crédito tipos 04 e 01 como documento; aba "Notas ligadas"; detalhe da nota de crédito; aceite nos dois sentidos</td><td>Critério da J-EVR-03</td><td>EVR-0</td></tr>
+      <tr><td class="id">EVR-5 · Sucessão</td><td class="wrap">Notas tipo 05 de crédito e de débito; 212110, 212120, 412120 e 412130 na esteira; quadro da transferência; relação em Configurações</td><td>Critérios da J-EVR-04 e J-EVR-05</td><td>EVR-4</td></tr>
+      <tr><td class="id">EVR-6 · Demais notas</td><td class="wrap">Os outros tipos de nota de crédito e de débito</td><td>Critério da J-EVR-07</td><td>EVR-4, D-EVR-10</td></tr>
+    </tbody>
+  </table></div>
+  <p>Em cada etapa: testes unitários das regras no motor do Demo e registro das diferenças em <code>frontend/PARIDADE-PROTOTIPO.md</code>, conforme a decisão D-EVR-09.</p>
+</section>
+
+<section class="section" id="s12">
+  <div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Decisões</span></div>
+  <p>Sete de dez decididas; as decisões de 27/11/2026 foram tomadas pelo produto. As três em aberto (D-EVR-08 a 10) fazem parte desta aprovação.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Id</th><th>Pergunta</th><th>Decisão</th><th>Como fica</th></tr></thead>
+    <tbody>
+      <tr><td class="id">D-EVR-01</td><td>O 112150 move o débito de competência?</td><td class="wrap"><span class="chip ok">Decidida</span> Sim, para o mês da nova data (NT 8.18 e Cartilha 4.12)</td><td>RN-EVR-07; C-1 ativa</td></tr>
+      <tr><td class="id">D-EVR-02</td><td class="wrap">O crédito do adquirente acompanha a nova data?</td><td class="wrap"><span class="chip ok">Decidida</span> Sim (27/11/2026)</td><td>RN-EVR-07</td></tr>
+      <tr><td class="id">D-EVR-03</td><td class="wrap">Em que competência entra o presumido liberado pelo 112110?</td><td class="wrap"><span class="chip ok">Decidida</span> No mês da data do evento (27/11/2026)</td><td>RN-EVR-08; mês fechado gera C-2</td></tr>
+      <tr><td class="id">D-EVR-04</td><td class="wrap">O 412120 e o 412130 entram nesta proposta?</td><td class="wrap"><span class="chip ok">Decidida</span> Sim (27/11/2026)</td><td>J-EVR-05; etapa EVR-5</td></tr>
+      <tr><td class="id">D-EVR-05</td><td>Prazo-limite para o aceite do 211128?</td><td class="wrap"><span class="chip ok">Decidida</span> Não há, por ora (27/11/2026)</td><td class="wrap">O Demo mostra os dias em aberto, sem alerta de prazo</td></tr>
+      <tr><td class="id">D-EVR-06</td><td>Notas de crédito e de débito entram?</td><td class="wrap"><span class="chip ok">Decidida</span> Sim, todos os tipos, incluindo a de débito tipo 05 (27/11/2026)</td><td>Seção 07; etapas EVR-4 a EVR-6</td></tr>
+      <tr><td class="id">D-EVR-07</td><td class="wrap">A API de entrada de eventos entra nesta proposta?</td><td class="wrap"><span class="chip ok">Decidida</span> Não: fica em stand-by (27/11/2026)</td><td class="wrap">"Enviar eventos (JSON)" e "Entrada por API" aguardam</td></tr>
+      <tr><td class="id">D-EVR-08</td><td class="wrap">Como mostrar a causa do alerta de competência?</td><td class="wrap"><span class="chip warn">Em aberto</span> Proposta: código com o nome ("C-1 · Deslocamento de competência") nos documentos; o Demo segue mostrando só o nome</td><td>RN-EVR-12</td></tr>
+      <tr><td class="id">D-EVR-09</td><td class="wrap">As regras vão primeiro ao app de referência ou ficam como diferença registrada do Demo?</td><td class="wrap"><span class="chip warn">Em aberto</span> </td><td>—</td></tr>
+      <tr><td class="id">D-EVR-10</td><td class="wrap">Competência das notas sem regra na Cartilha (proposta: mês da emissão) e tratamento da nota de débito tipo 08</td><td class="wrap"><span class="chip warn">Em aberto</span> </td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s13">
+  <div class="sec-hdr"><span class="sec-num">13</span><span class="sec-title">Riscos e limites</span></div>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>A Cartilha é da NT v1.30.</strong> As regras foram conferidas na NT v1.53, mas exemplos e efeitos vêm de uma Cartilha anterior; uma nova versão pode mudar o efeito de algum tipo de nota.</li>
+    <li><strong>Exemplos ilustrativos.</strong> A Cartilha não traz cenário para 112110, sucessão e 110001; esses exemplos são nossos e estão marcados.</li>
+    <li><strong>Efeito por lado não está escrito na NT.</strong> A NT descreve a finalidade de cada evento, não o lançamento de cada lado; o time fiscal precisa validar as jornadas antes do Demo.</li>
+    <li><strong>Competência de parte das notas é proposta.</strong> Só três tipos têm competência fixada pela Cartilha (D-EVR-10).</li>
+    <li><strong>Sucessão depende de dados que o Demo não tem.</strong> A relação entre sucedida e sucessoras e o crédito acumulado da sucedida precisam ser criados na base de demonstração.</li>
+    <li><strong>Só no Demo.</strong> O cliente Live continua com Apuração Assistida "Em breve"; levar ao Live exige o serviço de eventos no backend e a API, hoje em stand-by.</li>
+    <li><strong>Demo e app podem divergir.</strong> Sem a decisão D-EVR-09, as telas do Demo podem ficar diferentes das do app de referência.</li>
+  </ul>
+</section>
+
+<section class="section" id="s14">
+  <div class="sec-hdr"><span class="sec-num">14</span><span class="sec-title">Mudanças propostas nos PRDs</span></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">14.1 · <a href="prd-eventos-fiscais.html">PRD Eventos fiscais</a> (v1.5)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Seção do PRD</th><th>Mudança proposta</th></tr></thead>
+    <tbody>
+      <tr><td>Catálogo de eventos</td><td class="wrap">211110 com autor emitente ou destinatário (NT v1.50 em diante); 412120 e 412130 como eventos recebidos</td></tr>
+      <tr><td>112150</td><td class="wrap">Sai de "atributo sem valor": move débito e crédito de competência (RN-EVR-07); fecha C-06 e DV-34</td></tr>
+      <tr><td>112110</td><td class="wrap">Libera o crédito presumido no mês do evento (RN-EVR-08)</td></tr>
+      <tr><td>211128</td><td class="wrap">Vínculo com a nota de crédito; dois sentidos; não aceite; sem prazo-limite (RN-EVR-09)</td></tr>
+      <tr><td>Sucessão</td><td class="wrap">Transferência por sucedida, por tributo, com anuências e deferimento (RN-EVR-10)</td></tr>
+      <tr><td>Alertas de competência</td><td>Causa C-1 ativa</td></tr>
+      <tr><td>Telas</td><td class="wrap">Detalhe do evento em página; coluna Impacto; aba Totais</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">14.2 · <a href="prd-credito.html">PRD Crédito</a></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Seção do PRD</th><th>Mudança proposta</th></tr></thead>
+    <tbody>
+      <tr><td>Situações do crédito</td><td class="wrap">"Presumido condicionado ao pagamento", "Aguardando aceite (211128)", "Aguardando manifestações da sucessão"</td></tr>
+      <tr><td>Registros</td><td class="wrap">Colunas Fase e Origem do estado (já no lote 3 do PRD Eventos fiscais)</td></tr>
+      <tr><td>Telas</td><td class="wrap">Quadro "Transferência de crédito na sucessão"</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">14.3 · <a href="prd-debito.html">PRD Débitos</a></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Seção do PRD</th><th>Mudança proposta</th></tr></thead>
+    <tbody>
+      <tr><td>Registros</td><td class="wrap">Coluna Efeito de evento; competência anterior quando movida; débito por aceite de nota de crédito</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">14.4 · <a href="prd-pcont.html">PRD PCONT</a></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Seção do PRD</th><th>Mudança proposta</th></tr></thead>
+    <tbody>
+      <tr><td>Competência</td><td class="wrap">Bloco "Mudanças por eventos e notas"; aviso antes de fechar com evento pendente; visão de mudança de competência</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">14.5 · <a href="prd-inconsistencias.html">PRD Inconsistências</a></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Seção do PRD</th><th>Mudança proposta</th></tr></thead>
+    <tbody>
+      <tr><td>Catálogo</td><td class="wrap">Nota de crédito não aceita ou sem aceite; sucessão parada; Fisco indeferiu; nota sem a original; nota de débito tipo 01 acima do crédito</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub-t" style="margin:18px 0 8px">14.6 · <a href="prd-ingestao.html">Ingestão DFs</a></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Documento</th><th>Mudança proposta</th></tr></thead>
+    <tbody>
+      <tr><td>Ingestão DFs</td><td class="wrap">Notas de crédito e de débito com finNFe, tpNFCredito, tpNFDebito e a nota referenciada no Mapa de Campos</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s15">
+  <div class="sec-hdr"><span class="sec-num">15</span><span class="sec-title">Fontes</span></div>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li>NT 2025.002-RTC v1.53, NF-e IBS, CBS e IS: itens 6 e 7, 8.1, 8.3, 8.5, 8.9 a 8.13 e 8.18. Arquivo enviado pelo produto.</li>
+    <li>Cartilha Orientativa de Apuração do IBS, vol. 1, v1.00 (Pré-Comitê Gestor do IBS): itens 1, 2, 3 e 4; Cenários 1, 2 e 5. Arquivo enviado pelo produto.</li>
+    <li><a href="prd-eventos-fiscais.html">PRD Eventos fiscais</a> v1.5.</li>
+    <li>Código do Demo, tax-rs em main (e84bcf1): <code>frontend/lib/domain/engine/eventos/</code> (acao.ts, esteira.ts, alertas.ts, csv.ts) e <code>frontend/PARIDADE-PROTOTIPO.md</code>.</li>
+    <li>Documentos de trabalho: Jornada dos eventos prioritários, mockups das telas.</li>
+  </ul>
+</section>
+
+<div class="foot">Jornada dos eventos no tax-rs · v1.0 · 30/11/2026 · Aguardando aprovação</div>
+</div>
+</body>
+</html>
