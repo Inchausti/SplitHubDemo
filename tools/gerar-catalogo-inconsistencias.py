@@ -29,8 +29,8 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.2'
-DATA = '22/10/2026'
+VERSAO = '1.3'
+DATA = '02/12/2026'
 
 # ---------------------------------------------------------------- familias --
 FAMILIAS = {
@@ -248,18 +248,19 @@ add('INC-CAD-03', u'Nota emitida em janela sem contrato vigente', 'cadastro',
     'RN-CTR-11, RN-CTR-16, RN-ING-04',
     u'KPI de cobertura e resolu&ccedil;&atilde;o de m&eacute;todo na ingest&atilde;o.',
     'alta',
-    u'Renovar o contrato. Se a renova&ccedil;&atilde;o for retroativa, reprocessar os RFs '
-    u'do intervalo para aplicar o m&eacute;todo correto.',
+    u'Renovar o contrato. Se a renova&ccedil;&atilde;o for retroativa, gravar com o ajuste dos DFs em aberto '
+    u'(F-12 do PRD de Contratos) para aplicar o m&eacute;todo correto aos que ainda n&atilde;o foram pagos nem apropriados.',
     'misto')
 
 add('INC-CAD-04', u'M&eacute;todo do RF divergente do m&eacute;todo do contrato', 'cadastro',
     u'O RF carrega um m&eacute;todo que n&atilde;o &eacute; o do contrato vigente na emiss&atilde;o &mdash; '
     u'sem que haja recolhimento assumido que justifique a troca.',
-    'RN-CTR-07, RN-ING-04, RN-CRE-17',
+    'RN-CTR-07, RN-CTR-23, RN-ING-04, RN-CRE-17',
     u'Confronto entre <code>metodoPagamento</code> e <code>metodoPagamentoContrato</code>.',
     'alta',
-    u'Quando houve recolhimento assumido, a diverg&ecirc;ncia &eacute; leg&iacute;tima e deve ser suprimida. '
-    u'Fora disso, reprocessar a resolu&ccedil;&atilde;o de m&eacute;todo do RF.',
+    u'Quando houve recolhimento assumido, ou quando o contrato mudou depois da entrada e quem gravou escolheu '
+    u'<em>S&oacute; os DFs novos</em> (RN-CTR-25), a diverg&ecirc;ncia &eacute; leg&iacute;tima e deve ser suprimida. '
+    u'Fora disso, ajustar os DFs em aberto pela edi&ccedil;&atilde;o do contrato (F-12 do PRD de Contratos).',
     'dentro')
 
 add('INC-CAD-05', u'CNPJ duplicado na base de estabelecimentos', 'cadastro',
@@ -1406,6 +1407,11 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       <td>Contrato com fim anterior ao in&iacute;cio &eacute; rejeitado; altera&ccedil;&atilde;o vazia &eacute; recusada com
       aviso. Nada &eacute; gravado, nada precisa ser reconciliado depois.</td>
       <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">RN-CTR-24<br>RN-CTR-25</td>
+      <td>Trocar o m&eacute;todo de um contrato que alcan&ccedil;a DFs em aberto <strong>pede a escolha no salvamento</strong>:
+      ajustar os DFs em aberto ou valer s&oacute; para os novos. O ajuste nunca acontece sem essa escolha, e um DF j&aacute;
+      pago ou apropriado que fica no m&eacute;todo antigo est&aacute; certo por regra, n&atilde;o em falha.</td>
+      <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
     <tr><td class="mono">RN-CTR-03<br>RN-FORN-03<br>RN-DEB-02</td>
       <td>Status de contrato, situa&ccedil;&atilde;o contratual do fornecedor e status do documento de
       d&eacute;bito s&atilde;o <strong>derivados na leitura, nunca armazenados</strong>. N&atilde;o existe um segundo
@@ -1609,7 +1615,9 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.2</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.3</td><td class="mono">%(data)s</td>
+      <td><strong>Troca de m&eacute;todo e DFs em aberto</strong> (PRD de Contratos 2.10, F-12). Nenhum tipo novo: as tr&ecirc;s regras novas caem na fronteira ou explicam diverg&ecirc;ncias j&aacute; catalogadas. A fronteira ganha RN-CTR-24 e RN-CTR-25 (o ajuste s&oacute; com a escolha de quem grava, e s&oacute; nos DFs em aberto). <strong>INC-CAD-04</strong> passa a citar RN-CTR-23 e reconhece como leg&iacute;tima a diverg&ecirc;ncia de quem escolheu <em>S&oacute; os DFs novos</em>; INC-CAD-03 e INC-CAD-04 passam a indicar o ajuste pela grava&ccedil;&atilde;o do contrato no lugar do reprocessamento.</td></tr>
+    <tr><td class="mono">v1.2</td><td class="mono">22/10/2026</td>
       <td><strong>Parcialidade do cr&eacute;dito</strong> (PRD de Cr&eacute;dito 3.3). Entram tr&ecirc;s tipos: <strong>INC-CRE-08</strong>, a parti&ccedil;&atilde;o que n&atilde;o fecha no apurado (RN-CRE-23); <strong>INC-CONC-12</strong>, o movimento n&atilde;o refletido pelo &oacute;rg&atilde;o, e <strong>INC-CONC-13</strong>, o movimento do &oacute;rg&atilde;o sem contrapartida &mdash; o complemento da C-01, de 22/10/2026 (RN-CRE-27). A glosa passa a ser inteira ou parcial (RN-CRE-28), a prescri&ccedil;&atilde;o corre por fatia apropriada (RN-CRE-26) e o estado parcial passa a ser por tributo (RN-CRE-24).</td></tr>
     <tr><td class="mono">v1.1</td><td class="mono">30/09/2026</td>
       <td>Fam&iacute;lia <strong>I &middot; Eventos fiscais</strong>, aprovada pela D-13, entra na taxonomia com os tipos no

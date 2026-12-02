@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD — Contratos · SplitHub v2.9</title>
+<title>PRD — Contratos · SplitHub v2.10</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
@@ -198,9 +198,9 @@ img, svg { max-width: 100%; height: auto; }
   <p class="subtitle">Camada de configuração que determina, por CNPJ fornecedor, <strong>quem recolhe o IBS e a CBS</strong> — por Split Payment, RAD ou pelo próprio fornecedor — e em que prazo o pagamento ocorre. É a decisão contratual que governa o comportamento dos módulos de Pagamentos e Crédito, e a regra que exige contrato vigente para toda nota fiscal recebida.</p>
 
   <div class="meta-bar">
-    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.9</span></div>
+    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.10</span></div>
     <div class="meta-pill"><span class="meta-label">Módulo</span>&nbsp;<span class="meta-val">Configurações → Contratos</span></div>
-    <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Set/2026</span></div>
+    <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Dez/2026</span></div>
     <div class="meta-pill"><span class="meta-label">View</span>&nbsp;<span class="meta-val">#admin-contratos</span></div>
     <div class="meta-pill"><span class="meta-label">Base legal</span>&nbsp;<span class="meta-val">LC 214/2025</span></div>
     <div class="meta-pill" style="margin-left:auto">
@@ -810,6 +810,9 @@ guias RAD                      apropriação
         <p>A condição <code>iniD &lt;= cFim && cIni &lt;= fimD</code> é o teste padrão de interseção de intervalos fechados. Impede que um CNPJ tenha dois contratos válidos simultâneos — premissa que sustenta a resolução por <code>find</code> em <code>getContratoVigentePorCnpj</code>, que retorna o primeiro ativo encontrado.</p>
         <p>Note que a validação de sobreposição <strong>não distingue status</strong>: compara contra todos os contratos do CNPJ, inclusive encerrados. Isso impede recadastrar um período histórico, mesmo legítimo.</p>
 
+        <h4>DFs em aberto do fornecedor</h4>
+        <p>Desde a v2.10, se o fornecedor já tem DFs em aberto que o novo contrato levaria a outro método, a gravação pergunta antes se ajusta esses DFs ou vale só para os novos. Ver <strong><a class="xref" href="#f-12">F-12</a></strong>.</p>
+
         <h4>Confirmação</h4>
         <p>Mensagem verde <em>"Contrato CT-XXXX cadastrado com sucesso."</em>, fechamento automático após 900ms. KPIs e tabela são recalculados antes da mensagem.</p>
       </div>
@@ -879,6 +882,8 @@ contratosRenderTabela(); contratosRenderKPIs();</code></div>
           <p><strong>Sincronização manual removida.</strong> Buscava em <code>_contratosData</code> por CNPJ (não por id) e propagava dois dos cinco campos. Como o render reconstrói a projeção logo em seguida, a sincronização era incorreta e redundante.</p>
           <p><strong>Edição sem efeito é recusada.</strong> Salvar sem alterar nada avisa em vez de gravar um evento de auditoria vazio.</p>
         </div>
+        <h4>Troca de método</h4>
+        <p>Desde a v2.10, uma edição que troca o método e alcança DFs em aberto do fornecedor não grava direto: o modal pergunta antes se ajusta esses DFs ou vale só para os novos. Ver <strong><a class="xref" href="#f-12">F-12</a></strong>.</p>
         <p>Confirmação verde e fechamento após 800ms.</p>
       </div>
     </div>
@@ -1048,6 +1053,54 @@ impostos.forEach(r =&gt; { total++; <span class="k">if</span> (getContratoPorFor
         <p>Visão espelhada no portal do fornecedor, com estrutura própria de 8 colunas: Contrato, Tipo, Vigência Início, Vigência Fim, Valor, Status, Pagamento e Unidade.</p>
         <p>Registrada no ShColMgr como <code>forn-org-contratos</code>, com <code>reRenderFn</code> apontando para <code>_renderFornOrg()</code>. A coluna <code>valor</code> está marcada como <code>visible: false</code>, o que reproduz o mesmo desalinhamento de cabeçalho descrito em DEF-01.</p>
         <p>É uma projeção de leitura: o fornecedor consulta os contratos que o vinculam ao adquirente, sem poder editá-los.</p>
+      </div>
+    </div>
+    <!-- F12 -->
+    <div class="feat" id="f-12">
+      <div class="feat-hdr">
+        <span class="feat-id">F-12</span>
+        <span class="feat-name">Ajuste dos DFs em aberto ao trocar o método</span>
+        <span class="feat-loc">Cadastro (F-04) e edição (F-05)</span>
+      </div>
+      <div class="feat-body">
+        <p>O contrato decide o método de um DF quando ele entra (<span class="rid">RN-CTR-23</span>). Um contrato cadastrado depois, ou editado para outro método, não muda os DFs que já existem. Até a v2.9, a única saída era assumir o recolhimento DF a DF, em Créditos (F-08 do <a href="prd-credito.html" style="color:var(--blue)">PRD de Crédito</a>). Agora, quem grava o contrato decide antes de gravar.</p>
+        <h4>Fluxo</h4>
+        <ol class="plain">
+          <li>O usuário grava um contrato novo, ou uma edição em que o método muda.</li>
+          <li>Antes de gravar, o sistema calcula a prévia: quantos DFs em aberto daquele fornecedor, emitidos dentro da vigência, mudariam de método, e para qual. Nada é gravado nesse cálculo.</li>
+          <li>Se nenhum DF muda, o contrato é gravado direto, como antes.</li>
+          <li>Se algum muda, a pergunta aparece no próprio modal, antes de gravar.</li>
+        </ol>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Opção</th><th>O que acontece</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Ajustar N DFs em aberto</strong></td><td>Grava o contrato e muda o método dos N DFs em aberto, com origem <em>contrato</em>.</td></tr>
+              <tr><td><strong>Só os DFs novos</strong></td><td>Grava o contrato. Os DFs que já existem ficam com o método que tinham; o contrato vale para os que entrarem depois.</td></tr>
+              <tr><td><strong>Voltar</strong></td><td>Não grava nada e volta ao formulário.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Enquanto a pergunta está aberta, <em>Salvar</em> fica desabilitado. O texto diz quantos DFs mudam em cada sentido, por exemplo: <em>"Este contrato muda o método de recolhimento de 10 DFs em aberto deste fornecedor (10 passariam a RAD)."</em>, e explica o que é DF em aberto e o que fica de fora.</p>
+        <h4>O que é DF em aberto</h4>
+        <p>DF de entrada ainda <strong>sem pagamento e sem apropriação</strong>. Ficam de fora, e mantêm o método que têm:</p>
+        <ul class="plain">
+          <li>os DFs já pagos ou com crédito apropriado;</li>
+          <li>os DFs cujo método veio do próprio documento;</li>
+          <li>os DFs com o recolhimento assumido à mão (F-08 do PRD de Crédito);</li>
+          <li>nos ambientes de teste, os DFs criados pelo emulador.</li>
+        </ul>
+        <p>Por isso a pergunta pode mostrar menos DFs do que o contrato tem vinculados.</p>
+        <h4>Registro</h4>
+        <ul class="plain">
+          <li>Cada DF ajustado ganha na linha do tempo o evento <em>Contrato reaplicado</em>, com o contrato e os métodos de origem e destino.</li>
+          <li>O histórico do contrato (F-07) registra quantos DFs em aberto foram ajustados ao método.</li>
+          <li>Vale nos dois sentidos: um contrato que volta para Fornecedor leva os DFs em aberto de volta.</li>
+        </ul>
+        <div class="callout info">
+          <div class="ct">Onde já existe</div>
+          <p>Implementado no tax-rs, modo Live, na tela Configurações › Contratos do cliente (PR #81, 02/12/2026). O protótipo do app ainda grava sem perguntar. No tax-rs, o administrador da plataforma também reaplica os contratos aos DFs já registrados por uma rota própria, com prévia e só fora da produção (PR #80).</p>
+        </div>
       </div>
     </div>
       <h3>Mapa de implementação</h3>
@@ -1589,7 +1642,7 @@ impostos.forEach(r =&gt; { <span class="k">if</span> (r.forn === ct.cnpj) volTot
         <thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri</th></tr></thead>
         <tbody>
           <tr><td class="rid">RF-CTR-080</td><td>O sistema deve oferecer os três métodos — Split Payment, RAD e Fornecedor — em cadastro, edição e filtro.</td><td>As três opções presentes nos três contextos, com rótulos idênticos.</td><td>M</td></tr>
-          <tr><td class="rid">RF-CTR-081</td><td>O método do contrato deve determinar o <code>metodoPagamento</code> do RF gerado, com os três valores. <strong>Exceção:</strong> o operador pode assumir o recolhimento de uma DF específica (F-08 do PRD de Crédito); o contrato não muda, e o método original fica em <code>metodoPagamentoContrato</code>.</td><td>Contrato <code>split</code> produz RF <code>Split Payment</code>; idem para os demais.</td><td>M</td></tr>
+          <tr><td class="rid">RF-CTR-081</td><td>O método do contrato deve determinar o <code>metodoPagamento</code> do RF gerado, com os três valores. <strong>Exceção:</strong> o operador pode assumir o recolhimento de uma DF específica (F-08 do PRD de Crédito); o contrato não muda, e o método original fica em <code>metodoPagamentoContrato</code>. Desde a v2.10, quem troca o método do contrato pode levar junto os DFs em aberto (F-12).</td><td>Contrato <code>split</code> produz RF <code>Split Payment</code>; idem para os demais.</td><td>M</td></tr>
           <tr><td class="rid">RF-CTR-082</td><td>Contratos legados sem o campo <code>metodo</code> devem ser resolvidos sem ambiguidade.</td><td><code>rad:true</code> → RAD; <code>rad:false</code> → Fornecedor; nenhum contrato existente muda de significado.</td><td>M</td></tr>
           <tr><td class="rid">RF-CTR-083</td><td>Sem contrato vigente na data da nota, aplica-se o mecanismo padrão da LC 214/2025.</td><td>NF descoberta recebe <code>Split Payment</code>, não um método sorteado.</td><td>M</td></tr>
           <tr><td class="rid">RF-CTR-084</td><td>Cada método deve ter cor distinta e consistente em toda a interface.</td><td>Três cores diferentes, derivadas de tokens; nenhuma colisão entre métodos.</td><td>S</td></tr>
@@ -1617,6 +1670,20 @@ impostos.forEach(r =&gt; { <span class="k">if</span> (r.forn === ct.cnpj) volTot
           <tr><td class="rid">RF-CTR-099</td><td>O histórico deve persistir junto ao contrato e sobreviver a recarregamentos.</td><td>Em produção, gravado no backend; não pode viver apenas em memória.</td><td>M</td></tr>
           <tr><td class="rid">RF-CTR-100</td><td>O encerramento de um contrato deve pôr em revisão os acessos do fornecedor ao portal.</td><td>Encerrado o contrato, os acessos vinculados àquele fornecedor aparecem na aba <em>Acessos</em> como pendentes de revisão — ver <a href="prd-fornecedor.html" style="color:var(--blue)">PRD de Fornecedor</a>, F-12.</td><td>M</td></tr>
           <tr><td class="rid">RF-CTR-101</td><td>O contrato deve registrar a data em que os acessos vinculados devem ser revistos.</td><td>Campo <code>encerraAcessoEm</code>, derivado do fim da vigência.</td><td>S</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.10 Troca de método e DFs em aberto</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td class="rid">RF-CTR-110</td><td>Ao gravar um contrato novo, ou uma edição que troca o método, o sistema deve calcular antes quantos DFs em aberto do fornecedor mudariam de método.</td><td>Prévia sem gravar nada, com a contagem separada por destino (para RAD, para Fornecedor).</td><td>M</td></tr>
+          <tr><td class="rid">RF-CTR-111</td><td>Havendo DFs alcançados, o sistema deve perguntar antes de gravar: ajustar os DFs em aberto ou só os novos, com a opção de voltar.</td><td>Nada é gravado até a resposta; <em>Voltar</em> não grava; <em>Salvar</em> fica desabilitado enquanto a pergunta está aberta.</td><td>M</td></tr>
+          <tr><td class="rid">RF-CTR-112</td><td>Sem troca de método, ou sem DF alcançado, o contrato deve ser gravado sem pergunta.</td><td>O comportamento anterior à v2.10 é preservado.</td><td>M</td></tr>
+          <tr><td class="rid">RF-CTR-113</td><td>A opção de ajustar deve mudar o método só dos DFs em aberto, com origem <em>contrato</em>, e registrar um evento em cada DF e no contrato.</td><td>DFs pagos ou apropriados, com método do documento ou com recolhimento assumido à mão ficam como estão; a linha do tempo do DF e o histórico do contrato mostram o ajuste.</td><td>M</td></tr>
+          <tr><td class="rid">RF-CTR-114</td><td>A prévia e o ajuste devem usar a mesma regra de alcance.</td><td>O número mostrado na pergunta é o número de DFs ajustados, salvo DF pago ou apropriado entre a pergunta e a resposta.</td><td>S</td></tr>
         </tbody>
       </table>
     </div>
@@ -1650,6 +1717,9 @@ impostos.forEach(r =&gt; { <span class="k">if</span> (r.forn === ct.cnpj) volTot
           <tr><td class="rid">RN-CTR-20</td><td><strong>Alteração vazia não gera evento</strong></td><td>Submissão sem mudança</td><td>Recusada com aviso; histórico preservado</td></tr>
           <tr><td class="rid">RN-CTR-21</td><td><strong>Autoria honesta na semeadura</strong></td><td>Contrato sem histórico</td><td>Evento de criação marcado como carga, nunca atribuído a usuário</td></tr>
           <tr><td class="rid">RN-CTR-22</td><td><strong>Acesso ao portal não sobrevive ao contrato</strong></td><td>Contrato encerrado com acesso ativo</td><td>Os acessos daquele fornecedor entram em revisão obrigatória. Contrato encerrado é a causa mais comum de acesso externo esquecido — e o acesso continua enxergando documentos enquanto ninguém o revoga</td></tr>
+          <tr><td class="rid">RN-CTR-23</td><td><strong>O contrato decide o método na entrada</strong></td><td>DF registrado</td><td>Um contrato cadastrado ou alterado depois não muda os DFs existentes, salvo o ajuste escolhido por quem grava (RN-CTR-25)</td></tr>
+          <tr><td class="rid">RN-CTR-24</td><td><strong>O ajuste só alcança DF em aberto</strong></td><td>Troca de método com a opção de ajustar</td><td>Só DF de entrada sem pagamento e sem apropriação, emitido na vigência, com método vindo do contrato ou do padrão</td></tr>
+          <tr><td class="rid">RN-CTR-25</td><td><strong>Quem grava decide</strong></td><td>Troca de método que alcança DF em aberto</td><td>A escolha entre ajustar os DFs em aberto e valer só para os novos é feita antes de gravar; o sistema nunca ajusta sem perguntar</td></tr>
         </tbody>
       </table>
     </div>
@@ -1782,7 +1852,8 @@ impostos.forEach(r =&gt; { <span class="k">if</span> (r.forn === ct.cnpj) volTot
 
 <div class="section" id="s15">
 <div class="sec-hdr"><span class="sec-num">15</span><span class="sec-title">Hist&oacute;rico de vers&otilde;es</span></div>
-            <div class="ver-row"><div class="ver-num">v2.9</div><div class="ver-desc"><strong>22/09/2026</strong> &mdash; O contrato vindo do ERP. Registra <code>external_contract_id</code>, que sustenta a idempot&ecirc;ncia, <strong><code>rad_eligible</code></strong>, que liga o contrato ao fluxo de RAD, e <code>autorenew</code> &mdash; os tr&ecirc;s sem contraparte no produto. Situa&ccedil;&otilde;es do contrato, CNPJ alfanum&eacute;rico e a pend&ecirc;ncia de <code>encerraAcessoEm</code>.</div></div>
+            <div class="ver-row"><div class="ver-num">v2.10</div><div class="ver-desc"><strong>02/12/2026</strong> &mdash; <strong>Troca de m&eacute;todo e DFs em aberto.</strong> Nova F-12: ao gravar um contrato novo, ou uma edi&ccedil;&atilde;o que troca o m&eacute;todo, o sistema calcula quantos DFs em aberto do fornecedor mudariam e pergunta antes de gravar: ajustar esses DFs ou valer s&oacute; para os novos. DF em aberto &eacute; o DF de entrada sem pagamento e sem apropria&ccedil;&atilde;o. Entram <span class="rid">RF-CTR-110</span> a <span class="rid">114</span> e <span class="rid">RN-CTR-23</span> a <span class="rid">25</span>; a <span class="rid">RF-CTR-081</span> ganha a segunda exce&ccedil;&atilde;o. Implementado no tax-rs (PR #81); o prot&oacute;tipo do app ainda grava sem perguntar.</div></div>
+<div class="ver-row"><div class="ver-num">v2.9</div><div class="ver-desc"><strong>22/09/2026</strong> &mdash; O contrato vindo do ERP. Registra <code>external_contract_id</code>, que sustenta a idempot&ecirc;ncia, <strong><code>rad_eligible</code></strong>, que liga o contrato ao fluxo de RAD, e <code>autorenew</code> &mdash; os tr&ecirc;s sem contraparte no produto. Situa&ccedil;&otilde;es do contrato, CNPJ alfanum&eacute;rico e a pend&ecirc;ncia de <code>encerraAcessoEm</code>.</div></div>
 <div class="ver-row"><div class="ver-num">v2.8</div><div class="ver-desc"><strong>22/09/2026</strong> &mdash; <strong>Fronteiras de integra&ccedil;&atilde;o.</strong> Fronteiras de integra&ccedil;&atilde;o: o contrato vem do ERP pela API p&uacute;blica; registrados os campos external_contract_id, rad_eligible e autorenew, sem contraparte no produto.</div></div>
 <div class="ver-row">
       <div class="ver-num">v2.7</div>

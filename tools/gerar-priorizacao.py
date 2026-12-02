@@ -21,8 +21,8 @@ BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.18.1'
-DATA = u'27/11/2026'
+VERSAO = u'v2.18.2'
+DATA = u'02/12/2026'
 BASE_MAPA = u'Mapa de Funcionalidades v2.15'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
@@ -140,7 +140,7 @@ FAIXAS = {
     5: ['M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M2'],
     6: ['M2','M2','M2','M2','M2','M2','M2','M1','M1','M1','M1','M1','M2'],
     7: ['M2','M2','M2','M2','M2','M2','M1','M1','M1'],
-    8: ['M0','M0','M0','M0','M0','M1','M0','M1','M1','M2'],
+    8: ['M0','M0','M0','M0','M0','M1','M0','M1','M1','M2','M1'],
     9: ['M0','M0','M1','M0','M2','M0','M0','M0','M0','M0','M0','M0','M1','M1'],
     10: ['M0','M2','M0','M0','M1','M1'],
     11: ['M0','M0','M1','M1','M1','M1','M1','M0','M1','M1','M0','M1','M1','M1','M2'],
@@ -234,7 +234,7 @@ NOTA = {
     5:  u'A porta de entrada inteira, inclusive por API: com a decisão de 14/09, o documento entra por arquivo ou por integração desde o primeiro dia.',
     6:  u'Projeção pressupõe base real acumulada. Não existe piloto que comece por aqui.',
     7:  u'<strong>Reclassificado em 15/09:</strong> 5 de 6 no M0. O score, o critério, o badge, o ranking e o mapa de bolhas deixam de ser argumento de renovação e passam a ser o que diz <em>de quem cobrar primeiro</em>. Só a evolução histórica do score fica para depois — ela exige série que o piloto ainda não tem.',
-    8:  u'Dois dos três métodos são pré-requisito: sem saber quem recolhe, não há cadeia. Na revisão de 15/09 o <strong>Split Payment</strong> foi para M2 — o piloto cobre RAD e Fornecedor. O contrato como recorte de política acompanha Execução RAD.',
+    8:  u'Dois dos três métodos são pré-requisito: sem saber quem recolhe, não há cadeia. Na revisão de 15/09 o <strong>Split Payment</strong> foi para M2 — o piloto cobre RAD e Fornecedor. O contrato como recorte de política acompanha Execução RAD. O <strong>ajuste dos DFs em aberto ao trocar o método</strong> é M1: sem ele a cadeia fecha, porque o operador assume o recolhimento DF a DF em Créditos; ele tira o operador desse trabalho.',
     9:  u'Deixou de ser só cadastro: ganhou a gestão de acesso do fornecedor e a importação em massa, implementadas em 14/09. Na revisão de 15/09 saíram a revogação com motivo e a pré-visualização da importação — são refinamentos do fluxo, não o fluxo. Score de conformidade e trilha de auditoria seguem depois.',
     10: u'Hierarquia e filtro de grupo econômico atravessam todas as telas — sem eles, nenhum número fecha. O enquadramento por órgão para o ressarcimento entra em M1 (D17).',
     11: u'Recortado em 14/09 e ampliado em 15/09: entram o painel inicial, a listagem dos documentos contra o comprador, os comprovantes de pagamento, o acesso por convite e — pela revisão — o <strong>envio de comprovante RAD/PIX</strong>. O fornecedor deixa de só se informar e passa a responder. Ver seção 06.',
@@ -973,6 +973,9 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v2.18.2</div><div class="ver-desc">'
+  u'02/12/2026 — Contratos ganha a funcionalidade <strong>Ajuste dos DFs em aberto ao trocar o método</strong> (F-12 do PRD de Contratos v2.10, no tax-rs pelo PR #81): '
+  u'quem grava um contrato que troca o método decide se os DFs em aberto do fornecedor acompanham ou se vale só para os novos. Faixa <strong>M1</strong>: a cadeia fecha sem ela, pelo recolhimento assumido DF a DF, e ela tira o operador desse trabalho.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.18.1</div><div class="ver-desc">'
   u'02/12/2026 — Correção. Duas das 11 novas do detalhe do DF e do RF passam a descrever o detalhe com o AV-HU, no app desde 02/12: '
   u'o <strong>Histórico do documento</strong> leva a apuração por tributo dentro dele, com os cartões, o saldo depois, o atalho Só a apuração e um CSV só, '
