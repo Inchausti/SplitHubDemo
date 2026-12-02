@@ -76,6 +76,7 @@ window.shFeature && shFeature.registrar({"id": "AV-RF", "nome": "Detalhe do regi
   /* ── coluna da direita ────────────────────────────────────────────────── */
   X.colunaRFAbas = function (rf, nf) {
     var P = p(), t = P.trib(rf), T = t.toUpperCase(), part = !!rf.balances;
+    var apAba = part && !(X.historicoUnico && X.historicoUnico());   // AV-HU: a apuração entra no Histórico
     var key = P.chave('rf-' + rf.id);
     // histórico: a trilha do registro e a do documento (D-RF-06)
     var evs = X.eventos(nf, null).filter(function (e) { return !e.trib || e.trib === t; });
@@ -88,7 +89,7 @@ window.shFeature && shFeature.registrar({"id": "AV-RF", "nome": "Detalhe do regi
     var abas = [['part', 'Partição'], ['al', D()._rotAlertas(L)], ['evl-eventos', 'Eventos e ajustes<span data-evaj-n></span>']]
       .concat(part ? [['mov', 'Movimentos']] : [])
       .concat([['hist', 'Histórico · ' + evs.length]])
-      .concat(part ? [['ap', 'Apuração · ' + T]] : [])
+      .concat(apAba ? [['ap', 'Apuração · ' + T]] : [])
       .concat([['evl-tempo', 'Linha do tempo']]);
     var bar = '<div class="pp-abas" role="tablist">' + abas.map(function (a, i) {
       return '<button role="tab" data-g="aba" data-v="' + a[0] + '" class="' + (i ? '' : 'on') + '" onclick="window.shDetalheDF.aba(this)">' + a[1] + '</button>';
@@ -102,7 +103,7 @@ window.shFeature && shFeature.registrar({"id": "AV-RF", "nome": "Detalhe do regi
       + (part ? '<div data-aba="mov"' + oculto + '>' + window.shParcial.tabelaMovimentos(rf)
         + '<div class="pp-nota">Cada linha move uma quantia de uma parcela para outra. Os movimentos de cada parcela somam o saldo dela; a data é a do reconhecimento pelo órgão.</div></div>' : '')
       + '<div data-aba="hist"' + oculto + '><div id="pph-' + key + '">' + hist + '</div></div>'
-      + (part ? '<div data-aba="ap"' + oculto + '>' + X.apuracaoHtml(rf, nf) + '</div>' : '')
+      + (apAba ? '<div data-aba="ap"' + oculto + '>' + X.apuracaoHtml(rf, nf) + '</div>' : '')
       + '<div data-aba="evl-tempo"' + oculto + '><div class="evl-aba" data-evl-slot="tempo"><div class="pp-mut">Nenhum evento fiscal neste documento.</div></div></div>'
       + '</div>';
   };
