@@ -21,7 +21,7 @@ BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.18'
+VERSAO = u'v2.18.1'
 DATA = u'27/11/2026'
 BASE_MAPA = u'Mapa de Funcionalidades v2.15'
 
@@ -275,20 +275,20 @@ NOVAS = {
          u'Os pontos de atenção em três grupos: exigem ação, em acompanhamento e informativos, com tributo, órgão, valor, origem e atalhos para o card, o evento e o histórico. O selo da aba conta o que pede ação (D-DF-06).'),
         (u'Aba Eventos e ajustes do documento', 'l', 'M0', None,
          u'O quadro de ajustes por tributo com o botão Emitir evento ou nota, e a tabela compacta de eventos, de cinco colunas, que vira cartão na coluna estreita. Aparece sempre, mesmo sem evento (D-DF-02 a D-DF-04).'),
-        (u'Histórico do documento com filtros combinados', 'l', 'M0', None,
-         u'A trilha do ciclo sem os pontos de atenção, com filtro por imposto (Todos, CBS, IBS, DF) e por natureza (Órgão, Financeiro, SplitHub, ERP), a ordem e o CSV (D-DF-07).'),
-        (u'Apuração por tributo e linha do tempo no detalhe do DF', 'l', 'M0', None,
-         u'Uma aba de apuração assistida para a CBS e outra para o IBS, e a linha do tempo fiscal do documento, com eventos, ações e divergências.'),
+        (u'Histórico do documento com a apuração por tributo', 'l', 'M0', None,
+         u'A trilha do ciclo sem os pontos de atenção, com filtro por imposto e por natureza (D-DF-07), e a apuração assistida dentro dela: um cartão por tributo no topo, nunca somados, o saldo do tributo depois de cada movimento, as conciliações, o atalho Só a apuração e um CSV só (D-HA-01 a D-HA-06).'),
+        (u'Linha do tempo fiscal do documento', 'l', 'M0', None,
+         u'A vida do documento com eventos, ações planejadas e executadas e divergências, numa aba própria.'),
         (u'Detalhe do DF no celular', 'l', 'M0', None,
          u'A coluna do documento vira um bloco recolhido acima das abas, e a barra de abas fica presa no topo da janela, rolando de lado.'),
         (u'Detalhe do RF com abas no topo, de um tributo só', 'l', 'M0', None,
-         u'O mesmo modelo do documento, na janela de 1.120 px, abrindo na Partição. O RF do IBS mostra só o Comitê Gestor e o da CBS só a Receita Federal; o que é do documento aparece marcado como DF (D-RF-01 a D-RF-03, D-RF-09).'),
+         u'O mesmo modelo do documento, com seis abas, na janela de 1.120 px, abrindo na Partição. O RF do IBS mostra só o Comitê Gestor e o da CBS só a Receita Federal; o que é do documento aparece marcado como DF (D-RF-01 a D-RF-03, D-RF-09).'),
         (u'Eventos e ajustes no RF', 'l', 'M0', None,
          u'Os ajustes do documento neste tributo, com o botão Emitir evento ou nota, e os eventos com o efeito previsto e a confirmação só deste órgão, em quatro colunas, com Ver no documento (D-RF-04).'),
         (u'Aba Movimentos do RF', 'l', 'M0', None,
          u'Os movimentos de valor entre parcelas, cada um com a quantia, a parcela de origem e a de destino e a data de reconhecimento pelo órgão (D-RF-05).'),
         (u'Histórico e linha do tempo do RF por tributo', 'l', 'M0', None,
-         u'A trilha do registro e do documento, com filtro por tributo e por natureza, a ordem e o CSV, e a linha do tempo só com o que é deste tributo (D-RF-06 e D-RF-07).'),
+         u'A trilha do registro e do documento, com filtro por tributo e por natureza, a ordem e o CSV, e a apuração do tributo dentro dela, com um cartão só, o saldo depois e o atalho Só a apuração (D-RF-06, D-HA-03); a linha do tempo só com o que é deste tributo (D-RF-07).'),
         (u'Links do RF para o documento e o outro tributo', 'a', 'M0', None,
          u'Da coluna da esquerda, abrir o documento na Partição ou trocar para o RF do outro tributo do mesmo documento (D-RF-08).'),
     ],
@@ -356,8 +356,8 @@ NOVAS_PRD = {
     u'Detalhe do DF com abas no topo': 'prd-credito.html#f-10',
     u'Aba Alertas do documento': 'prd-credito.html#f-10',
     u'Aba Eventos e ajustes do documento': 'prd-eventos-fiscais.html#f-20',
-    u'Histórico do documento com filtros combinados': 'prd-credito.html#f-10',
-    u'Apuração por tributo e linha do tempo no detalhe do DF': 'prd-eventos-fiscais.html#f-20',
+    u'Histórico do documento com a apuração por tributo': 'prd-credito.html#s05',
+    u'Linha do tempo fiscal do documento': 'prd-eventos-fiscais.html#f-20',
     u'Detalhe do DF no celular': 'prd-credito.html#f-10',
     u'Detalhe do RF com abas no topo, de um tributo só': 'prd-credito.html#f-11',
     u'Eventos e ajustes no RF': 'prd-eventos-fiscais.html#f-20',
@@ -973,6 +973,11 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v2.18.1</div><div class="ver-desc">'
+  u'02/12/2026 — Correção. Duas das 11 novas do detalhe do DF e do RF passam a descrever o detalhe com o AV-HU, no app desde 02/12: '
+  u'o <strong>Histórico do documento</strong> leva a apuração por tributo dentro dele, com os cartões, o saldo depois, o atalho Só a apuração e um CSV só, '
+  u'e a <strong>linha do tempo do documento</strong> fica como funcionalidade própria, no lugar de “Apuração por tributo e linha do tempo”, que descrevia as abas antigas. '
+  u'No RF, o histórico também traz a apuração do tributo, e o detalhe tem seis abas. Nenhuma faixa muda; seguem como novas, porque ainda não estão no produto do time.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.18</div><div class="ver-desc">'
   u'02/12/2026 — Base: <strong>Mapa v2.16, com 346 funcionalidades</strong>. O <strong>lote 1 do atendimento de Inconsistências</strong> entrou no app (AV-GS, aprovado em 02/12): '
   u'13 funcionalidades saem das novas e passam ao mapa, 10 em M0 e 3 em M1, com a mesma faixa. O total não muda; as novas caem de 43 para 30, e as 9 do lote 2 do atendimento continuam entre elas.</div></div>')
