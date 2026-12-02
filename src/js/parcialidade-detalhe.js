@@ -329,6 +329,17 @@
 
   /* ── pacote AV-HU (js/historico-unico.js): Histórico e apuração numa aba só ── */
   function unico() { return !!(X.historicoUnico && X.historicoUnico()); }
+  // pacote AV-H2 (js/historico-unico-conc.js): a conciliação que já está na trilha vira a linha da apuração
+  function huConc() { return !!(X.huConc && X.huConc()); }
+  var CONC_TIPO = { 'Conciliação de apuração': 'CONC APURAÇÃO', 'Conciliação financeira': 'CONC FINANCEIRA' };
+  function juntarConc(deles, rf, nf) {
+    concEventos(rf, nf).forEach(function (e) {
+      var ja = huConc() && deles.filter(function (x) { return x.tipo === CONC_TIPO[e.titulo] && !x.conc; })[0];
+      if (ja) ja.conc = e.conc; else deles.push(e);
+    });
+  }
+  // a trilha só ganha o atalho e a coluna onde há apuração: algum registro com a partição do crédito
+  function comApuracao(c) { return unico() && (!huConc() || c.rfs.some(function (rf) { return rf.balances; })); }
   var CONC_ST = { confirmada: 'ok', inconsistencia: 'erro', pendente: 'pending' };
   // as conciliações de apuração e financeira, que só apareciam na aba de Apuração
   function concEventos(rf, nf) {
@@ -347,6 +358,7 @@
     c.rfs.forEach(function (rf) {
       if (!rf.balances) return;
       registrosApuracao(rf, c.nf).forEach(function (r) {
+        if (r.conc && huConc()) { c.evs.forEach(function (e) { if (e.conc === r.conc && e.rfId === rf.id) e._per = r.per; }); return; }
         if (!r.m) return;
         c.evs.forEach(function (e) { if (e.m === r.m) { e._depois = r.depois; e._per = r.per; } });
       });
@@ -416,7 +428,7 @@
           if (ato) { ato.valor = me.valor; ato.de = me.de; ato.para = me.para; ato.mov = true; ato.m = m; return; }
           deles.push(me);
         });
-        if (unico()) concEventos(rf, nf).forEach(function (e) { deles.push(e); });
+        if (unico()) juntarConc(deles, rf, nf);
       }
       out = out.concat(deles);
     });
@@ -560,7 +572,7 @@
 
   /* ── histórico do ciclo: trilha de auditoria (proposta 3) ─────────────── */
   function trilha(c, key) {
-    var evs = ordenar(c.evs.slice(), true), uni = unico();
+    var evs = ordenar(c.evs.slice(), true), uni = comApuracao(c);
     if (uni) marcarApuracao(c);
     // no RF com abas no topo (AV-RF, D-RF-06): Todos, o tributo do registro e o documento
     var tribOps = c.modo === 'df' ? [['todos', 'Todos']].concat(c.rfs.map(function (rf) { return [trib(rf), trib(rf).toUpperCase()]; })).concat([['doc', 'DF']])
@@ -619,7 +631,7 @@
   function semTags(s) { var d = document.createElement('div'); d.innerHTML = String(s || ''); return d.textContent; }
   X.csvEventos = function (key) {
     var c = X._cache[key]; if (!c) return;
-    var uni = unico(); if (uni) marcarApuracao(c);
+    var uni = comApuracao(c); if (uni) marcarApuracao(c);
     var linhas = [['data_hora', 'tributo', 'origem', 'fase', 'evento', 'valor', 'de', 'para', 'entrega_erp', 'descricao', 'quem_registrou']
       .concat(uni ? ['apuracao', 'saldo_depois', 'fonte', 'vinculo', 'limite_art54', 'conciliacao'] : [])];
     c.evs.forEach(function (e) {
