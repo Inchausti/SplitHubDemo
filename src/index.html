@@ -6106,9 +6106,12 @@ function contratosSalvarEdicao(ctId){
   var depois={inicio:iniStr,fim:fimStr,prazo:prazo,metodo:modelo};
   var alteracoes=contratoDiff(antes,depois);
   if(!alteracoes.length){setMsg('Nenhuma alteração a salvar.','var(--txt3)');return;}
+  // AV-CT: troca de método com DFs em aberto pergunta antes de gravar (F-12)
+  if(window.shCtrAlcance&&shCtrAlcance.perguntar({chave:'ed:'+ct.id,cnpj:ct.cnpj,iniStr:iniStr,fimStr:fimStr,metodo:modelo,mudou:antes.metodo!==modelo,ancora:'cedit-msg',salvar:function(){contratosSalvarEdicao(ctId);}}))return;
   ct.inicio=iniStr;ct.fim=fimStr;ct.prazo=prazo;ct.metodo=modelo;
   ct.rad=(modelo==='rad'); // compat: consumido pelo gerador de RFs
   delete ct.modelo;        // campo legado substituído por ct.metodo
+  var _alc=window.shCtrAlcance?shCtrAlcance.gravado('ed:'+ct.id,ct):null;if(_alc)alteracoes.push(_alc);
   contratoRegistrarEvento(ct,'edicao',alteracoes,'');
   // _contratosData é reconstruído pelo render — sem sincronização manual
   contratosRenderTabela();contratosRenderKPIs();
@@ -6314,6 +6317,8 @@ function contratosCadastrar(){
   if(!iniD||!fimD){setMsg("Informe as datas de início e fim no formato DD/MM/AAAA.","var(--red)");return;}
   if(fimD<=iniD){setMsg("A data de fim deve ser posterior à data de início.","var(--red)");return;}
   if(contratoVigenciaSobrepoe(cnpj,iniD,fimD,null)){setMsg("Já existe um contrato para este CNPJ com vigência sobreposta ao período informado.","var(--red)");return;}
+  // AV-CT: contrato novo que alcança DFs em aberto do fornecedor pergunta antes de gravar (F-12)
+  if(window.shCtrAlcance&&shCtrAlcance.perguntar({chave:"cad:"+cnpj,cnpj:cnpj,iniStr:iniStr,fimStr:fimStr,metodo:modelo,mudou:true,ancora:"ctr-form-msg",salvar:contratosCadastrar}))return;
   contratoSeq++;
   var novoId="CT-"+String(contratoSeq).padStart(4,"0");
   var novo={id:novoId,cnpj:cnpj,inicio:iniStr,fim:fimStr,metodo:modelo,rad:rad,prazo:prazo,historico:[]};
@@ -6327,6 +6332,7 @@ function contratosCadastrar(){
     ],
     obs:"Contrato cadastrado para o CNPJ "+cnpj+"."
   });
+  var _alc=window.shCtrAlcance?shCtrAlcance.gravado("cad:"+cnpj,novo):null;if(_alc)novo.historico[0].alteracoes.push(_alc);
   contratos.push(novo);
   contratosRenderTabela();
   contratosRenderKPIs();
@@ -6720,7 +6726,8 @@ function nfRenderLista(){
       var valorBruto=valorLiquido+cbs+ibs;
 
       // Contrato e método de pagamento vinculados ao CNPJ/data
-      var _ct=(typeof buscarContrato==='function')?buscarContrato(nf.cnpj,nf.data):null;
+      // AV-CT: com a flag contrato_alcance, o contrato de quando o DF entrou (RN-CTR-23)
+      var _ct=(window.shCtrAlcance&&shCtrAlcance.contratoNaEntrada)?shCtrAlcance.contratoNaEntrada(nf,statusCredito):((typeof buscarContrato==='function')?buscarContrato(nf.cnpj,nf.data):null);
       var _ctId=_ct?_ct.id:null;
       // Método herdado do contrato — três valores. Sem contrato vigente não
       // há cláusula que atribua o recolhimento a ninguém além do emitente,
@@ -10780,7 +10787,8 @@ if (window.Chart) {
 <script src="js/ressarcimento.js?v=19"></script>
 <script src="js/parcialidade.js?v=8"></script>
 <script src="js/parcialidade-detalhe.js?v=7"></script>
-<script src="js/historico-unico.js?v=3"></script><!-- pacote AV-HU: Histórico e apuração numa aba só; o detalhe do RF lê a flag ao abrir -->
+<script src="js/historico-unico.js?v=3"></script>
+<script src="js/contrato-alcance.js?v=1"></script><!-- pacote AV-CT: a troca de método do contrato pergunta pelos DFs em aberto --><!-- pacote AV-HU: Histórico e apuração numa aba só; o detalhe do RF lê a flag ao abrir -->
 <script src="js/data-sync-fixed.js?v=151"></script>
 <script src="js/rotas.js?v=4"></script>
 <script src="js/motor-art53.js?v=33"></script>
