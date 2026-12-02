@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chamados de suporte · v1.0</title>
+<title>Chamados de suporte · v1.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -126,6 +126,11 @@ table.t td strong { color: var(--txt1); }
 .tx-it.on { background: var(--tx-teal-d); color: var(--tx-teal); font-weight: 700; }
 .tx-it.off { opacity: .45; cursor: default; }
 .tx-it.off:hover { background: transparent; color: var(--tx-txt2); }
+.tx-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--tx-border); margin-bottom: 16px; overflow-x: auto; }
+.tx-tab { border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--tx-txt2); font: 600 12.5px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; margin-bottom: -1px; }
+.tx-tab:hover { color: var(--tx-txt1); }
+.tx-tab.on { color: var(--tx-teal); border-bottom-color: var(--tx-teal); }
+.tx-tab.novo { margin-left: auto; color: var(--tx-teal); }
 .tx-cnt { font-size: 10.5px; background: var(--tx-card); color: var(--tx-txt2); border-radius: 9px; padding: 0 6px; }
 .tx-main { padding: 18px 20px; min-width: 0; }
 .tx-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -270,7 +275,8 @@ table.tx-t tbody tr { cursor: pointer; } table.tx-t tbody tr:hover td { backgrou
 <p class="subtitle">Para sustentar o SplitHub em produção, cada cliente passa a abrir e acompanhar os chamados com a Positivo de dentro do tax-rs: num painel só dele, com anexos, SLA, painel de indicadores e kanban. Do lado da Positivo, uma central de chamados e incidentes multiclientes no repositório <code>split-hubhq/ITSMPositivo</code> recebe tudo. O que muda de um lado aparece do outro. São três propostas de arquitetura, cada uma com as telas clicáveis, para decidir.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.1</span></span>
+  <span class="meta-pill"><span class="meta-label">Anterior</span><span class="meta-val"><a href="versoes/taxrs-chamados-suporte-v1.0.html">v1.0</a></span></span>
   <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">02/12/2026</span></span>
   <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">tax-rs main 214eb4a · ITSMPositivo vazio</span></span>
   <span class="meta-pill"><span class="meta-label">Escopo</span><span class="meta-val">tax-rs Live (módulo novo) · ITSMPositivo (aplicação nova) · integração</span></span>
@@ -328,10 +334,11 @@ table.tx-t tbody tr { cursor: pointer; } table.tx-t tbody tr:hover td { backgrou
     <div class="pcard">
       <span class="tag">tax-rs · cliente</span>
       <h4>Módulo Suporte SplitHub</h4>
+      <p class="lead">Um item só no menu lateral, <em>Suporte SplitHub</em>, sem submenu. Tudo fica em abas no topo da tela: <strong>Visão geral · Kanban · Chamados · + Novo chamado</strong>. O detalhe de um chamado abre dentro da aba Chamados.</p>
       <ul>
         <li><strong>Visão geral:</strong> chamados abertos, aguardando o cliente, SLA estourado e em risco, percentual no prazo e chamados por situação.</li>
         <li><strong>Kanban:</strong> colunas pela situação do chamado e responsável dentro do cliente, o que serve para a gestão interna. O cliente só move o que é dele (veja RN-SUP-08).</li>
-        <li><strong>Lista:</strong> busca e filtros por situação, severidade, categoria e responsável.</li>
+        <li><strong>Chamados:</strong> busca e filtros por situação, severidade, categoria e responsável.</li>
         <li><strong>Detalhe:</strong> conversa com a Positivo, anexos, os dois relógios de SLA, histórico e as ações de responder, aceitar a solução e reabrir.</li>
         <li><strong>Novo chamado:</strong> título, categoria, módulo do SplitHub em que o problema aparece, severidade com a definição na tela, descrição e anexos.</li>
       </ul>
@@ -430,6 +437,7 @@ table.tx-t tbody tr { cursor: pointer; } table.tx-t tbody tr:hover td { backgrou
 <!-- 05 -->
 <section class="section" id="s5">
   <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Telas clicáveis</span></div>
+  <div class="callout"><p><strong>v1.1:</strong> no tax-rs, o módulo é um item só no menu lateral e as telas ficam em abas no topo (Visão geral, Kanban, Chamados, + Novo chamado), sem submenu.</p></div>
   <p>Escolha a proposta e o lado. No tax-rs, troque o cliente logado para ver o isolamento. Abra um chamado, anexe um arquivo, responda e arraste cards no kanban. Depois troque para o ITSM e veja o mesmo chamado chegar. Marque <em>ITSM fora do ar</em> para ver como cada proposta se comporta. Os dados são fictícios, e o relógio está parado em 02/12/2026 15:00.</p>
   <div class="pt" id="pt">
     <div class="pt-bar">
@@ -717,14 +725,18 @@ table.tx-t tbody tr { cursor: pointer; } table.tx-t tbody tr:hover td { backgrou
   function navCli() {
     var tks = cliTickets();
     var aguard = tks.filter(function (t) { return t.st === "aguard"; }).length;
-    var it = function (v, l, cnt) { return '<button class="tx-it' + (S.vC === v || (v === "lista" && S.vC === "det") ? " on" : "") + '" data-vc="' + v + '">' + l + (cnt != null ? '<span class="tx-cnt">' + cnt + "</span>" : "") + "</button>"; };
     return '<nav class="tx-nav"><div class="tx-brand">SplitHub<small>' + CLI[S.cli] + "</small></div>" +
       '<div class="tx-sec">Operação</div><span class="tx-it off">Débito</span><span class="tx-it off">Crédito</span><span class="tx-it off">Inconsistências</span>' +
-      '<div class="tx-sec">Suporte SplitHub</div>' + it("vg", "Visão geral") + it("kb", "Kanban", tks.filter(function (t) { return t.st !== "encer"; }).length) + it("lista", "Chamados") + it("novo", "+ Novo chamado") +
-      (aguard ? '<div class="tx-sec">Aguardando você · ' + aguard + "</div>" : "") + "</nav>";
+      '<div class="tx-sec">Suporte</div><button class="tx-it on" data-vc="vg">Suporte SplitHub' + (aguard ? '<span class="tx-cnt">' + aguard + "</span>" : "") + "</button></nav>";
   }
   function head(title, sub) {
-    return '<div class="tx-h"><div><h2>' + title + '</h2><div class="tx-sub">' + sub + '</div></div><span class="tx-iso">🔒 só chamados do ' + CLI[S.cli] + "</span></div>";
+    return sub ? '<div class="tx-sub" style="margin-bottom:12px">' + sub + "</div>" : "";
+  }
+  function tabsCli() {
+    var tks = cliTickets();
+    var tab = function (v, l, cnt, cls) { var on = S.vC === v || (v === "lista" && S.vC === "det"); return '<button class="tx-tab' + (on ? " on" : "") + (cls ? " " + cls : "") + '" role="tab" aria-selected="' + on + '" data-vc="' + v + '">' + l + (cnt != null ? '<span class="tx-cnt">' + cnt + "</span>" : "") + "</button>"; };
+    return '<div class="tx-h"><div><h2>Suporte SplitHub</h2><div class="tx-sub">chamados do ' + CLI[S.cli] + ' com a Positivo</div></div><span class="tx-iso">🔒 só chamados do ' + CLI[S.cli] + "</span></div>" +
+      '<div class="tx-tabs" role="tablist">' + tab("vg", "Visão geral") + tab("kb", "Kanban", tks.filter(function (t) { return t.st !== "encer"; }).length) + tab("lista", "Chamados", tks.length) + tab("novo", "+ Novo chamado", null, "novo") + "</div>";
   }
   function offBanner() {
     if (!S.off) return "";
@@ -733,9 +745,10 @@ table.tx-t tbody tr { cursor: pointer; } table.tx-t tbody tr:hover td { backgrou
   }
   function renderCli() {
     var body;
-    if (S.prop === "C" && S.off) body = '<div class="tx-main">' + head("Suporte SplitHub", "portal da Positivo") + '<div class="emb"><div class="emb-h"><span>quadro embutido · portal do ITSM</span></div><div style="padding:60px 20px;text-align:center;color:var(--tx-txt2)">Não foi possível carregar o portal de suporte. Tente de novo em alguns minutos.</div></div></div>';
+    if (S.prop === "C" && S.off) body = '<div class="tx-main"><div class="tx-h"><div><h2>Suporte SplitHub</h2><div class="tx-sub">portal da Positivo</div></div></div><div class="emb"><div class="emb-h"><span>quadro embutido · portal do ITSM</span></div><div style="padding:60px 20px;text-align:center;color:var(--tx-txt2)">Não foi possível carregar o portal de suporte. Tente de novo em alguns minutos.</div></div></div>';
     else {
       var v = S.vC === "vg" ? vgCli() : S.vC === "kb" ? kbCli() : S.vC === "lista" ? listaCli() : S.vC === "novo" ? novoCli() : detCli();
+      v = tabsCli() + v;
       if (S.prop === "C") v = '<div class="emb"><div class="emb-h"><span>quadro embutido · portal do ITSM · layout reproduzido do tax-rs</span><span>token do tax-rs · 5 min · ' + CLI[S.cli] + "</span></div>" + '<div class="tx-main">' + v + "</div></div>";
       else v = '<div class="tx-main">' + offBanner() + v + "</div>";
       body = S.prop === "C" ? '<div class="tx-main">' + v + "</div>" : v;
@@ -750,7 +763,7 @@ table.tx-t tbody tr { cursor: pointer; } table.tx-t tbody tr:hover td { backgrou
     var counts = COL_CLI.map(function (c) { return [c[1], tks.filter(function (t) { return ST_CLI[t.st] === c[1]; }).length, c[0]]; });
     var mx = Math.max.apply(null, counts.map(function (c) { return c[1]; }).concat([1]));
     var col = { novo: "gray", atend: "blue", aguard: "amber", resol: "", encer: "gray" };
-    return head("Visão geral do suporte", "chamados do " + CLI[S.cli] + " com a Positivo · hoje 02/12/2026 15:00") +
+    return head("Visão geral do suporte", "hoje 02/12/2026 15:00") +
       '<div class="kpis"><div class="kpi click" data-vc="lista"><div class="kpi-l">Abertos</div><div class="kpi-v">' + open.length + '</div><div class="kpi-s">' + tks.filter(function (t) { return t.sev === "P1" && open.indexOf(t) > -1; }).length + ' P1</div></div>' +
       '<div class="kpi click" data-vc="kb"><div class="kpi-l">Aguardando você</div><div class="kpi-v amber">' + ag.length + '</div><div class="kpi-s">SLA pausado até responder</div></div>' +
       '<div class="kpi"><div class="kpi-l">SLA estourado · em risco</div><div class="kpi-v ' + (est ? "red" : "") + '">' + est + " · " + risco + '</div><div class="kpi-s">pelo relógio mais urgente</div></div>' +
