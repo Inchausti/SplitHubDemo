@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API de eventos fiscais · PRD · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5; --fmono:'JetBrains Mono', ui-monospace, monospace; --veu:rgba(19,23,32,.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; --veu:rgba(0,0,0,.45); } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; --veu:rgba(0,0,0,.45); }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1040px; margin: 0 auto; }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 800px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.red { background: var(--red-d); color: var(--red); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.teal { background: var(--teal-d); color: var(--teal); }
+.mk { border: 1px solid var(--brd); border-radius: 8px; background: var(--sur); padding: 12px; margin: 10px 0 6px; overflow-x: auto; }
+.mk-kpis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.mk-kpi { font-size: 11px; border: 1px solid var(--brd); border-radius: 6px; padding: 4px 8px; color: var(--txt2); }
+.mk-kpi b { color: var(--txt1); margin-left: 4px; } .mk-kpi.red b { color: var(--red); } .mk-kpi.gray b { color: var(--gray); } .mk-kpi.info b { color: var(--blue); }
+.mk-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--txt3); margin-bottom: 8px; }
+.mk-btn { border: 1px solid var(--brd); border-radius: 6px; padding: 2px 8px; color: var(--txt1); }
+.mk-seg b { color: var(--txt1); }
+.mk-t { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 11.5px; }
+.mk-t th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); padding: 4px 6px; border-bottom: 1px solid var(--brd); }
+.mk-t td { padding: 6px; border-bottom: 1px solid var(--brd); color: var(--txt2); }
+.mk-sub td { background: var(--sur2); font-size: 11px; }
+.mk-nota { font-size: 12px; color: var(--txt3); }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+h3 { font-size: 14px; font-weight: 700; margin: 24px 0 8px; }
+ul.plain, ol.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li, ol.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong, ol.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.ok { border-color: var(--green); background: var(--green-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout.red { border-color: var(--red); background: var(--red-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+tbody tr:last-child td { border-bottom: none; }
+td.grp { background: var(--sur2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); }
+td.id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--txt3); white-space: nowrap; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+pre { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); color: var(--txt1); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 10px 0 14px; line-height: 1.55; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.kpi-v { font-size: 22px; font-weight: 800; color: var(--txt1); line-height: 1.2; }
+.kpi-l { font-size: 11.5px; color: var(--txt3); }
+.kpi.ok .kpi-v { color: var(--green); } .kpi.warn .kpi-v { color: var(--amber); }
+.kpi.info .kpi-v { color: var(--blue); } .kpi.red .kpi-v { color: var(--red); }
+.ondas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 14px 0; }
+.onda { background: var(--sur); border: 1px solid var(--brd); border-left: 3px solid var(--teal); border-radius: 8px; padding: 14px 16px; min-width: 0; scroll-margin-top: 20px; }
+.onda.crit { border-left-color: var(--red); }
+.onda.dep { border-left-color: var(--gray); }
+.onda-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin-bottom: 6px; }
+.onda-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--teal); }
+.onda.crit .onda-n { color: var(--red); }
+.onda.dep .onda-n { color: var(--gray); }
+.onda-t { font-size: 14px; font-weight: 700; color: var(--txt1); }
+.onda-q { font-size: 11px; color: var(--txt3); margin-left: auto; }
+.onda-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
+@media (max-width: 760px) { .onda-g { grid-template-columns: minmax(0, 1fr); } }
+.onda-g > div { min-width: 0; }
+.onda .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); margin-top: 8px; }
+.onda ul.plain { margin-left: 16px; margin-top: 4px; }
+.onda ul.plain li { font-size: 12.5px; }
+.onda .pronto { font-size: 12px; color: var(--txt2); border-top: 1px dashed var(--brd); margin-top: 10px; padding-top: 8px; }
+.passos { counter-reset: passo; list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.passos > li { counter-increment: passo; position: relative; padding: 10px 14px 10px 46px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; font-size: 13px; color: var(--txt2); min-width: 0; }
+.passos > li::before { content: counter(passo); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--teal-d); color: var(--teal); font: 700 11px/22px 'JetBrains Mono', monospace; text-align: center; }
+.passos > li strong { color: var(--txt1); }
+.fluxo { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px 16px; margin: 12px 0; min-width: 0; }
+.fluxo-t { font-size: 13.5px; font-weight: 700; color: var(--txt1); margin-bottom: 4px; }
+.fluxo ol.plain li { font-size: 12.5px; }
+.lado { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 4px; white-space: nowrap; }
+.lado.be { background: var(--blue-d); color: var(--blue); }
+.lado.fe { background: var(--teal-d); color: var(--teal); }
+.lado.job { background: var(--amber-d); color: var(--amber); }
+.diagram { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.diagram text { font-family: 'Inter', system-ui, sans-serif; fill: var(--txt1); }
+.diagram .sub { fill: var(--txt3); font-size: 10.5px; }
+.diagram .box { fill: var(--sur2); stroke: var(--brd); }
+.diagram .box-be { fill: var(--blue-d); stroke: var(--blue); }
+.diagram .box-fe { fill: var(--teal-d); stroke: var(--teal); }
+.diagram .box-ext { fill: var(--gray-d); stroke: var(--gray); stroke-dasharray: 4 3; }
+.diagram .seta { stroke: var(--txt3); stroke-width: 1.3; fill: none; marker-end: url(#ponta); }
+.diagram #ponta path { fill: var(--txt3); }
+.check { list-style: none; display: flex; flex-direction: column; gap: 5px; margin: 8px 0 12px; }
+.check li { font-size: 12.5px; color: var(--txt2); padding-left: 22px; position: relative; }
+.check li::before { content: "☐"; position: absolute; left: 2px; color: var(--teal); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+td.wrap { min-width: 180px; }
+/* jornadas */
+.jrs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 12px; margin: 14px 0; }
+.jr { background: var(--sur); border: 1px solid var(--brd); border-left: 3px solid var(--teal); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.jr-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 4px; }
+.jr-id { font-family: var(--fmono); font-size: 11px; font-weight: 700; color: var(--teal); }
+.jr-t { font-size: 14px; font-weight: 700; color: var(--txt1); }
+.jr-a { font-size: 11.5px; color: var(--txt3); margin-bottom: 6px; }
+.jr ol { margin: 6px 0 6px 18px; font-size: 12.5px; color: var(--txt2); display: flex; flex-direction: column; gap: 3px; }
+.jr .res { font-size: 12px; color: var(--txt2); border-top: 1px dashed var(--brd); padding-top: 6px; margin-top: 6px; }
+.jr .ir { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.jr .ir button { font: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--brd); background: var(--sur2); color: var(--txt1); cursor: pointer; }
+.jr .ir button:hover { border-color: var(--teal); color: var(--teal); }
+/* propostas */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 12px; }
+.seg button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--txt1); border-color: var(--txt1); color: var(--bg); }
+.seg .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--teal); margin-left: 6px; }
+.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+@media (max-width: 640px) { .duas { grid-template-columns: minmax(0, 1fr); } }
+.pc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 10px 14px; min-width: 0; }
+.pc.ganha { border-color: var(--teal); } .pc.perde { border-color: var(--amber); }
+.pc .pct { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); margin-bottom: 4px; }
+.pc ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--txt2); } .pc li { margin: 3px 0; }
+.dica { font-size: 12.5px; color: var(--txt3); margin: 6px 0 10px; }
+/* moldura do app */
+.fr { position: relative; overflow: hidden; border: 1px solid var(--brd); border-radius: 10px; background: var(--bg); min-height: 600px; min-width: 0; }
+.fr-url { display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: var(--sur2); border-bottom: 1px solid var(--brd); font-family: var(--fmono); font-size: 11.5px; color: var(--txt2); min-width: 0; }
+.fr-url .u { overflow-wrap: anywhere; min-width: 0; }
+.fr-url .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--brd); flex-shrink: 0; }
+.fr-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--sur); border-bottom: 1px solid var(--brd); }
+.fr-top .eb { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--teal); display: block; }
+.fr-top .nm { font-size: 13.5px; font-weight: 700; color: var(--txt1); }
+.fr-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-main { padding: 14px; min-width: 0; }
+@media (max-width: 640px) { .fr-main { padding: 10px; } }
+.fb { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); cursor: pointer; }
+.fb:hover { border-color: var(--teal); }
+.fb.on, .fb.pri { background: var(--teal); border-color: var(--teal); color: var(--sur); }
+.fb.sec { background: var(--sur2); }
+.fb[disabled] { opacity: .5; cursor: default; }
+.lnk { font: inherit; background: none; border: 0; padding: 0; color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-align: left; }
+.h2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700; color: var(--txt1); margin-bottom: 4px; }
+.sub { font-size: 12px; color: var(--txt3); margin-bottom: 10px; }
+.bc { font-size: 12.5px; color: var(--txt3); margin-bottom: 10px; overflow-wrap: anywhere; }
+.minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; margin-bottom: 12px; }
+.mini { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.mini .v { font-size: 19px; font-weight: 700; color: var(--txt1); font-variant-numeric: tabular-nums; }
+.mini .l { font-size: 11px; color: var(--txt3); }
+.mini.warn .v { color: var(--amber); } .mini.red .v { color: var(--red); } .mini.ok .v { color: var(--green); } .mini.info .v { color: var(--blue); }
+.mini.clic { cursor: pointer; } .mini.clic:hover { border-color: var(--teal); }
+.chps { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; align-items: center; }
+.chp { font: inherit; font-size: 12px; color: var(--txt2); background: var(--sur); border: 1px solid var(--brd); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+.chp small { font-family: var(--fmono); font-size: 10.5px; color: var(--txt3); margin-left: 5px; }
+.chp.on { background: var(--teal-d); border-color: var(--teal); color: var(--teal); font-weight: 600; }
+.fr .table-wrap { margin: 6px 0 10px; }
+.fr table { font-size: 12px; }
+.fr th { padding: 7px 9px; } .fr td { padding: 7px 9px; overflow-wrap: break-word; }
+.fr td.n, .fr th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fr tr.clic { cursor: pointer; } .fr tr.clic:hover td { background: var(--sur2); }
+.fr tr.atual td { background: var(--teal-d); }
+.fr td.ck { width: 28px; } .fr input[type=checkbox], .fr input[type=radio] { accent-color: var(--teal); }
+.selo { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.et { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.et.ok { background: var(--green-d); color: var(--green); } .et.red { background: var(--red-d); color: var(--red); }
+.et.warn { background: var(--amber-d); color: var(--amber); } .et.gray { background: var(--gray-d); color: var(--gray); } .et.info { background: var(--blue-d); color: var(--blue); }
+.st { display: block; font-size: 11px; color: var(--txt3); margin-top: 2px; }
+.prev { outline: 2px dashed var(--amber); outline-offset: 1px; }
+.card { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; min-width: 0; }
+.card-t { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); margin-bottom: 8px; }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 8px; margin-bottom: 10px; }
+.campo { background: var(--sur); border: 1px solid var(--brd); border-radius: 6px; padding: 6px 10px; min-width: 0; }
+.campo .cl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); }
+.campo .cv { font-size: 12.5px; color: var(--txt1); overflow-wrap: anywhere; margin-top: 2px; }
+.msg { font-size: 12.5px; color: var(--teal); background: var(--teal-d); border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; }
+.aviso { font-size: 12.5px; color: var(--amber); background: var(--amber-d); border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; }
+.erro { font-size: 12px; color: var(--red); }
+.acoes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.acoes .nota { font-size: 11.5px; color: var(--txt3); }
+.acoes.fim { justify-content: flex-end; }
+.tl { list-style: none; border-left: 2px solid var(--brd); margin: 4px 0 4px 6px; padding-left: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tl li { font-size: 12px; color: var(--txt2); position: relative; }
+.tl li::before { content: ''; position: absolute; left: -18px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--sur); border: 2px solid var(--teal); }
+.tl li b { color: var(--txt1); } .tl li small { display: block; color: var(--txt3); }
+.memo { font-family: var(--fmono); font-size: 11.5px; background: var(--mono); border-radius: 6px; padding: 8px 10px; color: var(--txt1); overflow-x: auto; white-space: pre; margin: 6px 0; }
+.lado { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+@media (max-width: 560px) { .lado { grid-template-columns: minmax(0, 1fr); } }
+.lado .campo .cv { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ttabs { display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 1px solid var(--brd); margin-bottom: 12px; }
+.ttab { font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; padding: 7px 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--txt3); cursor: pointer; }
+.ttab.on { color: var(--txt1); border-bottom-color: var(--teal); }
+.in { font: inherit; font-size: 12.5px; color: var(--txt1); background: var(--bg); border: 1px solid var(--brd); border-radius: 6px; padding: 5px 8px; min-width: 0; max-width: 100%; }
+textarea.in { width: 100%; min-height: 96px; font-family: var(--fmono); font-size: 11.5px; resize: vertical; }
+input[type=range].rg { width: 100%; accent-color: var(--teal); }
+.radios { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--txt2); }
+.radios label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.radios input { margin-top: 3px; } .radios strong { color: var(--txt1); }
+.tolv { font-size: 22px; font-weight: 800; color: var(--teal); font-variant-numeric: tabular-nums; }
+.drop { border: 2px dashed var(--brd); border-radius: 10px; padding: 22px 14px; text-align: center; color: var(--txt3); font-size: 12.5px; background: var(--sur); }
+.drop.sobre { border-color: var(--teal); background: var(--teal-d); }
+.drop strong { color: var(--txt1); display: block; font-size: 13.5px; margin-bottom: 4px; }
+.prog { height: 10px; border-radius: 6px; background: var(--sur2); overflow: hidden; margin: 6px 0; }
+.prog span { display: block; height: 100%; background: var(--teal); transition: width .25s; }
+.bar { display: flex; height: 12px; border-radius: 4px; overflow: hidden; background: var(--sur2); margin: 6px 0; }
+.bar span { display: block; height: 100%; }
+.b-ok { background: var(--green); } .b-red { background: var(--red); } .b-warn { background: var(--amber); } .b-gray { background: var(--gray); } .b-info { background: var(--blue); }
+.lg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--txt2); margin-bottom: 6px; }
+.lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+/* layouts por proposta */
+.ws { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; }
+.ws-menu { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ws-menu .mi { font: inherit; font-size: 12.5px; font-weight: 600; text-align: left; padding: 7px 10px; border-radius: 6px; border: 0; background: none; color: var(--txt2); cursor: pointer; white-space: nowrap; }
+.ws-menu .mi.on { background: var(--teal-d); color: var(--teal); }
+.ws-menu .mi small { font-family: var(--fmono); font-size: 10.5px; color: var(--txt3); margin-left: 4px; }
+.ws-main { min-width: 0; container-type: inline-size; }
+@media (max-width: 760px) { .ws { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ws-menu { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 1px solid var(--brd); margin-bottom: 12px; padding-bottom: 6px; } }
+.md { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; align-items: start; }
+@container (max-width: 820px) { .md { grid-template-columns: minmax(0, 1fr); } }
+.drw-fundo { position: absolute; inset: 0; background: var(--veu); }
+.drw { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 96%); overflow-y: auto; background: var(--bg); border-left: 1px solid var(--brd); padding: 14px; box-shadow: -8px 0 24px var(--veu); }
+.drw.estreita { width: min(420px, 96%); }
+.occlink { display: inline-block; margin: 3px 0 0 32px; font: 600 10.5px/1.5 'JetBrains Mono', monospace; padding: 1px 7px; border-radius: 10px; border: 1px solid currentColor; background: none; cursor: pointer; }
+.occlink.red { color: var(--red); } .occlink.warn { color: var(--amber); } .occlink.info { color: var(--blue); } .occlink.ok { color: var(--green); }
+.occlink:hover { background: var(--sur2); }
+.occres { border: 1px solid var(--brd); border-left: 3px solid var(--red); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; font-size: 12.5px; background: var(--sur2); }
+.occres.warn { border-left-color: var(--amber); } .occres.info { border-left-color: var(--blue); } .occres.ok { border-left-color: var(--green); }
+.occres-t { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.occres-s { font-size: 11.5px; color: var(--txt3); margin: 2px 0 4px; }
+.occsec { margin-top: 12px; }
+.occsec-t { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt2); margin-bottom: 6px; }
+.occsec p { font-size: 12.5px; margin: 0 0 8px; }
+ol.sol { list-style: none; counter-reset: sol; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; }
+ol.sol > li { counter-increment: sol; position: relative; border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px 8px 36px; min-width: 0; }
+ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--teal-d); color: var(--teal); font: 700 10.5px/18px 'JetBrains Mono', monospace; text-align: center; }
+.sol-t { font-size: 12.5px; font-weight: 700; color: var(--txt1); }
+.sol-d { font-size: 12px; color: var(--txt2); }
+.quem { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--gray-d); color: var(--gray); margin-left: 4px; white-space: nowrap; }
+.mailm { width: min(640px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; }
+.fl { display: block; font-size: 11.5px; font-weight: 700; color: var(--txt2); margin-top: 8px; }
+.fl .in { display: block; width: 100%; margin-top: 3px; font-weight: 400; }
+.fl .ro { display: block; font-weight: 400; color: var(--txt3); margin-top: 2px; }
+.ck2 { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: var(--txt2); margin-top: 8px; }
+.mailtx { min-height: 220px; font: 12px/1.5 'JetBrains Mono', monospace; }
+.sugct { margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--brd); border-radius: 8px; font-size: 12.5px; }
+.sugct-t { font-size: 11.5px; font-weight: 700; color: var(--txt2); margin-bottom: 4px; }
+.tabdt { font-size: 12px; color: var(--txt2); display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.drw-h { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--txt1); }
+.drw-h small { display: block; font-size: 11.5px; font-weight: 400; color: var(--txt3); }
+.massa { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--txt1); color: var(--bg); border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-size: 12.5px; }
+.massa .fb { background: var(--bg); color: var(--txt1); border-color: var(--bg); }
+.modal-fundo { position: absolute; inset: 0; background: var(--veu); display: flex; align-items: flex-start; justify-content: center; padding: 40px 12px; overflow-y: auto; }
+.modal { background: var(--bg); border: 1px solid var(--brd); border-radius: 10px; padding: 14px; width: min(560px, 100%); }
+.esc { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 10px 12px; margin: 12px 0 4px; font-size: 12.5px; color: var(--txt2); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<a class="back" href="prds.html#card-taxrs-api-eventos">← Hub de PRDs</a>
+<div class="eyebrow">tax-rs · PRD de integração</div>
+<h1>API de eventos fiscais: um endpoint para os eventos da Reforma</h1>
+<p class="subtitle">Contrato de integração para o ERP enviar ao tax-rs os eventos da NF-e da Reforma Tributária (IBS e CBS): um endpoint único, <code>POST /v1/fiscal-events</code>, para os 16 eventos da NT 2025.002-RTC v1.53, com os campos de cada um, a resposta com fase e efeitos em crédito, débito e competência, e as mesmas convenções da Ingestão DFs.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">03/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">NT 2025.002-RTC v1.53 · Cartilha do IBS vol. 1 v1.00</span></span>
+  <span class="meta-pill"><span class="meta-label">PRD de origem</span><span class="meta-val">Jornada dos eventos no tax-rs v1.1</span></span>
+  <span class="meta-pill"><span class="meta-label">Contrato</span><span class="meta-val"><code>fiscal-events.openapi.yaml</code> 0.3.0-proposta</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 5</span> <span class="chip warn">5 em aberto (seção 10)</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip info">Em decisão</span></span>
+</div>
+
+<div class="callout">
+  <div class="ct">v1.0 · primeira versão (03/12/2026)</div>
+  <p>Endpoint único para os 16 eventos, campos do <code>detail</code> de cada um mapeados da NT v1.53, efeitos em crédito, débito e competência na consulta, e as convenções da Ingestão DFs. Substitui a proposta técnica 0.2 (27/11/2026), que estava em espera. O Demo implementa o contrato primeiro; o Live segue sem mudar o contrato.</p>
+</div>
+
+<div class="toc">
+  <div class="toc-title">Conteúdo</div>
+  <ul class="toc-list">
+    <li><a href="#s1"><span class="toc-num">01</span>Resumo</a></li>
+    <li><a href="#s2"><span class="toc-num">02</span>Objetivo e escopo</a></li>
+    <li><a href="#s3"><span class="toc-num">03</span>Padrão das APIs do produto</a></li>
+    <li><a href="#s4"><span class="toc-num">04</span>Endpoint e envelope comum</a></li>
+    <li><a href="#s5"><span class="toc-num">05</span>Campos do detail por evento</a></li>
+    <li><a href="#s6"><span class="toc-num">06</span>Resposta, status, fase e efeitos</a></li>
+    <li><a href="#s7"><span class="toc-num">07</span>Consulta, lote e arquivo</a></li>
+    <li><a href="#s8"><span class="toc-num">08</span>Validações e códigos de erro</a></li>
+    <li><a href="#s9"><span class="toc-num">09</span>Regras, segurança e limites</a></li>
+    <li><a href="#s10"><span class="toc-num">10</span>Decisões em aberto e fontes</a></li>
+  </ul>
+</div>
+
+<!-- 01 -->
+<div class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Resumo</span></div>
+<p>Um único endpoint, <code>POST /v1/fiscal-events</code>, recebe os 16 eventos da NF-e da Reforma Tributária: os 15 da NT 2025.002-RTC e o cancelamento de evento (110001). O envelope é o mesmo para todos; só o bloco <code>detail</code> muda conforme o <code>event_code</code>.</p>
+<p>O ERP envia o evento já autorizado na SVRS. O tax-rs liga o evento à NF-e, aplica o efeito em crédito, débito e competência e devolve esse efeito na consulta. Lote e arquivo usam o mesmo corpo, como já acontece na Ingestão DFs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>O que a integração faz</th>
+<th>Como</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Envia um evento</td>
+<td><code>POST /v1/fiscal-events</code></td>
+</tr>
+<tr>
+<td>Envia vários</td>
+<td><code>POST /v1/fiscal-events/batch</code>, até 500, mesmo corpo em <code>events[]</code></td>
+</tr>
+<tr>
+<td>Envia um arquivo</td>
+<td><code>POST /v1/uploads</code> com <code>purpose=fiscal_events</code>, prévia e confirmação em <code>/v1/ingestions</code></td>
+</tr>
+<tr>
+<td>Acompanha o resultado</td>
+<td><code>GET /v1/fiscal-events/{id}</code>, com <code>status</code>, <code>phase</code> e <code>effects[]</code></td>
+</tr>
+<tr>
+<td>Desfaz um evento</td>
+<td>Envia um 110001; não há PATCH nem DELETE</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+
+<!-- 02 -->
+<div class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Objetivo e escopo</span></div>
+<p>O objetivo é que o ERP do cliente entregue ao tax-rs, por uma rota estável e documentada, todos os eventos que mudam crédito, débito ou competência de IBS e CBS. Hoje o Demo recebe eventos só por CSV na tela Enviar eventos.</p>
+<p><strong>No escopo</strong></p>
+<ul>
+<li>Os 16 códigos de evento, com campos mapeados da NT v1.53 (seção 5).</li>
+<li>Envio unitário, em lote e por arquivo (CSV, JSON, XML <code>procEventoNFe</code>, ZIP).</li>
+<li>Consulta do evento com fase fiscal e efeitos por tributo.</li>
+<li>Vínculo com a NF-e: evento que chega antes da nota fica <code>pending</code> até ela chegar.</li>
+<li>Cancelamento de evento pelo 110001.</li>
+</ul>
+<p><strong>Fora do escopo</strong></p>
+<ul>
+<li>Notas de crédito e de débito (<code>finNFe</code> 5 e 6) e cancelamento da NF-e: entram pela Ingestão DFs, como hoje.</li>
+<li>Registro do evento na SEFAZ: o tax-rs recebe eventos autorizados, não os transmite.</li>
+<li>Eventos de manifestação do destinatário (210200 a 210240) e de NF-e fora da RTC.</li>
+<li>Prazo-limite para o evento: não há, conforme decisão do PRD da jornada.</li>
+</ul>
+<p><strong>Ambientes</strong></p>
+<p>O Demo implementa o contrato primeiro, com o motor de <code>lib/domain/engine/eventos/</code>. O Live segue depois, sem mudar o contrato.</p>
+</div>
+
+<!-- 03 -->
+<div class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Padrão das APIs do produto</span></div>
+<p>A API de eventos reaproveita as convenções que o integrador já usa na Ingestão DFs e nas consultas de Créditos e Débitos. Nada é novo para quem já integra documentos.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Convenção</th>
+<th>Como fica nesta API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autenticação</td>
+<td>Bearer token OAuth de <code>POST /public/oauth/token</code>; escopos <code>fiscal_events:write</code> e <code>fiscal_events:read</code></td>
+</tr>
+<tr>
+<td>Versão</td>
+<td>Prefixo <code>/v1</code>; contrato imutável, formato novo vira tipo novo</td>
+</tr>
+<tr>
+<td>Recebimento</td>
+<td><code>202 Accepted</code>, validação síncrona e processamento assíncrono</td>
+</tr>
+<tr>
+<td>Idempotência</td>
+<td>Cabeçalho <code>Idempotency-Key</code>, válido por 24 h; mesma chave com outro corpo é recusada</td>
+</tr>
+<tr>
+<td>Chave natural</td>
+<td><code>access_key</code> + <code>event_code</code> + <code>sequence</code>; reenvio devolve o id original sem novo efeito</td>
+</tr>
+<tr>
+<td>Status</td>
+<td><code>processing</code>, <code>pending</code>, <code>completed</code>, <code>error</code>, os mesmos do DF</td>
+</tr>
+<tr>
+<td>Paginação</td>
+<td>Cursor (<code>limit</code>, <code>cursor</code>, <code>next_cursor</code>, <code>has_more</code>), como em <code>GET /v1/credits</code></td>
+</tr>
+<tr>
+<td>Dinheiro</td>
+<td>String decimal com ponto e duas casas (<code>"2880.00"</code>); CBS e IBS sempre separados</td>
+</tr>
+<tr>
+<td>Datas</td>
+<td>ISO 8601; data e hora sempre com fuso</td>
+</tr>
+<tr>
+<td>Nomes</td>
+<td>Campos em inglês e <code>snake_case</code>; códigos regulatórios como são (<code>event_code</code>)</td>
+</tr>
+<tr>
+<td>Erro</td>
+<td>Corpo <code>{error, message, details.errors[]}</code>; por evento, <code>failure.code</code> e <code>failure.field</code></td>
+</tr>
+<tr>
+<td>Ambiente</td>
+<td>Credencial de produção recusa evento de homologação</td>
+</tr>
+<tr>
+<td>Arquivo</td>
+<td>Fluxo <code>uploads</code> → <code>ingestions</code> → <code>confirm</code>, com prévia de 24 h</td>
+</tr>
+</tbody>
+</table></div>
+<p>No <code>/v1</code>, a empresa e o escopo de CNPJs vêm da credencial, nunca do corpo. O <code>author_tax_id</code> informa quem registrou o evento na SEFAZ, não quem está enviando.</p>
+</div>
+
+<!-- 04 -->
+<div class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Endpoint e envelope comum</span></div>
+<p><code>POST /v1/fiscal-events</code> recebe qualquer um dos 16 eventos. Os campos abaixo valem para todos; o <code>detail</code> é descrito por evento na seção 5.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>Origem na NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event_code</code></td>
+<td>string, 6 dígitos</td>
+<td>Sim</td>
+<td><code>tpEvento</code></td>
+<td>Um dos 16 códigos; 211120 é recusado (<code>event_code_not_supported</code>)</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>Não</td>
+<td>—</td>
+<td>Nome do evento; se vier, tem de bater com o código (<code>type_code_mismatch</code>)</td>
+</tr>
+<tr>
+<td><code>access_key</code></td>
+<td>string, 44 dígitos</td>
+<td>Sim</td>
+<td><code>chNFe</code></td>
+<td>Chave da NF-e afetada, com dígito verificador válido</td>
+</tr>
+<tr>
+<td><code>protocol</code></td>
+<td>string, 15 dígitos</td>
+<td>Sim</td>
+<td><code>nProt</code> do retorno</td>
+<td>Evento sem autorização não entra (<code>protocol_required</code>)</td>
+</tr>
+<tr>
+<td><code>event_datetime</code></td>
+<td>data e hora com fuso</td>
+<td>Sim</td>
+<td><code>dhEvento</code></td>
+<td>Data do evento; decide a competência quando a regra pede</td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>inteiro ≥ 1</td>
+<td>Sim</td>
+<td><code>nSeqEvento</code></td>
+<td>Com chave e código, forma a chave natural</td>
+</tr>
+<tr>
+<td><code>author_tax_id</code></td>
+<td>string, 14 dígitos</td>
+<td>Sim</td>
+<td><code>CNPJ</code> do autor</td>
+<td>Quem registrou o evento</td>
+</tr>
+<tr>
+<td><code>author_role</code></td>
+<td>enum</td>
+<td>Sim</td>
+<td><code>tpAutor</code></td>
+<td><code>issuer</code> (1), <code>acquirer</code> (2), <code>tax_authority</code> (5), <code>successor</code> (8)</td>
+</tr>
+<tr>
+<td><code>authorizer_state</code></td>
+<td>UF</td>
+<td>Não</td>
+<td><code>cOrgaoAutor</code></td>
+<td>UF do autor</td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td>enum</td>
+<td>Não</td>
+<td><code>tpAmb</code></td>
+<td><code>production</code> (padrão) ou <code>homologation</code></td>
+</tr>
+<tr>
+<td><code>app_version</code></td>
+<td>string, até 20</td>
+<td>Não</td>
+<td><code>verAplic</code></td>
+<td>Só para rastreio</td>
+</tr>
+<tr>
+<td><code>detail</code></td>
+<td>objeto</td>
+<td>Sim</td>
+<td><code>detEvento</code></td>
+<td>Formato conforme <code>event_code</code></td>
+</tr>
+<tr>
+<td><code>raw_xml</code></td>
+<td>base64</td>
+<td>Não</td>
+<td><code>procEventoNFe</code></td>
+<td>Guarda do XML; visível só ao Administrador</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>{
+  &quot;event_code&quot;: &quot;112150&quot;,
+  &quot;access_key&quot;: &quot;35261112345678000190550010000012341000000011&quot;,
+  &quot;protocol&quot;: &quot;135260001234567&quot;,
+  &quot;event_datetime&quot;: &quot;2026-11-26T14:03:05-03:00&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;author_tax_id&quot;: &quot;12345678000190&quot;,
+  &quot;author_role&quot;: &quot;issuer&quot;,
+  &quot;authorizer_state&quot;: &quot;SP&quot;,
+  &quot;environment&quot;: &quot;production&quot;,
+  &quot;detail&quot;: { &quot;expected_delivery_date&quot;: &quot;2026-12-05&quot; }
+}
+</code></pre>
+</div>
+
+<!-- 05 -->
+<div class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Campos do detail por evento</span></div>
+<p>Os 16 eventos cabem em oito formatos de <code>detail</code>. A onda 1 cobre os oito eventos priorizados no PRD da jornada; a onda 2 completa a lista da NT.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Evento</th>
+<th>Autor (<code>author_role</code>)</th>
+<th>Formato</th>
+<th>Efeito no tax-rs</th>
+<th>Onda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>112110</td>
+<td>Pagamento integral (libera crédito presumido do adquirente)</td>
+<td><code>issuer</code></td>
+<td>A</td>
+<td>Libera o crédito presumido; competência pela data do evento</td>
+<td>1</td>
+</tr>
+<tr>
+<td>112150</td>
+<td>Atualização da previsão de entrega</td>
+<td><code>issuer</code></td>
+<td>B</td>
+<td>Move débito do emitente e crédito do adquirente para a nova data</td>
+<td>1</td>
+</tr>
+<tr>
+<td>211128</td>
+<td>Aceite de débito por nota de crédito</td>
+<td><code>acquirer</code></td>
+<td>C</td>
+<td>Aceite: lança o débito em quem aceita</td>
+<td>1</td>
+</tr>
+<tr>
+<td>212110</td>
+<td>Manifestação da sucessora, IBS</td>
+<td><code>successor</code></td>
+<td>C</td>
+<td>Aceita ou recusa a transferência do crédito de IBS</td>
+<td>1</td>
+</tr>
+<tr>
+<td>212120</td>
+<td>Manifestação da sucessora, CBS</td>
+<td><code>successor</code></td>
+<td>C</td>
+<td>Aceita ou recusa a transferência do crédito de CBS</td>
+<td>1</td>
+</tr>
+<tr>
+<td>412120</td>
+<td>Manifestação do Fisco, IBS</td>
+<td><code>tax_authority</code></td>
+<td>D</td>
+<td>Deferida: transfere o crédito de IBS</td>
+<td>1</td>
+</tr>
+<tr>
+<td>412130</td>
+<td>Manifestação do Fisco, CBS</td>
+<td><code>tax_authority</code></td>
+<td>D</td>
+<td>Deferida: transfere o crédito de CBS</td>
+<td>1</td>
+</tr>
+<tr>
+<td>110001</td>
+<td>Cancelamento de evento</td>
+<td>mesmo autor do evento cancelado</td>
+<td>H</td>
+<td>Desfaz o efeito do evento cancelado</td>
+<td>1</td>
+</tr>
+<tr>
+<td>112120</td>
+<td>Importação em ALC/ZFM não convertida em isenção</td>
+<td><code>issuer</code></td>
+<td>E</td>
+<td>Gera débito do valor não convertido</td>
+<td>2</td>
+</tr>
+<tr>
+<td>112130</td>
+<td>Perecimento, perda, roubo ou furto (CIF)</td>
+<td><code>issuer</code></td>
+<td>F</td>
+<td>Reduz o débito da nota e estorna o crédito das aquisições</td>
+<td>2</td>
+</tr>
+<tr>
+<td>112140</td>
+<td>Fornecimento não realizado com pagamento antecipado</td>
+<td><code>issuer</code></td>
+<td>E</td>
+<td>Reduz o débito antecipado do item não fornecido</td>
+<td>2</td>
+</tr>
+<tr>
+<td>211110</td>
+<td>Apropriação de crédito presumido</td>
+<td><code>issuer</code> ou <code>acquirer</code></td>
+<td>G</td>
+<td>Apropria o crédito presumido por item</td>
+<td>2</td>
+</tr>
+<tr>
+<td>211124</td>
+<td>Perecimento, perda, roubo ou furto (FOB)</td>
+<td><code>acquirer</code></td>
+<td>E</td>
+<td>Estorna o crédito do adquirente</td>
+<td>2</td>
+</tr>
+<tr>
+<td>211130</td>
+<td>Imobilização de item</td>
+<td><code>acquirer</code></td>
+<td>E</td>
+<td>Marca o item como ativo; sem efeito de valor</td>
+<td>2</td>
+</tr>
+<tr>
+<td>211140</td>
+<td>Apropriação de crédito de combustível</td>
+<td><code>acquirer</code></td>
+<td>E</td>
+<td>Apropria o crédito do consumo informado</td>
+<td>2</td>
+</tr>
+<tr>
+<td>211150</td>
+<td>Crédito vinculado à atividade do adquirente</td>
+<td><code>acquirer</code></td>
+<td>E</td>
+<td>Apropria o crédito pedido</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Formato A · 112110</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>full_payment</code></td>
+<td>boolean</td>
+<td>Sim</td>
+<td><code>indQuitacao</code></td>
+<td>Só aceita <code>true</code> (NT: valor 1)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Formato B · 112150</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expected_delivery_date</code></td>
+<td>data <code>AAAA-MM-DD</code></td>
+<td>Sim</td>
+<td><code>dPrevEntrega</code></td>
+<td>Nova data; define a competência de destino</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Formato C · 211128, 212110, 212120</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accepted</code></td>
+<td>boolean</td>
+<td>Sim</td>
+<td><code>indAceitacao</code></td>
+<td><code>true</code> = 1 (aceite), <code>false</code> = 0 (não aceite)</td>
+</tr>
+</tbody>
+</table></div>
+<p>No 211128, <code>access_key</code> é a chave da nota de crédito. No 212110 e 212120, é a chave da nota de crédito tipo 05 que pede a transferência.</p>
+<h3>Formato D · 412120, 412130</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>granted</code></td>
+<td>boolean</td>
+<td>Sim</td>
+<td><code>indDeferimento</code></td>
+<td><code>true</code> = deferido</td>
+</tr>
+<tr>
+<td><code>reason_code</code></td>
+<td>string</td>
+<td>Sim</td>
+<td><code>cMotivo</code></td>
+<td><code>1</code> falta de manifestação de todas as sucessoras; <code>2</code> outros</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>string, até 500</td>
+<td>Sim</td>
+<td><code>xMotivo</code></td>
+<td>Texto do Fisco</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Formato E · itens com quantidade</h3>
+<p>Vale para 112120, 112140, 211124, 211130, 211140 e 211150. <code>detail.items[]</code> tem de 1 a 990 itens, um por <code>item_number</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>item_number</code></td>
+<td>inteiro 1–990</td>
+<td>Sim</td>
+<td><code>nItem</code></td>
+<td>Tem de existir na NF-e (<code>item_not_found</code>)</td>
+</tr>
+<tr>
+<td><code>ibs_amount</code></td>
+<td>dinheiro</td>
+<td>Sim</td>
+<td><code>vIBS</code> (211150: <code>vCredIBS</code>)</td>
+<td>Valor do IBS do item</td>
+</tr>
+<tr>
+<td><code>cbs_amount</code></td>
+<td>dinheiro</td>
+<td>Sim</td>
+<td><code>vCBS</code> (211150: <code>vCredCBS</code>)</td>
+<td>Valor da CBS do item</td>
+</tr>
+<tr>
+<td><code>quantity</code></td>
+<td>decimal, até 4 casas</td>
+<td>Sim, exceto 211150</td>
+<td><code>qtde</code>, <code>qNaoFornecida</code>, <code>qPerecimento</code>, <code>qImobilizado</code>, <code>qComb</code></td>
+<td>Quantidade afetada</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>string, 1–6</td>
+<td>Sim, exceto 211150</td>
+<td><code>unidade</code>, <code>uNaoFornecida</code>, <code>uPerecimento</code>, <code>uImobilizado</code>, <code>uComb</code></td>
+<td>Unidade da quantidade</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Formato F · 112130</h3>
+<p>O formato E mais dois campos por item, do grupo de estorno de crédito da NT.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reversal_ibs_amount</code></td>
+<td>dinheiro</td>
+<td>Sim</td>
+<td><code>vIBS</code> do estorno</td>
+<td>Crédito de IBS das aquisições a estornar</td>
+</tr>
+<tr>
+<td><code>reversal_cbs_amount</code></td>
+<td>dinheiro</td>
+<td>Sim</td>
+<td><code>vCBS</code> do estorno</td>
+<td>Crédito de CBS das aquisições a estornar</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Formato G · 211110</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>item_number</code></td>
+<td>inteiro 1–990</td>
+<td>Sim</td>
+<td><code>nItem</code></td>
+<td>Tem de existir na NF-e</td>
+</tr>
+<tr>
+<td><code>calculation_base</code></td>
+<td>dinheiro</td>
+<td>Sim</td>
+<td><code>vBCCredPres</code></td>
+<td>Base do crédito presumido</td>
+</tr>
+<tr>
+<td><code>presumed_credit_code</code></td>
+<td>string, 2</td>
+<td>Sim</td>
+<td><code>cCredPres</code></td>
+<td>Tabela cCredPres (Anexo IV da NT)</td>
+</tr>
+<tr>
+<td><code>ibs_rate</code> / <code>ibs_amount</code></td>
+<td>decimal / dinheiro</td>
+<td>Conforme <code>cCredPres</code></td>
+<td><code>pCredPres</code> / <code>vCredPres</code> (IBS)</td>
+<td>Recusado se o código não permite; exigido se o código exige</td>
+</tr>
+<tr>
+<td><code>cbs_rate</code> / <code>cbs_amount</code></td>
+<td>decimal / dinheiro</td>
+<td>Conforme <code>cCredPres</code></td>
+<td><code>pCredPres</code> / <code>vCredPres</code> (CBS)</td>
+<td>Mesma regra</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Formato H · 110001</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obrigatório</th>
+<th>NT</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cancelled_event_code</code></td>
+<td>string, 6</td>
+<td>Sim</td>
+<td><code>tpEventoAut</code></td>
+<td>Não pode ser 110001 (<code>cannot_cancel_cancellation</code>)</td>
+</tr>
+<tr>
+<td><code>cancelled_protocol</code></td>
+<td>string, 15 ou 17</td>
+<td>Sim</td>
+<td><code>nProtEvento</code></td>
+<td>Protocolo do evento cancelado; tem de existir (<code>cancelled_event_not_found</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Exemplos</h3>
+<pre><code>{ &quot;event_code&quot;: &quot;211128&quot;, &quot;author_role&quot;: &quot;acquirer&quot;, &quot;detail&quot;: { &quot;accepted&quot;: true } }
+</code></pre>
+<pre><code>{ &quot;event_code&quot;: &quot;412120&quot;, &quot;author_role&quot;: &quot;tax_authority&quot;,
+  &quot;detail&quot;: { &quot;granted&quot;: false, &quot;reason_code&quot;: &quot;1&quot;, &quot;reason&quot;: &quot;Falta manifestação de todas as sucessoras&quot; } }
+</code></pre>
+<pre><code>{ &quot;event_code&quot;: &quot;211140&quot;, &quot;author_role&quot;: &quot;acquirer&quot;,
+  &quot;detail&quot;: { &quot;items&quot;: [ { &quot;item_number&quot;: 2, &quot;ibs_amount&quot;: &quot;15.50&quot;, &quot;cbs_amount&quot;: &quot;139.50&quot;, &quot;quantity&quot;: &quot;1500.0000&quot;, &quot;unit&quot;: &quot;L&quot; } ] } }
+</code></pre>
+<pre><code>{ &quot;event_code&quot;: &quot;110001&quot;, &quot;author_role&quot;: &quot;issuer&quot;,
+  &quot;detail&quot;: { &quot;cancelled_event_code&quot;: &quot;112150&quot;, &quot;cancelled_protocol&quot;: &quot;135260001234567&quot; } }
+</code></pre>
+<p>Os exemplos mostram só o <code>detail</code> e o autor; o resto do envelope segue a seção 4.</p>
+</div>
+
+<!-- 06 -->
+<div class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Resposta, status, fase e efeitos</span></div>
+<p>O POST responde <code>202</code> com o id do evento. O resultado fiscal sai depois, na consulta, em três camadas: <code>status</code> diz se o evento entrou, <code>phase</code> diz em que ponto fiscal ele está e <code>effects[]</code> diz o que mudou em crédito, débito e competência.</p>
+<h3>Resposta do envio</h3>
+<pre><code>{
+  &quot;id&quot;: &quot;fev_8f3a1c2b&quot;,
+  &quot;status&quot;: &quot;processing&quot;,
+  &quot;event_code&quot;: &quot;112150&quot;,
+  &quot;type&quot;: &quot;previsao_entrega&quot;,
+  &quot;access_key&quot;: &quot;35261112345678000190550010000012341000000011&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;warnings&quot;: [],
+  &quot;created_at&quot;: &quot;2026-11-26T17:03:07Z&quot;
+}
+</code></pre>
+<h3>Status da ingestão</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>status</code></th>
+<th>Quando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>processing</code></td>
+<td>Recebido e validado; efeito em cálculo</td>
+</tr>
+<tr>
+<td><code>pending</code></td>
+<td>A NF-e ainda não chegou; o evento espera na fila de órfãos e é processado quando ela chegar</td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td>Registrado e ligado à NF-e</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Recusado; nada foi registrado; motivo em <code>failure</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Fase fiscal</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>phase</code></th>
+<th>Quando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>awaiting_document</code></td>
+<td>Evento sem NF-e (acompanha <code>status: pending</code>)</td>
+</tr>
+<tr>
+<td><code>captured</code></td>
+<td>Ligado à NF-e, ainda sem efeito calculado</td>
+</tr>
+<tr>
+<td><code>planned</code></td>
+<td>Efeito calculado, aguardando a competência ou a outra parte</td>
+</tr>
+<tr>
+<td><code>awaiting</code></td>
+<td>Espera a manifestação de outro autor (sucessora ou Fisco)</td>
+</tr>
+<tr>
+<td><code>executed</code></td>
+<td>Efeito aplicado em CBS e IBS</td>
+</tr>
+<tr>
+<td><code>divergent</code></td>
+<td>CBS e IBS terminaram em situações diferentes</td>
+</tr>
+<tr>
+<td><code>absent</code></td>
+<td>A manifestação esperada não veio (por exemplo, sucessora que não se manifestou)</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td>Cancelado por 110001 antes de produzir efeito</td>
+</tr>
+<tr>
+<td><code>reverted</code></td>
+<td>Cancelado por 110001 depois do efeito; o efeito foi desfeito</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Efeitos</h3>
+<p>Cada item de <code>effects[]</code> é um registro e um tributo. CBS e IBS nunca são somados.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>side</code></td>
+<td><code>credit</code> ou <code>debit</code></td>
+<td>Lado afetado</td>
+</tr>
+<tr>
+<td><code>tax</code></td>
+<td><code>cbs</code> ou <code>ibs</code></td>
+<td>Tributo</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>string</td>
+<td>Id do crédito (<code>cred_…</code>) ou débito (<code>deb_…</code>), o mesmo de <code>GET /v1/credits</code> e <code>GET /v1/debits</code></td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>dinheiro</td>
+<td>Valor que o evento mexeu</td>
+</tr>
+<tr>
+<td><code>balance_before</code> / <code>balance_after</code></td>
+<td>dinheiro</td>
+<td>Saldo do registro antes e depois</td>
+</tr>
+<tr>
+<td><code>competence_from</code></td>
+<td><code>AAAA-MM</code> ou null</td>
+<td>Competência de origem, quando o evento move o registro</td>
+</tr>
+<tr>
+<td><code>competence_to</code></td>
+<td><code>AAAA-MM</code></td>
+<td>Competência em que o efeito entra</td>
+</tr>
+<tr>
+<td><code>competence_closed</code></td>
+<td>boolean</td>
+<td><code>true</code>: a competência já estava fechada; ela não muda e nasce um alerta</td>
+</tr>
+<tr>
+<td><code>alert_cause</code></td>
+<td><code>C-1</code> a <code>C-4</code> ou null</td>
+<td>Causa do alerta, se D-EVR-08 for aprovada</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exemplo do 112150 no Cenário 1 da Cartilha (entrega de 30/03/2026 adiada para 01/04/2026), lado do emitente:</p>
+<pre><code>&quot;effects&quot;: [
+  { &quot;side&quot;: &quot;debit&quot;, &quot;tax&quot;: &quot;ibs&quot;, &quot;record_id&quot;: &quot;deb_7Q2…&quot;, &quot;amount&quot;: &quot;117.60&quot;,
+    &quot;competence_from&quot;: &quot;2026-03&quot;, &quot;competence_to&quot;: &quot;2026-04&quot;, &quot;competence_closed&quot;: false }
+]
+</code></pre>
+<p>A CBS do mesmo item vem num segundo efeito. Para o adquirente, o mesmo evento gera o efeito <code>side: credit</code>.</p>
+<h3>Avisos</h3>
+<p><code>warnings[]</code> não impede o registro.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>code</code></th>
+<th>Quando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>awaiting_document</code></td>
+<td>A NF-e ainda não foi recebida</td>
+</tr>
+<tr>
+<td><code>document_out_of_filter</code></td>
+<td>A NF-e está fora dos CNPJs da credencial</td>
+</tr>
+<tr>
+<td><code>concurrent_event</code></td>
+<td>Outro evento do mesmo tipo e chave foi recebido antes</td>
+</tr>
+<tr>
+<td><code>reversal_after_execution</code></td>
+<td>O 110001 chegou depois do efeito; o efeito será desfeito</td>
+</tr>
+<tr>
+<td><code>competence_closed</code></td>
+<td>O efeito cairia numa competência fechada; virou alerta</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+
+<!-- 07 -->
+<div class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Consulta, lote e arquivo</span></div>
+<p>O envio unitário é o endpoint principal. Lote e arquivo usam o mesmo corpo de evento, e a consulta é a mesma para os três.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Método e rota</th>
+<th>Escopo</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/fiscal-events</code></td>
+<td><code>fiscal_events:write</code></td>
+<td>Um evento</td>
+</tr>
+<tr>
+<td><code>POST /v1/fiscal-events/batch</code></td>
+<td><code>fiscal_events:write</code></td>
+<td>De 1 a 500 eventos em <code>events[]</code>; cada um validado sozinho</td>
+</tr>
+<tr>
+<td><code>GET /v1/fiscal-events/batch/{batch_id}</code></td>
+<td><code>fiscal_events:read</code></td>
+<td>Resultado de cada evento do lote, com <code>index</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/fiscal-events/{id}</code></td>
+<td><code>fiscal_events:read</code></td>
+<td>Evento com <code>phase</code>, situação por tributo e <code>effects[]</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/fiscal-events</code></td>
+<td><code>fiscal_events:read</code></td>
+<td>Lista paginada por cursor</td>
+</tr>
+<tr>
+<td><code>POST /v1/uploads</code> + <code>/v1/ingestions</code></td>
+<td><code>fiscal_events:write</code></td>
+<td>Arquivo, com <code>purpose=fiscal_events</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Filtros da lista</h3>
+<p><code>access_key</code>, <code>event_code</code>, <code>status</code>, <code>phase</code>, <code>competence</code> (<code>AAAA-MM</code>, origem ou destino), <code>received_from</code>, <code>received_to</code>, <code>limit</code> (1 a 100, padrão 50) e <code>cursor</code>.</p>
+<h3>Lote</h3>
+<p>O lote responde <code>202</code> com <code>batch_id</code> e o resultado de cada evento. Um evento recusado não derruba os outros: o lote termina como <code>completed</code> ou <code>completed_with_errors</code>.</p>
+<h3>Arquivo</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Passo</th>
+<th>Chamada</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>POST /v1/uploads</code> (multipart, <code>purpose=fiscal_events</code>)</td>
+<td><code>file_id</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>POST /v1/ingestions</code> com <code>file_id</code></td>
+<td>Prévia, <code>awaiting_confirmation</code>, válida por 24 h</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>POST /v1/ingestions/{id}/confirm</code> com <code>Idempotency-Key</code></td>
+<td><code>importing</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>GET /v1/ingestions/{id}</code></td>
+<td><code>confirmed</code>, <code>failed</code>, <code>cancelled</code> ou <code>expired</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV</td>
+<td>Uma linha por item, agrupada pela chave natural; um modelo de colunas por formato (M1 a M8 do Demo)</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td>O corpo do lote, sem o teto de 500</td>
+</tr>
+<tr>
+<td>XML</td>
+<td>Um <code>procEventoNFe</code> autorizado</td>
+</tr>
+<tr>
+<td>ZIP</td>
+<td>Apenas XMLs de eventos</td>
+</tr>
+</tbody>
+</table></div>
+<p>Limites do arquivo: 50 MB, 10 mil eventos; ZIP com até 10 mil XMLs e 500 MB descompactado.</p>
+</div>
+
+<!-- 08 -->
+<div class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Validações e códigos de erro</span></div>
+<p>Erros da chamada inteira usam o corpo padrão <code>{error, message, details.errors[]}</code>. Erros de um evento vêm em <code>failure</code>, com <code>code</code>, <code>message</code> e <code>field</code> (por exemplo, <code>detail.items[0].cbs_amount</code>).</p>
+<h3>Da chamada</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th><code>error</code></th>
+<th>Quando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td><code>invalid_request</code></td>
+<td>JSON inválido ou envelope incompleto</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>limit_exceeded</code></td>
+<td>Lote com mais de 500 eventos</td>
+</tr>
+<tr>
+<td>401</td>
+<td>—</td>
+<td>Token ausente ou expirado</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>forbidden</code></td>
+<td>Credencial sem o escopo ou fora do CNPJ</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>idempotency_key_reused</code></td>
+<td>Mesma <code>Idempotency-Key</code> com outro corpo</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>idempotency_in_progress</code></td>
+<td>Mesma chave ainda em processamento</td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>rate_limited</code></td>
+<td>Limite de chamadas excedido</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Do evento (failure.code)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Quando</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>access_key_invalid</code></td>
+<td>Chave sem 44 dígitos ou dígito verificador errado</td>
+<td>Envelope</td>
+</tr>
+<tr>
+<td><code>event_code_unknown</code></td>
+<td>Código fora da lista</td>
+<td>Envelope</td>
+</tr>
+<tr>
+<td><code>event_code_not_supported</code></td>
+<td>Código conhecido mas não aceito (211120, eliminado pela LC 227/2026)</td>
+<td>Envelope</td>
+</tr>
+<tr>
+<td><code>type_code_mismatch</code></td>
+<td><code>type</code> não bate com <code>event_code</code></td>
+<td>Envelope</td>
+</tr>
+<tr>
+<td><code>protocol_required</code></td>
+<td>Evento sem protocolo de autorização</td>
+<td>Envelope</td>
+</tr>
+<tr>
+<td><code>environment_mismatch</code></td>
+<td>Homologação enviada com credencial de produção</td>
+<td>Envelope</td>
+</tr>
+<tr>
+<td><code>event_side_not_supported</code></td>
+<td><code>author_role</code> não permitido para o código</td>
+<td>NT 574, 575</td>
+</tr>
+<tr>
+<td><code>detail_shape_invalid</code></td>
+<td><code>detail</code> fora do formato do código</td>
+<td>Seção 5</td>
+</tr>
+<tr>
+<td><code>indicator_value_invalid</code></td>
+<td>Indicador fora do domínio (por exemplo <code>full_payment: false</code>)</td>
+<td>NT</td>
+</tr>
+<tr>
+<td><code>value_format_invalid</code></td>
+<td>Dinheiro ou quantidade fora do padrão</td>
+<td>Seção 3</td>
+</tr>
+<tr>
+<td><code>item_duplicated</code></td>
+<td>Dois itens com o mesmo <code>item_number</code></td>
+<td>NT</td>
+</tr>
+<tr>
+<td><code>item_not_found</code></td>
+<td>Item não existe na NF-e</td>
+<td>NT 1096</td>
+</tr>
+<tr>
+<td><code>items_limit_exceeded</code></td>
+<td>Mais de 990 itens</td>
+<td>NT</td>
+</tr>
+<tr>
+<td><code>presumed_credit_not_allowed</code></td>
+<td>Crédito presumido informado ou ausente contra o <code>cCredPres</code></td>
+<td>NT 1050, 1053, 1054, 1058</td>
+</tr>
+<tr>
+<td><code>document_without_tax</code></td>
+<td>NF-e sem IBS ou CBS a afetar</td>
+<td>Motor</td>
+</tr>
+<tr>
+<td><code>cancelled_event_not_found</code></td>
+<td>110001 aponta para evento inexistente</td>
+<td>NT</td>
+</tr>
+<tr>
+<td><code>cannot_cancel_cancellation</code></td>
+<td>110001 cancelando outro 110001</td>
+<td>NT</td>
+</tr>
+<tr>
+<td><code>cancel_author_mismatch</code></td>
+<td>110001 de autor diferente do evento cancelado</td>
+<td>NT</td>
+</tr>
+<tr>
+<td><code>already_cancelled</code></td>
+<td>Evento já cancelado</td>
+<td>NT</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+
+<!-- 09 -->
+<div class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Regras, segurança e limites</span></div>
+<h3>Regras de negócio</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RN-API-01</td>
+<td>Só entra evento autorizado: sem <code>protocol</code>, o evento é recusado</td>
+</tr>
+<tr>
+<td>RN-API-02</td>
+<td>A chave natural <code>access_key</code> + <code>event_code</code> + <code>sequence</code> é única; reenvio devolve o id original e não repete efeito</td>
+</tr>
+<tr>
+<td>RN-API-03</td>
+<td>Evento sem NF-e fica <code>pending</code>; sem prazo-limite, é processado quando a nota chegar</td>
+</tr>
+<tr>
+<td>RN-API-04</td>
+<td>O estado do evento é calculado pelos fatos recebidos, em ordem de <code>event_datetime</code> e depois de id; nenhum status é gravado à mão</td>
+</tr>
+<tr>
+<td>RN-API-05</td>
+<td>CBS e IBS geram efeitos separados e nunca são somados</td>
+</tr>
+<tr>
+<td>RN-API-06</td>
+<td>Competência fechada não reabre: o efeito vira alerta (<code>competence_closed: true</code>)</td>
+</tr>
+<tr>
+<td>RN-API-07</td>
+<td>112150: o débito sai da competência prevista e vai para a da nova data; o crédito do adquirente acompanha</td>
+</tr>
+<tr>
+<td>RN-API-08</td>
+<td>112110: a competência do crédito liberado é a da data do evento</td>
+</tr>
+<tr>
+<td>RN-API-09</td>
+<td>211128 com <code>accepted: true</code> lança o débito em quem aceita a nota de crédito</td>
+</tr>
+<tr>
+<td>RN-API-10</td>
+<td>110001 só pelo mesmo autor; antes do efeito vira <code>cancelled</code>, depois vira <code>reverted</code> e o efeito é desfeito</td>
+</tr>
+<tr>
+<td>RN-API-11</td>
+<td>Evento que chega fora de ordem é aplicado só se for mais novo que o estado atual</td>
+</tr>
+<tr>
+<td>RN-API-12</td>
+<td>O contrato é imutável: um formato novo de <code>detail</code> vira um código ou tipo novo, nunca mudança de campo</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Segurança</h3>
+<ul>
+<li>A empresa e os CNPJs vêm da credencial. O filtro só estreita: um evento de NF-e fora dos CNPJs da credencial é aceito com aviso <code>document_out_of_filter</code>, sem efeito.</li>
+<li>O Administrador da plataforma não vê eventos nem efeitos do cliente, só métricas de ingestão.</li>
+<li><code>raw_xml</code> é guardado para auditoria e não volta na consulta do cliente.</li>
+<li>Tokens e chaves nunca aparecem em log.</li>
+</ul>
+<h3>Limites</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lote</td>
+<td>500 eventos</td>
+</tr>
+<tr>
+<td>Itens por evento</td>
+<td>990</td>
+</tr>
+<tr>
+<td>Arquivo</td>
+<td>50 MB e 10 mil eventos</td>
+</tr>
+<tr>
+<td>Idempotência</td>
+<td>24 h</td>
+</tr>
+<tr>
+<td>Página da lista</td>
+<td>100 eventos</td>
+</tr>
+<tr>
+<td>Chamadas por minuto</td>
+<td>A definir (D-API-04)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+
+<!-- 10 -->
+<div class="section" id="s10">
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Decisões em aberto e fontes</span></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Pergunta</th>
+<th>Proposta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-API-01</td>
+<td>A onda 2 (oito eventos fora do PRD da jornada) entra no contrato já na v1?</td>
+<td>Sim no contrato; no Demo, recebidos com <code>phase: captured</code> até o motor tratar</td>
+</tr>
+<tr>
+<td>D-API-02</td>
+<td><code>alert_cause</code> (C-1 a C-4) sai em <code>effects[]</code>?</td>
+<td>Depende da D-EVR-08 do PRD da jornada</td>
+</tr>
+<tr>
+<td>D-API-03</td>
+<td>O 211150 usa <code>ibs_amount</code> e <code>cbs_amount</code>, como os demais, em vez de <code>ibs_credit_amount</code>?</td>
+<td>Sim, nome único para valor de item</td>
+</tr>
+<tr>
+<td>D-API-04</td>
+<td>Qual o limite de chamadas por minuto?</td>
+<td>Mesmo limite da Ingestão DFs</td>
+</tr>
+<tr>
+<td>D-API-05</td>
+<td>Haverá webhook de mudança de fase, além da consulta?</td>
+<td>Fora da v1</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Fontes</h3>
+<ul>
+<li>NT 2025.002-RTC v1.53, seção de eventos (lista de códigos e autores, leiautes <code>detEvento</code> e regras de validação).</li>
+<li>Cartilha do IBS vol. 1 v1.00, Cenário 1 (112150).</li>
+<li>PRD Jornada dos eventos no tax-rs v1.1 (reconciliação depois do evento).</li>
+<li><a href="https://split-hubhq.github.io/docs/ingestao-dfs.html">Ingestão DFs</a> e contrato <code>fiscal-events.openapi.yaml</code> 0.2.0-proposta.</li>
+<li>Motor de eventos do Demo: <code>frontend/lib/domain/engine/eventos/</code> (<code>csv.ts</code>, <code>esteira.ts</code>, <code>alertas.ts</code>).</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>
