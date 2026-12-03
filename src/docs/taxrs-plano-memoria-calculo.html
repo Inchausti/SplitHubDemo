@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano · Problema explicado e memória de cálculo · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 190px; }
+td:first-child { min-width: 130px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="prds.html#card-taxrs-memoria-calculo">← Hub de PRDs</a>
+<div class="eyebrow">tax-rs · Plano de desenvolvimento · Em construção</div>
+<h1>Plano · problema explicado e memória de cálculo nas inconsistências</h1>
+<p class="subtitle">Como construir a <a href="taxrs-memoria-calculo.html">proposta v1.0</a> no tax-rs: o Demo atrás de flag, o Live com o backend gravando a explicação na ocorrência e a revisão retroativa dos chamados da Claro no staging.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">03/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip info">Em construção</span></span>
+  <span class="meta-pill"><span class="meta-label">Branches</span><span class="meta-val"><code>feat/inc-memoria-calculo</code> (Demo e componente) · <code>feat/inc-memoria-calculo-live</code> (Live)</span></span>
+  <span class="meta-pill"><span class="meta-label">Migração</span><span class="meta-val">inconsistencies 18</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisão no tax-rs</span><span class="meta-val">D69</span></span>
+</div>
+
+<section class="section" id="s1"><div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Ondas</span></div>
+<div class="table-wrap"><table><thead><tr><th>Onda</th><th>O quê</th><th>Onde</th><th>Pronto quando</th></tr></thead><tbody>
+<tr><td class="id">MC-0</td><td class="wrap">Proposta e plano no hub, e o contrato <code>Explanation</code> / <code>Explicacao</code> comum ao Demo e ao Live</td><td class="wrap">splithub-docs</td><td class="wrap">No hub, com R-447</td></tr>
+<tr><td class="id">MC-1</td><td class="wrap"><strong>Demo.</strong> Porte puro do módulo do app (<code>lib/domain/engine/memoria-calculo.ts</code>), componente <code>EntendaProblema</code> e o resumo, prop <code>explicacao</code> no <code>CardModal</code>, flag <code>inc_memoria_calculo</code> (DM-MC, avaliação), registro no PARIDADE</td><td class="wrap">frontend</td><td class="wrap">Testes da memória por tipo verdes; card sem a flag idêntico ao de hoje; testes do Live intactos; três larguras</td></tr>
+<tr><td class="id">MC-2</td><td class="wrap"><strong>Live, backend.</strong> <code>lib/explanation.ts</code> puro, por tipo, só com dado real; migração 18 (<code>explanation</code>, <code>explanation_version</code>, ação <code>explanation_reviewed</code>); gravação no <code>upsertDetection</code>; o detalhe devolve <code>explanation</code>; a "última ação" ignora a revisão</td><td class="wrap">backend/inconsistencies</td><td class="wrap">Unitários por tipo: os lados fecham com a diferença, nenhum "Fisco", tipo sem dado leva o motivo</td></tr>
+<tr><td class="id">MC-3</td><td class="wrap"><strong>Live, frontend.</strong> <code>cardDe</code> leva a explicação crua ao card e o mesmo componente a desenha; "Glosa do Fisco" vira o órgão; o client é regenerado</td><td class="wrap">frontend</td><td class="wrap">Card do Live local com o bloco nos tipos de valor</td></tr>
+<tr><td class="id">MC-4</td><td class="wrap"><strong>Revisão retroativa.</strong> <code>reviewExplanations</code> em lotes de 500, idempotente pela versão; endpoint do admin <code>POST /app/admin/companies/:id/inconsistencies/explanations/review</code> com <code>dry_run</code> (padrão) e <code>include_closed</code>; relatório por tipo</td><td class="wrap">inconsistencies + platform</td><td class="wrap">Prévia e gravação no Live local; segunda chamada sem nada a rever</td></tr>
+<tr><td class="id">MC-5</td><td class="wrap"><strong>Staging, Claro.</strong> Merge e deploy; prévia no <code>claro-s-a</code>; com o OK do usuário, a gravação; relatório no hub</td><td class="wrap">staging</td><td class="wrap">Chamados da Claro revistos, por tipo, com e sem memória e os motivos</td></tr>
+</tbody></table></div>
+<p>A MC-1 e a MC-2 rodam em paralelo, em worktrees próprios, presas ao contrato comum. A MC-3 junta as duas. Push e PR, só com o OK do usuário. O PR é aberto pelo navegador dele.</p>
+</section>
+
+<section class="section" id="s2"><div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Decisões de execução</span></div>
+<ul class="plain">
+  <li>A construção segue o recomendado nas D-MC-01 a 07 da proposta. Se uma decisão sair diferente, a onda correspondente é refeita.</li>
+  <li>No tax-rs, a decisão fica registrada como <strong>D69</strong> em <code>docs/decisoes.md</code>.</li>
+  <li>Texto em <code>**negrito**</code>, sem HTML, desenhado pelo componente: nada de <code>innerHTML</code>.</li>
+  <li>Valores em centavos no <code>details</code> viram reais no <code>Explanation</code>. Os decimais em texto da etapa 1 são lidos como reais.</li>
+</ul>
+</section>
+
+<section class="section" id="s3"><div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Riscos</span></div>
+<ul class="plain">
+  <li><strong>Chamados antigos sem os campos novos no <code>details</code>.</strong> Ficam sem memória e com o motivo. O relatório da revisão conta quantos.</li>
+  <li><strong>Linha de histórico em massa.</strong> Ela fica fora da "última ação" e não anuncia nada ao razão, então o quadro e o RF não mudam.</li>
+  <li><strong>Máquina com pouca memória para a suíte inteira.</strong> Testes seletivos por onda e a suíte do Live (<code>live-isolation</code>) a cada entrega.</li>
+</ul>
+</section>
+
+<section class="section" id="s4"><div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Histórico de versões</span></div>
+<div class="table-wrap"><table><thead><tr><th>Versão</th><th>Data</th><th>O quê</th></tr></thead><tbody>
+<tr><td class="id">1.0</td><td>03/12/2026</td><td>Primeira versão: seis ondas, MC-0 a MC-5, com a MC-1 e a MC-2 em paralelo.</td></tr>
+</tbody></table></div>
+</section>
+<div class="foot">SplitHub · tax-rs · plano v1.0 · 03/12/2026</div>
+</div>
+</body>
+</html>

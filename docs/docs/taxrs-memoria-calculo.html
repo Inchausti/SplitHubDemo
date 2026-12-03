@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problema explicado e memória de cálculo · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 190px; }
+td:first-child { min-width: 130px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+.mcx { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 16px; }
+.mc-tit { font-size: 10px; font-weight: 700; color: var(--txt2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.mc-sub { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--txt3); }
+.mc-manchete { font-size: 13px; line-height: 1.6; color: var(--txt1); background: var(--red-d); border: 1px solid var(--brd); border-left: 3px solid var(--red); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+.mc-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mc-cx { background: var(--sur2); border: 1px solid var(--brd); border-radius: 8px; padding: 10px 12px; }
+.mc-cx-t { font-size: 10px; font-weight: 700; color: var(--txt3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.mc-cx-c { font-size: 12px; line-height: 1.6; color: var(--txt2); }
+.mc-lados { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); gap: 8px; margin-bottom: 12px; }
+.mc-lado { border: 1px solid var(--brd); border-radius: 8px; padding: 9px 12px; }
+.mc-lado-r { font-size: 10px; color: var(--txt3); text-transform: uppercase; letter-spacing: .06em; }
+.mc-lado-v { font-size: 15px; font-weight: 700; color: var(--txt1); }
+.mc-lado-f { font-size: 10px; color: var(--txt3); }
+.mc-lado.mc-dif { border-color: var(--red); background: var(--red-d); } .mc-lado.mc-dif .mc-lado-v { color: var(--red); }
+.mc-op { align-self: center; font-weight: 700; color: var(--txt3); }
+tr.res td { background: var(--red-d); }
+@media (max-width: 760px) { .mc-grade, .mc-lados { grid-template-columns: minmax(0,1fr); } .mc-op { display: none; } }
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="prds.html#card-taxrs-memoria-calculo">← Hub de PRDs</a>
+<div class="eyebrow">tax-rs · Inconsistências · Em decisão · 0 de 7 decisões</div>
+<h1>Detalhe da inconsistência: o problema explicado e a memória de cálculo</h1>
+<p class="subtitle">Leva ao Demo e ao Live do tax-rs a melhoria feita no protótipo do app em 03/12/2026 (pacote AV-MC, commit 15c83ea). O card da inconsistência passa a explicar o problema com os números do caso. Quando a inconsistência é uma divergência de valor, o card mostra também a conta, passo a passo, com a fonte de cada número. Depois, a revisão retroativa dos chamados da Claro no staging.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">03/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Em decisão</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 7 (construção seguindo o recomendado)</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">main do tax-rs no b5aa4ee</span></span>
+  <span class="meta-pill"><span class="meta-label">Plano</span><span class="meta-val"><a href="taxrs-plano-memoria-calculo.html">taxrs-plano-memoria-calculo.html</a></span></span>
+</div>
+
+<nav class="toc"><div class="toc-title">Conteúdo</div><ul class="toc-list">
+  <li><a href="#s1"><span class="toc-num">01</span>Como é hoje</a></li>
+  <li><a href="#s2"><span class="toc-num">02</span>A proposta</a></li>
+  <li><a href="#s3"><span class="toc-num">03</span>Como fica o card</a></li>
+  <li><a href="#s4"><span class="toc-num">04</span>De onde vem cada lado, no Live</a></li>
+  <li><a href="#s5"><span class="toc-num">05</span>Revisão retroativa da Claro</a></li>
+  <li><a href="#s6"><span class="toc-num">06</span>Regras</a></li>
+  <li><a href="#s7"><span class="toc-num">07</span>Decisões</a></li>
+  <li><a href="#s8"><span class="toc-num">08</span>Histórico de versões</a></li>
+</ul></nav>
+
+<section class="section" id="s1"><div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Como é hoje</span></div>
+<ul class="plain">
+  <li><strong>Demo:</strong> a Descrição do Problema traz só o texto genérico do tipo (<code>DESCRICAO_INC</code>). Antes dele, uma frase do motor, quando o motor tem uma.</li>
+  <li><strong>Live:</strong> a descrição é só o texto do tipo. Em seis tipos de valor (partição, reconhecido × pago, glosa parcial, movimentos e excedente), o card mostra alguns números soltos no painel de dados, sem a conta. Um desses rótulos ainda diz "Glosa do Fisco".</li>
+  <li>Em nenhum dos dois modos o analista vê os dois lados da divergência, a diferença, de onde veio cada número e o efeito no crédito.</li>
+</ul>
+</section>
+
+<section class="section" id="s2"><div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">A proposta</span></div>
+<p>A mesma do app, em três partes:</p>
+<ul class="plain">
+  <li><strong>Entenda o problema</strong>, no topo do painel largo do card: uma manchete com os números do caso e cinco caixas. São elas: O que aconteceu, Onde está, Como o SplitHub detectou, Impacto e O que encerra a ocorrência.</li>
+  <li><strong>Memória de cálculo</strong>, só nas divergências de valor: os dois lados e a diferença em destaque, e uma tabela passo a passo com item, fórmula, valor e fonte. No fim, o efeito no crédito.</li>
+  <li><strong>Painel estreito:</strong> a Descrição do Problema vira o resumo de uma linha e aponta para o detalhamento.</li>
+</ul>
+<div class="duas">
+  <div class="pc"><div class="pct">Demo</div><ul><li>Só frontend, atrás da flag nova <code>inc_memoria_calculo</code> (pacote DM-MC), em avaliação: ligada só no servidor local.</li><li>Porte do módulo do app. Nos tipos em que a base sintética não guarda o lado do órgão, esse lado é derivado do documento, como no app, com a nota que avisa.</li></ul></div>
+  <div class="pc ganha"><div class="pct">Live</div><ul><li>O backend monta a explicação e a memória a partir do dado real e grava as duas na ocorrência, com versão. O frontend só desenha, com o mesmo componente do Demo.</li><li>Nada é derivado. Se faltar um dos lados, o card mostra a explicação sem a memória e diz por quê.</li></ul></div>
+</div>
+</section>
+
+<section class="section" id="s3"><div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Como fica o card</span></div>
+<p class="dica">Exemplo com valores redondos: CBS de uma NF-e de entrada, divergência de valor na conciliação de apuração.</p>
+<div class="fr"><div class="mcx">
+  <div class="mc-tit">Entenda o problema</div>
+  <div class="mc-manchete">A NF-e 1001, do Fornecedor Exemplo, tem CBS de <b>R$ 1.000,00</b> no lado do SplitHub, e a apuração assistida da Receita Federal traz <b>R$ 900,00</b>. Diferença de <b>R$ 100,00</b>.</div>
+  <div class="mc-grade">
+    <div class="mc-cx"><div class="mc-cx-t">O que aconteceu</div><div class="mc-cx-c">Na conciliação de apuração do período 11/2026, o SplitHub comparou a CBS deste documento com o que a Receita Federal registrou, e os dois valores não fecham.</div></div>
+    <div class="mc-cx"><div class="mc-cx-t">Onde está</div><div class="mc-cx-c">Documento NF-e 1001 · Registro RF-0001 · CBS · Receita Federal · Entrada (crédito)</div></div>
+    <div class="mc-cx"><div class="mc-cx-t">Como o SplitHub detectou</div><div class="mc-cx-c">Conciliação de apuração (CAPUR), por tributo: valor do SplitHub × leitura da apuração assistida da Receita Federal.</div></div>
+    <div class="mc-cx"><div class="mc-cx-t">Impacto</div><div class="mc-cx-c">Crédito de CBS em risco: <b>R$ 100,00</b> de R$ 1.000,00. Enquanto a ocorrência estiver aberta, nenhum dos dois valores é aplicado sozinho.</div></div>
+  </div>
+  <div class="mc-cx" style="margin-top:10px"><div class="mc-cx-t">O que encerra a ocorrência</div><div class="mc-cx-c">Os dois lados ficam iguais na próxima leitura: o emitente retifica o documento ou o órgão reprocessa a apuração.</div></div>
+  <div class="mc-tit" style="margin-top:18px">Memória de cálculo <span class="mc-sub">cada número com a sua fonte</span></div>
+  <div class="mc-lados"><div class="mc-lado"><div class="mc-lado-r">SplitHub</div><div class="mc-lado-v">R$ 1.000,00</div><div class="mc-lado-f">valor do RF</div></div><div class="mc-op">−</div><div class="mc-lado"><div class="mc-lado-r">Receita Federal</div><div class="mc-lado-v">R$ 900,00</div><div class="mc-lado-f">apuração assistida</div></div><div class="mc-op">=</div><div class="mc-lado mc-dif"><div class="mc-lado-r">Diferença</div><div class="mc-lado-v">R$ 100,00</div><div class="mc-lado-f">a menos no órgão</div></div></div>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Item</th><th>Fórmula</th><th>Valor</th><th>Fonte</th></tr></thead><tbody>
+    <tr><td>1</td><td>CBS no RF</td><td></td><td>R$ 1.000,00</td><td>RF-0001</td></tr>
+    <tr><td>2</td><td>CBS na apuração assistida</td><td></td><td>R$ 900,00</td><td>Receita Federal · protocolo</td></tr>
+    <tr class="res"><td>3</td><td><strong>Diferença</strong></td><td><code>(1) − (2)</code></td><td><strong>R$ 100,00</strong></td><td>CAPUR</td></tr>
+  </tbody></table></div>
+</div></div>
+</section>
+
+<section class="section" id="s4"><div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">De onde vem cada lado, no Live</span></div>
+<p>Conferido no código da main (<code>inconsistencies/lib/detect.ts</code>): a detecção já guarda os dois lados no <code>details</code> da ocorrência em quase todos os tipos de valor. A cópia local do RF (<code>ledger_records</code>: valor, base, alíquota e parcelas) completa o resto.</p>
+<div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Lado do SplitHub</th><th>Outro lado</th><th>Memória</th></tr></thead><tbody>
+<tr><td><strong>CAPUR divergente</strong> (IBS, CBS)</td><td>valor do RF</td><td><code>authority_amount</code> (órgão), <code>delta</code></td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>Alíquota</strong> (LI-1)</td><td>base e alíquota do DF</td><td>valor do órgão ÷ base</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>Alíquota e base</strong> (etapa 1)</td><td>destacado</td><td>calculado pela calculadora; apurado pelo órgão, quando chega</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>DF sem registro, registro sem DF</strong></td><td>valor do documento</td><td>zero no órgão, ou o inverso</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>Partição que não fecha</strong></td><td>parcelas do RF</td><td>apurado; lacuna <code>partition_gap</code></td><td><span class="chip warn">Se o RF tiver parcelas</span></td></tr>
+<tr><td><strong>Reconhecido × pago</strong></td><td>pago</td><td>reconhecido; crédito = o menor (art. 47)</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>CFIN</strong> (valor, sem comprovante, sem apropriação)</td><td>apropriado</td><td>principal do comprovante</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>Glosa total e parcial</strong></td><td>apurado no RF</td><td>glosado, movido, causa, base legal, prazo</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>Movimentos</strong> (do órgão, não refletido)</td><td>propostas</td><td>contagens e valores</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>Pagamento acima do débito</strong></td><td>débito do RF</td><td>excedente a recuperar</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td><strong>RF duplicado</strong></td><td>valor do documento</td><td>dois registros</td><td><span class="chip ok">Sim</span></td></tr>
+<tr><td>Chave inválida, CNPJ divergente, prazo expirado, sem direito a crédito, tipos de classificação e regime</td><td colspan="2">Não são divergência de valor: só o texto.</td><td><span class="chip gray">Não se aplica</span></td></tr>
+</tbody></table></div>
+<p>Split não executado, ressarcimento, eventos fiscais e integração com o ERP não são detectados no Live hoje. Esses tipos ficam só no Demo.</p>
+</section>
+
+<section class="section" id="s5"><div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Revisão retroativa da Claro</span></div>
+<ul class="plain">
+  <li>Uma revisão idempotente, chamada pelo admin da plataforma, com prévia antes da gravação (<code>dry_run</code>). Ela monta a explicação e a memória de cada chamado que ainda não tem a versão atual e as grava.</li>
+  <li>Cada chamado revisto ganha uma linha no histórico: "Descrição do problema e memória de cálculo revistas (v1)". Estado, responsável, SLA, prioridade e anúncio ao razão ficam como estão. A linha não conta como "última ação" no quadro.</li>
+  <li>Recomendado: os chamados ativos e também os encerrados, porque o card do encerrado é o que a auditoria lê depois.</li>
+  <li>O relatório traz, por tipo, quantos foram revistos, quantos ficaram com memória, quantos ficaram sem e por quê. Rodar de novo não muda nada.</li>
+  <li>Só roda no staging depois do merge e do deploy, e com o OK do usuário.</li>
+</ul>
+</section>
+
+<section class="section" id="s6"><div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Regras</span></div>
+<div class="table-wrap"><table><thead><tr><th>Id</th><th>Regra</th></tr></thead><tbody>
+<tr><td class="id">RN-MC-01</td><td>O órgão é sempre nomeado: Receita Federal para a CBS, Comitê Gestor do IBS para o IBS. Nunca "Fisco".</td></tr>
+<tr><td class="id">RN-MC-02</td><td>A memória mostra a conta e não move saldo: divergência nunca aplica valor sozinha.</td></tr>
+<tr><td class="id">RN-MC-03</td><td>O crédito só nasce na medida do débito extinto (art. 47). O efeito no crédito é dito nesses termos.</td></tr>
+<tr><td class="id">RN-MC-04</td><td>No Live, nenhum lado é derivado. Sem o dado real, o card fica sem a memória e diz o motivo.</td></tr>
+<tr><td class="id">RN-MC-05</td><td>Cada número da memória traz a fonte: RF, documento, órgão com protocolo ou período, comprovante.</td></tr>
+<tr><td class="id">RN-MC-06</td><td>A explicação é gravada com versão. Detecção que muda os dados regrava; a revisão retroativa só toca o que está em versão anterior.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s7"><div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Decisões</span></div>
+<p>Sete decisões abertas. A pedido, a construção segue o recomendado e muda se a decisão sair diferente.</p>
+<div class="table-wrap"><table><thead><tr><th>Id</th><th>Pergunta</th><th>Opções</th><th>Recomendação</th><th>Status</th></tr></thead><tbody>
+<tr id="D-MC-01"><td class="id">D-MC-01</td><td class="wrap"><strong>Onde a memória é montada no Live</strong></td><td class="wrap">A · backend monta e grava na ocorrência, com versão<br>B · backend devolve os dados e o frontend calcula<br>C · backend calcula a cada leitura, sem gravar</td><td class="wrap"><strong>A.</strong> A revisão fica registrada e o texto é o mesmo na tela, na exportação e na API. O frontend só desenha.</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr id="D-MC-02"><td class="id">D-MC-02</td><td class="wrap"><strong>Lado que falta no Live</strong></td><td class="wrap">A · sem memória, com o motivo<br>B · derivar como no Demo, com a nota</td><td class="wrap"><strong>A</strong>, pela RN-MC-04: no Live o número tem de ser real.</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr id="D-MC-03"><td class="id">D-MC-03</td><td class="wrap"><strong>Alcance da revisão retroativa</strong></td><td class="wrap">A · ativos e encerrados<br>B · só os ativos</td><td class="wrap"><strong>A.</strong> O encerrado também é lido depois, pela auditoria.</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr id="D-MC-04"><td class="id">D-MC-04</td><td class="wrap"><strong>Registro da revisão</strong></td><td class="wrap">A · uma linha no histórico de cada chamado, fora da "última ação"<br>B · só o relatório e a auditoria do admin</td><td class="wrap"><strong>A</strong>, como pedido: fica no histórico do chamado.</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr id="D-MC-05"><td class="id">D-MC-05</td><td class="wrap"><strong>Como a revisão é disparada</strong></td><td class="wrap">A · endpoint do admin da plataforma com prévia (<code>dry_run</code>)<br>B · script pelo <code>encore exec</code></td><td class="wrap"><strong>A.</strong> Serve ao staging e à produção, deixa auditoria e não pede acesso ao banco.</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr id="D-MC-06"><td class="id">D-MC-06</td><td class="wrap"><strong>Flag do Demo</strong></td><td class="wrap">A · flag nova <code>inc_memoria_calculo</code> (DM-MC), em avaliação<br>B · sem flag</td><td class="wrap"><strong>A</strong>, no padrão das flags do Demo (D46: no Live não há flag de entrega).</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr id="D-MC-07"><td class="id">D-MC-07</td><td class="wrap"><strong>Rótulo "Glosa do Fisco" no Live</strong></td><td class="wrap">A · corrigir junto, para o órgão nomeado<br>B · deixar para depois</td><td class="wrap"><strong>A</strong>, pela RN-MC-01.</td><td><span class="chip warn">Aberta</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s8"><div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Histórico de versões</span></div>
+<div class="table-wrap"><table><thead><tr><th>Versão</th><th>Data</th><th>O quê</th></tr></thead><tbody>
+<tr><td class="id">1.0</td><td>03/12/2026</td><td>Primeira versão, a pedido do usuário: leva o AV-MC do app ao Demo e ao Live do tax-rs e propõe a revisão retroativa da Claro no staging. Traz sete decisões, todas abertas, e a construção segue o recomendado.</td></tr>
+</tbody></table></div>
+</section>
+<div class="foot">SplitHub · tax-rs · proposta v1.0 · 03/12/2026</div>
+</div>
+</body>
+</html>
