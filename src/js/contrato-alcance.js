@@ -20,7 +20,7 @@
    como as próprias edições do contrato.
    ═══════════════════════════════════════════════════════════════════════════ */
 /* @pacote — o estado das flags é reescrito por tools/avaliacao.py promover */
-window.shFeature && shFeature.registrar({"id": "AV-CT", "nome": "Contratos — a troca de método e os DFs em aberto", "branch": "feat/contrato-alcance", "entrada": "#/configuracoes/contratos", "flags": {"contrato_alcance": "avaliacao"}, "rotulos": {"contrato_alcance": "Ao trocar o método do contrato, perguntar se ajusta os DFs em aberto do fornecedor ou só os novos"}});
+window.shFeature && shFeature.registrar({"id": "AV-CT", "nome": "Contratos — a troca de método e os DFs em aberto", "branch": "feat/contrato-alcance", "entrada": "#/contratos", "flags": {"contrato_alcance": "avaliacao"}, "rotulos": {"contrato_alcance": "Ao trocar o método do contrato, perguntar se ajusta os DFs em aberto do fornecedor ou só os novos"}});
 /* @fim-pacote */
 (function () {
   'use strict';
