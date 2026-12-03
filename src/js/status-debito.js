@@ -81,6 +81,8 @@
   }
   S.kpis = function (listaRFs) {
     try { S.flagsDeInconsistencia(); } catch (e) {}
+    // a composição mensal lê a mesma lista filtrada, para somar igual aos cards
+    S._lista = (listaRFs || []).slice();
     var ix = {}; saidas(function (rf) { ix[rf.id] = rf; });
     var t = { total: 0, extinto: 0, parcial: 0, naoExt: 0, vencido: 0, inc: 0, retido: 0, parcialAbatido: 0, exVencido: 0, nVenc: 0, nInc: 0, nExVenc: 0 };
     (listaRFs || []).forEach(function (r) {
@@ -127,50 +129,77 @@
     S._tot = t;
   };
 
-  /* ── composição mensal: por ciclo, não por rótulo ─────────────────────── */
+  /* ── composição mensal: por parcela (partição) ou por ciclo ─────────────
+     Lê a mesma lista que os cards (S._lista, gravada por S.kpis a partir do
+     filtro da tabela), para que a soma das barras bata com "Total de débitos"
+     e a fatia Extinto com "Extintos". Cores e rótulos vêm da partição
+     (shParcial.PARC_DEB), os mesmos do selo e da barra do RF. A legenda é
+     montada a partir das séries desenhadas. Clicar numa fatia abre os
+     Registros Fiscais filtrados pelo mês, pela parcela e pelo tributo. */
+  var COR_CICLO = { extinto: 'var(--teal-dark)', parcial: 'var(--teal)', nao_extinto: 'var(--amber)' };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
   S.composicao = function (filtroTipo) {
     if (filtroTipo !== undefined) window._composicaoDebitosFiltro = filtroTipo;
     var filtro = window._composicaoDebitosFiltro || '';
     var MES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
     var ISO = MES.map(function (_, i) { return '2026-' + (i < 9 ? '0' : '') + (i + 1); });
-    var ordem = ['extinto', 'parcial', 'nao_extinto'];
-    var cor = { extinto: PALETTE.teal, parcial: PALETTE.purple, nao_extinto: PALETTE.gray };
-    var rotulos = S.CICLO;
-    // T-08: com a partição, as barras somam parcelas
-    var part = false; saidas(function (rf) { if (rf.debBalances) part = true; });
+    var P = window.shParcial;
+    var ix = {}, part = false;
+    saidas(function (rf) { ix[rf.id] = rf; if (rf.debBalances) part = true; });
+    part = part && !!(P && P.PARC_DEB);
+    var ordem, cor = {}, rotulos = {};
     if (part) {
+      // de cima para baixo na pilha: extinto no topo, o que falta pagar logo abaixo
       ordem = ['extinguished', 'outstanding', 'suspended', 'unprocessed', 'not_enforceable'];
-      cor = { extinguished: PALETTE.teal, outstanding: PALETTE.amber, suspended: PALETTE.purple, unprocessed: PALETTE.gray, not_enforceable: PALETTE.blue };
-      rotulos = {}; ordem.forEach(function (k) { rotulos[k] = window.shParcial.rotDeb(k); });
+      P.PARC_DEB.forEach(function (p) { cor[p.k] = p.cor; rotulos[p.k] = p.rot; });
+    } else {
+      ordem = ['extinto', 'parcial', 'nao_extinto'];
+      cor = COR_CICLO; rotulos = S.CICLO;
     }
     var agg = {}; ISO.forEach(function (m) { agg[m] = {}; ordem.forEach(function (k) { agg[m][k] = 0; }); });
-    var f = window._filtrosDebitos || {}, busca = (f.busca || '').toLowerCase();
-    saidas(function (rf) {
+    function somar(rf, v) {
       if (filtro && rf.tipoFiscal !== filtro) return;
-      if (!window._matchPeriodo(rf.data, f)) return;
-      if (busca) { var s = (rf.id || '').toLowerCase() + ('nf-' + (rf.nfVinculada || '')).toLowerCase() + (rf.entidade || '').toLowerCase(); if (!s.includes(busca)) return; }
-      if (f.tipoFiscal && rf.tipoFiscal !== f.tipoFiscal.toLowerCase()) return;
-      if (f.status && (rf.statusDebito || rf.status) !== f.status) return;
-      if (f.metodo && rf.metodoExtincao !== f.metodo) return;
-      if (f.dataNFDe && rf.data < f.dataNFDe) return;
-      if (f.dataNFAte && rf.data > f.dataNFAte) return;
       var m = (rf.data || '').slice(0, 7); if (!agg[m]) return;
-      var v = rf.valor || 0;
-      if (f.debMin !== '' && v < parseFloat(f.debMin)) return;
-      if (f.debMax !== '' && v > parseFloat(f.debMax)) return;
-      if (part && rf.debBalances) {
-        ordem.forEach(function (k) { agg[m][k] += (rf.debBalances[k] || 0) / 1e6; });
-        return;
-      }
+      if (part && rf.debBalances) { ordem.forEach(function (k) { agg[m][k] += (rf.debBalances[k] || 0) / 1e6; }); return; }
       var c = rf.statusDebito || rf.status || 'nao_extinto';
-      if (agg[m][c] !== undefined) agg[m][c] += Math.round(v / 1e6 * 1000) / 1000;
+      if (agg[m][c] === undefined) c = 'nao_extinto';
+      agg[m][c] += v / 1e6;
+    }
+    if (S._lista) {
+      // mesma lista dos cards: todos os filtros da tabela já aplicados
+      S._lista.forEach(function (r) { var rf = ix[r.rf] || ix[r.rfId]; if (rf) somar(rf, r.deb || rf.valor || 0); });
+    } else {
+      // antes do primeiro desenho da tabela: período, tipo fiscal, meio e mês da extinção
+      var f = window._filtrosDebitos || {};
+      saidas(function (rf) {
+        if (!window._matchPeriodo(rf.data, f)) return;
+        if (f.tipoFiscal && rf.tipoFiscal !== f.tipoFiscal.toLowerCase()) return;
+        if (f.metodo && !(window._debTemMeio ? window._debTemMeio(rf, f.metodo) : rf.metodoExtincao === f.metodo)) return;
+        if (f.mesExtincao && window._debMesExtincao && window._debMesExtincao(rf) !== f.mesExtincao) return;
+        somar(rf, rf.valor || 0);
+      });
+    }
+    var datasets = ordem.map(function (c) {
+      return { k: c, label: rotulos[c], color: cor[c], data: ISO.map(function (m) { return Math.round((agg[m][c] || 0) * 100) / 100; }) };
     });
-    _svgStackedBar('cDebComposicao', ordem.map(function (c) {
-      return { label: rotulos[c], color: cor[c], data: ISO.map(function (m) { return Math.round((agg[m][c] || 0) * 100) / 100; }) };
-    }), MES, 200);
+    _svgStackedBar('cDebComposicao', datasets, MES, 200, function (i, di) {
+      var d = datasets[di]; if (!d) return;
+      S.abrirRFsDaFatia(ISO[i], d.k, part ? 'parcela' : 'ciclo', filtro);
+    });
+    // legenda: só as séries que têm valor no gráfico, com a mesma cor e o mesmo rótulo
+    var leg = document.getElementById('cDebComposicao-leg');
+    if (leg) {
+      var desenhadas = datasets.filter(function (d) { return d.data.some(function (v) { return v > 0; }); });
+      leg.innerHTML = desenhadas.length ? desenhadas.map(function (d) {
+        var tot = d.data.reduce(function (a, v) { return a + v; }, 0);
+        return '<span class="li" title="' + esc(d.label + ' · R$ ' + tot.toFixed(2).replace('.', ',') + 'M no gráfico') + '"><span class="ls" style="background:' + d.color + '"></span>' + esc(d.label) + '</span>';
+      }).join('') : '<span class="li" style="color:var(--txt3)">Nenhum débito para o filtro</span>';
+    }
     var sub = document.getElementById('cDebComposicao-sub');
-    if (sub) sub.textContent = part ? 'R$ milhões · IBS + CBS · por parcela do débito · mês a mês'
-      : 'R$ milhões · IBS + CBS · por estado do ciclo · vencido e inconsistência são flags e aparecem nos KPIs';
+    var trib = filtro ? filtro.toUpperCase() : 'IBS + CBS';
+    if (sub) sub.textContent = part ? 'R$ milhões · ' + trib + ' · por parcela do débito'
+      : 'R$ milhões · ' + trib + ' · por estado do ciclo · vencido e inconsistência são flags e aparecem nos KPIs';
     ['btn-deb-todos', 'btn-deb-ibs', 'btn-deb-cbs'].forEach(function (id) {
       var b = document.getElementById(id); if (!b) return;
       var on = (id === 'btn-deb-todos' && !filtro) || (id === 'btn-deb-ibs' && filtro === 'ibs') || (id === 'btn-deb-cbs' && filtro === 'cbs');
@@ -178,6 +207,35 @@
       b.style.color = on ? '#fff' : 'var(--txt2)';
       b.style.borderColor = on ? 'var(--teal)' : 'var(--brd)';
     });
+  };
+
+  /* ── clique numa fatia → Registros Fiscais filtrados ─────────────────────
+     Mês: o período do módulo (o mesmo seletor do cabeçalho). Tributo: o botão
+     IBS/CBS ativo (com "Todos", o tipo fiscal já filtrado fica como está).
+     Parcela: o filtro "Parcela do débito" da tabela (RFs com valor > 0 na
+     parcela); sem a partição, o filtro Status com o estado do ciclo. */
+  S.abrirRFsDaFatia = function (mesIso, chave, modo, filtro) {
+    var f = window._filtrosDebitos = window._filtrosDebitos || {};
+    if (filtro) f.tipoFiscal = filtro.toUpperCase();
+    if (modo === 'parcela') f.parcela = chave; else { f.status = chave; f.parcela = ''; }
+    window._periodoSel = window._periodoSel || {}; window._periodoSel.deb = [mesIso];
+    f.mesAnoArr = [mesIso]; f.mesAno = '';
+    var val = { 'fd-tipo': f.tipoFiscal || '', 'fd-parcela': f.parcela || '', 'fd-status': f.status || '' };
+    Object.keys(val).forEach(function (id) { var e = document.getElementById(id); if (e) e.value = val[id]; });
+    try { if (window._pmAtualizarBtn) window._pmAtualizarBtn('deb'); } catch (e) {}
+    var aba = null;
+    Array.prototype.forEach.call(document.querySelectorAll('#view-debitos .stab'), function (b) {
+      if ((b.getAttribute('onclick') || '').indexOf("showSub('deb','rfs'") === 0) aba = b;
+    });
+    if (aba && typeof window.showSub === 'function') window.showSub('deb', 'rfs', aba); else if (aba) aba.click();
+    // subtítulo do período + tabela, cards e gráficos redesenhados com o filtro
+    if (typeof window.debitosFiltrarMesAno === 'function') window.debitosFiltrarMesAno();
+    else if (window.renderizarTabelaDebitos) window.renderizarTabelaDebitos();
+    try { if (window._debAtualizarBadgeFiltros) window._debAtualizarBadgeFiltros(); } catch (e) {}
+    var corpo = document.getElementById('fd-corpo');
+    if (corpo && corpo.style.display === 'none' && window.shToggleFilterPanel) window.shToggleFilterPanel('fd');
+    var wrap = document.getElementById('filtros-debitos-avancado');
+    if (wrap && wrap.scrollIntoView) setTimeout(function () { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
   };
 
   /* ── histórico: vencimento e inconsistência viram evento, com data ───── */
@@ -244,9 +302,13 @@
       window._rfGerarHistorico._sd = true;
     }
   }
-  // os ganchos precisam estar no lugar antes do primeiro calculo de indicadores
+  // os ganchos precisam estar no lugar antes do primeiro calculo de indicadores.
+  // data-sync-fixed.js é grande e pode chegar depois de 1 s (cache frio, celular):
+  // com só 20 tentativas o gancho se perdia e o painel ficava com as funções
+  // antigas (barras por rótulo, legenda errada). Tenta até 20 s e no DOMContentLoaded.
   (function tentar(n) {
     ganchos();
-    if (!(window.atualizarKPIsDebitos && window.atualizarKPIsDebitos._sd) && (n || 0) < 20) setTimeout(function () { tentar((n || 0) + 1); }, 50);
+    if (!(window.atualizarKPIsDebitos && window.atualizarKPIsDebitos._sd) && (n || 0) < 400) setTimeout(function () { tentar((n || 0) + 1); }, 50);
   })(0);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { ganchos(); } catch (e) {} });
 })();
