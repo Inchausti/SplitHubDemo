@@ -21,9 +21,9 @@ BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.18.2'
-DATA = u'02/12/2026'
-BASE_MAPA = u'Mapa de Funcionalidades v2.15'
+VERSAO = u'v2.18.3'
+DATA = u'03/12/2026'
+BASE_MAPA = u'Mapa de Funcionalidades v2.16.1'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
 URL_DOCS = 'https://split-hubhq.github.io/app/docs/'
@@ -973,6 +973,9 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v2.18.3</div><div class="ver-desc">'
+  u'03/12/2026 — Débito (PRD 1.6.4, commit <code>097f3ec</code>): os dois gráficos da Visão Geral passam a funcionar — a <strong>composição mensal por parcela do débito</strong> (F-07) e o <strong>valor extinto por meio</strong> (F-08), com Todos/IBS/CBS, totais iguais aos cards e o clique que abre os Registros Fiscais filtrados — e os filtros (F-05) ganham parcela do débito, mês da extinção, parcialmente extinto e split/guia no método. '
+  u'<strong>Nenhuma faixa nova e nenhuma faixa muda</strong>: são evoluções de funcionalidades que já estavam no mapa (<em>3 abas: Visão Geral · RFs · DFs</em> e <em>Filtros multi-seleção</em>, ambas em M1); só as descrições, lidas do mapa detalhado, mudam. O total e o M0 seguem iguais.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.18.2</div><div class="ver-desc">'
   u'02/12/2026 — Contratos ganha a funcionalidade <strong>Ajuste dos DFs em aberto ao trocar o método</strong> (F-12 do PRD de Contratos v2.10, no tax-rs pelo PR #81): '
   u'quem grava um contrato que troca o método decide se os DFs em aberto do fornecedor acompanham ou se vale só para os novos. Faixa <strong>M1</strong>: a cadeia fecha sem ela, pelo recolhimento assumido DF a DF, e ela tira o operador desse trabalho.</div></div>')
