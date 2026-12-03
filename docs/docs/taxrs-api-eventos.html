@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>API de eventos fiscais · PRD · v1.0</title>
+<title>API de eventos fiscais · PRD · v1.1</title>
 <style>
 :root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -291,13 +291,24 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <p class="subtitle">Contrato de integração para o ERP enviar ao tax-rs os eventos da NF-e da Reforma Tributária (IBS e CBS): um endpoint único, <code>POST /v1/fiscal-events</code>, para os 16 eventos da NT 2025.002-RTC v1.53, com os campos de cada um, a resposta com fase e efeitos em crédito, débito e competência, e as mesmas convenções da Ingestão DFs.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.1</span> <a href="versoes/taxrs-api-eventos-v1.0.html" style="font-size:11px;color:var(--txt3)">v1.0</a></span>
   <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">03/12/2026</span></span>
   <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">NT 2025.002-RTC v1.53 · Cartilha do IBS vol. 1 v1.00</span></span>
   <span class="meta-pill"><span class="meta-label">PRD de origem</span><span class="meta-val">Jornada dos eventos no tax-rs v1.1</span></span>
   <span class="meta-pill"><span class="meta-label">Contrato</span><span class="meta-val"><code>fiscal-events.openapi.yaml</code> 0.3.0-proposta</span></span>
-  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 5</span> <span class="chip warn">5 em aberto (seção 10)</span></span>
-  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip info">Em decisão</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">5 de 5</span> <span class="chip ok">todas tomadas (seção 10)</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip info">Aguardando aceite</span></span>
+</div>
+
+<div class="callout ok">
+  <div class="ct">v1.1 · as cinco decisões tomadas (03/12/2026)</div>
+  <ul class="plain">
+    <li><strong>D-API-01:</strong> a onda 2 entra na v1 com tratamento definido: rota, registro afetado, efeito e reconciliação de cada evento (<a href="#s5-onda2">seção 5</a>).</li>
+    <li><strong>D-API-02:</strong> <code>alert_cause</code> sai em <code>effects[]</code>, seguindo a proposta da D-EVR-08 da jornada.</li>
+    <li><strong>D-API-03:</strong> <code>ibs_amount</code> e <code>cbs_amount</code> em todos os eventos com itens, inclusive o 211150.</li>
+    <li><strong>D-API-04:</strong> o mesmo limite da Ingestão DFs: 1.000 chamadas por minuto por credencial e 20 para operações pesadas.</li>
+    <li><strong>D-API-05:</strong> webhook já na v1, <code>fiscal_event.phase_changed</code> e <code>fiscal_event.failed</code>, pelo barramento de webhooks que o produto já tem (<a href="#s7-webhook">seção 7</a>).</li>
+  </ul>
 </div>
 
 <div class="callout">
@@ -312,12 +323,12 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
     <li><a href="#s2"><span class="toc-num">02</span>Objetivo e escopo</a></li>
     <li><a href="#s3"><span class="toc-num">03</span>Padrão das APIs do produto</a></li>
     <li><a href="#s4"><span class="toc-num">04</span>Endpoint e envelope comum</a></li>
-    <li><a href="#s5"><span class="toc-num">05</span>Campos do detail por evento</a></li>
+    <li><a href="#s5"><span class="toc-num">05</span>Campos do detail e tratamento por evento</a></li>
     <li><a href="#s6"><span class="toc-num">06</span>Resposta, status, fase e efeitos</a></li>
-    <li><a href="#s7"><span class="toc-num">07</span>Consulta, lote e arquivo</a></li>
+    <li><a href="#s7"><span class="toc-num">07</span>Consulta, lote, arquivo e webhook</a></li>
     <li><a href="#s8"><span class="toc-num">08</span>Validações e códigos de erro</a></li>
     <li><a href="#s9"><span class="toc-num">09</span>Regras, segurança e limites</a></li>
-    <li><a href="#s10"><span class="toc-num">10</span>Decisões em aberto e fontes</a></li>
+    <li><a href="#s10"><span class="toc-num">10</span>Decisões e fontes</a></li>
   </ul>
 </div>
 
@@ -351,6 +362,10 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <td><code>GET /v1/fiscal-events/{id}</code>, com <code>status</code>, <code>phase</code> e <code>effects[]</code></td>
 </tr>
 <tr>
+<td>É avisada da mudança de fase</td>
+<td>Webhook <code>fiscal_event.phase_changed</code> e <code>fiscal_event.failed</code>, pelo barramento de webhooks</td>
+</tr>
+<tr>
 <td>Desfaz um evento</td>
 <td>Envia um 110001; não há PATCH nem DELETE</td>
 </tr>
@@ -364,9 +379,10 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <p>O objetivo é que o ERP do cliente entregue ao tax-rs, por uma rota estável e documentada, todos os eventos que mudam crédito, débito ou competência de IBS e CBS. Hoje o Demo recebe eventos só por CSV na tela Enviar eventos.</p>
 <p><strong>No escopo</strong></p>
 <ul>
-<li>Os 16 códigos de evento, com campos mapeados da NT v1.53 (seção 5).</li>
+<li>Os 16 códigos de evento, com campos mapeados da NT v1.53 e tratamento definido para cada um (seção 5).</li>
 <li>Envio unitário, em lote e por arquivo (CSV, JSON, XML <code>procEventoNFe</code>, ZIP).</li>
 <li>Consulta do evento com fase fiscal e efeitos por tributo.</li>
+<li>Webhook de mudança de fase e de falha no processamento (seção 7).</li>
 <li>Vínculo com a NF-e: evento que chega antes da nota fica <code>pending</code> até ela chegar.</li>
 <li>Cancelamento de evento pelo 110001.</li>
 </ul>
@@ -378,7 +394,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <li>Prazo-limite para o evento: não há, conforme decisão do PRD da jornada.</li>
 </ul>
 <p><strong>Ambientes</strong></p>
-<p>O Demo implementa o contrato primeiro, com o motor de <code>lib/domain/engine/eventos/</code>. O Live segue depois, sem mudar o contrato.</p>
+<p>O Demo implementa o contrato primeiro, com o motor de <code>lib/domain/engine/eventos/</code>, para os 16 eventos. O webhook só tem entrega real no Live; no Demo, a mudança de fase aparece nas telas. O Live segue depois, sem mudar o contrato.</p>
 </div>
 
 <!-- 03 -->
@@ -575,8 +591,8 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 
 <!-- 05 -->
 <div class="section" id="s5">
-  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Campos do detail por evento</span></div>
-<p>Os 16 eventos cabem em oito formatos de <code>detail</code>. A onda 1 cobre os oito eventos priorizados no PRD da jornada; a onda 2 completa a lista da NT.</p>
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Campos do detail e tratamento por evento</span></div>
+<p>Os 16 eventos cabem em oito formatos de <code>detail</code>. Todos entram na v1 com tratamento definido (D-API-01): a onda 1 traz os oito eventos priorizados no PRD da jornada e a onda 2 completa a lista da NT. A onda indica só a ordem de construção; o tratamento da onda 2 está no fim desta seção.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -987,6 +1003,78 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
   &quot;detail&quot;: { &quot;cancelled_event_code&quot;: &quot;112150&quot;, &quot;cancelled_protocol&quot;: &quot;135260001234567&quot; } }
 </code></pre>
 <p>Os exemplos mostram só o <code>detail</code> e o autor; o resto do envelope segue a seção 4.</p>
+<h3 id="s5-onda2">Tratamento da onda 2</h3>
+<p>Os oito eventos da onda 2 seguem as mesmas regras da onda 1: a competência do efeito é a da data do evento (<code>event_datetime</code>), competência fechada vira alerta e todo efeito que muda saldo refaz a reconciliação do registro (RN-EVR-15 da jornada). Pedidos de apropriação seguem a rota Valor: o crédito fica condicionado até o órgão de cada tributo confirmar.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Rota</th>
+<th>Registro afetado</th>
+<th>O que muda</th>
+<th>Reconciliação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>112120</td>
+<td>Atributo</td>
+<td>Débito do emitente (importador)</td>
+<td>Débito novo de IBS e CBS no valor do item não convertido em isenção</td>
+<td>CAPUR do débito novo</td>
+</tr>
+<tr>
+<td>112130</td>
+<td>Atributo</td>
+<td>Débito da nota e crédito das aquisições do emitente; crédito do adquirente</td>
+<td>O débito do item perecido sai da nota; o emitente estorna <code>reversal_ibs_amount</code> e <code>reversal_cbs_amount</code>; o adquirente não apropria o crédito do item</td>
+<td>CAPUR dos dois lados</td>
+</tr>
+<tr>
+<td>112140</td>
+<td>Atributo</td>
+<td>Débito antecipado do emitente; crédito do adquirente</td>
+<td>O débito do item não fornecido cai no valor informado; o crédito do adquirente cai no mesmo valor</td>
+<td>CAPUR dos dois lados</td>
+</tr>
+<tr>
+<td>211110</td>
+<td>Valor</td>
+<td>Crédito presumido do autor, por item</td>
+<td>Crédito presumido condicionado; disponível quando o órgão confirma</td>
+<td>CAPUR e CFIN do crédito</td>
+</tr>
+<tr>
+<td>211124</td>
+<td>Atributo</td>
+<td>Crédito do adquirente</td>
+<td>Estorna o crédito do item no valor informado</td>
+<td>CAPUR do crédito</td>
+</tr>
+<tr>
+<td>211130</td>
+<td>Atributo</td>
+<td>Item da nota do adquirente</td>
+<td>Marca o item como imobilizado; nenhum saldo muda</td>
+<td>Não refaz: sem mudança de saldo</td>
+</tr>
+<tr>
+<td>211140</td>
+<td>Valor</td>
+<td>Crédito de combustível do adquirente</td>
+<td>Crédito condicionado; disponível quando o órgão confirma</td>
+<td>CAPUR e CFIN do crédito</td>
+</tr>
+<tr>
+<td>211150</td>
+<td>Valor</td>
+<td>Crédito vinculado à atividade do adquirente</td>
+<td>Crédito condicionado; disponível quando o órgão confirma</td>
+<td>CAPUR e CFIN do crédito</td>
+</tr>
+</tbody>
+</table></div>
+<p>No Demo, os oito entram no mesmo motor de eventos da onda 1, com as mesmas telas (Esteira, detalhe do evento, Crédito, Débitos e PCONT).</p>
 </div>
 
 <!-- 06 -->
@@ -1133,7 +1221,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <tr>
 <td><code>alert_cause</code></td>
 <td><code>C-1</code> a <code>C-4</code> ou null</td>
-<td>Causa do alerta, se D-EVR-08 for aprovada</td>
+<td>Causa do alerta de competência, como proposto na D-EVR-08 da jornada (D-API-02)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1180,7 +1268,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 
 <!-- 07 -->
 <div class="section" id="s7">
-  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Consulta, lote e arquivo</span></div>
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Consulta, lote, arquivo e webhook</span></div>
 <p>O envio unitário é o endpoint principal. Lote e arquivo usam o mesmo corpo de evento, e a consulta é a mesma para os três.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1286,6 +1374,94 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 </tbody>
 </table></div>
 <p>Limites do arquivo: 50 MB, 10 mil eventos; ZIP com até 10 mil XMLs e 500 MB descompactado.</p>
+<h3 id="s7-webhook">Webhook de mudança de fase</h3>
+<p>O tax-rs avisa o ERP quando um evento muda de fase, sem que ele precise consultar (D-API-05). A proposta usa o barramento de webhooks que o produto já tem: mesmo envelope, assinatura, tentativas e gestão de assinaturas.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Quando dispara</th>
+<th><code>data</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fiscal_event.phase_changed</code></td>
+<td>A <code>phase</code> do evento mudou, inclusive <code>awaiting_document</code> → <code>captured</code> quando a NF-e chega e <code>executed</code> → <code>reverted</code> com um 110001</td>
+<td><code>id</code>, <code>event_code</code>, <code>access_key</code>, <code>sequence</code>, <code>phase</code>, <code>previous_phase</code>, <code>status</code>, <code>version</code>, <code>effects[]</code></td>
+</tr>
+<tr>
+<td><code>fiscal_event.failed</code></td>
+<td>Um evento aceito foi recusado no processamento assíncrono, por exemplo <code>item_not_found</code> quando a NF-e chega</td>
+<td><code>id</code>, <code>event_code</code>, <code>access_key</code>, <code>sequence</code>, <code>status</code>, <code>version</code>, <code>failure</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>{
+  &quot;id&quot;: &quot;evt_01JD9A7K&quot;,
+  &quot;type&quot;: &quot;fiscal_event.phase_changed&quot;,
+  &quot;occurred_at&quot;: &quot;2026-11-26T17:03:09Z&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;fev_8f3a1c2b&quot;,
+    &quot;event_code&quot;: &quot;112150&quot;,
+    &quot;access_key&quot;: &quot;35261112345678000190550010000012341000000011&quot;,
+    &quot;sequence&quot;: 1,
+    &quot;phase&quot;: &quot;executed&quot;,
+    &quot;previous_phase&quot;: &quot;captured&quot;,
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;version&quot;: 3,
+    &quot;effects&quot;: [
+      { &quot;side&quot;: &quot;debit&quot;, &quot;tax&quot;: &quot;ibs&quot;, &quot;record_id&quot;: &quot;deb_7Q2…&quot;, &quot;amount&quot;: &quot;117.60&quot;,
+        &quot;competence_from&quot;: &quot;2026-03&quot;, &quot;competence_to&quot;: &quot;2026-04&quot;, &quot;competence_closed&quot;: false, &quot;alert_cause&quot;: null }
+    ]
+  }
+}
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Regra do barramento</th>
+<th>Como funciona</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assinatura</td>
+<td><code>POST /v1/webhook-subscriptions</code> com <code>fiscal_event.*</code> ou um tipo exato; escopo <code>webhooks:write</code></td>
+</tr>
+<tr>
+<td>Envelope</td>
+<td><code>{id, type, occurred_at, data}</code>; o <code>id</code> (<code>evt_…</code>) se repete nas reentregas e serve para descartar duplicata</td>
+</tr>
+<tr>
+<td>Assinatura da mensagem</td>
+<td>Cabeçalhos <code>X-Splithub-Timestamp</code> e <code>X-Splithub-Signature: v1=&lt;hex&gt;</code>, HMAC sobre <code>timestamp.corpo</code>; tolerância de 5 min</td>
+</tr>
+<tr>
+<td>Entrega</td>
+<td>Ao menos uma vez; timeout de 30 s; até 10 novas tentativas, dobrando a partir de 1 min (cerca de 17 h), com variação de 20%; <code>Retry-After</code> de um 429 ou 503 alonga a espera até 1 h</td>
+</tr>
+<tr>
+<td>Pausa</td>
+<td>A assinatura pausa sozinha depois de 72 h de falhas</td>
+</tr>
+<tr>
+<td>Ordem</td>
+<td>Não garantida; o receptor aplica só <code>version</code> maior</td>
+</tr>
+<tr>
+<td>Log e reenvio</td>
+<td><code>GET /v1/events</code>, <code>GET /v1/webhook-subscriptions/{id}/deliveries</code>, <code>POST /v1/webhook-deliveries/{id}/retry</code> e o teste <code>POST /v1/webhook-subscriptions/{id}/test</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Implementação proposta no tax-rs</strong></p>
+<ol>
+<li>Família nova <code>fiscal_event</code> no catálogo do barramento (<code>backend/integration/contracts/events/catalog.ts</code>), com os dois tipos. São tipos novos e nenhum existente muda; a mudança no ponto de plugue é revisada à parte, como pede a regra do barramento.</li>
+<li>O serviço dos eventos publica no tópico <code>bus-outbound-events</code> pelo outbox, na mesma transação da mudança de fase, com <code>source_ref</code> = <code>fiscal_event:&lt;id&gt;:&lt;version&gt;</code>. O barramento cuida da entrega, das tentativas e do log; a regra fiscal fica fora dele.</li>
+<li>Teste de integração: a mudança de fase gera uma entrega assinada, e a mesma versão publicada duas vezes gera uma só.</li>
+<li>No Demo, sem entrega real: a fase muda nas telas. A entrega real entra com o Live.</li>
+</ol>
 </div>
 
 <!-- 08 -->
@@ -1308,7 +1484,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <td>JSON inválido ou envelope incompleto</td>
 </tr>
 <tr>
-<td>400</td>
+<td>422</td>
 <td><code>limit_exceeded</code></td>
 <td>Lote com mais de 500 eventos</td>
 </tr>
@@ -1508,6 +1684,14 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <td>RN-API-12</td>
 <td>O contrato é imutável: um formato novo de <code>detail</code> vira um código ou tipo novo, nunca mudança de campo</td>
 </tr>
+<tr>
+<td>RN-API-13</td>
+<td>Os eventos da onda 2 têm o mesmo tratamento dos da onda 1: efeito na competência da data do evento, alerta em competência fechada e reconciliação do registro que mudou</td>
+</tr>
+<tr>
+<td>RN-API-14</td>
+<td>Todo webhook leva o estado e a versão do evento; o receptor aplica só versão maior e descarta reentrega pelo id do envelope</td>
+</tr>
 </tbody>
 </table></div>
 <h3>Segurança</h3>
@@ -1526,6 +1710,14 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Chamadas por minuto</td>
+<td>1.000 por credencial, o mesmo limite da Ingestão DFs (D-API-04)</td>
+</tr>
+<tr>
+<td>Operações pesadas por minuto</td>
+<td>20 por credencial: lote, upload, criação e confirmação de ingestão; contam também no limite geral</td>
+</tr>
 <tr>
 <td>Lote</td>
 <td>500 eventos</td>
@@ -1547,8 +1739,8 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <td>100 eventos</td>
 </tr>
 <tr>
-<td>Chamadas por minuto</td>
-<td>A definir (D-API-04)</td>
+<td>Webhook</td>
+<td>Timeout de 30 s, até 10 novas tentativas, pausa depois de 72 h de falhas</td>
 </tr>
 </tbody>
 </table></div>
@@ -1556,40 +1748,47 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 
 <!-- 10 -->
 <div class="section" id="s10">
-  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Decisões em aberto e fontes</span></div>
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Decisões e fontes</span></div>
+<p>As cinco decisões foram tomadas em 03/12/2026.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Id</th>
 <th>Pergunta</th>
-<th>Proposta</th>
+<th>Decisão</th>
+<th>Onde está</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>D-API-01</td>
-<td>A onda 2 (oito eventos fora do PRD da jornada) entra no contrato já na v1?</td>
-<td>Sim no contrato; no Demo, recebidos com <code>phase: captured</code> até o motor tratar</td>
+<td>A onda 2 entra no contrato já na v1?</td>
+<td>Sim, com tratamento definido neste documento</td>
+<td>Seção 5, Tratamento da onda 2</td>
 </tr>
 <tr>
 <td>D-API-02</td>
 <td><code>alert_cause</code> (C-1 a C-4) sai em <code>effects[]</code>?</td>
-<td>Depende da D-EVR-08 do PRD da jornada</td>
+<td>Sim, seguindo a proposta da D-EVR-08 da jornada</td>
+<td>Seção 6, Efeitos</td>
 </tr>
 <tr>
 <td>D-API-03</td>
-<td>O 211150 usa <code>ibs_amount</code> e <code>cbs_amount</code>, como os demais, em vez de <code>ibs_credit_amount</code>?</td>
-<td>Sim, nome único para valor de item</td>
+<td>O 211150 usa <code>ibs_amount</code> e <code>cbs_amount</code>, como os demais?</td>
+<td>Sim, nome único para o valor do item</td>
+<td>Seção 5, Formato E</td>
 </tr>
 <tr>
 <td>D-API-04</td>
 <td>Qual o limite de chamadas por minuto?</td>
-<td>Mesmo limite da Ingestão DFs</td>
+<td>O mesmo da Ingestão DFs: 1.000 por credencial e 20 para operações pesadas</td>
+<td>Seção 9, Limites</td>
 </tr>
 <tr>
 <td>D-API-05</td>
-<td>Haverá webhook de mudança de fase, além da consulta?</td>
-<td>Fora da v1</td>
+<td>Haverá webhook de mudança de fase?</td>
+<td>Sim, já na v1, pelo barramento de webhooks</td>
+<td>Seção 7, Webhook</td>
 </tr>
 </tbody>
 </table></div>
@@ -1600,6 +1799,7 @@ ol.sol > li::before { content: counter(sol); position: absolute; left: 10px; top
 <li>PRD Jornada dos eventos no tax-rs v1.1 (reconciliação depois do evento).</li>
 <li><a href="https://split-hubhq.github.io/docs/ingestao-dfs.html">Ingestão DFs</a> e contrato <code>fiscal-events.openapi.yaml</code> 0.2.0-proposta.</li>
 <li>Motor de eventos do Demo: <code>frontend/lib/domain/engine/eventos/</code> (<code>csv.ts</code>, <code>esteira.ts</code>, <code>alertas.ts</code>).</li>
+<li>Barramento de integração do tax-rs: <code>backend/integration/contracts/events/</code> (envelope, assinatura, política de entrega e catálogo) e <code>shared/edge/lib/pipeline.ts</code> (limites de chamadas).</li>
 </ul>
 </div>
 
