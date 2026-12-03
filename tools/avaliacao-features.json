@@ -1795,6 +1795,70 @@
           "obs": ""
         }
       ]
+    },
+    {
+      "id": "AV-CT",
+      "nome": "Contratos — a troca de método e os DFs em aberto",
+      "branch": "feat/contrato-alcance",
+      "depende": [],
+      "registro": "src/js/contrato-alcance.js",
+      "flags": {
+        "contrato_alcance": "Ao trocar o método do contrato, perguntar se ajusta os DFs em aberto do fornecedor ou só os novos"
+      },
+      "principal": "contrato_alcance",
+      "situacao": "em_avaliacao",
+      "promovido": null,
+      "proposta": "prd-contratos.html#f-12",
+      "resumo": "A F-12 do PRD de Contratos v2.10 no protótipo, o mesmo fluxo do tax-rs (PR #81). Até aqui, o protótipo recalculava o método de todos os DFs a cada edição de contrato, inclusive dos já pagos. Com a flag, o contrato decide o método quando o DF entra, e quem grava um contrato novo, ou uma edição que troca o método, responde antes de gravar: ajustar os DFs em aberto do fornecedor, valer só para os novos, ou voltar. DF em aberto é o DF de entrada sem pagamento e sem apropriação; os pagos, os apropriados, os com método do documento e os com recolhimento assumido à mão ficam como estão. Nada muda nas regras de apuração nem na API.",
+      "itens": [
+        {
+          "id": "AV-CT-01",
+          "flag": "contrato_alcance",
+          "titulo": "Pergunta ao trocar o método",
+          "construido": "Na edição e no cadastro de contrato, se a troca de método alcança DFs em aberto do fornecedor, o modal mostra quantos mudariam e para qual método, com Ajustar N DFs em aberto, Só os DFs novos e Voltar. Enquanto a pergunta está aberta, Salvar fica desabilitado.",
+          "onde": "Configurações › Contratos › editar o CT-0008",
+          "testar": [
+            "Edite o CT-0008 e troque Fornecedor recolhe por RAD: a pergunta diz que 2 DFs em aberto passariam a RAD.",
+            "Clique em Voltar: nada é gravado e Salvar volta a funcionar.",
+            "Troque só o prazo de um contrato: grava sem perguntar."
+          ],
+          "atende": "RF-CTR-110, RF-CTR-111, RF-CTR-112",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-CT-02",
+          "flag": "contrato_alcance",
+          "titulo": "Ajuste só dos DFs em aberto",
+          "construido": "Ajustar muda o método só dos DFs em aberto, com o evento Contrato reaplicado na linha do tempo do DF e do RF, e o histórico do contrato registra quantos DFs foram ajustados. Só os DFs novos grava o contrato e deixa os DFs como estavam.",
+          "onde": "Configurações › Contratos, depois Créditos › Documentos fiscais",
+          "testar": [
+            "Edite o CT-0008 para RAD e clique em Ajustar 2 DFs em aberto: as NF-e 000044 e 000074 passam a RAD; as 8 já pagas continuam Fornecedor.",
+            "Abra a NF-e 000044: o Histórico tem CONTRATO REAPLICADO.",
+            "Abra o histórico do CT-0008: a alteração registra 2 DFs em aberto ajustados.",
+            "Edite o CT-0017 para RAD e escolha Só os DFs novos: nenhum DF muda."
+          ],
+          "atende": "RF-CTR-113, RF-CTR-114, RN-CTR-24, RN-CTR-25",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-CT-03",
+          "flag": "contrato_alcance",
+          "titulo": "O contrato decide o método na entrada",
+          "construido": "Os DFs guardam o contrato vigente quando o protótipo carrega. Um contrato cadastrado depois não muda os DFs que já existem, salvo o ajuste escolhido por quem grava. Sem a flag, o protótipo volta a recalcular tudo, como antes.",
+          "onde": "Configurações › Contratos › Novo contrato",
+          "testar": [
+            "Cadastre um contrato RAD para um fornecedor que já tem DFs em aberto: a pergunta aparece; com Só os DFs novos, os DFs não mudam."
+          ],
+          "atende": "RN-CTR-23",
+          "limites": "Contratos e ajustes não ficam gravados depois de recarregar a página, como as demais edições de contrato no protótipo. O bloco do contrato no detalhe do DF mostra o contrato atual, não o que valia na entrada, e o rótulo Modelo do detalhe lê um campo antigo do contrato (defeito anterior a este pacote).",
+          "decisao": "pendente",
+          "obs": ""
+        }
+      ]
     }
   ]
 }
