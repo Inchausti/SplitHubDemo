@@ -1,5 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emulador no cronograma do cliente</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Casos do cronograma do cliente</title><style>
 :root{--bg:#f7f8fa;--card:#fff;--tx:#1d2330;--mut:#5d6677;--bd:#dfe3ea;--pri:#0b5cad;--ok:#137a3f;--ok-bg:#e6f4ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--err:#a3261b;--err-bg:#fbe7e5;--code:#f1f3f7}
 @media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1a1f27;--tx:#e6e9ef;--mut:#9aa3b2;--bd:#2c333f;--pri:#6aa8ec;--ok:#59c785;--ok-bg:#163223;--warn:#e7b551;--warn-bg:#352a12;--err:#f08277;--err-bg:#3a1d1a;--code:#222833}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
@@ -22,16 +21,1568 @@ button.copiar{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(
 ul.ids{margin:6px 0 10px;padding-left:20px;font-size:14px}ul.ids code{font-size:12px;word-break:break-all}
 nav.toc a{color:var(--pri);text-decoration:none}nav.toc ol{columns:2;column-gap:28px}
 @media (max-width:640px){nav.toc ol{columns:1}h1{font-size:22px}}
-</style></head><body><main>
-<p class="meta">Uso interno · nomeia o cliente · não vai para o hub</p>
-<h1>Emulador nos casos "Aguardando Emulador" do cronograma do cliente</h1>
-<p class="meta">Versão 1.2 · 30/11/2026 · gravado no staging em 30/11/2026, execuções 5 a 16 · Base: cronograma de testes v1.4 (caderno v2.4) e main do tax-rs em a68809a · Ambiente: staging (Live do cliente)</p>
+.tag.na{color:var(--mut);background:var(--code)}</style></head><body><main>
+<p class="meta">Versão do hub: sem o nome do cliente, sem CNPJs, com os fornecedores por letra e as chaves mascaradas; a completa fica na pasta interna</p>
+<h1>Os casos do cronograma do cliente no Live: DF e ações de cada teste</h1>
+<p class="meta">Versão 2.0 · 03/12/2026 · testes em 03/12/2026 · gravado no staging nas execuções 19 a 33 · Base: cronograma de testes v1.4 e main do tax-rs em e09e0f7 · Ambiente: staging (Live do cliente)</p>
 
 <div class="card">
-<p><b>O que este documento entrega.</b> Os 7 casos do cronograma com a disponibilidade "Aguardando Emulador" têm aqui os DFs e os lançamentos dos entes que o emulador de lançamentos do tax-rs precisa gravar, em 12 lotes prontos para colar, e o passo a passo das ações manuais: o que o administrador da plataforma faz no emulador e o que o testador do cliente confere no portal.</p>
-<p><b>Gravado em 30/11/2026:</b> os 12 lotes rodaram no staging, nas execuções 5 a 16 do emulador, com a fonte em Desligada durante a gravação. A conferência deu 36 de 36 linhas <i>Atingido</i>, nenhuma divergente. Na volta para Simulada, sem adoção, o Simulado continuou seguindo só as 252 NF-e reais, sem alertas; os 18 DFs emulados ficaram fora do plano dele. O número e a chave de cada DF estão na <a href="#s3b">seção 3.1</a>.</p>
+<p><b>O que mudou na v2.0.</b> A v1.2 cobria os 7 casos que aguardavam o emulador. Esta versão passa pelos 59 casos do cronograma e monta, no próprio tenant do cliente, o cenário de cada um que dá para testar hoje: 15 NF-e emuladas, 4 contratos de teste e 9 ocorrências. Para cada caso, a <a href="#a1">seção A1</a> diz o DF e a <a href="#a3">seção A3</a> diz o passo a passo.</p>
+<p><b>Hoje:</b> 15 casos prontos, 7 prontos com ressalva, 3 prontos desde 30/11, 5 bloqueados por falta de tela no Live, 6 já aprovados e 23 N/A.</p>
+<p><b>Datas:</b> os testes são em 03/12. Nenhum lançamento ficou no futuro: as notas dos casos de conciliação e inconsistência foram emitidas em 01/12 e registradas pelos entes em 02/12; a glosa entrou hoje. As notas RAD são de 05/11, porque o vencimento do tributo no Live é o último dia do mês seguinte (31/12).</p>
 </div>
 
+<nav class="toc card"><b>Parte 1 · cenários de 03/12</b><ol>
+<li><a href="#a1">Mapa dos 59 casos</a></li>
+<li><a href="#a2">O que foi montado no tenant</a></li>
+<li><a href="#a3">Roteiro do testador, caso a caso</a></li>
+<li><a href="#a4">Ações do administrador durante os testes</a></li>
+<li><a href="#a5">Disponibilidade sugerida</a></li>
+<li><a href="#a6">Os lotes de 03/12 em JSON</a></li>
+</ol><b>Parte 2 · rodada de 30/11</b> (CT-04-01, 04-02, 04-05, 04-08, 04-09 e CT-06): <a href="#s0">seção 0 em diante</a></nav>
+
+<h2 id="a1">A1. Mapa dos 59 casos</h2>
+<p>Na ordem da planilha. O nome do caso leva ao roteiro, quando há um.</p>
+<div class="tw"><table><thead><tr><th>Caso</th><th>Cenário do cronograma</th><th>Disponibilidade na planilha</th><th>Hoje</th><th>DF ou cadastro do teste</th><th>Observação</th></tr></thead><tbody><tr><td><b>CT-02-01</b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Importar o XML de uma NF-e de entrada com CBS de R$ 1.000,00 e IBS de R$ 2.000,00.</td><td>Disponível</td><td><span class='tag ok'>Aprovado</span></td><td>—</td><td>Já aprovado no cronograma. Nada a montar.</td></tr><tr><td><b>CT-02-02</b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Carregar pela base um lote de 500 XML.</td><td>Disponível</td><td><span class='tag ok'>Aprovado</span></td><td>—</td><td>Já aprovado no cronograma. Nada a montar.</td></tr><tr><td><b>CT-02-06</b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Importar o XML de um documento de saída (NFCom ou NF-e de venda).</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b><a href="#c-CT-02-07">CT-02-07</a></b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Importar os XML de um fornecedor com contrato RAD e de outro sem contrato.</td><td>Disponível</td><td><span class='tag parcial'>Pronto, com ressalva</span></td><td>NF-e <b>20701000</b> (execução 20, Filial SP (filial 0026-03)), do Fornecedor E (contrato RAD CT-0003) · NF-e <b>20702000</b> (execução 32, Filial SP (filial 0026-03)), do Fornecedor P (sem contrato)</td><td>As duas notas entraram pelo emulador, e não pela importação de XML: a Importação de DFs está em "Em breve" no Live. O que se testa é a herança do método, que é a mesma nos dois caminhos.</td></tr><tr><td><b>CT-02-08</b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Importar uma semana de volume real de XML do cliente, por arquivo ou pela base.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-02-03</b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Importar de novo o mesmo XML; depois, um XML com a mesma chave e valor diferente.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-02-04</b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Importar um XML com chave de acesso inválida.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-02-05</b><br><span class='mut'>Importação e validação de documentos fiscais</span></td><td>Importar um XML destinado a um CNPJ fora da organização.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-01-01</b><br><span class='mut'>Implantação da plataforma</span></td><td>Carregar a lista oficial de CNPJs do cliente (matriz e filiais).</td><td>Disponível</td><td><span class='tag ok'>Aprovado</span></td><td>—</td><td>Já aprovado no cronograma. Nada a montar.</td></tr><tr><td><b>CT-01-09</b><br><span class='mut'>Implantação da plataforma</span></td><td>Criar os usuários do cliente.</td><td>Disponível</td><td><span class='tag ok'>Aprovado</span></td><td>—</td><td>Já aprovado no cronograma. Nada a montar.</td></tr><tr><td><b>CT-01-02</b><br><span class='mut'>Implantação da plataforma</span></td><td>Carregar os fornecedores do período de teste e tentar cadastrar um CNPJ repetido.</td><td>Disponível</td><td><span class='tag ok'>Aprovado</span></td><td>—</td><td>Já aprovado no cronograma. Nada a montar.</td></tr><tr><td><b><a href="#c-CT-01-03">CT-01-03</a></b><br><span class='mut'>Implantação da plataforma</span></td><td>Cadastrar um contrato RAD e um contrato Fornecedor; tentar uma vigência sobreposta no mesmo CNPJ.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>Nenhum DF. Fornecedores sugeridos, sem contrato: Fornecedor G ([CNPJ]) e Fornecedor J ([CNPJ])</td><td>A cobertura de 100% depende de o cliente definir quais CNPJs formam o escopo: hoje há 63 fornecedores e 9 contratos.</td></tr><tr><td><b><a href="#c-CT-01-08">CT-01-08</a></b><br><span class='mut'>Implantação da plataforma</span></td><td>Criar uma política automática por CNPJ e uma segunda que alcance o mesmo CNPJ por faixa de valor.</td><td>Em dev</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>10801000</b> (execução 24, Filial SP (filial 0136-30)), do Fornecedor H (contrato RAD de teste CT-0006): CBS R$ 1.234,50 e IBS R$ 2.469,00</td><td>Não inclua a matriz nem outra filial nas políticas de teste: as NF-e RAD reais do cliente entrariam na janela e ganhariam guias simuladas. A antecedência de 30 dias é o que põe na janela o vencimento de 31/12 (ver CT-03-01).</td></tr><tr><td><b>CT-01-04</b><br><span class='mut'>Implantação da plataforma</span></td><td>Importar os XML de documentos de exemplo do cliente.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-01-05</b><br><span class='mut'>Implantação da plataforma</span></td><td>Fazer a primeira carga dos XML dos documentos do cliente pela base.</td><td>Disponível</td><td><span class='tag ok'>Aprovado</span></td><td>—</td><td>Já aprovado no cronograma. Nada a montar.</td></tr><tr><td><b>CT-01-06</b><br><span class='mut'>Implantação da plataforma</span></td><td>Acordar o leiaute, o local de entrega e a periodicidade do arquivo de retorno e gerar o primeiro arquivo.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-01-07</b><br><span class='mut'>Implantação da plataforma</span></td><td>Autorizar o acesso dos CNPJs do cliente na Receita Federal (CBS) e no Comitê Gestor (IBS) e receber a primeira leitura de cada um.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-09-01</b><br><span class='mut'>Governança contratual</span></td><td>Conferir a cobertura depois da carga de contratos.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b><a href="#c-CT-09-02">CT-09-02</a></b><br><span class='mut'>Governança contratual</span></td><td>Cadastrar um contrato com vigência sobreposta à de outro.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>O contrato real CT-0003 (Fornecedor E, RAD, 01/01 a 31/12/2026)</td><td>Gravação recusada, com o conflito com o CT-0003 nomeado.</td></tr><tr><td><b><a href="#c-CT-09-03">CT-09-03</a></b><br><span class='mut'>Governança contratual</span></td><td>Trocar o método de RAD para Fornecedor.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>Contrato de teste <b>CT-0007</b> (Fornecedor A, RAD) e NF-e <b>90301000</b> (execução 33, Filial SP (filial 0026-03)), emitida em 02/12</td><td>Só as notas futuras mudam; o histórico registra a alteração com autor e data.</td></tr><tr><td><b><a href="#c-CT-09-04">CT-09-04</a></b><br><span class='mut'>Governança contratual</span></td><td>Encerrar um contrato.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>Contrato de teste <b>CT-0008</b> (Fornecedor S, Fornecedor)</td><td>A confirmação declara o impacto; o encerramento fica no histórico.</td></tr><tr><td><b><a href="#c-CT-09-05">CT-09-05</a></b><br><span class='mut'>Governança contratual</span></td><td>Deixar um contrato vencer.</td><td>Disponível</td><td><span class='tag parcial'>Pronto, com ressalva</span></td><td>Contrato de teste <b>CT-0009</b> (Fornecedor L, Fornecedor, vigência até 02/12/2026)</td><td>O contrato foi criado hoje já com a vigência terminada ontem. A virada de um dia para o outro se vê de verdade com um contrato que termine hoje, conferido amanhã.</td></tr><tr><td><b>CT-09-06</b><br><span class='mut'>Governança contratual</span></td><td>Política de RAD por contrato com um contrato vencido.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-04-01</b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Acompanhar uma semana de consultas diárias da CBS na Receita Federal.</td><td>Disponível</td><td><span class='tag ok'>Pronto desde 30/11</span></td><td>Gravado em 30/11: ver a parte 2</td><td></td></tr><tr><td><b>CT-04-02</b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Receber o primeiro arquivo do IBS enviado pelo Comitê Gestor.</td><td>Disponível</td><td><span class='tag ok'>Pronto desde 30/11</span></td><td>Gravado em 30/11: ver a parte 2</td><td></td></tr><tr><td><b>CT-04-08</b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Apropriar uma fatia de crédito.</td><td>Em dev</td><td><span class='tag bloq'>Bloqueado</span></td><td>Gravado em 30/11: ver a parte 2</td><td>O arquivo de retorno (LV-05)</td></tr><tr><td><b><a href="#c-CT-04-03">CT-04-03</a></b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Documento de entrada apurado pela Receita Federal e pelo Comitê Gestor com os mesmos valores de CBS e de IBS do XML.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>40301000</b> (execução 19, Filial PI): CBS R$ 1.000,00 e IBS R$ 2.000,00</td><td>CBS e IBS conciliados, com Δ zero e protocolo da execução 19, registrados em 02/12.</td></tr><tr><td><b><a href="#c-CT-04-04">CT-04-04</a></b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Documento em que o Comitê Gestor apura um IBS diferente do XML — por exemplo, R$ 1.800,00 contra R$ 2.000,00.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>40401000</b> (execução 25, Filial PI): IBS de R$ 2.000,00 no XML, R$ 1.800,00 no Comitê Gestor</td><td>Ocorrência <i>Valor IBS divergente da apuração</i>, com Δ de −R$ 200,00 e o Comitê Gestor como órgão; nenhum ajuste automático.</td></tr><tr><td><b>CT-04-05</b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Documento em que a Receita Federal reconhece só parte da CBS — por exemplo, R$ 600,00 de R$ 1.000,00.</td><td>Disponível</td><td><span class='tag ok'>Pronto desde 30/11</span></td><td>Gravado em 30/11: ver a parte 2</td><td></td></tr><tr><td><b><a href="#c-CT-04-06">CT-04-06</a></b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Documento com IBS glosado pelo Comitê Gestor — por exemplo, R$ 200,00.</td><td>Disponível</td><td><span class='tag parcial'>Pronto, com ressalva</span></td><td>NF-e <b>40601000</b> (execução 26, Filial PI): glosa de R$ 200,00 na <b>CBS</b></td><td>O caso pede a glosa no IBS, mas o emulador só glosa a CBS: o Comitê Gestor não tem lançamento de glosa no catálogo. A glosa no arquivo de retorno fica pendente (LV-05).</td></tr><tr><td><b>CT-04-07</b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>O fornecedor recolhe a CBS e não recolhe o IBS.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b><a href="#c-CT-04-09">CT-04-09</a></b><br><span class='mut'>Conciliação e apropriação do crédito</span></td><td>Verificar a taxa de apropriação de crédito</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>Nenhum DF novo; usa as notas reais e as emuladas de 30/11</td><td>Falta a meta acordada com o cliente.</td></tr><tr><td><b><a href="#c-CT-07-01">CT-07-01</a></b><br><span class='mut'>Tratamento de inconsistências</span></td><td>Divergência de R$ 200,00 no IBS de um documento.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>70101000</b> (execução 27, Filial PI): IBS R$ 2.000,00 × R$ 1.800,00</td><td>Conferir na tela se o campo de valor em risco mostra os R$ 200,00 da diferença ou os R$ 2.000,00 do registro; a lista da API traz R$ 2.000,00 no valor e −R$ 200,00 no Δ.</td></tr><tr><td><b><a href="#c-CT-07-02">CT-07-02</a></b><br><span class='mut'>Tratamento de inconsistências</span></td><td>Divergência nos dois tributos do mesmo documento.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>70201000</b> (execução 31, Filial PI): CBS R$ 1.000,00 × R$ 900,00 e IBS R$ 2.000,00 × R$ 1.900,00</td><td>Duas ocorrências, uma por tributo: <b>INC-2459</b> (CBS) e <b>INC-2460</b> (IBS).</td></tr><tr><td><b><a href="#c-CT-07-03">CT-07-03</a></b><br><span class='mut'>Tratamento de inconsistências</span></td><td>Assumir uma ocorrência sem informar responsável.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>70301000</b> (execução 28, Filial PI) · ocorrência <b>INC-2456</b></td><td>Conferir: sem o atendimento, a API faz do autor o responsável; o cliente está com o atendimento ligado, que tem regras próprias de passagem.</td></tr><tr><td><b><a href="#c-CT-07-04">CT-07-04</a></b><br><span class='mut'>Tratamento de inconsistências</span></td><td>Mover a ocorrência para aguardando emitente .</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>70401000</b> (execução 29, Filial PI) · ocorrência <b>INC-2457</b></td><td>O relógio do atendimento (SLA) pausa; o prazo da família da ocorrência (23/12) não pausa.</td></tr><tr><td><b><a href="#c-CT-07-05">CT-07-05</a></b><br><span class='mut'>Tratamento de inconsistências</span></td><td>Resolver uma ocorrência sem descrever o desfecho.</td><td>Disponível</td><td><span class='tag ok'>Pronto hoje</span></td><td>NF-e <b>70501000</b> (execução 30, Filial PI) · ocorrência <b>INC-2458</b></td><td>A ocorrência não fecha sem desfecho.</td></tr><tr><td><b>CT-07-06</b><br><span class='mut'>Tratamento de inconsistências</span></td><td>Glosar uma ocorrência.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-07-07</b><br><span class='mut'>Tratamento de inconsistências</span></td><td>Detectar de novo a mesma causa num documento com ocorrência resolvida.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-03-04</b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>Gerar as guias de uma janela.</td><td>Em dev</td><td><span class='tag bloq'>Bloqueado</span></td><td>—</td><td>O arquivo de retorno não existe no Live (LV-05).</td></tr><tr><td><b>CT-03-05</b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>Gerar de novo o arquivo da mesma janela.</td><td>Em dev</td><td><span class='tag bloq'>Bloqueado</span></td><td>—</td><td>O arquivo de retorno não existe no Live (LV-05).</td></tr><tr><td><b><a href="#c-CT-03-01">CT-03-01</a></b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>Nota com contrato RAD vencendo em 3 dias; política automática com antecedência de 5 dias.</td><td>Em dev</td><td><span class='tag parcial'>Pronto, com ressalva</span></td><td>NF-e <b>30101000</b> (execução 21, Filial AL), do Fornecedor H (CT-0006), emitida em 05/11: CBS R$ 1.000,00 e IBS R$ 2.000,00, vencimento em 31/12</td><td>"Vencendo em 3 dias" não acontece hoje: no Live, o tributo de uma nota vence no último dia do mês seguinte ao da emissão, então nenhuma nota vence em 06/12. A nota de 05/11 vence em 31/12 e entra na janela de hoje pela antecedência de 30 dias. Se a hora passar sem guia, o administrador usa <b>Emitir guias RAD simuladas</b> no emulador (seção A4).</td></tr><tr><td><b><a href="#c-CT-03-02">CT-03-02</a></b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>Documento com CBS de R$ 1.000,00 e IBS de R$ 2.000,00.</td><td>Em dev</td><td><span class='tag ok'>Pronto hoje</span></td><td>A mesma NF-e 30101000 do CT-03-01</td><td>A guia simulada não tem código de barras nem PIX.</td></tr><tr><td><b><a href="#c-CT-03-03">CT-03-03</a></b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>Política em modo assistido: aprovar uma janela e recusar outra.</td><td>Em dev</td><td><span class='tag parcial'>Pronto, com ressalva</span></td><td>NF-e <b>30301000</b> (execução 22, Filial RS) (CBS R$ 500,00, IBS R$ 1.000,00) · NF-e <b>30302000</b> (execução 23, Filial BA) (CBS R$ 400,00, IBS R$ 800,00)</td><td>O caso pede que a janela aprovada siga para o arquivo de retorno, que não existe no Live (LV-05): aqui ela gera as guias simuladas.</td></tr><tr><td><b><a href="#c-CT-03-07">CT-03-07</a></b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>Duas políticas ativas alcançam o mesmo registro fiscal.</td><td>Em dev</td><td><span class='tag ok'>Pronto hoje</span></td><td>A NF-e 10801000 do CT-01-08</td><td>O aviso nomeia o par A × B, e a CBS de R$ 1.234,50 tem uma guia só.</td></tr><tr><td><b><a href="#c-CT-03-06">CT-03-06</a></b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>O emulador do cliente envia o pagamento e o comprovante da guia ao endpoint de comprovantes.</td><td>Em dev</td><td><span class='tag parcial'>Pronto, com ressalva</span></td><td>A NF-e 30101000, depois que a guia dela existir (CT-03-01)</td><td>Para fechar o ciclo, depois do comprovante o administrador grava a apropriação da Receita Federal e do Comitê Gestor (seção A4). Conferir na hora se a guia muda para paga só com o comprovante.</td></tr><tr><td><b><a href="#c-CT-03-08">CT-03-08</a></b><br><span class='mut'>Operação de pagamentos RAD</span></td><td>Um mês de janelas em operação assistida.</td><td>Em dev</td><td><span class='tag parcial'>Pronto, com ressalva</span></td><td>As notas das políticas C e D</td><td>Hoje só existe uma janela por política. O caso é de observação: com as notas de teste vencendo em 31/12, as janelas seguintes não têm guia nova sem outra nota.</td></tr><tr><td><b>CT-05-01</b><br><span class='mut'>Apuração do débito e extinção</span></td><td>Importar o XML de uma NFCom com CBS de R$ 1.000,00 e IBS de R$ 2.000,00.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-05-02</b><br><span class='mut'>Apuração do débito e extinção</span></td><td>Com R$ 600,00 de crédito de CBS disponível, apurar um débito de CBS de R$ 1.000,00.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-05-04</b><br><span class='mut'>Apuração do débito e extinção</span></td><td>Documento emitido que fica mais de 30 dias sem registro na apuração da Receita Federal ou do Comitê Gestor.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-05-03</b><br><span class='mut'>Apuração do débito e extinção</span></td><td>Documento com o IBS extinto e a CBS não.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-05-05</b><br><span class='mut'>Apuração do débito e extinção</span></td><td>Exportar a aba de documentos de saída em CSV.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-05-06</b><br><span class='mut'>Apuração do débito e extinção</span></td><td>Importar os XML de um ciclo real de faturamento, por arquivo ou pela base.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-06-01</b><br><span class='mut'>Fechamento da competência</span></td><td>CBS: crédito apropriado de R$ 600,00 e débito de R$ 1.000,00.</td><td>Em dev</td><td><span class='tag bloq'>Bloqueado</span></td><td>Gravado em 30/11: ver a parte 2</td><td>A Apuração continua em "Em breve" no Live (LV-10).</td></tr><tr><td><b>CT-06-02</b><br><span class='mut'>Fechamento da competência</span></td><td>CBS: crédito de R$ 1.500,00 e débito de R$ 1.000,00.</td><td>Em dev</td><td><span class='tag bloq'>Bloqueado</span></td><td>Gravado em 30/11: ver a parte 2</td><td>A Apuração continua em "Em breve" no Live (LV-10).</td></tr><tr><td><b>CT-06-03</b><br><span class='mut'>Fechamento da competência</span></td><td>Saldo vencido de R$ 300,00 e débitos do período.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-06-04</b><br><span class='mut'>Fechamento da competência</span></td><td>Mês com crédito apropriado e nenhum documento emitido.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-06-05</b><br><span class='mut'>Fechamento da competência</span></td><td>Comparar o valor a recolher com a apuração de cada ente: a da Receita Federal para a CBS e a do Comitê Gestor para o IBS.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr><tr><td><b>CT-06-06</b><br><span class='mut'>Fechamento da competência</span></td><td>Primeiro fechamento em paralelo com o processo atual do cliente.</td><td>N/A</td><td><span class='tag na'>N/A</span></td><td>—</td><td>N/A no cronograma: fora da POC.</td></tr></tbody></table></div>
+
+<h2 id="a2">A2. O que foi montado no tenant</h2>
+<h3>Filiais usadas</h3>
+<p>Cada grupo de casos fica numa filial do cliente que não tinha nenhum DF em 03/12. Assim o testador filtra pelo estabelecimento, e as políticas RAD de teste, por CNPJ, não alcançam nenhuma nota real.</p>
+<ul>
+<li><b>[CNPJ] (PI):</b> conciliação e inconsistências (CT-04-03, 04-04, 04-06, CT-07-01 a 07-05)</li>
+<li><b>[CNPJ] (SP):</b> contratos (CT-02-07, CT-09-03)</li>
+<li><b>[CNPJ] (AL):</b> política automática (CT-03-01, 03-02, 03-06, 03-08)</li>
+<li><b>[CNPJ] (RS)</b> e <b>[CNPJ] (BA):</b> políticas assistidas (CT-03-03)</li>
+<li><b>[CNPJ] (SP):</b> duas políticas no mesmo registro (CT-01-08, CT-03-07)</li>
+</ul>
+<h3>Contratos de teste</h3>
+<p>Criados em 03/12 pelo usuário administrador do cliente, com a descrição começando por <i>[TESTE POC 03/12]</i>. Os 5 contratos reais não foram tocados.</p>
+<div class="tw"><table><thead><tr><th>Contrato</th><th>Fornecedor</th><th>Método</th><th>Vigência</th><th>Casos</th></tr></thead><tbody><tr><td><b>CT-0006</b></td><td>Fornecedor H<br><span class='mut'>[CNPJ]</span></td><td>RAD</td><td>2026/11/01 a 2027/12/31</td><td>CT-01-08, CT-03</td></tr><tr><td><b>CT-0007</b></td><td>Fornecedor A<br><span class='mut'>[CNPJ]</span></td><td>RAD</td><td>2026/11/01 a 2027/12/31</td><td>CT-09-03</td></tr><tr><td><b>CT-0008</b></td><td>Fornecedor S<br><span class='mut'>[CNPJ]</span></td><td>Fornecedor</td><td>2026/11/01 a 2027/12/31</td><td>CT-09-04</td></tr><tr><td><b>CT-0009</b></td><td>Fornecedor L<br><span class='mut'>[CNPJ]</span></td><td>Fornecedor</td><td>2026/11/01 a 2026/12/02</td><td>CT-09-05</td></tr></tbody></table></div>
+<h3>As 15 NF-e emuladas</h3>
+<p>Série 777, selo <i>Emulado</i>. Contraparte fictícia "[EMULADO]" nos casos de conciliação e inconsistência; nos de contrato e RAD, um fornecedor real do cadastro, para herdar o contrato. Gravadas com a fonte em Desligada e de volta a Simulada sem adoção: 30 de 30 linhas <i>Atingido</i>, 0 alertas do Simulado, e as 15 fora do plano dele.</p>
+<div class="tw"><table class="num"><thead><tr><th>Lote</th><th>Execução</th><th>NF-e</th><th>Estabelecimento</th><th>Método</th><th>Registros fiscais</th><th>Ocorrências</th><th>Chave de acesso</th></tr></thead><tbody><tr><td>CT-04-03-conciliada-delta-zero</td><td>19</td><td><b>40301000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002625, RF-00002626</td><td>—</td><td><code>352612··············55777040301000··········</code></td></tr><tr><td>CT-02-07-a-fornecedor-com-contrato-rad</td><td>20</td><td><b>20701000</b></td><td>Filial SP (filial 0026-03)<br><span class='mut'>[CNPJ]</span></td><td>rad (CT-0003)</td><td>RF-00002627, RF-00002628</td><td>—</td><td><code>352612··············55777020701000··········</code></td></tr><tr><td>CT-03-01-02-nota-rad-politica-automatica</td><td>21</td><td><b>30101000</b></td><td>Filial AL<br><span class='mut'>[CNPJ]</span></td><td>rad (CT-0006)</td><td>RF-00002629, RF-00002630</td><td>—</td><td><code>352611··············55777030101000··········</code></td></tr><tr><td>CT-03-03-a-nota-rad-janela-aprovada</td><td>22</td><td><b>30301000</b></td><td>Filial RS<br><span class='mut'>[CNPJ]</span></td><td>rad (CT-0006)</td><td>RF-00002631, RF-00002632</td><td>—</td><td><code>352611··············55777030301000··········</code></td></tr><tr><td>CT-03-03-b-nota-rad-janela-recusada</td><td>23</td><td><b>30302000</b></td><td>Filial BA<br><span class='mut'>[CNPJ]</span></td><td>rad (CT-0006)</td><td>RF-00002633, RF-00002634</td><td>—</td><td><code>352611··············55777030302000··········</code></td></tr><tr><td>CT-01-08-03-07-nota-rad-duas-politicas</td><td>24</td><td><b>10801000</b></td><td>Filial SP (filial 0136-30)<br><span class='mut'>[CNPJ]</span></td><td>rad (CT-0006)</td><td>—</td><td>—</td><td><code>352611··············55777010801000··········</code></td></tr><tr><td>CT-04-04-ibs-divergente-1800</td><td>25</td><td><b>40401000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002637, RF-00002638</td><td>INC-2452</td><td><code>352612··············55777040401000··········</code></td></tr><tr><td>CT-04-06-glosa-cbs-200</td><td>26</td><td><b>40601000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002639, RF-00002640</td><td>INC-2453, INC-2454</td><td><code>352612··············55777040601000··········</code></td></tr><tr><td>CT-07-01-ibs-divergente-200</td><td>27</td><td><b>70101000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002641, RF-00002642</td><td>INC-2455</td><td><code>352612··············55777070101000··········</code></td></tr><tr><td>CT-07-03-ocorrencia-para-assumir</td><td>28</td><td><b>70301000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002643, RF-00002644</td><td>INC-2456</td><td><code>352612··············55777070301000··········</code></td></tr><tr><td>CT-07-04-ocorrencia-aguardando-emitente</td><td>29</td><td><b>70401000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002645, RF-00002646</td><td>INC-2457</td><td><code>352612··············55777070401000··········</code></td></tr><tr><td>CT-07-05-ocorrencia-para-resolver</td><td>30</td><td><b>70501000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002647, RF-00002648</td><td>INC-2458</td><td><code>352612··············55777070501000··········</code></td></tr><tr><td>CT-07-02-divergencia-nos-dois-tributos</td><td>31</td><td><b>70201000</b></td><td>Filial PI<br><span class='mut'>[CNPJ]</span></td><td>supplier</td><td>RF-00002649, RF-00002650</td><td>INC-2459, INC-2460</td><td><code>352612··············55777070201000··········</code></td></tr><tr><td>CT-02-07-b-fornecedor-sem-contrato</td><td>32</td><td><b>20702000</b></td><td>Filial SP (filial 0026-03)<br><span class='mut'>[CNPJ]</span></td><td>supplier (sem contrato)</td><td>RF-00002651, RF-00002652</td><td>—</td><td><code>412612··············55777020702000··········</code></td></tr><tr><td>CT-09-03-a-nota-antes-da-troca</td><td>33</td><td><b>90301000</b></td><td>Filial SP (filial 0026-03)<br><span class='mut'>[CNPJ]</span></td><td>rad (CT-0007)</td><td>—</td><td>—</td><td><code>352612··············55777090301000··········</code></td></tr></tbody></table></div>
+
+<h2 id="a3">A3. Roteiro do testador, caso a caso</h2>
+<p>Quem faz: o testador do cliente, no portal do staging. As políticas RAD têm hora: crie-as cedo e use uma hora pelo menos 30 minutos à frente.</p>
+<div class="card" id="c-CT-04-03"><h3 style="margin-top:0">CT-04-03 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Documento de entrada apurado pela Receita Federal e pelo Comitê Gestor com os mesmos valores de CBS e de IBS do XML.</p><p><b>DF:</b> NF-e <b>40301000</b> (execução 19, Filial PI): CBS R$ 1.000,00 e IBS R$ 2.000,00</p><ol><li>Em <b>Conciliação</b>, filtre o estabelecimento [CNPJ] e busque a NF-e 40301000.</li></ol><p><b>Resultado esperado:</b> CBS e IBS conciliados, com Δ zero e protocolo da execução 19, registrados em 02/12.</p></div><div class="card" id="c-CT-04-04"><h3 style="margin-top:0">CT-04-04 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Documento em que o Comitê Gestor apura um IBS diferente do XML — por exemplo, R$ 1.800,00 contra R$ 2.000,00.</p><p><b>DF:</b> NF-e <b>40401000</b> (execução 25, Filial PI): IBS de R$ 2.000,00 no XML, R$ 1.800,00 no Comitê Gestor</p><ol><li>Em <b>Conciliação › Inconsistências</b>, abra a ocorrência <b>INC-2452</b>.</li><li>Confira a CBS da mesma NF-e na Conciliação: conciliada.</li></ol><p><b>Resultado esperado:</b> Ocorrência <i>Valor IBS divergente da apuração</i>, com Δ de −R$ 200,00 e o Comitê Gestor como órgão; nenhum ajuste automático.</p></div><div class="card" id="c-CT-04-06"><h3 style="margin-top:0">CT-04-06 <span class="tag parcial">Pronto, com ressalva</span></h3><p class="mut">Documento com IBS glosado pelo Comitê Gestor — por exemplo, R$ 200,00.</p><p><b>DF:</b> NF-e <b>40601000</b> (execução 26, Filial PI): glosa de R$ 200,00 na <b>CBS</b></p><ol><li>Em <b>Crédito</b>, abra a NF-e 40601000: a ficha de glosa e os R$ 200,00 da CBS em <i>Inapropriável</i>.</li><li>Em <b>Inconsistências</b>, abra <b>INC-2453</b> (glosa, Receita Federal) e <b>INC-2454</b> (glosa parcial).</li></ol><p><b>Resultado esperado:</b> Ficha de glosa criada, valor glosado em Inapropriável e a recomendação conforme a situação da glosa.</p><p><b>Ressalva:</b> O caso pede a glosa no IBS, mas o emulador só glosa a CBS: o Comitê Gestor não tem lançamento de glosa no catálogo. A glosa no arquivo de retorno fica pendente (LV-05).</p></div><div class="card" id="c-CT-07-01"><h3 style="margin-top:0">CT-07-01 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Divergência de R$ 200,00 no IBS de um documento.</p><p><b>DF:</b> NF-e <b>70101000</b> (execução 27, Filial PI): IBS R$ 2.000,00 × R$ 1.800,00</p><ol><li>Em <b>Inconsistências › Listagem</b>, abra a <b>INC-2455</b>.</li><li>Abra a NF-e 70101000 e o registro fiscal do IBS (RF-00002641) e confira o card nos dois.</li></ol><p><b>Resultado esperado:</b> Ocorrência aberta, órgão Comitê Gestor, Δ de R$ 200,00; card visível no documento e no registro fiscal.</p><p><b>Ressalva:</b> Conferir na tela se o campo de valor em risco mostra os R$ 200,00 da diferença ou os R$ 2.000,00 do registro; a lista da API traz R$ 2.000,00 no valor e −R$ 200,00 no Δ.</p></div><div class="card" id="c-CT-07-02"><h3 style="margin-top:0">CT-07-02 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Divergência nos dois tributos do mesmo documento.</p><p><b>DF:</b> NF-e <b>70201000</b> (execução 31, Filial PI): CBS R$ 1.000,00 × R$ 900,00 e IBS R$ 2.000,00 × R$ 1.900,00</p><ol><li>Em <b>Inconsistências › Listagem</b>, busque a NF-e 70201000.</li></ol><p><b>Resultado esperado:</b> Duas ocorrências, uma por tributo: <b>INC-2459</b> (CBS) e <b>INC-2460</b> (IBS).</p></div><div class="card" id="c-CT-07-03"><h3 style="margin-top:0">CT-07-03 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Assumir uma ocorrência sem informar responsável.</p><p><b>DF:</b> NF-e <b>70301000</b> (execução 28, Filial PI) · ocorrência <b>INC-2456</b></p><ol><li>No <b>Kanban</b>, tente levar a INC-2456 para <i>Em análise</i> sem escolher o responsável.</li></ol><p><b>Resultado esperado:</b> A passagem para Em análise exige responsável.</p><p><b>Ressalva:</b> Conferir: sem o atendimento, a API faz do autor o responsável; o cliente está com o atendimento ligado, que tem regras próprias de passagem.</p></div><div class="card" id="c-CT-07-04"><h3 style="margin-top:0">CT-07-04 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Mover a ocorrência para aguardando emitente .</p><p><b>DF:</b> NF-e <b>70401000</b> (execução 29, Filial PI) · ocorrência <b>INC-2457</b></p><ol><li>Leve a INC-2457 para Em análise e depois para <i>Aguardando terceiro</i>, informando o terceiro (o fornecedor) e o que se espera dele.</li></ol><p><b>Resultado esperado:</b> O prazo interno fica suspenso e o terceiro, registrado.</p><p><b>Ressalva:</b> O relógio do atendimento (SLA) pausa; o prazo da família da ocorrência (23/12) não pausa.</p></div><div class="card" id="c-CT-07-05"><h3 style="margin-top:0">CT-07-05 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Resolver uma ocorrência sem descrever o desfecho.</p><p><b>DF:</b> NF-e <b>70501000</b> (execução 30, Filial PI) · ocorrência <b>INC-2458</b></p><ol><li>Leve a INC-2458 para Em análise e tente <i>Resolver</i> sem descrever o desfecho.</li><li>Depois, resolva com um desfecho de pelo menos 10 caracteres.</li></ol><p><b>Resultado esperado:</b> A ocorrência não fecha sem desfecho.</p></div><div class="card" id="c-CT-02-07"><h3 style="margin-top:0">CT-02-07 <span class="tag parcial">Pronto, com ressalva</span></h3><p class="mut">Importar os XML de um fornecedor com contrato RAD e de outro sem contrato.</p><p><b>DF:</b> NF-e <b>20701000</b> (execução 20, Filial SP (filial 0026-03)), do Fornecedor E (contrato RAD CT-0003) · NF-e <b>20702000</b> (execução 32, Filial SP (filial 0026-03)), do Fornecedor P (sem contrato)</p><ol><li>Em <b>Crédito › Registros Fiscais</b>, filtre o estabelecimento [CNPJ] e a emissão 01/12/2026.</li><li>Abra a NF-e 20701000: o método é <b>RAD</b>, com origem <i>contrato</i> e o contrato CT-0003.</li><li>Abra a NF-e 20702000: o método é <b>Fornecedor</b>, sem contrato.</li><li>Em <b>Configurações › Contratos</b>, confira o KPI de cobertura contratual: a NF-e 20702000 conta como não coberta.</li></ol><p><b>Resultado esperado:</b> A primeira nota herda o RAD do contrato; a segunda fica fora da cobertura.</p><p><b>Ressalva:</b> As duas notas entraram pelo emulador, e não pela importação de XML: a Importação de DFs está em "Em breve" no Live. O que se testa é a herança do método, que é a mesma nos dois caminhos.</p></div><div class="card" id="c-CT-01-03"><h3 style="margin-top:0">CT-01-03 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Cadastrar um contrato RAD e um contrato Fornecedor; tentar uma vigência sobreposta no mesmo CNPJ.</p><p><b>DF:</b> Nenhum DF. Fornecedores sugeridos, sem contrato: Fornecedor G ([CNPJ]) e Fornecedor J ([CNPJ])</p><ol><li>Em <b>Configurações › Contratos</b>, cadastre um contrato <b>RAD</b> para o Fornecedor G, vigência de 01/12/2026 a 31/12/2027.</li><li>Cadastre um contrato <b>Fornecedor</b> para o Fornecedor J, com a mesma vigência.</li><li>Tente um segundo contrato para o Fornecedor G com vigência de 01/06/2027 a 31/12/2027.</li></ol><p><b>Resultado esperado:</b> Os dois contratos gravados; o terceiro recusado, com o conflito nomeado.</p><p><b>Ressalva:</b> A cobertura de 100% depende de o cliente definir quais CNPJs formam o escopo: hoje há 63 fornecedores e 9 contratos.</p></div><div class="card" id="c-CT-09-02"><h3 style="margin-top:0">CT-09-02 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Cadastrar um contrato com vigência sobreposta à de outro.</p><p><b>DF:</b> O contrato real CT-0003 (Fornecedor E, RAD, 01/01 a 31/12/2026)</p><ol><li>Em <b>Configurações › Contratos</b>, tente um contrato novo para o Fornecedor E ([CNPJ]) de 01/06/2026 a 31/12/2027.</li></ol><p><b>Resultado esperado:</b> Gravação recusada, com o conflito com o CT-0003 nomeado.</p></div><div class="card" id="c-CT-09-03"><h3 style="margin-top:0">CT-09-03 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Trocar o método de RAD para Fornecedor.</p><p><b>DF:</b> Contrato de teste <b>CT-0007</b> (Fornecedor A, RAD) e NF-e <b>90301000</b> (execução 33, Filial SP (filial 0026-03)), emitida em 02/12</p><ol><li>Abra o contrato CT-0007 e troque o método de <b>RAD</b> para <b>Fornecedor</b>. Na pergunta sobre os DFs em aberto, escolha <b>só os novos</b>.</li><li>Confira que a NF-e 90301000 continua <b>RAD</b>.</li><li>Avise o administrador: ele grava a nota nova (seção A4) e passa o número, 90302000.</li><li>Confira que a NF-e 90302000 nasce como <b>Fornecedor</b> e, no histórico do contrato, a troca com o autor e a data.</li></ol><p><b>Resultado esperado:</b> Só as notas futuras mudam; o histórico registra a alteração com autor e data.</p><p><b>Ação do administrador:</b> Depois da troca: gravar o lote <code>CT-09-03-b-nota-depois-da-troca</code>.</p></div><div class="card" id="c-CT-09-04"><h3 style="margin-top:0">CT-09-04 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Encerrar um contrato.</p><p><b>DF:</b> Contrato de teste <b>CT-0008</b> (Fornecedor S, Fornecedor)</p><ol><li>Abra o CT-0008, clique em <b>Encerrar</b> e leia a confirmação antes de confirmar.</li></ol><p><b>Resultado esperado:</b> A confirmação declara o impacto; o encerramento fica no histórico.</p></div><div class="card" id="c-CT-09-05"><h3 style="margin-top:0">CT-09-05 <span class="tag parcial">Pronto, com ressalva</span></h3><p class="mut">Deixar um contrato vencer.</p><p><b>DF:</b> Contrato de teste <b>CT-0009</b> (Fornecedor L, Fornecedor, vigência até 02/12/2026)</p><ol><li>Em <b>Configurações › Fornecedor</b>, filtre <i>Sem contrato ativo</i>: a Fornecedor L aparece.</li><li>Abra o CT-0009: situação <i>encerrado</i>.</li></ol><p><b>Resultado esperado:</b> O fornecedor aparece no filtro no dia seguinte ao fim da vigência, sem ação manual.</p><p><b>Ressalva:</b> O contrato foi criado hoje já com a vigência terminada ontem. A virada de um dia para o outro se vê de verdade com um contrato que termine hoje, conferido amanhã.</p></div><div class="card" id="c-CT-01-08"><h3 style="margin-top:0">CT-01-08 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Criar uma política automática por CNPJ e uma segunda que alcance o mesmo CNPJ por faixa de valor.</p><p><b>DF:</b> NF-e <b>10801000</b> (execução 24, Filial SP (filial 0136-30)), do Fornecedor H (contrato RAD de teste CT-0006): CBS R$ 1.234,50 e IBS R$ 2.469,00</p><ol><li>Em <b>Configurações › Execução RAD</b>, crie a política <b>A · teste CNPJ</b>: orquestração <i>por CNPJ</i>, só o CNPJ [CNPJ], modo <i>automático</i>, dia de execução <b>3</b>, hora <b>17:00</b>, antecedência <b>30 dias</b>.</li><li>Crie a política <b>B · teste faixa</b>: orquestração <i>por faixa de valor</i>, base <i>guia CBS/IBS</i>, de <b>R$ 1.234,00</b> a <b>R$ 1.235,00</b>, automática, dia 3, 17:00, antecedência 30 dias.</li><li>Abra a listagem das políticas e a prévia da próxima janela.</li></ol><p><b>Resultado esperado:</b> A prévia mostra as guias da NF-e 10801000 para a janela de hoje, 17:00, e a listagem nomeia a sobreposição entre A e B no registro da CBS (R$ 1.234,50).</p><p><b>Ressalva:</b> Não inclua a matriz nem outra filial nas políticas de teste: as NF-e RAD reais do cliente entrariam na janela e ganhariam guias simuladas. A antecedência de 30 dias é o que põe na janela o vencimento de 31/12 (ver CT-03-01).</p></div><div class="card" id="c-CT-03-01"><h3 style="margin-top:0">CT-03-01 <span class="tag parcial">Pronto, com ressalva</span></h3><p class="mut">Nota com contrato RAD vencendo em 3 dias; política automática com antecedência de 5 dias.</p><p><b>DF:</b> NF-e <b>30101000</b> (execução 21, Filial AL), do Fornecedor H (CT-0006), emitida em 05/11: CBS R$ 1.000,00 e IBS R$ 2.000,00, vencimento em 31/12</p><ol><li>Em <b>Configurações › Execução RAD</b>, crie a política <b>C · teste automática</b>: por CNPJ, só [CNPJ], automática, dia <b>3</b>, hora <b>uma hora à frente</b> (ex.: 16:00), antecedência <b>30 dias</b>.</li><li>Antes da hora, abra <b>Crédito › Execução programada</b>: a NF-e 30101000 aparece em <i>Próxima execução</i>, com as duas guias.</li><li>Depois da hora (o agendador roda a cada 15 minutos), abra <b>Crédito › Pagamentos RAD › Guias RAD</b>: as guias estão lá, sem nenhuma ação humana.</li></ol><p><b>Resultado esperado:</b> As guias aparecem antes da janela e são geradas nela, sem ação humana.</p><p><b>Ressalva:</b> "Vencendo em 3 dias" não acontece hoje: no Live, o tributo de uma nota vence no último dia do mês seguinte ao da emissão, então nenhuma nota vence em 06/12. A nota de 05/11 vence em 31/12 e entra na janela de hoje pela antecedência de 30 dias. Se a hora passar sem guia, o administrador usa <b>Emitir guias RAD simuladas</b> no emulador (seção A4).</p></div><div class="card" id="c-CT-03-02"><h3 style="margin-top:0">CT-03-02 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Documento com CBS de R$ 1.000,00 e IBS de R$ 2.000,00.</p><p><b>DF:</b> A mesma NF-e 30101000 do CT-03-01</p><ol><li>Depois da janela do CT-03-01, abra <b>Guias RAD</b> e filtre a NF-e 30101000.</li></ol><p><b>Resultado esperado:</b> Duas guias: CBS de R$ 1.000,00 (DARF) e IBS de R$ 2.000,00, nunca somadas.</p><p><b>Ressalva:</b> A guia simulada não tem código de barras nem PIX.</p></div><div class="card" id="c-CT-03-03"><h3 style="margin-top:0">CT-03-03 <span class="tag parcial">Pronto, com ressalva</span></h3><p class="mut">Política em modo assistido: aprovar uma janela e recusar outra.</p><p><b>DF:</b> NF-e <b>30301000</b> (execução 22, Filial RS) (CBS R$ 500,00, IBS R$ 1.000,00) · NF-e <b>30302000</b> (execução 23, Filial BA) (CBS R$ 400,00, IBS R$ 800,00)</p><ol><li>Crie a política <b>D · teste assistida A</b>: por CNPJ, só [CNPJ], modo <i>assistido</i>, dia 3, uma hora à frente, antecedência 30 dias.</li><li>Crie a política <b>E · teste assistida B</b>: igual, só [CNPJ].</li><li>Em <b>Execução programada</b>, aprove a janela da política D e recuse a da política E.</li></ol><p><b>Resultado esperado:</b> A janela aprovada gera as guias da NF-e 30301000; a recusada não gera nada; as duas decisões ficam na trilha.</p><p><b>Ressalva:</b> O caso pede que a janela aprovada siga para o arquivo de retorno, que não existe no Live (LV-05): aqui ela gera as guias simuladas.</p></div><div class="card" id="c-CT-03-07"><h3 style="margin-top:0">CT-03-07 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Duas políticas ativas alcançam o mesmo registro fiscal.</p><p><b>DF:</b> A NF-e 10801000 do CT-01-08</p><ol><li>Use as políticas A e B do CT-01-08.</li><li>Depois das 17:00, abra <b>Guias RAD</b> e filtre a NF-e 10801000.</li></ol><p><b>Resultado esperado:</b> O aviso nomeia o par A × B, e a CBS de R$ 1.234,50 tem uma guia só.</p></div><div class="card" id="c-CT-03-06"><h3 style="margin-top:0">CT-03-06 <span class="tag parcial">Pronto, com ressalva</span></h3><p class="mut">O emulador do cliente envia o pagamento e o comprovante da guia ao endpoint de comprovantes.</p><p><b>DF:</b> A NF-e 30101000, depois que a guia dela existir (CT-03-01)</p><ol><li>O emulador de comprovantes do cliente envia o pagamento e o comprovante da guia ao endpoint de comprovantes (<code>POST /v1/rad/proofs</code>).</li><li>Sem o emulador do cliente, o administrador grava o comprovante pelo emulador da plataforma (seção A4).</li><li>Abra a guia em <b>Guias RAD</b> e o detalhe da NF-e em <b>Crédito</b>.</li></ol><p><b>Resultado esperado:</b> Guia paga, com o comprovante vinculado; o crédito continua a apropriar até a leitura dos entes.</p><p><b>Ressalva:</b> Para fechar o ciclo, depois do comprovante o administrador grava a apropriação da Receita Federal e do Comitê Gestor (seção A4). Conferir na hora se a guia muda para paga só com o comprovante.</p></div><div class="card" id="c-CT-03-08"><h3 style="margin-top:0">CT-03-08 <span class="tag parcial">Pronto, com ressalva</span></h3><p class="mut">Um mês de janelas em operação assistida.</p><p><b>DF:</b> As notas das políticas C e D</p><ol><li>Acompanhe as janelas das políticas de teste até o fim da etapa e anote, em cada uma, as guias geradas e as vencidas.</li></ol><p><b>Resultado esperado:</b> Zero guias vencidas; taxa de automação dentro da meta acordada.</p><p><b>Ressalva:</b> Hoje só existe uma janela por política. O caso é de observação: com as notas de teste vencendo em 31/12, as janelas seguintes não têm guia nova sem outra nota.</p></div><div class="card" id="c-CT-04-09"><h3 style="margin-top:0">CT-04-09 <span class="tag ok">Pronto hoje</span></h3><p class="mut">Verificar a taxa de apropriação de crédito</p><p><b>DF:</b> Nenhum DF novo; usa as notas reais e as emuladas de 30/11</p><ol><li>No <b>Início</b>, capture o KPI de aproveitamento (regra do item 4.5 da parte 2).</li></ol><p><b>Resultado esperado:</b> Aproveitamento dentro da meta acordada.</p><p><b>Ressalva:</b> Falta a meta acordada com o cliente.</p></div>
+
+<h2 id="a4">A4. Ações do administrador durante os testes</h2>
+<div class="tw"><table><thead><tr><th>Quando</th><th>O que fazer no emulador</th></tr></thead><tbody>
+<tr><td>CT-09-03: o testador trocou o método do CT-0007</td><td><b>Novo lote</b> › colar <code>CT-09-03-b-nota-depois-da-troca.json</code> (seção A6), com a fonte em Desligada durante a gravação e de volta a Simulada sem adoção. Passar ao testador o número 90302000.</td></tr>
+<tr><td>CT-03-01, 03-03 ou 03-07: a hora da política passou e a guia não apareceu</td><td>No emulador, tela <b>Guias RAD</b> › <b>Emitir guias RAD simuladas</b> (só políticas automáticas). A prévia da tela diz quantas guias saem; a fonte precisa estar em Simulada.</td></tr>
+<tr><td>CT-03-06: a guia da NF-e 30101000 existe e o emulador do cliente não está pronto</td><td>Tela <b>Comprovante</b> › <b>Criar comprovante RAD</b> na NF-e 30101000, correto, um por tributo. Depois, quando o caso pedir a leitura dos entes, <b>RE-05 Apropriar totalmente</b> com causa RAD.</td></tr>
+<tr><td>Uma linha de execução fica <i>Divergente</i></td><td>Ler o esperado e o encontrado. Não lançar por cima; <b>Conferir agora</b>.</td></tr>
+</tbody></table></div>
+
+<h2 id="a5">A5. Disponibilidade sugerida</h2>
+<p>O cliente tem a emissão simulada de RAD ligada, e com ela a Execução RAD e a Execução programada funcionam no Live. Os casos de pagamento que estavam "Em dev" passam a ser testáveis, com as ressalvas da seção A3.</p>
+<div class="tw"><table><thead><tr><th>Caso</th><th>Na planilha</th><th>Sugerida</th><th>Observação do plano</th></tr></thead><tbody><tr><td>CT-01-08</td><td>Em dev</td><td>Disponível</td><td>Execução RAD ligada no cliente (emissão simulada de RAD)</td></tr><tr><td>CT-03-01</td><td>Em dev</td><td>Disponível</td><td>Ressalva: vencimento no último dia do mês seguinte; antecedência de 30 dias</td></tr><tr><td>CT-03-02</td><td>Em dev</td><td>Disponível</td><td>Guias simuladas, sem código de barras</td></tr><tr><td>CT-03-03</td><td>Em dev</td><td>Disponível (parcial)</td><td>Sem o arquivo de retorno (LV-05)</td></tr><tr><td>CT-03-06</td><td>Em dev</td><td>Disponível (parcial)</td><td>Comprovante pelo emulador se o do cliente não estiver pronto</td></tr><tr><td>CT-03-07</td><td>Em dev</td><td>Disponível</td><td></td></tr><tr><td>CT-03-08</td><td>Em dev</td><td>Disponível (observação)</td><td>Uma janela por política até 31/12</td></tr><tr><td>CT-03-04</td><td>Em dev</td><td>Em dev</td><td>Arquivo de retorno (LV-05)</td></tr><tr><td>CT-03-05</td><td>Em dev</td><td>Em dev</td><td>Arquivo de retorno (LV-05)</td></tr></tbody></table></div>
+
+<h2 id="a6">A6. Os lotes de 03/12 em JSON</h2>
+<p>15 gravados e 1 preparado para depois da troca do CT-09-03. Os arquivos ficam na pasta interna (<code>lotes-0312\</code>).</p>
+<details class="lote"><summary><code>CT-04-03-conciliada-delta-zero.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-04-03-conciliada-delta-zero">Copiar JSON</button></div><pre id="j2-CT-04-03-conciliada-delta-zero">{
+  &quot;seed&quot;: 40301,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 40301,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-04-04-ibs-divergente-1800.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-04-04-ibs-divergente-1800">Copiar JSON</button></div><pre id="j2-CT-04-04-ibs-divergente-1800">{
+  &quot;seed&quot;: 40401,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 40401,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: &quot;amount&quot;,
+      &quot;diff_value&quot;: &quot;200.00&quot;,
+      &quot;diff_sign&quot;: &quot;down&quot;,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-02&quot;,
+      &quot;taxes&quot;: [
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-04-06-glosa-cbs-200.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-04-06-glosa-cbs-200">Copiar JSON</button></div><pre id="j2-CT-04-06-glosa-cbs-200">{
+  &quot;seed&quot;: 40601,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 40601,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: &quot;amount&quot;,
+      &quot;part_value&quot;: &quot;200.00&quot;,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-09&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;now&quot;,
+      &quot;date&quot;: null,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-07-01-ibs-divergente-200.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-07-01-ibs-divergente-200">Copiar JSON</button></div><pre id="j2-CT-07-01-ibs-divergente-200">{
+  &quot;seed&quot;: 70101,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 70101,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: &quot;amount&quot;,
+      &quot;diff_value&quot;: &quot;200.00&quot;,
+      &quot;diff_sign&quot;: &quot;down&quot;,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-02&quot;,
+      &quot;taxes&quot;: [
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-07-03-ocorrencia-para-assumir.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-07-03-ocorrencia-para-assumir">Copiar JSON</button></div><pre id="j2-CT-07-03-ocorrencia-para-assumir">{
+  &quot;seed&quot;: 70301,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 70301,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: &quot;amount&quot;,
+      &quot;diff_value&quot;: &quot;200.00&quot;,
+      &quot;diff_sign&quot;: &quot;down&quot;,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-02&quot;,
+      &quot;taxes&quot;: [
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-07-04-ocorrencia-aguardando-emitente.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-07-04-ocorrencia-aguardando-emitente">Copiar JSON</button></div><pre id="j2-CT-07-04-ocorrencia-aguardando-emitente">{
+  &quot;seed&quot;: 70401,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 70401,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: &quot;amount&quot;,
+      &quot;diff_value&quot;: &quot;200.00&quot;,
+      &quot;diff_sign&quot;: &quot;down&quot;,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-02&quot;,
+      &quot;taxes&quot;: [
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-07-05-ocorrencia-para-resolver.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-07-05-ocorrencia-para-resolver">Copiar JSON</button></div><pre id="j2-CT-07-05-ocorrencia-para-resolver">{
+  &quot;seed&quot;: 70501,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 70501,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: &quot;amount&quot;,
+      &quot;diff_value&quot;: &quot;200.00&quot;,
+      &quot;diff_sign&quot;: &quot;down&quot;,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-02&quot;,
+      &quot;taxes&quot;: [
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-07-02-divergencia-nos-dois-tributos.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-07-02-divergencia-nos-dois-tributos">Copiar JSON</button></div><pre id="j2-CT-07-02-divergencia-nos-dois-tributos">{
+  &quot;seed&quot;: 70201,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 70201,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: &quot;amount&quot;,
+      &quot;diff_value&quot;: &quot;100.00&quot;,
+      &quot;diff_sign&quot;: &quot;down&quot;,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-02&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-02-07-a-fornecedor-com-contrato-rad.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-02-07-a-fornecedor-com-contrato-rad">Copiar JSON</button></div><pre id="j2-CT-02-07-a-fornecedor-com-contrato-rad">{
+  &quot;seed&quot;: 20701,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 20701,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-02-07-b-fornecedor-sem-contrato.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-02-07-b-fornecedor-sem-contrato">Copiar JSON</button></div><pre id="j2-CT-02-07-b-fornecedor-sem-contrato">{
+  &quot;seed&quot;: 20702,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 20702,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-12-01&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-09-03-a-nota-antes-da-troca.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-09-03-a-nota-antes-da-troca">Copiar JSON</button></div><pre id="j2-CT-09-03-a-nota-antes-da-troca">{
+  &quot;seed&quot;: 90301,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 90301,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-12-02&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-03-01-02-nota-rad-politica-automatica.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-03-01-02-nota-rad-politica-automatica">Copiar JSON</button></div><pre id="j2-CT-03-01-02-nota-rad-politica-automatica">{
+  &quot;seed&quot;: 30101,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 30101,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-11-05&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-10&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-03-03-a-nota-rad-janela-aprovada.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-03-03-a-nota-rad-janela-aprovada">Copiar JSON</button></div><pre id="j2-CT-03-03-a-nota-rad-janela-aprovada">{
+  &quot;seed&quot;: 30301,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 30301,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-11-05&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;50000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-10&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-03-03-b-nota-rad-janela-recusada.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-03-03-b-nota-rad-janela-recusada">Copiar JSON</button></div><pre id="j2-CT-03-03-b-nota-rad-janela-recusada">{
+  &quot;seed&quot;: 30302,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 30302,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-11-05&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;40000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-10&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-01-08-03-07-nota-rad-duas-politicas.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-01-08-03-07-nota-rad-duas-politicas">Copiar JSON</button></div><pre id="j2-CT-01-08-03-07-nota-rad-duas-politicas">{
+  &quot;seed&quot;: 10801,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 10801,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-11-05&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;123450.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-10&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details><details class="lote"><summary><code>CT-09-03-b-nota-depois-da-troca.json</code></summary><div class="lote-acoes"><button type="button" class="copiar" data-alvo="j2-CT-09-03-b-nota-depois-da-troca">Copiar JSON</button></div><pre id="j2-CT-09-03-b-nota-depois-da-troca">{
+  &quot;seed&quot;: 90302,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 90302,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;existing&quot;,
+    &quot;counterparty_tax_ids&quot;: [
+      &quot;[CNPJ]&quot;
+    ],
+    &quot;issue_from&quot;: &quot;2026-12-03&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;cause&quot;: null,
+      &quot;method&quot;: null,
+      &quot;scope&quot;: null,
+      &quot;part_mode&quot;: null,
+      &quot;part_value&quot;: null,
+      &quot;diff_mode&quot;: null,
+      &quot;diff_value&quot;: null,
+      &quot;diff_sign&quot;: null,
+      &quot;cause_code&quot;: null,
+      &quot;legal_basis&quot;: null,
+      &quot;contest_days&quot;: null,
+      &quot;quantity&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;period&quot;: null,
+      &quot;counterparty_name&quot;: null,
+      &quot;days&quot;: null,
+      &quot;penalty&quot;: null,
+      &quot;interest&quot;: null,
+      &quot;kind&quot;: null,
+      &quot;link&quot;: null,
+      &quot;proof&quot;: null,
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-12-03&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<h2 id="parte2" style="border-top:3px solid var(--bd)">Parte 2 · Rodada de 30/11</h2>
+<p class="mut">O conteúdo da v1.2, sem mudança: os 7 casos que aguardavam o emulador, gravados nas execuções 5 a 16.</p>
 <h2 id="s0">0. Situação de cada caso depois da gravação</h2>
 <p>Para cada caso: os IDs do que foi gravado (o número da execução do emulador, o número do DF e a chave de acesso) e o que ainda falta, com quem faz e quando. O selo diz se falta alguma ação no emulador; a tabela traz também as do testador e as da planilha. O emulador mostra ao administrador só esses IDs; o ID interno de cada registro fiscal (RF) não aparece no admin, e o testador o anota na evidência a partir do portal do cliente.</p>
 <div class="card"><h3 style="margin-top:0">CT-04-01 <span class="tag ok">Ação no emulador: Não</span></h3>
@@ -1008,7 +2559,9 @@ nav.toc a{color:var(--pri);text-decoration:none}nav.toc ol{columns:2;column-gap:
 <tr><td>CT-06-01</td><td>Aguardando Emulador</td><td>Em dev</td><td>Dados de nov/2026 gravados; falta a Apuração (LV-10)</td></tr>
 <tr><td>CT-06-02</td><td>Aguardando Emulador</td><td>Em dev</td><td>Dados de out/2026 gravados; falta a Apuração (LV-10)</td></tr>
 </tbody></table></div>
-<p class="meta">Passo a passo do emulador · v1.2 · 30/11/2026 · v1.2: IDs e pendências por caso · v1.1: gravação · v1.0: antes da gravação</p>
+<p class="meta">Parte 2 = passo a passo v1.2 · 30/11/2026 · v1.2: IDs e pendências por caso · v1.1: gravação · v1.0: antes da gravação</p>
+
+<p class="meta">Passo a passo do emulador · v2.0 · 03/12/2026 · v2.0: todos os casos do cronograma, cenários de 03/12 · v1.2: IDs e pendências · v1.1: gravação · v1.0: antes da gravação</p>
 </main><script>
 document.querySelectorAll('button.copiar').forEach(b=>b.addEventListener('click',async()=>{
  const t=document.getElementById(b.dataset.alvo).textContent;
