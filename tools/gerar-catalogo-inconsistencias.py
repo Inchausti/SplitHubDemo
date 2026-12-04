@@ -31,7 +31,7 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.4'
+VERSAO = '1.5'
 DATA = '04/12/2026'
 
 # ---------------------------------------------------------------- familias --
@@ -136,18 +136,22 @@ def add(cod, titulo, fam, gatilho, regra, deteccao, crit, contorno, onde,
 
 # ---- ING -------------------------------------------------------------------
 add('INC-ING-01', u'Chave de acesso inv&aacute;lida', 'documento',
-    u'A chave de 44 posi&ccedil;&otilde;es n&atilde;o passa na valida&ccedil;&atilde;o de estrutura ou de d&iacute;gito verificador.',
+    u'A chave de 44 d&iacute;gitos n&atilde;o confere com o documento que a trouxe: d&iacute;gito verificador, UF, ano e '
+    u'm&ecirc;s, CNPJ, modelo, s&eacute;rie ou n&uacute;mero (na NFS-e, s&oacute; o d&iacute;gito).',
     'RN-ING-01, RN-ING-02',
-    u'Valida&ccedil;&atilde;o sint&aacute;tica no pipeline de ingest&atilde;o, antes de gerar o RF.',
+    u'Confer&ecirc;ncia da chave contra o documento, na entrada e na importa&ccedil;&atilde;o por arquivo. No Live do '
+    u'tax-rs, s&oacute; em produ&ccedil;&atilde;o. A chave fora do formato de 44 d&iacute;gitos &eacute; recusada na entrada e '
+    u'n&atilde;o chega aqui (se&ccedil;&atilde;o 04). Se a causa some, vale a RN-INC-13.',
     'critica',
     u'Reimportar o documento com a chave correta. Se o XML de origem estiver &iacute;ntegro, '
     u'o erro est&aacute; no extrator do ERP &mdash; corrigir l&aacute; evita a recorr&ecirc;ncia.',
     'misto', 'vivo', 'chave_invalida')
 
 add('INC-ING-02', u'Chave repetida &mdash; documento j&aacute; existente', 'documento',
-    u'A chave j&aacute; est&aacute; na base. Aceitar contaria o mesmo cr&eacute;dito duas vezes.',
+    u'A chave de acesso j&aacute; est&aacute; registrada sob outro documento. Aceitar contaria o mesmo cr&eacute;dito duas vezes.',
     'RN-ING-01',
-    u'Confronto da chave contra a base na entrada.',
+    u'Chave j&aacute; registrada com outro identificador de entrada. A ocorr&ecirc;ncia aponta o DF que j&aacute; tem a '
+    u'chave, uma por chave.',
     'critica',
     u'Descartar a reimporta&ccedil;&atilde;o. Se os dois documentos tiverem valores diferentes, '
     u'&eacute; o ERP que est&aacute; emitindo chave duplicada &mdash; escalar ao time t&eacute;cnico do cliente.',
@@ -351,7 +355,9 @@ add('INC-FG-03', u'Fato gerador divergente do apurado pelo &oacute;rg&atilde;o',
 add('INC-CONC-01', u'Valor de IBS divergente da apura&ccedil;&atilde;o', 'fisco',
     u'O valor de IBS escriturado n&atilde;o bate com o apurado pelo Comit&ecirc; Gestor.',
     'RN-CONC-01, RN-CONC-07',
-    u'Confronto CAPUR, no n&iacute;vel do documento.',
+    u'Confronto CAPUR, no n&iacute;vel do documento. Com o cr&eacute;dito j&aacute; apropriado, utilizado ou glosado, '
+    u'o Live do tax-rs hoje suprime a diverg&ecirc;ncia; o tax-rs corrige para abrir e devolver com o desfecho '
+    u'&ldquo;superada pela apura&ccedil;&atilde;o do ente&rdquo; (Concilia&ccedil;&atilde;o DEF-08, D-AT-conc-07).',
     'critica',
     u'Comparar campo a campo com o extrato. Erro local: reprocessar. '
     u'Erro do &oacute;rg&atilde;o: retifica&ccedil;&atilde;o pelo emitente, a&ccedil;&atilde;o fora do SplitHub.',
@@ -788,7 +794,8 @@ add('INC-PAG-03', u'Comprovante de IBS divergente', 'financeiro',
     u'O valor recolhido n&atilde;o corresponde ao devido no registro. Desde a v3.8 do PRD de '
     u'Concilia&ccedil;&atilde;o: no RAD, o principal do comprovante difere do que o Comit&ecirc; Gestor apropriou.',
     'RN-CONC-02, RN-CONC-05, RN-CONC-07',
-    u'Confronto CFIN por valor. Na v3.8, s&oacute; o principal, sem toler&acirc;ncia; multa e juros ficam fora.',
+    u'Confronto CFIN por valor. Na v3.8, s&oacute; o principal, sem toler&acirc;ncia; multa e juros ficam fora. '
+    u'No Live do tax-rs, desde 26/11/2026 (PR #54): principal do comprovante RAD &times; acumulado apropriado pelo ente.',
     'critica',
     u'Recolher a diferen&ccedil;a quando a menor; pedir restitui&ccedil;&atilde;o quando a maior. '
     u'Na v3.8 n&atilde;o h&aacute; comprovante complementar: um por DF e tributo. '
@@ -798,7 +805,7 @@ add('INC-PAG-03', u'Comprovante de IBS divergente', 'financeiro',
 add('INC-PAG-04', u'Comprovante de CBS divergente', 'financeiro',
     u'Mesma falha na parcela federal.',
     'RN-CONC-02, RN-CONC-07',
-    u'Confronto CFIN por valor. Na v3.8, o principal do comprovante contra o que a Receita Federal apropriou.',
+    u'Confronto CFIN por valor. Na v3.8, o principal do comprovante contra o que a Receita Federal apropriou. No Live do tax-rs, desde 26/11/2026 (PR #54).',
     'critica',
     u'Mesmo caminho do IBS, com recolhimento complementar pelo c&oacute;digo de receita 5952.',
     'misto', 'vivo', 'cfin_cbs_valor')
@@ -875,19 +882,19 @@ add('INC-PAG-12', u'Apropria&ccedil;&atilde;o RAD do IBS sem comprovante', 'fina
     u'chegou &agrave; plataforma em D+2 &uacute;teis, contados da data da apropria&ccedil;&atilde;o.',
     'RN-CONC-02, RN-CONC-05',
     u'Registro com apropria&ccedil;&atilde;o RAD, sem comprovante no tributo, passado o D+2 &uacute;til. '
-    u'Resolve-se sozinha quando o comprovante chega.',
+    u'Quando o comprovante chega, segue a RN-INC-13. No Live do tax-rs desde 26/11/2026 (PR #54). Com dados reais, o prazo s&oacute; corre quando existe a entrada do comprovante pelo cliente.',
     'alta',
     u'Lan&ccedil;ar o comprovante do pagamento na plataforma. Sem ele, a CFIN n&atilde;o fica positiva '
     u'e o cr&eacute;dito n&atilde;o &eacute; apropri&aacute;vel na plataforma.',
-    'dentro')
+    'dentro', 'live', 'cfin_ibs_sem_comprovante')
 
 add('INC-PAG-13', u'Apropria&ccedil;&atilde;o RAD da CBS sem comprovante', 'financeiro',
     u'Mesma falha na parcela federal: a Receita Federal apropriou e o comprovante n&atilde;o chegou em D+2 &uacute;teis.',
     'RN-CONC-02, RN-CONC-05',
-    u'Registro com apropria&ccedil;&atilde;o RAD, sem comprovante no tributo, passado o D+2 &uacute;til.',
+    u'Registro com apropria&ccedil;&atilde;o RAD, sem comprovante no tributo, passado o D+2 &uacute;til. No Live do tax-rs desde 26/11/2026 (PR #54). Com dados reais, o prazo s&oacute; corre quando existe a entrada do comprovante pelo cliente.',
     'alta',
     u'Id&ecirc;ntico ao IBS.',
-    'dentro')
+    'dentro', 'live', 'cfin_cbs_sem_comprovante')
 
 add('INC-PAG-14', u'Comprovante de IBS sem apropria&ccedil;&atilde;o', 'financeiro',
     u'O comprovante chegou e o Comit&ecirc; Gestor n&atilde;o apropriou no RAD em D+3 &uacute;teis, contados da '
@@ -895,19 +902,30 @@ add('INC-PAG-14', u'Comprovante de IBS sem apropria&ccedil;&atilde;o', 'financei
     u'recolheu), de DF cancelado ou de cr&eacute;dito glosado.',
     'RN-CONC-02, RN-CONC-05, art. 36 &sect; 3&ordm;, II',
     u'Comprovante no tributo sem apropria&ccedil;&atilde;o RAD do ente, passado o D+3 &uacute;til. '
-    u'Resolve-se sozinha quando a apropria&ccedil;&atilde;o RAD chega.',
+    u'Quando a apropria&ccedil;&atilde;o RAD chega, segue a RN-INC-13. No Live do tax-rs desde 26/11/2026 (PR #54). Com dados reais, o prazo s&oacute; corre quando existe a entrada do comprovante pelo cliente.',
     'critica',
     u'Conferir com o Comit&ecirc; Gestor se o pagamento foi reconhecido. Se outro m&eacute;todo j&aacute; '
     u'recolheu, ou o DF foi cancelado, pedir restitui&ccedil;&atilde;o &mdash; a&ccedil;&atilde;o fora do produto.',
-    'misto')
+    'misto', 'live', 'cfin_ibs_sem_apropriacao')
 
 add('INC-PAG-15', u'Comprovante de CBS sem apropria&ccedil;&atilde;o', 'financeiro',
     u'Mesma falha na parcela federal: a Receita Federal n&atilde;o apropriou no RAD em D+3 &uacute;teis.',
     'RN-CONC-02, RN-CONC-05, art. 36 &sect; 3&ordm;, II',
-    u'Comprovante no tributo sem apropria&ccedil;&atilde;o RAD do ente, passado o D+3 &uacute;til.',
+    u'Comprovante no tributo sem apropria&ccedil;&atilde;o RAD do ente, passado o D+3 &uacute;til. No Live do tax-rs desde 26/11/2026 (PR #54). Com dados reais, o prazo s&oacute; corre quando existe a entrada do comprovante pelo cliente.',
     'critica',
     u'Id&ecirc;ntico ao IBS, com a restitui&ccedil;&atilde;o pedida &agrave; Receita Federal.',
-    'misto')
+    'misto', 'live', 'cfin_cbs_sem_apropriacao')
+
+add('INC-PAG-16', u'Reconhecido diferente do pago', 'financeiro',
+    u'O &oacute;rg&atilde;o reconheceu, para o tributo, um valor diferente do que o comprovante pago diz: a Receita '
+    u'Federal na CBS, o Comit&ecirc; Gestor no IBS. O cr&eacute;dito s&oacute; vale na medida do d&eacute;bito extinto.',
+    'RN-CRE-27, RN-CONC-02, art. 47',
+    u'Confronto, por tributo, do valor reconhecido pelo &oacute;rg&atilde;o com o comprovante. No app desde o lote 2 da '
+    u'parcialidade; o Live do tax-rs tamb&eacute;m detecta.',
+    'critica',
+    u'Conferir o comprovante e a leitura do &oacute;rg&atilde;o. Pago a menor: recolher a diferen&ccedil;a. Reconhecido a '
+    u'menor: contestar com o &oacute;rg&atilde;o, a&ccedil;&atilde;o fora do produto.',
+    'misto', 'vivo', 'reconhecido_diferente_pago')
 
 # ---- EXR -------------------------------------------------------------------
 add('INC-EXR-01', u'Registro retido por marca de risco', 'financeiro',
@@ -1533,6 +1551,29 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       ajustar os DFs em aberto ou valer s&oacute; para os novos. O ajuste nunca acontece sem essa escolha, e um DF j&aacute;
       pago ou apropriado que fica no m&eacute;todo antigo est&aacute; certo por regra, n&atilde;o em falha.</td>
       <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">D-ATL-12</td>
+      <td>Chave de acesso <strong>fora do formato de 44 d&iacute;gitos</strong> &eacute; recusada na entrada. O erro &eacute; do
+      remetente e n&atilde;o h&aacute; registro para conferir. A chave no formato que n&atilde;o confere com o documento
+      &eacute; a INC-ING-01.</td>
+      <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">RN-ORG-13<br>RN-ORG-14</td>
+      <td>Nas funcionalidades por cliente do painel da plataforma, o salvamento que desliga o In&iacute;cio, passa de 64
+      rotas ou traz rota fora do formato <strong>&eacute; recusado inteiro</strong>.</td>
+      <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">RN-CONC-28</td>
+      <td>Excedente informado pela Receita Federal (CBS) acima do valor do DF (D02 no d&eacute;bito, C12 no cr&eacute;dito) vai
+      para <strong>N&atilde;o processado</strong>, fora do apurado. N&atilde;o abre diverg&ecirc;ncia da CAPUR.</td>
+      <td>Estado derivado</td></tr>
+    <tr><td class="mono">RN-CONC-27</td>
+      <td>O confronto parcela a parcela (Concilia&ccedil;&atilde;o F-13), inclusive a glosa ainda n&atilde;o registrada aqui,
+      <strong>s&oacute; mostra</strong>: nada se move e nenhuma ocorr&ecirc;ncia pr&oacute;pria abre. A parti&ccedil;&atilde;o que
+      n&atilde;o fecha &eacute; a INC-CRE-08.</td>
+      <td>Estado derivado</td></tr>
+    <tr><td class="mono">RN-CONC-02<br>D30 (CFIN)</td>
+      <td>Apropria&ccedil;&atilde;o RAD sem comprovante, com dados reais e sem canal de entrada do comprovante pelo cliente,
+      <strong>fica pendente, sem prazo e sem ocorr&ecirc;ncia</strong>, at&eacute; existir essa entrada. Com ela, vale a
+      INC-PAG-12 ou 13.</td>
+      <td>Car&ecirc;ncia declarada</td></tr>
     <tr><td class="mono">RN-CTR-03<br>RN-FORN-03<br>RN-DEB-02</td>
       <td>Status de contrato, situa&ccedil;&atilde;o contratual do fornecedor e status do documento de
       d&eacute;bito s&atilde;o <strong>derivados na leitura, nunca armazenados</strong>. N&atilde;o existe um segundo
@@ -1736,7 +1777,9 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.4</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.5</td><td class="mono">%(data)s</td>
+      <td><strong>Concilia&ccedil;&atilde;o 3.10, Inconsist&ecirc;ncias 1.9 e Organiza&ccedil;&atilde;o 2.6.</strong> Entra a <strong>INC-PAG-16</strong>, reconhecido diferente do pago (fam&iacute;lia D, no produto). <strong>INC-PAG-12 a 15</strong> ganham a chave e passam a <em>no Live do tax-rs</em> (PR #54, 26/11), com a ressalva do prazo com dados reais &mdash; a CF-0 de 25/11, que as criou, n&atilde;o tinha ganhado linha aqui. INC-PAG-03 e 04 com a nota do Live; INC-ING-01 e 02 como o Live detecta (D-ATL-12); INC-CONC-01 com o DEF-08 (D-AT-conc-07). A fronteira ganha cinco linhas: a chave fora do formato, o salvamento das funcionalidades por cliente, o excedente do &oacute;rg&atilde;o (RN-CONC-28), o confronto parcela a parcela e a apropria&ccedil;&atilde;o RAD sem canal de comprovante. As frases de tela ficam no PRD (D-AT-conc-11).</td></tr>
+    <tr><td class="mono">v1.4</td><td class="mono">04/12/2026</td>
       <td><strong>Calculadora da Receita Federal</strong> (Concilia&ccedil;&atilde;o 3.9, Cr&eacute;dito 3.4, Inconsist&ecirc;ncias 1.8). Novo estado <strong>no Live do tax-rs</strong>, para o tipo que o tax-rs detecta e o app n&atilde;o, e a marca <strong>live &middot; desligado</strong>, para o que depende de um recurso hoje desligado em todo cliente (a calculadora, desde o PR #93). Entram nove tipos, todos assim: <strong>INC-CONC-14 e 15</strong>, base divergente do c&aacute;lculo oficial (fam&iacute;lia B); <strong>INC-CONC-16 a 21</strong>, a fam&iacute;lia A da etapa 1 da CAPUR, que o emitente corrige em 5 dias &uacute;teis (D-AT-calc-11), com o regime sob a condi&ccedil;&atilde;o da D-CR-20; e <strong>INC-CRE-09</strong>, a classifica&ccedil;&atilde;o sem direito a cr&eacute;dito (fam&iacute;lia C, RN-CRE-30). <strong>INC-CONC-12, INC-CONC-13 e INC-CRE-08</strong> passam a <em>no produto</em>. INC-CRE-02 alinhada ao Cr&eacute;dito 3.4: expirado no raz&atilde;o, por RF. A fam&iacute;lia B deixa o r&oacute;tulo &ldquo;Fisco&rdquo; e passa a <em>Confronto com o &oacute;rg&atilde;o</em>; o texto continua dizendo qual: Receita Federal na CBS, Comit&ecirc; Gestor no IBS: est&atilde;o no cat&aacute;logo do app desde o lote 2 da parcialidade e o Live do tax-rs os detecta. INC-CONC-03 e 04 passam a ser detectadas pela etapa 1, com o crit&eacute;rio do Live (D-LI-08) quando ela n&atilde;o confere.</td></tr>
     <tr><td class="mono">v1.3</td><td class="mono">02/12/2026</td>
       <td><strong>Troca de m&eacute;todo e DFs em aberto</strong> (PRD de Contratos 2.10, F-12). Nenhum tipo novo: as tr&ecirc;s regras novas caem na fronteira ou explicam diverg&ecirc;ncias j&aacute; catalogadas. A fronteira ganha RN-CTR-24 e RN-CTR-25 (o ajuste s&oacute; com a escolha de quem grava, e s&oacute; nos DFs em aberto). <strong>INC-CAD-04</strong> passa a citar RN-CTR-23 e reconhece como leg&iacute;tima a diverg&ecirc;ncia de quem escolheu <em>S&oacute; os DFs novos</em>; INC-CAD-03 e INC-CAD-04 passam a indicar o ajuste pela grava&ccedil;&atilde;o do contrato no lugar do reprocessamento.</td></tr>
