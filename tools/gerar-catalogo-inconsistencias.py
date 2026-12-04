@@ -20,8 +20,10 @@ Campos de cada entrada:
   crit        critica | alta | media | baixa
   contorno    o que fazer para resolver
   onde        dentro | fora | misto  (onde a acao de resolucao acontece)
-  estado      vivo (existe em src/js/inc-catalogo.js) | proposto
-  chave       chave em inc-catalogo.js quando estado == vivo
+  estado      vivo (existe em src/js/inc-catalogo.js) | live (so no Live do tax-rs) | proposto
+  chave       chave em inc-catalogo.js (vivo) ou em backend/inconsistencies/lib/catalog.ts (live)
+  desligado   True quando o tipo depende de um recurso hoje desligado em todo cliente
+              (marca "live . desligado"; ex.: a calculadora desde o PR #93 do tax-rs)
 """
 import io
 import os
@@ -29,8 +31,8 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.3'
-DATA = '02/12/2026'
+VERSAO = '1.4'
+DATA = '04/12/2026'
 
 # ---------------------------------------------------------------- familias --
 FAMILIAS = {
@@ -40,7 +42,7 @@ FAMILIAS = {
                      u'O documento est&aacute; certo, mas aquilo contra o que ele resolve &mdash; estabelecimento, fornecedor, contrato, acesso &mdash; n&atilde;o est&aacute;. Fam&iacute;lia proposta.', 'proposto'),
     'fg':           ('H', 'Fato gerador e compet&ecirc;ncia', '--purple',
                      u'A data ou a regra que define quando o fato ocorreu n&atilde;o fecha. Fam&iacute;lia proposta.', 'proposto'),
-    'fisco':        ('B', 'Confronto com o Fisco', '--amber',
+    'fisco':        ('B', 'Confronto com o &oacute;rg&atilde;o', '--amber',
                      u'O que a plataforma tem n&atilde;o bate com o que o &oacute;rg&atilde;o apurou. &Eacute; a fam&iacute;lia que decide a apropria&ccedil;&atilde;o.', 'vivo'),
     'ciclo':        ('C', 'Ciclo do cr&eacute;dito e do d&eacute;bito', '--purple',
                      u'O &oacute;rg&atilde;o mudou o estado do valor &mdash; glosa, prescri&ccedil;&atilde;o, prazo. O produto segue e evidencia.', 'vivo'),
@@ -125,10 +127,11 @@ C = []
 
 
 def add(cod, titulo, fam, gatilho, regra, deteccao, crit, contorno, onde,
-        estado='proposto', chave=None):
+        estado='proposto', chave=None, desligado=False):
+    assert estado in ('vivo', 'live', 'proposto'), estado
     C.append(dict(cod=cod, titulo=titulo, fam=fam, gatilho=gatilho, regra=regra,
                   deteccao=deteccao, crit=crit, contorno=contorno, onde=onde,
-                  estado=estado, chave=chave))
+                  estado=estado, chave=chave, desligado=desligado))
 
 
 # ---- ING -------------------------------------------------------------------
@@ -366,8 +369,11 @@ add('INC-CONC-02', u'Valor de CBS divergente da apura&ccedil;&atilde;o', 'fisco'
 add('INC-CONC-03', u'Al&iacute;quota de IBS incorreta', 'fisco',
     u'A al&iacute;quota do documento n&atilde;o &eacute; a vigente para a UF, o munic&iacute;pio e a '
     u'classifica&ccedil;&atilde;o tribut&aacute;ria da opera&ccedil;&atilde;o.',
-    'RN-CONC-01',
-    u'Confronto de al&iacute;quota, independente de recolhimento.',
+    'RN-CONC-01, RN-CONC-08, RN-CONC-10',
+    u'No Live do tax-rs, pela etapa 1 da CAPUR: a calculadora da Receita Federal recalcula o item na entrada do DF '
+    u'e compara com a al&iacute;quota destacada, com a toler&acirc;ncia do tipo. Sem a etapa 1 (calculadora desligada, '
+    u'n&atilde;o conferido ou pendente), vale o confronto base &times; al&iacute;quota do DF &times; valor do &oacute;rg&atilde;o, '
+    u'com folga de 1 centavo (D-LI-08).',
     'critica',
     u'Corrigir a parametriza&ccedil;&atilde;o no ERP para os pr&oacute;ximos; para os emitidos, '
     u'a corre&ccedil;&atilde;o &eacute; documental e cabe ao emitente.',
@@ -375,8 +381,9 @@ add('INC-CONC-03', u'Al&iacute;quota de IBS incorreta', 'fisco',
 
 add('INC-CONC-04', u'Al&iacute;quota de CBS incorreta', 'fisco',
     u'Mesma falha na parcela federal.',
-    'RN-CONC-01',
-    u'Confronto de al&iacute;quota, independente de recolhimento.',
+    'RN-CONC-01, RN-CONC-08, RN-CONC-10',
+    u'Mesmo crit&eacute;rio do IBS: a etapa 1 da CAPUR quando conferida; sem ela, base &times; al&iacute;quota '
+    u'&times; valor do &oacute;rg&atilde;o com folga de 1 centavo (D-LI-08).',
     'critica',
     u'Id&ecirc;ntico ao IBS. Divergir nos dois tributos ao mesmo tempo aponta '
     u'erro de cadastro de produto, n&atilde;o de opera&ccedil;&atilde;o.',
@@ -464,7 +471,7 @@ add('INC-CONC-12', u'Movimento n&atilde;o refletido pelo &oacute;rg&atilde;o', '
     'critica',
     u'Conferir se o fato chegou ao &oacute;rg&atilde;o &mdash; pagamento compensado, evento autorizado &mdash; e aguardar nova leitura, '
     u'ou abrir chamado. Enquanto aberta, o cr&eacute;dito segue a apropriar.',
-    'misto')
+    'misto', 'vivo', 'mov_nao_refletido')
 
 add('INC-CONC-13', u'Movimento do &oacute;rg&atilde;o sem contrapartida', 'fisco',
     u'O &oacute;rg&atilde;o trouxe um movimento que o SplitHub n&atilde;o esperava &mdash; apropria&ccedil;&atilde;o por RAD sem guia emitida, '
@@ -476,7 +483,93 @@ add('INC-CONC-13', u'Movimento do &oacute;rg&atilde;o sem contrapartida', 'fisco
     'alta',
     u'Achar a origem: pagamento feito fora do produto, recolhimento em duplicidade, evento do ERP n&atilde;o integrado. '
     u'Se for duplicidade, seguir a ocorr&ecirc;ncia de recolhimento em duplicidade.',
-    'misto')
+    'misto', 'vivo', 'mov_orgao_sem_contrapartida')
+
+
+# ---- CONC . etapa 1 da CAPUR (calculadora da Receita Federal) --------------
+# No Live do tax-rs desde 03/12/2026 (PR #88), so para o cliente com o recurso
+# calculadora (PR #91); desde o PR #93 nenhum ambiente chama a calculadora.
+_E1 = (u'Etapa 1 da CAPUR: a calculadora da Receita Federal recalcula o DF item a item na entrada. '
+       u'Abre s&oacute; com o grupo e o tipo ligados na Confer&ecirc;ncia de c&aacute;lculo (RN-CONC-20).')
+
+add('INC-CONC-14', u'Base IBS divergente do c&aacute;lculo oficial', 'fisco',
+    u'A base de c&aacute;lculo do IBS destacada no documento difere da base calculada pela calculadora '
+    u'oficial, acima da toler&acirc;ncia do tipo.',
+    'RN-CONC-08, RN-CONC-10, RN-CONC-12',
+    _E1 + u' Diferente da INC-CONC-07, que confere contra o extrato do &oacute;rg&atilde;o, esta confere '
+    u'contra o c&aacute;lculo oficial, antes da apura&ccedil;&atilde;o.',
+    'alta',
+    u'Conferir o item e pedir ao emitente a corre&ccedil;&atilde;o; quando a apura&ccedil;&atilde;o do Comit&ecirc; Gestor '
+    u'chega, a ocorr&ecirc;ncia recebe o valor do ente (uma ocorr&ecirc;ncia s&oacute; por diverg&ecirc;ncia).',
+    'misto', 'live', 'capur_ibs_base', desligado=True)
+
+add('INC-CONC-15', u'Base CBS divergente do c&aacute;lculo oficial', 'fisco',
+    u'Mesma falha na base da CBS.',
+    'RN-CONC-08, RN-CONC-10, RN-CONC-12',
+    _E1 + u' Confere contra o c&aacute;lculo oficial, e n&atilde;o contra o extrato da Receita Federal (INC-CONC-07).',
+    'alta',
+    u'Id&ecirc;ntico ao IBS; a palavra final &eacute; a apura&ccedil;&atilde;o da Receita Federal.',
+    'misto', 'live', 'capur_cbs_base', desligado=True)
+
+add('INC-CONC-16', u'NCM/NBS incompat&iacute;vel com a classifica&ccedil;&atilde;o', 'documento',
+    u'A NCM ou a NBS do item n&atilde;o &eacute; aceita pela classifica&ccedil;&atilde;o tribut&aacute;ria (cClassTrib) '
+    u'informada, na data do fato gerador.',
+    'RN-CONC-08, RN-CONC-09',
+    _E1 + u' Uma ocorr&ecirc;ncia por documento, tipo e item.',
+    'alta',
+    u'O emitente corrige o documento (5 dias &uacute;teis). A consulta da tabela oficial na data do fato '
+    u'gerador mostra as classifica&ccedil;&otilde;es que aceitam a NCM.',
+    'fora', 'live', 'capur_nomenclatura', desligado=True)
+
+add('INC-CONC-17', u'Classifica&ccedil;&atilde;o reprovada na regra oficial', 'documento',
+    u'A cClassTrib do item &eacute; reprovada pela regra oficial da calculadora: CST incompat&iacute;vel, '
+    u'classifica&ccedil;&atilde;o inexistente ou fora de vig&ecirc;ncia na data do fato gerador.',
+    'RN-CONC-08, RN-CONC-09',
+    _E1 + u' Diferente da INC-CONC-08 e da INC-ING-09, que recusam na entrada ou confrontam com o &oacute;rg&atilde;o: '
+    u'esta aponta a classifica&ccedil;&atilde;o errada antes da apura&ccedil;&atilde;o. O CST incompat&iacute;vel chega por aqui.',
+    'critica',
+    u'O emitente reclassifica e reemite (5 dias &uacute;teis). Classifica&ccedil;&atilde;o errada muda o direito ao '
+    u'cr&eacute;dito do adquirente.',
+    'fora', 'live', 'capur_classificacao', desligado=True)
+
+add('INC-CONC-18', u'Classifica&ccedil;&atilde;o n&atilde;o admitida no tipo de DF', 'documento',
+    u'A cClassTrib do item n&atilde;o &eacute; admitida no modelo do documento (NF-e, NFC-e, CT-e, NFS-e e outros).',
+    'RN-CONC-08, RN-CONC-09',
+    _E1 + u' Uma ocorr&ecirc;ncia por documento, tipo e item.',
+    'alta',
+    u'O emitente corrige a classifica&ccedil;&atilde;o ou o modelo do documento (5 dias &uacute;teis).',
+    'fora', 'live', 'capur_tipo_documento', desligado=True)
+
+add('INC-CONC-19', u'Base de c&aacute;lculo ou Imposto Seletivo inconsistente', 'documento',
+    u'A composi&ccedil;&atilde;o da base ou o grupo do Imposto Seletivo do item contraria a regra oficial '
+    u'para a classifica&ccedil;&atilde;o informada.',
+    'RN-CONC-08, RN-CONC-09',
+    _E1,
+    'alta',
+    u'O emitente corrige o documento (5 dias &uacute;teis).',
+    'fora', 'live', 'capur_base_is', desligado=True)
+
+add('INC-CONC-20', u'Regime do emitente incoerente no DF', 'documento',
+    u'O regime declarado no documento &eacute; incoerente: a combina&ccedil;&atilde;o do CRT com o regime do IBS e da CBS '
+    u'(<code>tpRegimeIBSCBS</code>) &eacute; proibida pelo leiaute, ou a calculadora a recusa. Vale sob a '
+    u'condi&ccedil;&atilde;o da D-CR-20, com revis&atilde;o at&eacute; 05/03/2027.',
+    'RN-CONC-08, RN-CONC-15',
+    _E1 + u' Uma ocorr&ecirc;ncia por documento. A diverg&ecirc;ncia s&oacute; com o cadastro do fornecedor '
+    u'&eacute; nota, n&atilde;o ocorr&ecirc;ncia (RN-FORN-15).',
+    'alta',
+    u'O emitente substitui o documento (5 dias &uacute;teis). O produto nunca grava o regime no cadastro: quem '
+    u'altera &eacute; o ERP.',
+    'fora', 'live', 'capur_regime', desligado=True)
+
+add('INC-CONC-21', u'Dados do Simples inconsistentes no DF', 'documento',
+    u'Os dados do Simples Nacional de um item (atividade, al&iacute;quotas declaradas ou valores) s&atilde;o '
+    u'reprovados pela calculadora do Simples.',
+    'RN-CONC-15, RN-CONC-16',
+    _E1 + u' Uma ocorr&ecirc;ncia por documento, tipo e item. O conforme do Simples &eacute; &ldquo;conta '
+    u'conforme &middot; al&iacute;quota n&atilde;o conferida&rdquo;, que n&atilde;o abre nada.',
+    'media',
+    u'O emitente substitui o documento (5 dias &uacute;teis).',
+    'fora', 'live', 'capur_simples', desligado=True)
 
 # ---- CRE -------------------------------------------------------------------
 add('INC-CRE-01', u'Glosa do cr&eacute;dito', 'ciclo',
@@ -491,10 +584,12 @@ add('INC-CRE-01', u'Glosa do cr&eacute;dito', 'ciclo',
     'fora', 'vivo', 'glosa_credito')
 
 add('INC-CRE-02', u'Prazo de apropria&ccedil;&atilde;o expirado', 'ciclo',
-    u'A apropria&ccedil;&atilde;o vence no &uacute;ltimo dia do m&ecirc;s seguinte ao da emiss&atilde;o e '
-    u'o cr&eacute;dito passou dessa data sem ser apropriado.',
+    u'O cr&eacute;dito de entrada fica expirado no raz&atilde;o: o ente encerrou a janela de apropria&ccedil;&atilde;o '
+    u'ou de uso sem nada a apropriar. Uma ocorr&ecirc;ncia por RF, com o valor do RF.',
     'RN-CRE-04, RN-CRE-05',
-    u'R&eacute;gua de vencimento sobre a data de emiss&atilde;o.',
+    u'Cr&eacute;dito com estado expirado no raz&atilde;o (no Live do tax-rs, <code>credit_status = expired</code>). '
+    u'Desde a Concilia&ccedil;&atilde;o 3.9 &eacute; s&oacute; da fam&iacute;lia C, e n&atilde;o mais um tipo da CAPUR '
+    u'(D-AT-conc-05). Um fato novo do &oacute;rg&atilde;o que reabre a janela fecha a ocorr&ecirc;ncia.',
     'critica',
     u'Apropriar na compet&ecirc;ncia corrente com a justificativa do atraso. '
     u'Cr&eacute;dito fora de prazo &eacute; o caso mais direto de perda do KPI central.',
@@ -559,7 +654,20 @@ add('INC-CRE-08', u'Parti&ccedil;&atilde;o que n&atilde;o fecha no apurado', 'fi
     'alta',
     u'Reler a parti&ccedil;&atilde;o no &oacute;rg&atilde;o. Se o &oacute;rg&atilde;o fecha e n&oacute;s n&atilde;o, o erro &eacute; de processamento: '
     u'reprocessar os movimentos. Se o &oacute;rg&atilde;o n&atilde;o fecha, abrir chamado com a Receita Federal ou o Comit&ecirc; Gestor.',
-    'misto')
+    'misto', 'vivo', 'particao_nao_fecha')
+
+add('INC-CRE-09', u'Classifica&ccedil;&atilde;o sem direito a cr&eacute;dito', 'ciclo',
+    u'A cClassTrib de um ou mais itens nega ao adquirente o cr&eacute;dito do tributo. O cr&eacute;dito esperado '
+    u'desconta esses itens; o RF n&atilde;o muda, e se o ente apropriar, vale o ente.',
+    'RN-CRE-30',
+    u'Indicadores de cr&eacute;dito da calculadora da Receita Federal, na entrada do DF, com o grupo '
+    u'&ldquo;Indicadores de cr&eacute;dito&rdquo; ligado. Uma ocorr&ecirc;ncia por RF. Diferente da INC-CRE-06: '
+    u'aponta antes da apropria&ccedil;&atilde;o, e n&atilde;o depois.',
+    'critica',
+    u'Conferir a classifica&ccedil;&atilde;o com o emitente; se estiver certa, aceitar o cr&eacute;dito menor. '
+    u'N&atilde;o pausa a CAPUR. No DF de optante do Simples Nacional, o cr&eacute;dito esperado n&atilde;o muda '
+    u'at&eacute; o parecer jur&iacute;dico (D-CR-24).',
+    'misto', 'live', 'credito_sem_direito', desligado=True)
 
 # ---- DEB -------------------------------------------------------------------
 add('INC-DEB-01', u'D&eacute;bito vencido e n&atilde;o extinto', 'financeiro',
@@ -1040,8 +1148,13 @@ def linha(e):
     fl, fnome, fcor, _, _ = FAMILIAS[e['fam']]
     ct, ccor = CRIT[e['crit']]
     ot, ocor = ONDE[e['onde']]
-    est = (u'<span class="tag ok">no produto</span>' if e['estado'] == 'vivo'
-           else u'<span class="tag pend">proposta</span>')
+    if e['estado'] == 'vivo':
+        est = u'<span class="tag ok">no produto</span>'
+    elif e['estado'] == 'live':
+        est = (u'<span class="tag live">no Live do tax-rs</span>'
+               + (u'<div class="cel-reg">live &middot; desligado</div>' if e['desligado'] else ''))
+    else:
+        est = u'<span class="tag pend">proposta</span>'
     ch = (u'<br><code>%s</code>' % e['chave']) if e['chave'] else ''
     return (u'''      <tr id="%(cod)s">
         <td class="mono"><strong>%(cod)s</strong>%(ch)s</td>
@@ -1065,11 +1178,14 @@ def bloco(mod):
     if not itens:
         return ''
     vivos = sum(1 for e in itens if e['estado'] == 'vivo')
+    lives = sum(1 for e in itens if e['estado'] == 'live')
     o = [u'<h3 id="m-%s">%s</h3>' % (ch.lower(), titulo)]
     o.append(u'<p>%s</p>' % abertura)
     o.append(u'<p class="cel-reg">%d ocorr&ecirc;ncias &middot; %d no produto hoje &middot; '
-             u'%d propostas &middot; <a href="%s">PRD do m&oacute;dulo</a></p>'
-             % (len(itens), vivos, len(itens) - vivos, prd))
+             u'%s%d propostas &middot; <a href="%s">PRD do m&oacute;dulo</a></p>'
+             % (len(itens), vivos,
+                (u'%d s&oacute; no Live do tax-rs &middot; ' % lives) if lives else '',
+                len(itens) - vivos - lives, prd))
     o.append(u'<div class="table-wrap"><table class="tbl-cat"><thead><tr>'
              u'<th>C&oacute;digo</th><th>Ocorr&ecirc;ncia e gatilho</th><th>Fam&iacute;lia</th>'
              u'<th>Criticidade</th><th>Como o produto percebe</th>'
@@ -1094,7 +1210,9 @@ def placar():
 
 
 TOT, VIVOS, POR_CRIT, POR_ONDE, POR_FAM = placar()
-PROP = TOT - VIVOS
+LIVE = sum(1 for e in C if e['estado'] == 'live')
+LIVE_DESL = sum(1 for e in C if e['estado'] == 'live' and e['desligado'])
+PROP = TOT - VIVOS - LIVE
 
 CSS = u'''
 :root {
@@ -1203,6 +1321,7 @@ td.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space
 .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
 .tag.ok { background: var(--green-d); color: var(--green); }
 .tag.pend { background: var(--amber-d); color: var(--amber); }
+.tag.live { background: var(--blue-d); color: var(--blue); }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
 .kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px 16px; }
@@ -1254,7 +1373,7 @@ def barras(dic, mapa, ordem):
 
 FAM_CURTO = {
     'documento': 'Documento', 'cadastro': 'Cadastro', 'fg': 'Fato gerador',
-    'fisco': 'Fisco', 'ciclo': 'Ciclo', 'financeiro': 'Recolhimento',
+    'fisco': '&Oacute;rg&atilde;o', 'ciclo': 'Ciclo', 'financeiro': 'Recolhimento',
     'ressarcimento': 'Ressarcimento', 'integracao': u'Integra&ccedil;&atilde;o',
     'eventos': 'Eventos fiscais',
 }
@@ -1285,6 +1404,7 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">%(data)s</span></div>
   <div class="meta-pill"><span class="meta-label">Ocorr&ecirc;ncias</span><span class="meta-val">%(tot)d</span></div>
   <div class="meta-pill"><span class="meta-label">No produto hoje</span><span class="meta-val">%(vivos)d</span></div>
+  <div class="meta-pill"><span class="meta-label">S&oacute; no Live do tax-rs</span><span class="meta-val">%(live)d</span></div>
   <div class="meta-pill"><span class="meta-label">Propostas</span><span class="meta-val">%(prop)d</span></div>
   <div class="meta-pill"><span class="meta-label">PRDs lidos</span><span class="meta-val">19</span></div>
 </div>
@@ -1306,13 +1426,14 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   valida&ccedil;&atilde;o &mdash; e est&aacute; na se&ccedil;&atilde;o 04. Quando foi &ldquo;o dado entra errado e algu&eacute;m
   precisa resolver&rdquo;, virou uma linha do cat&aacute;logo.</p>
   <p>O resultado s&atilde;o <strong>%(tot)d ocorr&ecirc;ncias</strong>, das quais %(vivos)d j&aacute; existem no
-  produto e <strong>%(prop)d s&atilde;o propostas</strong>. Nenhuma das propostas &eacute; especula&ccedil;&atilde;o:
+  produto (app), %(live)d s&atilde;o detectadas s&oacute; no Live do tax-rs (%(live_desl)d delas
+  dependem de um recurso hoje desligado) e <strong>%(prop)d s&atilde;o propostas</strong>. Nenhuma das propostas &eacute; especula&ccedil;&atilde;o:
   cada uma cita a regra que a sustenta.</p>
   <div class="callout info">
     <div class="ct">O crit&eacute;rio que ordena tudo</div>
     <p>A pergunta que classifica cada ocorr&ecirc;ncia &eacute; sempre a mesma: <strong>quanto isso amea&ccedil;a a
     apropria&ccedil;&atilde;o do cr&eacute;dito de IBS e CBS?</strong> &Eacute; o que separa uma diverg&ecirc;ncia de
-    al&iacute;quota &mdash; cr&iacute;tica, porque o Fisco glosa &mdash; de uma conex&atilde;o sem tr&aacute;fego &mdash;
+    al&iacute;quota &mdash; cr&iacute;tica, porque a Receita Federal ou o Comit&ecirc; Gestor glosa &mdash; de uma conex&atilde;o sem tr&aacute;fego &mdash;
     baixa, porque ningu&eacute;m perde dinheiro enquanto ela dorme.</p>
   </div>
 </div>
@@ -1615,7 +1736,9 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.3</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.4</td><td class="mono">%(data)s</td>
+      <td><strong>Calculadora da Receita Federal</strong> (Concilia&ccedil;&atilde;o 3.9, Cr&eacute;dito 3.4, Inconsist&ecirc;ncias 1.8). Novo estado <strong>no Live do tax-rs</strong>, para o tipo que o tax-rs detecta e o app n&atilde;o, e a marca <strong>live &middot; desligado</strong>, para o que depende de um recurso hoje desligado em todo cliente (a calculadora, desde o PR #93). Entram nove tipos, todos assim: <strong>INC-CONC-14 e 15</strong>, base divergente do c&aacute;lculo oficial (fam&iacute;lia B); <strong>INC-CONC-16 a 21</strong>, a fam&iacute;lia A da etapa 1 da CAPUR, que o emitente corrige em 5 dias &uacute;teis (D-AT-calc-11), com o regime sob a condi&ccedil;&atilde;o da D-CR-20; e <strong>INC-CRE-09</strong>, a classifica&ccedil;&atilde;o sem direito a cr&eacute;dito (fam&iacute;lia C, RN-CRE-30). <strong>INC-CONC-12, INC-CONC-13 e INC-CRE-08</strong> passam a <em>no produto</em>. INC-CRE-02 alinhada ao Cr&eacute;dito 3.4: expirado no raz&atilde;o, por RF. A fam&iacute;lia B deixa o r&oacute;tulo &ldquo;Fisco&rdquo; e passa a <em>Confronto com o &oacute;rg&atilde;o</em>; o texto continua dizendo qual: Receita Federal na CBS, Comit&ecirc; Gestor no IBS: est&atilde;o no cat&aacute;logo do app desde o lote 2 da parcialidade e o Live do tax-rs os detecta. INC-CONC-03 e 04 passam a ser detectadas pela etapa 1, com o crit&eacute;rio do Live (D-LI-08) quando ela n&atilde;o confere.</td></tr>
+    <tr><td class="mono">v1.3</td><td class="mono">02/12/2026</td>
       <td><strong>Troca de m&eacute;todo e DFs em aberto</strong> (PRD de Contratos 2.10, F-12). Nenhum tipo novo: as tr&ecirc;s regras novas caem na fronteira ou explicam diverg&ecirc;ncias j&aacute; catalogadas. A fronteira ganha RN-CTR-24 e RN-CTR-25 (o ajuste s&oacute; com a escolha de quem grava, e s&oacute; nos DFs em aberto). <strong>INC-CAD-04</strong> passa a citar RN-CTR-23 e reconhece como leg&iacute;tima a diverg&ecirc;ncia de quem escolheu <em>S&oacute; os DFs novos</em>; INC-CAD-03 e INC-CAD-04 passam a indicar o ajuste pela grava&ccedil;&atilde;o do contrato no lugar do reprocessamento.</td></tr>
     <tr><td class="mono">v1.2</td><td class="mono">22/10/2026</td>
       <td><strong>Parcialidade do cr&eacute;dito</strong> (PRD de Cr&eacute;dito 3.3). Entram tr&ecirc;s tipos: <strong>INC-CRE-08</strong>, a parti&ccedil;&atilde;o que n&atilde;o fecha no apurado (RN-CRE-23); <strong>INC-CONC-12</strong>, o movimento n&atilde;o refletido pelo &oacute;rg&atilde;o, e <strong>INC-CONC-13</strong>, o movimento do &oacute;rg&atilde;o sem contrapartida &mdash; o complemento da C-01, de 22/10/2026 (RN-CRE-27). A glosa passa a ser inteira ou parcial (RN-CRE-28), a prescri&ccedil;&atilde;o corre por fatia apropriada (RN-CRE-26) e o estado parcial passa a ser por tributo (RN-CRE-24).</td></tr>
@@ -1625,7 +1748,7 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       <strong>alerta de compet&ecirc;ncia</strong> (D-14): evento confirmado em apura&ccedil;&atilde;o fechada n&atilde;o &eacute;
       inconsist&ecirc;ncia, &eacute; decis&atilde;o, e vai para a aba de Alertas.</td></tr>
     <tr><td class="mono">v1.0</td><td class="mono">25/09/2026</td>
-      <td>Primeira edi&ccedil;&atilde;o. %(tot)d ocorr&ecirc;ncias lidas nas regras de neg&oacute;cio dos dezenove PRDs
+      <td>Primeira edi&ccedil;&atilde;o. 83 ocorr&ecirc;ncias lidas nas regras de neg&oacute;cio dos dezenove PRDs
       vivos, em oito fam&iacute;lias &mdash; seis existentes e duas propostas. Se&ccedil;&atilde;o de fronteira
       com as oito regras que deliberadamente n&atilde;o produzem ocorr&ecirc;ncia. Documento gerado por
       <code>tools/gerar-catalogo-inconsistencias.py</code>.</td></tr>
@@ -1656,7 +1779,7 @@ toc = ''.join(u'<li><a href="#%s"><span class="toc-num">%s</span>%s</a></li>' % 
 
 saida = HTML % dict(
     css=CSS, versao=VERSAO, data=DATA, toc=toc,
-    tot=TOT, vivos=VIVOS, prop=PROP,
+    tot=TOT, vivos=VIVOS, prop=PROP, live=LIVE, live_desl=LIVE_DESL,
     cob=int(round(VIVOS * 100.0 / TOT)),
     famtab='\n'.join(famtab),
     g=POR_FAM.get('cadastro', 0), h=POR_FAM.get('fg', 0),

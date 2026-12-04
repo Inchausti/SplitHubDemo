@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD — Fornecedor · SplitHub v2.5</title>
+<title>PRD — Fornecedor · SplitHub v2.7</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
@@ -194,18 +194,30 @@ img, svg { max-width: 100%; height: auto; }
   <p class="subtitle">Qualifica e monitora os CNPJs <strong>emitentes</strong> das notas recebidas pelo grupo. Onde Organização pergunta <em>este documento é meu?</em>, este módulo pergunta <em>posso confiar em quem emitiu?</em> — e a resposta decide se o crédito de IBS/CBS segue ou fica retido.</p>
 
   <div class="meta-bar">
-    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.6</span></div>
+    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.7</span></div>
     <div class="meta-pill"><span class="meta-label">Módulo</span>&nbsp;<span class="meta-val">Admin → Fornecedor</span></div>
-    <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Out/2026</span></div>
+    <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Dez/2026</span></div>
     <div class="meta-pill"><span class="meta-label">View</span>&nbsp;<span class="meta-val">#admin-fornecedores</span></div>
     <div class="meta-pill"><span class="meta-label">Base legal</span>&nbsp;<span class="meta-val">LC 214/2025</span></div>
     <div class="meta-pill"><span class="meta-label">Norma</span>&nbsp;<span class="meta-val">IN RFB 2.240/2025</span></div>
     <div class="meta-pill" style="margin-left:auto">
-      <span class="chip ok">Publicado</span>&nbsp;<span class="chip warn">v2.1</span>
+      <span class="chip ok">Publicado</span>&nbsp;<span class="chip warn">v2.7</span>
     </div>
   </div>
 
   <div class="callout info" style="margin:18px 0"><div class="ct">Fronteiras de integra&ccedil;&atilde;o</div><p>Em produ&ccedil;&atilde;o o cadastro <strong>n&atilde;o &eacute; digitado</strong>: chega do ERP por <a href="https://split-hubhq.github.io/docs/fornecedores.html" target="_blank" style="color:var(--blue);font-weight:700"><code>/v1/suppliers</code></a>, com <code>legal_name</code>, <code>trade_name</code>, <code>registration_status</code>, <code>tax_regime</code>, <code>economic_activity</code>, <code>address</code> e <code>contact</code>. O mesmo contrato traz cinco endpoints de <strong>representantes fiscais</strong> em <code>/v1/suppliers/{cnpj}/representatives</code>, com <code>cpf</code>, <code>name</code>, <code>email</code> e <code>phone</code> &mdash; dado que a documenta&ccedil;&atilde;o trata como <em>essencial para o c&aacute;lculo correto do cr&eacute;dito de IBS/CBS</em> e que <strong>o produto ainda n&atilde;o tem</strong>.</p><p style="margin-top:8px;font-size:12px;color:var(--txt3)">Contexto completo na <a href="auditoria-prd-app.html#s11" style="color:var(--blue);font-weight:700">auditoria, se&ccedil;&atilde;o 11</a>, e o confronto com o contrato p&uacute;blico na <a href="auditoria-prd-app.html#prod" style="color:var(--blue);font-weight:700">se&ccedil;&atilde;o 12</a>.</p></div>
+  <div class="callout info" style="margin:18px 0">
+    <div class="ct">Onde já existe</div>
+    <p>Estado das funcionalidades novas ou alteradas nesta versão. O resto do PRD descreve o protótipo do app, como nas versões anteriores.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Funcionalidade</th><th>Estado</th><th>Onde e desde quando</th></tr></thead>
+        <tbody>
+          <tr><td><a class="xref" href="#f-18">F-18</a> Regime: cadastro × observado nos DFs</td><td><span class="chip teal">tax-rs · Demo</span> <span class="chip warn">Live com recurso · desligado</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs desde 03/12/2026, pelo PR #88 (etapa CR-8 da <a class="xref" href="taxrs-calculadora-rtc.html">calculadora</a>). No Demo, atrás da flag <code>calculadora</code>, já aprovada. No Live, só o cliente com o recurso <code>calculadora</code> ligado no painel da plataforma vê a linha (PR #91). Desde o PR #93, nenhum ambiente chama a calculadora, e todo DF sai “não conferido”.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 <div class="toc">
     <div class="toc-title">Índice</div>
     <ul class="toc-list">
@@ -444,7 +456,7 @@ img, svg { max-width: 100%; height: auto; }
   <!-- ══ 07 ══ -->
   <div class="section" id="s07">
     <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Funcionalidades detalhadas</span></div>
-    <p class="sec-sub">Oito funcionalidades compõem o módulo.</p>
+    <p class="sec-sub">Dezoito funcionalidades compõem o módulo: o cadastro e a listagem (F-01 a F-08), o acesso do fornecedor ao portal (7.1), a importação em massa (7.2) e o regime do fornecedor (7.3).</p>
     <div class="feat" id="f-01">
       <div class="feat-hdr">
         <span class="feat-id">F-01</span>
@@ -595,6 +607,39 @@ img, svg { max-width: 100%; height: auto; }
       </table>
     </div>
     <h3>7.1 Acesso do fornecedor ao portal</h3><p>Até 14/09/2026 o Portal do Fornecedor só era alcançado por <strong>troca de perfil dentro da sessão do operador</strong>: não existia credencial de fornecedor, nem fronteira entre as duas visões. O cadastro passa a ser também o lugar onde o acesso externo é concedido e retirado.</p><div class="callout info"><div class="ct">O princípio que orienta o desenho</div><p>O convite não concede acesso ao SplitHub: concede acesso <strong>aos documentos de um CNPJ</strong>. Por isso o vínculo é pessoa × CNPJ — a mesma pessoa pode ter acessos independentes a fornecedores diferentes, e revogar um não derruba os outros.</p></div><div class="feat" id="f-09"><div class="feat-hdr"><span class="feat-id">F-09</span><span class="feat-name">Listar quem acessa o portal</span><span class="feat-loc">aba Acessos</span></div><div class="feat-body"><p>Pessoas com acesso ao fornecedor, com papel, quantidade de CNPJs alcançados, último acesso e situação; abaixo, os convites pendentes com data de envio e prazo de expiração.</p><p>O acesso revogado <strong>continua na lista</strong>. Apagá-lo apagaria a autoria dos comprovantes que aquela pessoa enviou — atos que já produziram efeito fiscal.</p></div></div><div class="feat" id="f-10"><div class="feat-hdr"><span class="feat-id">F-10</span><span class="feat-name">Convidar uma pessoa</span><span class="feat-loc">aba Acessos</span></div><div class="feat-body"><p>Nome, e-mail, papel e seleção dos CNPJs do grupo a que o convite dá acesso. O convite vale sete dias e é de uso único.</p><p>O operador <strong>não define senha em nenhum momento</strong> — a tela declara isso antes de a pergunta ser feita. Quem define é a própria pessoa, ao aceitar.</p></div></div><div class="feat" id="f-11"><div class="feat-hdr"><span class="feat-id">F-11</span><span class="feat-name">Reenviar, cancelar e reativar</span><span class="feat-loc">aba Acessos</span></div><div class="feat-body"><p>O reenvio gera token novo e invalida o anterior. O cancelamento encerra o convite sem criar acesso. A reativação de um acesso revogado não devolve a senha antiga: dispara um convite novo.</p></div></div><div class="feat" id="f-12"><div class="feat-hdr"><span class="feat-id">F-12</span><span class="feat-name">Revogar acesso com motivo</span><span class="feat-loc">aba Acessos</span></div><div class="feat-body"><p>Motivo obrigatório entre cinco opções, com observação livre. A revogação é imediata e encerra as sessões abertas do titular — contrato encerrado com sessão aberta é exatamente o caso em que ela precisa valer.</p></div></div><h3>7.2 Importação em massa</h3><p>Três arquivos CSV, o mesmo fluxo: escolher, conferir, confirmar. O grupo econômico <strong>não tem arquivo próprio</strong> — é montado pela coluna <code>cnpj_matriz</code> do arquivo de cadastro.</p><div class="feat" id="f-13"><div class="feat-hdr"><span class="feat-id">F-13</span><span class="feat-name">Cadastrar e atualizar por CSV</span><span class="feat-loc">Importar</span></div><div class="feat-body"><p>Um arquivo cria os fornecedores que não existem e atualiza os que existem, pela chave CNPJ. Não há importação de criação separada da de atualização: quem exporta do ERP não sabe quais CNPJs já estão aqui.</p><p>Coluna em branco na atualização <strong>preserva o valor atual</strong> — em branco nunca significa apagar.</p></div></div><div class="feat" id="f-14"><div class="feat-hdr"><span class="feat-id">F-14</span><span class="feat-name">Montar o grupo econômico na mesma importação</span><span class="feat-loc">Importar</span></div><div class="feat-body"><p>A importação roda em <strong>duas passadas</strong>: a primeira grava todos os cadastros ignorando a coluna de matriz; a segunda resolve os vínculos contra a base já gravada. Assim a filial pode aparecer antes da matriz no arquivo, e a ordem das linhas deixa de ser problema de quem monta a planilha.</p><div class="table-wrap"><table><thead><tr><th>Situação</th><th>Resultado</th></tr></thead><tbody><tr><td>Matriz citada não existe no arquivo nem na base</td><td>O fornecedor entra; <strong>só o vínculo</strong> volta como erro</td></tr><tr><td>Filial já pertence a outra matriz</td><td>Remaneja, mas aparece na conferência como <em>muda de grupo</em> — nunca silencioso</td></tr><tr><td>Matriz declarada já é filial de alguém</td><td>Inválido: a hierarquia tem dois níveis, não uma árvore</td></tr><tr><td>Dois CNPJs apontam um para o outro</td><td>Ciclo detectado antes de gravar, nomeando o caso</td></tr></tbody></table></div></div></div><div class="feat" id="f-15"><div class="feat-hdr"><span class="feat-id">F-15</span><span class="feat-name">Atualizar status e convidar em massa</span><span class="feat-loc">Importar</span></div><div class="feat-body"><p>Arquivo de status — CNPJ, status e motivo — para ativar, inativar ou bloquear em lote. E arquivo de convites, com um convite por linha; quem já tem acesso ativo ou convite válido é <strong>ignorado</strong>, e consta como tal no relatório: reenvio em massa não pode virar spam para quem já entrou.</p></div></div><div class="feat" id="f-16"><div class="feat-hdr"><span class="feat-id">F-16</span><span class="feat-name">Conferir antes de gravar e receber o relatório</span><span class="feat-loc">Importar</span></div><div class="feat-body"><p>A pré-visualização mostra o que será criado, atualizado, ignorado e recusado, e — quando há mudança de hierarquia — <strong>quantos acessos mudam de alcance</strong>. Nada é gravado até a confirmação, e o botão conta o que vai acontecer: <em>Confirmar 399 alterações</em>, não <em>Confirmar</em>.</p><p>Depois, o relatório traz linha a linha o que falhou, com o número da linha do arquivo, o motivo e o que fazer — e o download traz <strong>só as linhas com erro</strong>: o usuário corrige um arquivo de quatro linhas, não de quatrocentas.</p><div class="callout info"><div class="ct">Uma linha ruim não derruba o lote</div><p>As válidas são processadas e as inválidas voltam no relatório. Recusar o arquivo inteiro por um CNPJ malformado transformaria a importação em tentativa e erro sobre arquivos de milhares de linhas.</p></div></div></div><div class="feat" id="f-17"><div class="feat-hdr"><span class="feat-id">F-17</span><span class="feat-name">Guardar o histórico de lotes</span><span class="feat-loc">Importar</span></div><div class="feat-body"><p>Cada importação gera um lote com identificador, tipo, autor, data, contagens e o arquivo original. Quando alguém perguntar por que vinte e três fornecedores foram inativados em setembro, a resposta é o arquivo — não a memória de quem rodou.</p></div></div>
+    <h3>7.3 Regime do fornecedor</h3>
+    <p>O regime tributário do fornecedor chega do ERP no campo <code>tax_regime</code> do cadastro (seção 15). O DF também declara um regime: o CRT do emitente e, no leiaute do Simples Nacional, o <code>tpRegimeIBSCBS</code>. Os dois podem discordar. Na conferência de cálculo, a etapa 1 da <a class="xref" href="prd-conciliacao.html">Conciliação</a> segue o que o DF declara, e o cadastro só serve de comparação.</p>
+    <div class="feat" id="f-18">
+      <div class="feat-hdr">
+        <span class="feat-id">F-18</span>
+        <span class="feat-name">Regime: cadastro × observado nos DFs</span>
+        <span class="chip teal">tax-rs · Demo</span>
+        <span class="chip warn">Live com recurso · desligado</span>
+        <span class="chip gray">Não está no app</span>
+        <span class="feat-loc">detalhe do fornecedor · Dados cadastrais</span>
+      </div>
+      <div class="feat-body">
+        <p>Uma linha <strong>só de leitura</strong> nos dados cadastrais do fornecedor: <em>Cadastro (vem do ERP): Lucro presumido × observado nos DFs: CRT 1 · 10 DFs</em>. O observado é o regime do DF mais recente do emitente, com a contagem dos DFs lidos quando a pessoa enxerga a empresa inteira.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Regime no DF</th><th>Cadastro compatível</th><th>Divergente</th></tr></thead>
+            <tbody>
+              <tr><td>CRT 1 ou 2</td><td>Simples Nacional</td><td>Lucro real ou presumido</td></tr>
+              <tr><td>CRT 3, sem <code>tpRegimeIBSCBS</code></td><td>Lucro real ou presumido</td><td>Simples Nacional</td></tr>
+              <tr><td>CRT 3 com <code>tpRegimeIBSCBS</code> 2</td><td colspan="2">Sem comparação. Nota: <em>opção pelo Simples pendente no DF; o cadastro pode estar desatualizado</em></td></tr>
+              <tr><td>CRT 4 (MEI)</td><td colspan="2">Sem comparação. Nota: <em>MEI no DF; o cadastro não tem MEI</em></td></tr>
+              <tr><td>Combinação incoerente, ou nenhum DF com o regime lido</td><td colspan="2">Sem comparação, com o motivo na nota</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li><strong>Divergência.</strong> Abaixo da linha, a nota <em>O cadastro diz Lucro presumido, que vem do ERP; o DF diz CRT 1. A conferência seguiu o DF.</em> A mesma nota aparece no bloco da etapa 1 do DF, na Conciliação.</li>
+          <li><strong>Cadastro sem regime.</strong> O regime observado vira <strong>sugestão para o ERP</strong>: <em>Simples Nacional</em>, ou <em>Lucro real ou Lucro presumido</em>. A tela não oferece gravar a sugestão.</li>
+          <li><strong>Busca que falhou.</strong> O observado aparece como <em>não informado</em>, sem nota.</li>
+        </ul>
+        <p>A divergência <strong>não abre ocorrência</strong> e não muda a rota nem o valor da conferência (RN-FORN-15). Ela é informação para quem mantém o cadastro no ERP. A linha só aparece para o cliente que usa a calculadora.</p>
+      </div>
+    </div>
     <p style="font-size:12px;color:var(--txt3)">A edição de fornecedor é acionada na própria linha da tabela (<code>adminFornAbrirEdit</code>) e por isso não aparece no inventário da view. Controles compartilhados — colunas, ordenação, exportação e tooltip — vêm do <code>ShColMgr</code> e do <code>SH_TABLES</code>.</p>
 
   </div>
@@ -679,6 +724,15 @@ img, svg { max-width: 100%; height: auto; }
     </div>
 
     <h3>9.4 Acesso do fornecedor</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri</th></tr></thead><tbody><tr><td class="rid">RF-FORN-022</td><td>O convite deve exigir nome, e-mail, papel e ao menos um CNPJ.</td><td>O rodapé lista o que falta; o clique com pendência destaca o primeiro campo.</td><td>M</td></tr><tr><td class="rid">RF-FORN-023</td><td>O operador não deve, em nenhum momento, definir a senha do fornecedor.</td><td>Não existe campo de senha na tela de convite.</td><td>M</td></tr><tr><td class="rid">RF-FORN-024</td><td>O convite deve valer sete dias e uma única vez.</td><td>Aceito, expirado ou cancelado, o link deixa de funcionar.</td><td>M</td></tr><tr><td class="rid">RF-FORN-025</td><td>Link inválido, usado e expirado devem mostrar a mesma mensagem.</td><td>Nenhuma das três situações é distinguível pela tela.</td><td>M</td></tr><tr><td class="rid">RF-FORN-026</td><td>O reenvio deve invalidar o token anterior.</td><td>Abrir o link antigo depois do reenvio mostra a mensagem de link inválido.</td><td>M</td></tr><tr><td class="rid">RF-FORN-027</td><td>A revogação deve exigir motivo e encerrar as sessões abertas.</td><td>Sem motivo o botão avisa o que falta; com motivo, a sessão do titular cai.</td><td>M</td></tr><tr><td class="rid">RF-FORN-028</td><td>O acesso revogado deve permanecer na lista.</td><td>A linha continua visível, com data, autor e motivo.</td><td>M</td></tr><tr><td class="rid">RF-FORN-029</td><td>A reativação deve exigir nova definição de senha.</td><td>Reativar dispara convite novo; a senha anterior não serve.</td><td>M</td></tr><tr><td class="rid">RF-FORN-030</td><td>O alcance do acesso deve acompanhar o grupo econômico do fornecedor.</td><td>Alterada a hierarquia, os acessos passam a alcançar os CNPJs do novo grupo.</td><td>M</td></tr></tbody></table></div><h3>9.5 Importação em massa</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri</th></tr></thead><tbody><tr><td class="rid">RF-FORN-031</td><td>A importação de cadastro deve criar e atualizar no mesmo arquivo, pela chave CNPJ.</td><td>CNPJ existente é atualizado; inexistente é criado; contagens separadas na conferência.</td><td>M</td></tr><tr><td class="rid">RF-FORN-032</td><td>Coluna em branco na atualização deve preservar o valor atual.</td><td>Razão social em branco não apaga a razão social cadastrada.</td><td>M</td></tr><tr><td class="rid">RF-FORN-033</td><td>O grupo econômico deve ser montado pela coluna <code>cnpj_matriz</code> do arquivo de cadastro.</td><td>Não existe arquivo separado de grupos.</td><td>M</td></tr><tr><td class="rid">RF-FORN-034</td><td>Os vínculos devem ser resolvidos em segunda passada, após gravar os cadastros.</td><td>Arquivo com a filial na linha 2 e a matriz na linha 3 vincula corretamente.</td><td>M</td></tr><tr><td class="rid">RF-FORN-035</td><td>Vínculo inválido não pode impedir o cadastro da mesma linha.</td><td>O fornecedor entra; o relatório traz apenas o vínculo como erro.</td><td>M</td></tr><tr><td class="rid">RF-FORN-036</td><td>Ciclo e terceiro nível de hierarquia devem ser recusados, nomeando o caso.</td><td>A → B com B → A volta como ciclo; matriz que já é filial, como hierarquia de dois níveis.</td><td>M</td></tr><tr><td class="rid">RF-FORN-037</td><td>Toda importação deve exigir conferência antes de gravar.</td><td>A tela declara que nada foi gravado, e o botão conta as alterações.</td><td>M</td></tr><tr><td class="rid">RF-FORN-038</td><td>A conferência deve informar quantos acessos mudam de alcance.</td><td>Mudança de hierarquia exibe o número de acessos ativos afetados.</td><td>M</td></tr><tr><td class="rid">RF-FORN-039</td><td>Linha inválida não pode impedir o processamento das válidas.</td><td>Arquivo com 500 linhas e 3 erradas grava 497 e devolve 3 no relatório.</td><td>M</td></tr><tr><td class="rid">RF-FORN-040</td><td>O relatório deve identificar cada ocorrência pelo número da linha do arquivo.</td><td>Cada erro traz linha, motivo e o que fazer; o download traz só as linhas com erro.</td><td>M</td></tr><tr><td class="rid">RF-FORN-041</td><td>O convite em massa deve ignorar quem já tem acesso ativo ou convite válido.</td><td>Essas linhas contam como ignoradas e nenhum e-mail é reenviado.</td><td>M</td></tr><tr><td class="rid">RF-FORN-042</td><td>Cada importação deve gerar lote auditável com o arquivo original.</td><td>Identificador, tipo, autor, data, contagens e arquivo recuperável.</td><td>S</td></tr><tr><td class="rid">RF-FORN-043</td><td>A importação deve aceitar até 5.000 linhas por arquivo.</td><td>Acima do limite, a tela recusa o arquivo e diz quantas linhas ele tem.</td><td>S</td></tr></tbody></table></div>
+    <h3>9.6 Regime do fornecedor</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td class="rid">RF-FORN-044</td><td>O detalhe do fornecedor deve mostrar, só para leitura, o regime do cadastro ao lado do regime observado nos DFs, com a nota de divergência e, com o cadastro sem regime, o observado como sugestão para o ERP (F-18).</td><td>Cadastro Lucro presumido e DF com CRT 1: a linha mostra os dois e a nota “A conferência seguiu o DF”; a mesma nota aparece no bloco da etapa 1 do DF. Nenhuma ocorrência abre, e a tela não tem controle que altere o <code>tax_regime</code>. Cliente sem o recurso <code>calculadora</code>: a linha não aparece.</td><td>S</td></tr>
+        </tbody>
+      </table>
+    </div>
 
   </div>
 
@@ -703,6 +757,7 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td class="rid">RN-FORN-12</td><td>O vínculo de grupo é resolvido depois de todo o cadastro entrar.</td><td>Exigir a matriz antes da filial no arquivo transfere ao usuário um trabalho que o sistema faz melhor.</td></tr>
           <tr><td class="rid">RN-FORN-13</td><td>Remanejar filial de grupo é permitido, nunca silencioso.</td><td>A hierarquia define o alcance dos acessos concedidos: mudá-la sem aviso muda quem enxerga o quê.</td></tr>
           <tr><td class="rid">RN-FORN-14</td><td>Inativar um fornecedor põe os acessos dele em revisão.</td><td>Fornecedor inativo com acesso ativo é a forma mais comum de acesso que sobrevive ao contrato.</td></tr>
+          <tr><td class="rid">RN-FORN-15</td><td>O produto nunca grava o <code>tax_regime</code> do fornecedor: quem o altera é o ERP, por <code>/v1/suppliers</code>. A divergência entre o cadastro e o regime declarado nos DFs é nota, não ocorrência, e não muda a rota nem o valor da conferência (D-CR-23).</td><td>O DF decide a rota da conferência, e o cadastro só cruza. Gravar o regime observado faria o produto corrigir o ERP sem que o ERP soubesse, e a próxima carga desfaria a correção.</td></tr>
         </tbody>
       </table>
     </div>
@@ -763,6 +818,7 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td><strong>Inconsistências</strong></td><td>consome</td><td>As pendências que compõem a coluna de pendências.</td></tr>
           <tr><td><strong>Execução RAD</strong></td><td>fornece</td><td>Os contratos RAD destes fornecedores, que podem ser o recorte de uma política.</td></tr>
           <tr><td><strong>API — conexão <code>fornecedores</code></strong></td><td>consome</td><td>A base pode ser mantida a partir do ERP: <code>POST</code>, <code>GET</code> e <code>PATCH /v1/suppliers</code>. Ver <a class="xref" href="prd-integracoes.html">Integrações</a>.</td></tr>
+          <tr><td><strong>Conciliação — conferência de cálculo</strong></td><td>consome</td><td>O regime que cada fornecedor declarou nos seus DFs (CRT e <code>tpRegimeIBSCBS</code>), para a linha da F-18. Em troca, a etapa 1 lê o <code>tax_regime</code> do cadastro para a nota de divergência. Ver <a class="xref" href="prd-conciliacao.html">Conciliação</a>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -785,6 +841,7 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td><strong>Pendência</strong></td><td>Ocorrência aberta ligada ao fornecedor — inconsistência, atraso ou cadastro incompleto.</td></tr>
           <tr><td><strong>Volume de compras</strong></td><td>Valor total dos documentos recebidos deste fornecedor no período.</td></tr>
           <tr><td><strong>Crédito originado</strong></td><td>IBS+CBS apurado a partir dos documentos deste fornecedor.</td></tr>
+          <tr><td><strong>Regime observado</strong></td><td>O regime que o fornecedor declarou no DF mais recente: o CRT do emitente e, no leiaute do Simples Nacional, o <code>tpRegimeIBSCBS</code>. Não substitui o regime do cadastro, que vem do ERP.</td></tr>
         </tbody>
       </table>
     </div>
@@ -801,7 +858,7 @@ img, svg { max-width: 100%; height: auto; }
 <tr><td><code>cnpj</code> &middot; <code>legal_name</code></td><td>Obrigat&oacute;rios. CNPJ <strong>alfanum&eacute;rico</strong>, pela IN RFB 2.229/2024</td></tr>
 <tr><td><code>trade_name</code> &middot; <code>founding_date</code></td><td>Nome fantasia e data de abertura</td></tr>
 <tr><td><code>registration_status</code></td><td>Situa&ccedil;&atilde;o cadastral. Fornecedor irregular &eacute; risco direto ao cr&eacute;dito</td></tr>
-<tr><td><code>legal_nature</code> &middot; <code>tax_regime</code></td><td>Natureza jur&iacute;dica e regime. O regime muda o tratamento do cr&eacute;dito</td></tr>
+<tr><td><code>legal_nature</code> &middot; <code>tax_regime</code></td><td>Natureza jur&iacute;dica e regime. O regime muda o tratamento do cr&eacute;dito. O produto l&ecirc; o <code>tax_regime</code> e nunca o grava (RN-FORN-15); a <a class="xref" href="#f-18">F-18</a> o compara com o regime declarado nos DFs</td></tr>
 <tr><td><code>economic_activity</code></td><td>Atividade econ&ocirc;mica</td></tr>
 <tr><td><code>address</code> &middot; <code>contact</code></td><td>Objetos opcionais; se enviados, t&ecirc;m campos pr&oacute;prios obrigat&oacute;rios</td></tr>
 </tbody></table></div>
@@ -812,6 +869,7 @@ img, svg { max-width: 100%; height: auto; }
 
 <div class="section" id="s16">
 <div class="sec-hdr"><span class="sec-num">16</span><span class="sec-title">Hist&oacute;rico de vers&otilde;es</span></div>
+        <div class="ver-row"><div class="ver-num">v2.7</div><div class="ver-desc"><strong>04/12/2026</strong> &mdash; <strong>Regime do fornecedor.</strong> Entra a <a class="xref" href="#f-18">F-18</a> &ldquo;Regime: cadastro &times; observado nos DFs&rdquo;, uma linha s&oacute; de leitura no detalhe do fornecedor, com a nota de diverg&ecirc;ncia repetida no bloco da etapa 1 da Concilia&ccedil;&atilde;o e o regime observado como sugest&atilde;o quando o cadastro est&aacute; sem regime. Requisito novo RF-FORN-044 e regra nova RN-FORN-15: o produto nunca grava o <code>tax_regime</code>, quem o altera &eacute; o ERP, e a diverg&ecirc;ncia n&atilde;o abre ocorr&ecirc;ncia (D-CR-23). Quadro &ldquo;Onde j&aacute; existe&rdquo; no topo, com o estado da F-18: Demo com a flag <code>calculadora</code>, Live com o recurso e a calculadora desligada, fora do app. O <code>&lt;title&gt;</code>, que dizia v2.5, e o selo, que dizia v2.1, passam a dizer v2.7. Fonte: <a class="xref" href="taxrs-calculadora-rtc.html">proposta da calculadora</a> v1.17.1 (14.5 e 17.7), <a class="xref" href="taxrs-plano-calculadora.html">plano</a> v1.8.12 (etapa CR-8) e PRs #88, #91 e #93 do tax-rs. v2.6 em <a class="xref" href="versoes/prd-fornecedor-v2.6.html">versoes/</a>.</div></div>
         <div class="ver-row"><div class="ver-num">v2.6</div><div class="ver-desc"><strong>05/10/2026</strong> &mdash; <strong>CNPJ alfanumérico e representantes.</strong> RF-FORN-008 passa a aceitar o CNPJ alfanumérico da IN RFB 2.229/2024. Representantes fiscais sem <code>rg</code> e <code>issuing_body</code>, por decisão de 05/10/2026, e com situação no lugar da exclusão. Rotas do contrato público em inglês, como no docs v1.3.0.</div></div>
 <div class="ver-row"><div class="ver-num">v2.5</div><div class="ver-desc"><strong>22/09/2026</strong> &mdash; Cadastro e representantes fiscais. O cadastro passa a ser descrito como vindo do ERP, campo a campo, e entram os <strong>cinco endpoints de representantes fiscais</strong> do contrato p&uacute;blico &mdash; identificados por CPF e tratados pela documenta&ccedil;&atilde;o como essenciais ao c&aacute;lculo do cr&eacute;dito &mdash;, que o produto ainda n&atilde;o tem e n&atilde;o se confundem com os contatos existentes.</div></div>
 <div class="ver-row"><div class="ver-num">v2.4</div><div class="ver-desc"><strong>22/09/2026</strong> &mdash; <strong>Fronteiras de integra&ccedil;&atilde;o.</strong> Fronteiras de integra&ccedil;&atilde;o: o cadastro vem do ERP pela API p&uacute;blica, e ficam registrados os cinco endpoints de representantes fiscais, ausentes do produto.</div></div>

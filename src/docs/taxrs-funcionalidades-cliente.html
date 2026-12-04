@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Funcionalidades por cliente · v1.2</title>
+<title>Funcionalidades por cliente · v1.3</title>
 <style>
 :root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -316,13 +316,15 @@ img, svg { max-width: 100%; height: auto; }
 <p class="subtitle">Proposta para o administrador da plataforma ver, em cada cliente, todas as funcionalidades do portal, se cada uma está ligada ou não e por quê, e ligar ou desligar cada uma só para aquele cliente. Nasceu do merge do <a href="https://github.com/split-hubhq/tax-rs/pull/60" target="_blank" rel="noopener">PR #60</a>: o atendimento chegou ao staging, mas nenhum dos 15 clientes o tinha liberado, e nada no admin mostrava isso.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.2</span></span>
-  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">30/11/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.3</span> <a href="versoes/taxrs-funcionalidades-cliente-v1.2.html" style="font-size:11px;color:var(--txt3)">v1.2</a> <a href="versoes/taxrs-funcionalidades-cliente-v1.1.html" style="font-size:11px;color:var(--txt3)">v1.1</a> <a href="versoes/taxrs-funcionalidades-cliente-v1.0.html" style="font-size:11px;color:var(--txt3)">v1.0</a></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">04/12/2026</span></span>
   <span class="meta-pill"><span class="meta-label">Status</span><span class="chip ok">Aprovada</span></span>
   <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">10 de 10</span></span>
-  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">main do tax-rs no a68809a</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">main do tax-rs no a68809a; recursos conferidos no c534a6a</span></span>
   <span class="meta-pill"><span class="meta-label">Esforço</span><span class="meta-val">Frontend e uma coluna no backend</span></span>
 </div>
+
+<div class="callout"><p><strong>v1.3 (04/12/2026), registro do que já está no tax-rs:</strong> a proposta listava as telas de cada cliente, mas não os <strong>recursos por cliente</strong>. Hoje a plataforma libera três recursos, e o da Calculadora da Receita (<code>calculadora</code>) liga e desliga juntas três telas: Conferência de cálculo, Validador de DF-e e Tabelas oficiais (PR #91, 03/12/2026). Nenhuma decisão nova. O que o código faz está em <a href="#s2-recursos">Recursos por cliente</a>, nas RN-FN-12 e 13 e nas divergências DEF-01 e LAC-01.</p></div>
 
 <nav class="toc"><div class="toc-title">Conteúdo</div><ul class="toc-list">
   <li><a href="#s1"><span class="toc-num">01</span>Como é hoje</a></li>
@@ -359,11 +361,28 @@ img, svg { max-width: 100%; height: auto; }
   <p>No topo, quatro contadores resumem o cliente. Um filtro mostra só uma situação, como "só as desligadas". O bloco "Recursos do Live" sai da aba Dados e passa a viver aqui, com a mesma confirmação e o mesmo registro no Histórico.</p>
   <p>Uma tela desligada sai do menu lateral, da barra do celular e da entrada de Configurações; um grupo sem telas some. Quem abrir o endereço vê "Desligada para este cliente". A API do módulo ainda responde: o bloqueio na API vem numa entrega seguinte (D-FN-08).</p>
   <p>A situação vem das mesmas funções que o portal usa para montar o menu do cliente. Assim, a aba nunca diz "Ligada" para algo que o cliente não vê.</p>
+
+  <p id="s2-recursos" style="margin-top:20px"><strong>Recursos por cliente (v1.3, registro do entregue)</strong></p>
+  <p>Um recurso é uma funcionalidade pronta no Live que a plataforma liga cliente a cliente, porque muda a operação do cliente (D-FN-06). Fica no campo <code>features</code> do cliente; a lista aceita está em <code>FEATURES</code> (<code>backend/platform/lib/companies.ts</code>) e os textos de liberar e retirar, em <code>RECURSOS_LIVE</code> (<code>frontend/lib/data/platform/admin.ts</code>). Todo recurso começa desligado. Conferido na main do tax-rs no <code>c534a6a</code>:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Recurso</th><th>Telas que libera no Live</th><th>O que mais muda no portal</th><th>Quem confere no backend</th><th>Desde</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Atendimento</strong> · <code>atendimento</code></td><td class="wrap">Configurações › Atendimento</td><td class="wrap">Grupos, roteamento e SLA das inconsistências. Liberar não ativa: o Administrador do cliente ainda clica em Ativar (RN-FN-05).</td><td class="wrap">Inconsistências (atendimento e SLA)</td><td class="wrap">PR #60 (D-LI-03)</td></tr>
+      <tr><td><strong>Calculadora da Receita</strong> · <code>calculadora</code></td><td class="wrap">Configurações › Conferência de cálculo; Ferramentas fiscais › Validador de DF-e e Tabelas oficiais</td><td class="wrap">A etapa 1 da CAPUR na Conciliação e no detalhe do DF, o aviso do XSD no DF, o Direito ao crédito no detalhe do RF, o Crédito esperado na Visão geral, a linha Regime em Fornecedores e o bloco da calculadora no card da inconsistência. Sem o recurso, nada disso aparece, o grupo Ferramentas fiscais some do menu e as três telas abrem "Em breve" pelo endereço. A Conciliação continua para todos (RN-LC-04).</td><td class="wrap">rtc-check (D-RT-05)</td><td class="wrap">PR #88 como recurso sem tela; PR #91 com as três telas (03/12/2026)</td></tr>
+    </tbody>
+  </table></div>
+  <p>O código tem um terceiro recurso, ligado à POC de execução RAD (D66), que não entra neste registro. Desde o PR #93 (03/12/2026), o rtc-check não chama a calculadora em nenhum ambiente: com o recurso ligado, as telas aparecem, mas todo DF sai "não conferido" (DEF-01).</p>
+  <ul class="txt" style="margin: 0 0 12px 18px">
+    <li><strong>Na aba Funcionalidades do Live:</strong> as três telas da calculadora aparecem cada uma no seu grupo do menu (Configurações e Ferramentas fiscais), como "Ligada · Recurso liberado para este cliente" ou "Desligada · Recurso pronto, começa desligado em cada cliente". O interruptor de qualquer uma das três grava o recurso <code>calculadora</code> em <code>features</code>, e as três mudam juntas. A confirmação mostra os textos de liberar e retirar de <code>RECURSOS_LIVE</code>.</li>
+    <li><strong>Na aba do Demo:</strong> o Demo não lê recursos. As três telas seguem a flag de entrega <code>calculadora</code>, aprovada (PR #64), e cada uma tem o próprio interruptor por rota (<code>disabled</code>), como qualquer tela.</li>
+    <li><strong>Recurso sem tela:</strong> um recurso que não libera nenhuma tela aparece num grupo à parte, "Recursos sem tela", no fim da aba, só no Live. Entre os PRs #88 e #91, a calculadora ficou ali; hoje o grupo não aparece, porque todo recurso tem tela.</li>
+    <li><strong>Lista de Clientes:</strong> a coluna Recursos mostra os nomes curtos dos liberados ("Atendimento", "Calculadora"), e o filtro de cliente sem recurso inclui o cliente Live que ainda não tem a calculadora.</li>
+  </ul>
 </section>
 
 <section class="section" id="s3">
   <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Tela</span></div>
-  <p>A tela é ilustrativa e clicável: troque o modo do cliente e use os interruptores para ver a lista mudar. As situações são as que a main de hoje daria.</p>
+  <p>A tela é ilustrativa e clicável: troque o modo do cliente e use os interruptores para ver a lista mudar. As situações são as que a main daria em 30/11/2026, mais as três telas da calculadora, que ligam juntas pelo recurso (v1.3). Outras telas que entraram no menu depois (Execução programada e Suporte SplitHub) ficam fora da ilustração.</p>
   <div class="mk" id="mk">
     <div class="mk-top">
       <div><div class="mk-cli">Cliente A</div><div class="mk-nota" style="margin:0">Administração da plataforma › Clientes</div></div>
@@ -386,15 +405,25 @@ img, svg { max-width: 100%; height: auto; }
     <tbody>
       <tr><td class="id">RN-FN-01</td><td class="wrap">A situação de cada tela vem de <code>availabilityOf</code> e <code>ligadaNoModo</code>, as funções que o portal já usa. A aba não tem uma lista própria de "o que está ligado".</td></tr>
       <tr><td class="id">RN-FN-02</td><td class="wrap">No Live, a ordem é: "Oculta", depois o recurso liberado, depois "Em breve"; flag de entrega não entra (D-FN-03). No Demo, só a flag de entrega pode desligar uma tela. É a mesma ordem do portal.</td></tr>
-      <tr><td class="id">RN-FN-03</td><td class="wrap">Só o administrador da plataforma vê a aba. O interruptor usa o endpoint que já existe, <code>PUT /app/admin/companies/:id</code>: o do Atendimento grava <code>features</code>; os outros gravam <code>disabled</code>. Tudo fica no Histórico como "Cliente alterado".</td></tr>
+      <tr><td class="id">RN-FN-03</td><td class="wrap">Só o administrador da plataforma vê a aba. O interruptor usa o endpoint que já existe, <code>PUT /app/admin/companies/:id</code>: o de uma tela que depende de recurso (Atendimento; as três da calculadora, desde a v1.3) grava <code>features</code>; os outros gravam <code>disabled</code>. Tudo fica no Histórico como "Cliente alterado".</td></tr>
       <tr><td class="id">RN-FN-04</td><td class="wrap">O cliente vê a mudança ao recarregar a página: a sessão do portal relê os recursos do banco a cada carga. Ninguém precisa entrar de novo.</td></tr>
       <tr><td class="id">RN-FN-05</td><td class="wrap">Liberar não ativa nada. No Atendimento, o Administrador do cliente ainda monta os grupos e clica em Ativar. A confirmação diz isso, como hoje.</td></tr>
       <tr><td class="id">RN-FN-06</td><td class="wrap">Funcionalidade nova entra na aba sozinha, porque a lista vem do menu. Recurso liberável novo precisa de um rótulo em <code>RECURSOS_LIVE</code>, como hoje.</td></tr>
       <tr><td class="id">RN-FN-07</td><td class="wrap">No Live não há flag de entrega: o que foi commitado e chegou à main chega funcional à plataforma. O que a plataforma ainda escolhe, cliente a cliente, são os recursos que mudam a operação do cliente, como o Atendimento (D-FN-03, D-FN-06).</td></tr>
-      <tr><td class="id">RN-FN-08</td><td class="wrap">Padrão ligado: o backend guarda só as telas desligadas, por rota, em <code>companies.disabled</code> (ex.: <code>/debitos</code>). Cliente novo e módulo novo chegam ligados (D-FN-07). O Atendimento é a exceção: começa desligado e liga pelo recurso.</td></tr>
+      <tr><td class="id">RN-FN-08</td><td class="wrap">Padrão ligado: o backend guarda só as telas desligadas, por rota, em <code>companies.disabled</code> (ex.: <code>/debitos</code>). Cliente novo e módulo novo chegam ligados (D-FN-07). As telas de recurso são a exceção: o Atendimento e, desde a v1.3, as três da calculadora começam desligados e ligam pelo recurso.</td></tr>
       <tr><td class="id">RN-FN-09</td><td class="wrap">Tela desligada some do menu lateral, da barra do celular e da entrada de Configurações; grupo sem telas some; aberta pelo endereço, mostra "Desligada". Os dados não mudam, e a API do módulo ainda não bloqueia (D-FN-08). Os cartões do Início ainda não seguem o desligado.</td></tr>
       <tr><td class="id">RN-FN-10</td><td class="wrap">Sem interruptor: Início (o backend recusa <code>/dashboard</code>), telas Em breve ou Ocultas no Live e, no Demo, telas desligadas por flag de entrega (D-FN-09).</td></tr>
       <tr><td class="id">RN-FN-11</td><td class="wrap">O desligado por cliente vale no Live e no Demo; as flags de entrega continuam valendo só no Demo (D-FN-10, que revê a D-FN-04).</td></tr>
+      <tr><td class="id">RN-FN-12</td><td class="wrap">No Live, as telas de um mesmo recurso ligam e desligam juntas: o interruptor de qualquer uma grava o recurso, e a aba mostra a mesma situação nas três telas da calculadora (Conferência de cálculo, Validador de DF-e e Tabelas oficiais). Registro do PR #91 (v1.3).</td></tr>
+      <tr><td class="id">RN-FN-13</td><td class="wrap">Recurso sem tela no menu aparece no grupo "Recursos sem tela", no fim da aba, só no Live, com o mesmo interruptor de <code>features</code>. Sem recurso nessa condição, o grupo não aparece. Registro dos PRs #88 e #91 (v1.3).</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:16px"><strong>Divergências com o tax-rs (v1.3)</strong></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>O que diverge</th><th>Direção</th></tr></thead>
+    <tbody>
+      <tr><td class="id">DEF-01</td><td class="wrap"><span class="chip warn">tax-rs</span> A confirmação de liberar a calculadora diz que cada DF novo "passa a ser conferido na calculadora oficial". Desde o PR #93 (03/12/2026), nenhum ambiente chama a calculadora, e todo DF sai "não conferido" mesmo com o recurso ligado. O texto promete uma conferência que não acontece.</td><td class="wrap">O tax-rs corrige o texto de <code>RECURSOS_LIVE</code> enquanto a calculadora estiver desligada, com o OK do usuário. A proposta não muda.</td></tr>
+      <tr><td class="id">LAC-01</td><td class="wrap"><span class="chip info">tax-rs</span> A proposta não trazia os recursos por cliente além do Atendimento: a D-FN-02 fala em 23 telas, e a tela ilustrativa da v1.2 não tinha as telas da calculadora. Hoje o menu do Live tem 28 telas, entre elas o grupo Ferramentas fiscais e a Conferência de cálculo, e a plataforma libera três recursos.</td><td class="wrap">O documento acompanha o tax-rs: detalhe que a proposta não escrevia, vindo de decisões posteriores (D-RT-05 e D-RT-20 do plano da calculadora). Registrado nesta v1.3, com a tela ilustrativa atualizada só para a calculadora.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -439,6 +468,7 @@ img, svg { max-width: 100%; height: auto; }
   <div class="table-wrap"><table>
     <thead><tr><th>Versão</th><th>Data</th><th>O que mudou</th></tr></thead>
     <tbody>
+      <tr><td class="id">1.3</td><td>04/12/2026</td><td>Registro do que já está no tax-rs (main <code>c534a6a</code>), sem decisão nova: os recursos por cliente, com a Calculadora da Receita, que libera juntas Conferência de cálculo, Validador de DF-e e Tabelas oficiais (PR #88 como recurso sem tela; PR #91 com as três telas, 03/12/2026). Entram a subseção "Recursos por cliente", as RN-FN-12 e 13, o DEF-01 (texto de liberar com a calculadora desligada pelo PR #93) e o LAC-01 (telas e recursos que a proposta não trazia); as RN-FN-03 e 08 passam a cobrir a calculadora; a tela ilustrativa ganha as três telas. A FN-5 (v1.2) entrou na main pelo PR #63. v1.2 em <code>versoes/</code>.</td></tr>
       <tr><td class="id">1.2</td><td>30/11/2026</td><td>A pedido do usuário, cada funcionalidade passa a ter um interruptor que liga ou desliga a tela só para aquele cliente. Quatro decisões novas, todas como recomendado: padrão ligado, bloqueio no portal agora e na API depois, telas Em breve fixas e o desligado valendo também no Demo (revê a D-FN-04). Entram as RN-FN-08 a 11, a etapa FN-5 e a tela com interruptores; a RN-FN-03 passa a cobrir <code>disabled</code>. Construída no PR #61.</td></tr>
       <tr><td class="id">1.1</td><td>30/11/2026</td><td>As seis decisões tomadas pelo usuário: cinco como recomendado; a D-FN-03 saiu nova, sem flag de entrega no Live (o que está na main chega funcional), com a liberação por cliente mantida para recursos que mudam a operação. Entra a RN-FN-07; a RN-FN-02 e o quadro de hoje refletem a decisão. Status: Aprovada.</td></tr>
       <tr><td class="id">1.0</td><td>30/11/2026</td><td>Primeira versão, a pedido do usuário: um painel por cliente no admin da plataforma com as funcionalidades e se cada uma está ligada; tela clicável, seis regras, seis decisões e o plano em quatro etapas, detalhado no plano de desenvolvimento v1.0.</td></tr>
@@ -446,29 +476,30 @@ img, svg { max-width: 100%; height: auto; }
   </table></div>
 </section>
 
-<div class="foot">Funcionalidades por cliente no admin da plataforma · v1.2 · 30/11/2026</div>
+<div class="foot">Funcionalidades por cliente no admin da plataforma · v1.3 · 04/12/2026</div>
 </div>
 <script>
 (function () {
-  // L = ligada no Live; S = em breve no Live; H = oculta no Live; R = recurso liberável
+  // L = ligada no Live; S = em breve no Live; H = oculta no Live; R:x = tela do recurso liberável x
   var TELAS = [
     ['Início', [['Início', 'L']]],
     ['Crédito', [['Visão geral', 'L'], ['Pagamentos RAD', 'S'], ['Conciliação', 'L'], ['Inconsistências', 'L']]],
     ['Débito', [['Débito', 'S']]],
     ['Apuração Assistida', [['Painel executivo', 'S'], ['PCONT', 'S'], ['Eventos fiscais', 'S']]],
+  ['Ferramentas fiscais', [['Validador de DF-e', 'R:calculadora'], ['Tabelas oficiais', 'R:calculadora']]],
     ['Ressarcimento', [['Ressarcimento', 'H']]],
     ['Analytics', [['Analytics', 'S']]],
-    ['Configurações', [['Organização', 'S'], ['Usuários', 'L'], ['Atendimento', 'R'], ['Importação de DFs', 'S'], ['Captura SEFAZ', 'L'], ['Fornecedor', 'L'], ['Contratos', 'L'], ['Execução RAD', 'S'], ['Integrações', 'S'], ['Eventos fiscais', 'S'], ['Automações', 'S']]],
+    ['Configurações', [['Organização', 'S'], ['Usuários', 'L'], ['Atendimento', 'R:atendimento'], ['Importação de DFs', 'S'], ['Captura SEFAZ', 'L'], ['Fornecedor', 'L'], ['Contratos', 'L'], ['Execução RAD', 'S'], ['Integrações', 'S'], ['Eventos fiscais', 'S'], ['Automações', 'S'], ['Conferência de cálculo', 'R:calculadora']]],
     ['Portal Fornecedor', [['Portal Fornecedor', 'S']]]
   ];
-  var modo = 'live', atendimento = false, desl = {};
+  var modo = 'live', recursos = {}, desl = {};
   var res = document.getElementById('mk-res'), body = document.getElementById('mk-body');
   // [rótulo, cor, porquê, interruptor: '' fixo, 'on' ligado, 'off' desligado]
   function sit(nome, t) {
     if (nome === 'Início') return ['Ligada', 'ok', 'Sempre ligada: o portal abre no Início', ''];
     if (modo === 'live' && t === 'S') return ['Em breve', 'info', 'Ainda sem backend no Live; não dá para ligar', ''];
     if (modo === 'live' && t === 'H') return ['Oculta', 'gray', 'Some do menu e do Início no Live', ''];
-    if (modo === 'live' && t === 'R') return atendimento
+    if (modo === 'live' && t.indexOf('R:') === 0) return recursos[t.slice(2)]
       ? ['Ligada', 'ok', 'Recurso liberado para este cliente', 'on']
       : ['Desligada', 'warn', 'Recurso pronto, começa desligado em cada cliente', 'off'];
     if (desl[nome]) return ['Desligada', 'warn', 'Desligada pela plataforma para este cliente', 'off'];
@@ -497,7 +528,7 @@ img, svg { max-width: 100%; height: auto; }
       modo = b.dataset.modo;
       [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); });
     } else if (b.dataset.tela) {
-      if (modo === 'live' && b.dataset.tipo === 'R') atendimento = !atendimento;
+      if (modo === 'live' && b.dataset.tipo.indexOf('R:') === 0) recursos[b.dataset.tipo.slice(2)] = !recursos[b.dataset.tipo.slice(2)];
       else desl[b.dataset.tela] = !desl[b.dataset.tela];
     }
     render();

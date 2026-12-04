@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano · Funcionalidades por cliente · v1.2</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 190px; }
+td:first-child { min-width: 130px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+
+/* escolha da tela e da situação */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+.seg button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--txt1); border-color: var(--txt1); color: var(--bg); }
+.seg .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--teal); margin-left: 6px; }
+.seg button[aria-pressed="true"] .tag { color: var(--teal); }
+.seg.sm { margin: 0 0 12px; align-items: center; }
+.seg.sm .seg-l { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); margin-right: 4px; }
+.seg.sm button { font-size: 12px; padding: 4px 11px; border-radius: 20px; }
+.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+@media (max-width: 640px) { .duas { grid-template-columns: minmax(0, 1fr); } }
+.pc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 10px 14px; min-width: 0; }
+.pc.ganha { border-color: var(--teal); }
+.pc.perde { border-color: var(--amber); }
+.pc .pct { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); margin-bottom: 4px; }
+.pc ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--txt2); }
+.pc li { margin: 3px 0; }
+.dica { font-size: 12.5px; color: var(--txt3); margin: 6px 0 10px; }
+
+/* a moldura e o modal do card */
+.fr { container-type: inline-size; border: 1px solid var(--brd); border-radius: 10px; background: var(--sur2); padding: 14px; min-width: 0; }
+.m { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; max-width: 920px; margin: 0 auto; min-width: 0; overflow: hidden; }
+.m-h { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-bottom: 1px solid var(--brd); min-width: 0; }
+.m-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--red-d); color: var(--red); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 14px; }
+.m-ht { min-width: 0; flex: 1 1 auto; }
+.m-id { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); }
+.m-tt { font-size: 15px; font-weight: 700; color: var(--txt1); line-height: 1.35; }
+.m-sub { font-size: 11.5px; color: var(--txt3); overflow-wrap: anywhere; }
+.m-x { color: var(--txt3); font-size: 15px; flex-shrink: 0; }
+.m-resumo { font: inherit; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); cursor: pointer; max-width: 100%; text-align: left; }
+.m-resumo .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--txt3); flex-shrink: 0; }
+.m-resumo.red .pt { background: var(--red); } .m-resumo.amb .pt { background: var(--amber); } .m-resumo.ok .pt { background: var(--blue); }
+.m-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 700px) { .m-cols { grid-template-columns: 280px minmax(0, 1fr); } .m-esq { border-right: 1px solid var(--brd); } }
+.m-esq, .m-dir { padding: 4px 14px 12px; min-width: 0; }
+.blk { padding: 10px 0; border-bottom: 1px solid var(--brd); min-width: 0; }
+.blk:last-child { border-bottom: 0; }
+.blk-t { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; justify-content: space-between; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 6px; }
+.blk-t span { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+.kvg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.kvg.tres { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.kv { min-width: 0; }
+.kv .k { font-size: 10.5px; color: var(--txt3); }
+.kv .v { font-size: 12.5px; color: var(--txt1); font-weight: 600; overflow-wrap: anywhere; }
+.kv .v a { color: var(--blue); font-weight: 500; font-size: 11.5px; margin-left: 4px; }
+.txt { font-size: 12.5px; color: var(--txt2); }
+.txt.mt { margin-top: 6px; }
+.cols5 { display: flex; flex-wrap: wrap; gap: 4px; }
+.cols5 span { font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--brd); color: var(--txt2); }
+.cols5 span.on { background: var(--teal); border-color: var(--teal); color: var(--sur); font-weight: 600; }
+.av { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--teal-d); color: var(--teal); font-size: 9px; font-weight: 700; margin-right: 5px; vertical-align: -5px; }
+.bts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.bt { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); }
+.acs { display: flex; flex-direction: column; gap: 6px; }
+.ac { font-size: 12px; color: var(--txt2); border: 1px solid var(--brd); border-radius: 6px; padding: 6px 8px; }
+.ac b { color: var(--txt1); display: block; font-size: 12.5px; }
+/* histórico */
+.ev { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--brd); min-width: 0; }
+.ev:last-child { border-bottom: 0; }
+.ev-i { width: 8px; height: 8px; border-radius: 50%; background: var(--txt3); margin-top: 6px; flex-shrink: 0; }
+.ev.red .ev-i { background: var(--red); } .ev.amb .ev-i { background: var(--amber); } .ev.ok .ev-i { background: var(--green); } .ev.teal .ev-i { background: var(--teal); }
+.ev-c { min-width: 0; }
+.ev-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 10.5px; color: var(--txt3); }
+.ev-h b { font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ev-t { font-size: 12.5px; color: var(--txt1); }
+/* o bloco do SLA de hoje, na coluna */
+.hj { outline: 2px dashed var(--amber); outline-offset: 4px; border-radius: 4px; }
+.hj-row { padding: 5px 0; }
+.hj-row1 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: space-between; }
+.hj-n { font-size: 12.5px; font-weight: 600; color: var(--txt1); }
+.hj-t { font-size: 11.5px; color: var(--txt3); }
+.hj-kv { margin-top: 6px; }
+.hj-kv .k { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.hj-kv .v { font-size: 12.5px; color: var(--txt1); }
+.hj-nota { font-size: 11.5px; color: var(--blue); margin-top: 6px; }
+.marca { font-size: 11.5px; color: var(--amber); margin-top: 10px; text-align: center; }
+/* as pílulas e a barra do prazo */
+.pl { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.pl.red { background: var(--red-d); color: var(--red); }
+.pl.amb { background: var(--amber-d); color: var(--amber); }
+.pl.ok { background: var(--blue-d); color: var(--blue); }
+.pl.done { background: var(--green-d); color: var(--green); }
+.pl.gray { background: var(--gray-d); color: var(--gray); }
+.pl.off { border: 1px dashed var(--brd); color: var(--txt3); padding: 1px 7px; }
+.pb { position: relative; height: 6px; border-radius: 3px; background: var(--sur2); margin: 7px 0 5px; }
+.pb span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--blue); }
+.pb.red span { background: var(--red); } .pb.amb span { background: var(--amber); } .pb.done span { background: var(--green); } .pb.gray span { background: var(--gray); }
+.pb i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--txt3); border-radius: 1px; }
+.pb-vz { height: 6px; margin: 7px 0 5px; border-top: 1px dashed var(--brd); transform: translateY(3px); }
+/* A · a faixa do SLA */
+.sf { padding: 12px 14px; border-bottom: 1px solid var(--brd); background: var(--bg); min-width: 0; }
+.sf-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 8px; }
+.sf-t { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.sf-r { font-size: 12px; color: var(--txt2); }
+.sf-h .lnk { margin-left: auto; }
+.lnk { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.sf-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@container (min-width: 620px) { .sf-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tl { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.tl.off { background: transparent; border-style: dashed; }
+.tl-h { display: flex; gap: 6px; align-items: center; justify-content: space-between; min-width: 0; }
+.tl-n { font-size: 11.5px; font-weight: 600; color: var(--txt2); min-width: 0; }
+.tl-v { font-size: 15px; font-weight: 700; color: var(--txt1); margin-top: 3px; line-height: 1.3; }
+.tl.red .tl-v { color: var(--red); } .tl.amb .tl-v { color: var(--amber); } .tl.off .tl-v { color: var(--txt3); font-size: 13px; font-weight: 600; }
+.tl-s { font-size: 11.5px; color: var(--txt3); }
+.sf-rod { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12px; color: var(--txt2); margin-top: 9px; }
+.sf-rod b { color: var(--txt1); font-weight: 600; }
+.sf-rod .k { color: var(--txt3); }
+.sf-re { font-size: 12px; color: var(--txt2); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--brd); }
+/* A compacta · o SLA numa linha, com os detalhes recolhidos */
+.sc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 2px 16px; padding: 7px 14px; border-bottom: 1px solid var(--brd); min-width: 0; }
+.sc-t { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.sc-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; min-width: 0; }
+.sc-i { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12.5px; line-height: 1.5; }
+.sc-i .d { align-self: center; width: 6px; height: 6px; border-radius: 50%; background: var(--txt3); flex-shrink: 0; }
+.sc-i.red .d { background: var(--red); } .sc-i.amb .d { background: var(--amber); } .sc-i.ok .d { background: var(--blue); }
+.sc-i.done .d { background: var(--green); } .sc-i.gray .d { background: var(--gray); }
+.sc-i.off .d { background: transparent; border: 1px solid var(--txt3); }
+.sc-n { color: var(--txt3); white-space: nowrap; }
+.sc-v { color: var(--txt2); min-width: 0; }
+.sc-i.red .sc-v { color: var(--red); font-weight: 600; } .sc-i.amb .sc-v { color: var(--amber); font-weight: 600; }
+.sc-i.off .sc-v, .sc-i.done .sc-v { color: var(--txt3); }
+.sc-x { font-size: 11.5px; color: var(--txt3); }
+.sc-mais { font: inherit; font-size: 12px; background: none; border: 0; padding: 2px 0; color: var(--txt3); cursor: pointer; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.sc-mais:hover, .sc-mais[aria-expanded="true"] { color: var(--txt1); }
+.sc-mais span { display: inline-block; transition: transform .15s; }
+.sc-mais[aria-expanded="true"] span { transform: rotate(180deg); }
+@container (max-width: 600px) {
+  .sc { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .sc-mais { grid-column: 2; grid-row: 1; }
+  .sc-l { grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: flex-start; }
+}
+.sc-det { padding: 6px 14px 10px; border-bottom: 1px solid var(--brd); font-size: 12px; color: var(--txt2); min-width: 0; }
+.sd-r { color: var(--txt3); margin-bottom: 2px; }
+.sd-r b { color: var(--txt2); font-weight: 600; }
+.sd-i { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px 14px; padding: 5px 0; align-items: center; min-width: 0; }
+@container (min-width: 600px) { .sd-i { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); } }
+.sd-n { color: var(--txt1); font-weight: 600; }
+.sd-q { color: var(--txt2); }
+.pb.fina { height: 3px; margin: 0; }
+.pb.fina i { top: -2px; bottom: -2px; }
+.pb-vz.fina { height: 0; margin: 0; transform: none; }
+@container (max-width: 599px) { .pb-vz.fina { display: none; } }
+.sd-c { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 5px; padding-top: 6px; border-top: 1px dashed var(--brd); }
+.sd-c .k { color: var(--txt3); }
+.sd-re { margin-top: 4px; }
+.sd-como { margin-top: 6px; }
+.como { margin-top: 8px; padding: 8px 12px; border-radius: 6px; background: var(--sur); border: 1px solid var(--brd); }
+.como ul { margin: 0 0 0 16px; font-size: 12px; color: var(--txt2); }
+.como li { margin: 2px 0; }
+/* B · abas */
+.m-tabs { display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 1px solid var(--brd); padding: 0 8px; }
+.m-tab { font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; padding: 8px 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--txt3); cursor: pointer; }
+.m-tab.on { color: var(--txt1); border-bottom-color: var(--teal); }
+.m-tab .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 5px; vertical-align: 1px; }
+.m-tab .dot.red { background: var(--red); } .m-tab .dot.amb { background: var(--amber); } .m-tab .dot.ok { background: var(--blue); }
+.m-body { padding: 12px 14px 14px; min-width: 0; }
+.sub-t { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin: 16px 0 6px; }
+.sub-t:first-child { margin-top: 0; }
+.sub-t span { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--txt2); }
+.rl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid var(--brd); align-items: center; min-width: 0; }
+.rl .rl-n { font-size: 12.5px; font-weight: 600; color: var(--txt1); }
+.rl .rl-p { justify-self: end; }
+.rl .rl-v { grid-column: 1 / -1; font-size: 12.5px; color: var(--txt1); }
+.rl .rl-q { grid-column: 1 / -1; font-size: 11.5px; color: var(--txt3); }
+.rl .rl-b { grid-column: 1 / -1; min-width: 0; }
+.rl.cab { display: none; }
+.rl.off .rl-n, .rl.off .rl-v { color: var(--txt3); }
+.rl.red .rl-v { color: var(--red); font-weight: 600; } .rl.amb .rl-v { color: var(--amber); font-weight: 600; }
+@container (min-width: 640px) {
+  .rl { grid-template-columns: minmax(0, 1.2fr) 96px minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 1fr); }
+  .rl .rl-p { justify-self: start; }
+  .rl .rl-v, .rl .rl-q, .rl .rl-b { grid-column: auto; }
+  .rl.cab { display: grid; padding: 0 0 5px; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--txt3); }
+}
+.lt { position: relative; height: 46px; margin: 4px 0 0; }
+.lt-in { position: absolute; top: 0; bottom: 0; left: 8px; right: 8px; }
+.lt-tr { position: absolute; left: 0; right: 0; top: 29px; height: 2px; background: var(--brd); border-radius: 1px; }
+.lt-dec { position: absolute; left: 0; top: 29px; height: 2px; background: var(--txt3); border-radius: 1px; }
+.lt-p { position: absolute; top: 22px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--txt3); background: var(--sur); color: var(--txt2); font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.lt-p.red { border-color: var(--red); color: var(--red); } .lt-p.amb { border-color: var(--amber); color: var(--amber); }
+.lt-p.ok { border-color: var(--blue); color: var(--blue); } .lt-p.done { border-color: var(--green); color: var(--green); }
+.lt-p.teto { border-color: var(--teal); color: var(--teal); } .lt-p.cred { border-color: var(--txt1); color: var(--txt1); }
+.lt-hj { position: absolute; top: 14px; bottom: 0; width: 2px; margin-left: -1px; background: var(--teal); }
+.lt-hj span { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: var(--teal); white-space: nowrap; }
+.lt-hj.esq span { left: -1px; transform: none; }
+.lt-hj.dir span { left: auto; right: -1px; transform: none; }
+.lt-lg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 4px 14px; list-style: none; margin-top: 8px; }
+.lt-lg li { display: flex; gap: 6px; align-items: baseline; font-size: 12px; color: var(--txt2); min-width: 0; }
+.lt-lg .n { font-family: var(--ff-mono); font-size: 10.5px; font-weight: 700; color: var(--txt3); flex-shrink: 0; width: 14px; }
+.lt-lg b { color: var(--txt1); font-weight: 600; white-space: nowrap; }
+.dupla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+@container (min-width: 620px) { .dupla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cx { border: 1px solid var(--brd); border-radius: 8px; padding: 9px 12px; min-width: 0; }
+.cx-t { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 4px; }
+.cx-v { font-size: 12.5px; color: var(--txt1); }
+.cx-s { font-size: 11.5px; color: var(--txt3); margin-top: 2px; }
+.re { font-size: 12px; color: var(--txt2); margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: var(--blue-d); }
+.m-body ul.plain { margin-top: 0; }
+.m-body ul.plain li { font-size: 12px; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível — endpoint, chave,
+   JSON, ID — quebra dentro do próprio bloco em vez de empurrar a
+   página. Bloco largo rola dentro do seu container, nunca no body. */
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { overflow-wrap: normal; }
+ul.plain li, ul.plain li > * { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+.twrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .doc, .section { overflow-wrap: anywhere; }
+  .fr { padding: 8px; }
+  .m-h, .sf, .sc, .sc-det, .m-body, .m-esq, .m-dir { padding-left: 10px; padding-right: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="../prds.html#card-taxrs-plano-funcionalidades">← Hub de PRDs</a>
+<div class="eyebrow">tax-rs · Admin da plataforma · Plano de desenvolvimento · Aprovado · em PR</div>
+<h1>Funcionalidades por cliente: plano de desenvolvimento</h1>
+<p class="subtitle">Plano para construir no tax-rs a <a href="../taxrs-funcionalidades-cliente.html">proposta das funcionalidades por cliente</a> (v1.2, aprovada): uma aba no detalhe de cada cliente do admin da plataforma, com cada tela do portal, se está ligada para aquele cliente, por quê, e um interruptor que liga ou desliga cada tela só para aquele cliente. Parte da main do tax-rs no <code>a68809a</code>, já com o merge do PR #60. As decisões D-FN-01 a 06 e D-PF-01 a 04 foram tomadas em 30/11/2026. A D-FN-03 saiu diferente da recomendação, sem flag de entrega no Live, e acrescenta uma mudança em <code>features.ts</code> à FN-1; a seção 07 diz o efeito de cada uma. A v1.2 acrescenta a etapa FN-5 (ligar e desligar, D-FN-07 a 10), já construída no <a href="https://github.com/split-hubhq/tax-rs/pull/61" target="_blank" rel="noopener">PR #61</a>.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.2</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">30/11/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip ok">Aprovado</span></span>
+  <span class="meta-pill"><span class="meta-label">Esforço</span><span class="meta-val">4,25 dias de uma pessoa</span></span>
+  <span class="meta-pill"><span class="meta-label">Etapas</span><span class="meta-val">FN-0 a FN-5</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões de execução</span><span class="meta-val">4 de 4</span></span>
+</div>
+
+<nav class="toc"><div class="toc-title">Conteúdo</div><ul class="toc-list">
+  <li><a href="#s1"><span class="toc-num">01</span>Ponto de partida no código</a></li>
+  <li><a href="#s2"><span class="toc-num">02</span>Alvo</a></li>
+  <li><a href="#s3"><span class="toc-num">03</span>Etapas</a></li>
+  <li><a href="#s4"><span class="toc-num">04</span>Cronograma</a></li>
+  <li><a href="#s5"><span class="toc-num">05</span>Fluxo, testes e liberação</a></li>
+  <li><a href="#s6"><span class="toc-num">06</span>Riscos</a></li>
+  <li><a href="#s7"><span class="toc-num">07</span>Dependências das decisões da proposta</a></li>
+  <li><a href="#s8"><span class="toc-num">08</span>Decisões de execução</a></li>
+  <li><a href="#s9"><span class="toc-num">09</span>Histórico</a></li>
+</ul></nav>
+
+<section class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Ponto de partida no código</span></div>
+  <p>Tudo o que a aba precisa já existe; falta juntar. Até a FN-4, nada muda no backend; a FN-5 acrescenta a coluna <code>disabled</code>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Peça</th><th>Onde está</th><th>O que faz hoje</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Menu do portal</strong></td><td class="wrap"><code>frontend/lib/nav.ts</code></td><td class="wrap">Grupos e telas, na ordem do menu; a tela do Atendimento já leva a flag <code>ff: "atendimento"</code></td></tr>
+      <tr><td><strong>Disponibilidade no Live</strong></td><td class="wrap"><code>frontend/lib/data/availability.ts</code></td><td class="wrap"><code>availabilityOf(path, modo, recursos)</code> devolve disponível, em breve ou oculta</td></tr>
+      <tr><td><strong>Flags de entrega</strong></td><td class="wrap"><code>frontend/lib/features.ts</code></td><td class="wrap"><code>ligadaNoModo</code>, <code>estadoFlag</code> e o registro <code>PACOTES</code></td></tr>
+      <tr><td><strong>Recursos liberáveis</strong></td><td class="wrap"><code>frontend/lib/data/platform/admin.ts</code></td><td class="wrap"><code>RECURSOS_LIVE</code> com os textos de liberar e retirar; <code>recursosCom</code></td></tr>
+      <tr><td><strong>Bloco de liberar</strong></td><td class="wrap"><code>frontend/pages/admin/ClienteDetalhe.tsx</code></td><td class="wrap"><code>RecursosLive</code>, na aba Dados, com confirmação; teste em <code>tests/unit/admin-recursos-live.test.tsx</code></td></tr>
+      <tr><td><strong>Gravação</strong></td><td class="wrap"><code>PUT /app/admin/companies/:id</code></td><td class="wrap">Grava <code>features</code>, registra "Cliente alterado" no Histórico; a sessão do portal relê a cada carga</td></tr>
+      <tr><td><strong>Estilo</strong></td><td class="wrap"><code>frontend/styles/content.css</code></td><td class="wrap">Classes <code>ui-adm-*</code> do admin</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Alvo</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Arquivo</th><th>Mudança</th></tr></thead>
+    <tbody>
+      <tr><td><code>lib/data/platform/funcionalidades.ts</code></td><td class="wrap"><strong>Novo, puro.</strong> <code>funcionalidadesDoCliente(modo, recursos)</code> percorre <code>NAV_ITEMS</code> e devolve, por grupo, cada tela com a situação (ligada, liberável, em breve, oculta, desligada pela entrega), o porquê e o recurso liberável, quando há. <code>resumo()</code> conta por situação.</td></tr>
+      <tr><td><code>lib/features.ts</code></td><td class="wrap"><strong>D-FN-03.</strong> <code>ligadaNoModo</code> deixa de olhar a flag de entrega no Live: no Live vale só o recurso liberado, quando a tela depende de um; no Demo, a flag continua. O comentário do registro passa a dizer que as flags são só do Demo.</td></tr>
+      <tr><td><code>pages/admin/ClienteDetalhe.tsx</code></td><td class="wrap">Aba <strong>Funcionalidades</strong> depois de Dados: contadores, filtro por situação, tabela agrupada; o <code>RecursosLive</code> sai da aba Dados e vira a ação da linha, com a mesma confirmação. Cliente Demo: aviso no topo e sem botões.</td></tr>
+      <tr><td><code>pages/admin/ClientesLista.tsx</code></td><td class="wrap">Coluna <strong>Recursos</strong> (os rótulos curtos dos liberados, ou "—") e filtro "sem recurso liberado".</td></tr>
+      <tr><td><code>styles/content.css</code></td><td class="wrap">Classes <code>ui-adm-fn-*</code> só com tokens; grade por classe, nunca inline; três larguras.</td></tr>
+      <tr><td><code>tests/unit/</code></td><td class="wrap"><code>admin-funcionalidades.test.ts</code> (função pura), <code>admin-funcionalidades.test.tsx</code> (aba) e o <code>admin-recursos-live.test.tsx</code> ajustado à nova casa do bloco.</td></tr>
+      <tr><td><code>docs/decisoes.md</code>, <code>roadmap.md</code></td><td class="wrap">Uma decisão nova (a próxima livre, hoje D46) com as D-FN tomadas; a linha da entrega no roadmap.</td></tr>
+      <tr><td><code>backend/platform/</code></td><td class="wrap"><strong>FN-5.</strong> Migração <code>3_company_disabled</code> (coluna <code>disabled</code>, vazia = tudo ligado); validação das rotas e recusa do <code>/dashboard</code> em <code>lib/companies.ts</code>; <code>disabled</code> no <code>PUT /app/admin/companies/:id</code> (auditado) e na sessão do portal. <code>client.gen.ts</code> regerado.</td></tr>
+      <tr><td><code>lib/data/desligadas.ts</code>, <code>pages/Desligada.tsx</code></td><td class="wrap"><strong>FN-5, novos.</strong> <code>desligadaNoPortal</code> e <code>desligadasCom</code>; a página "Desligada" que o <code>Layout</code> mostra no lugar da tela. <code>Sidebar</code>, <code>BottomNav</code> e <code>/configuracoes</code> deixam a tela de fora.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Etapas</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Etapa</th><th>O que entrega</th><th>Pronto quando</th><th>Esforço</th></tr></thead>
+    <tbody>
+      <tr><td class="id">FN-0</td><td class="wrap">Branch <code>feat/admin-funcionalidades</code> a partir da main; decisões D-FN anotadas</td><td class="wrap">Typecheck e build da main verdes na branch</td><td>0,25 dia</td></tr>
+      <tr><td class="id">FN-1</td><td class="wrap">Função pura <code>funcionalidadesDoCliente</code> e o resumo; <code>ligadaNoModo</code> sem flag de entrega no Live (D-FN-03)</td><td class="wrap">Unitários: Live sem e com Atendimento, Demo, flag de entrega rejeitada (desliga no Demo e não no Live), tela oculta, grupo com telas mistas; o total bate com o número de telas do menu; os testes do Atendimento no Live seguem verdes</td><td>1 dia</td></tr>
+      <tr><td class="id">FN-2</td><td class="wrap">Aba Funcionalidades com contadores, filtro, tabela agrupada e liberar/retirar; o bloco sai da aba Dados</td><td class="wrap">Teste de componente: render, filtro, confirmação, chamada ao <code>updateCompany</code> só com <code>features</code>; Demo sem botões; responsiva em 375, 768 e 1280 px</td><td>1 dia</td></tr>
+      <tr><td class="id">FN-3</td><td class="wrap">Coluna Recursos e filtro na lista de Clientes</td><td class="wrap">Teste de componente da lista; CSV da lista com a coluna</td><td>0,5 dia</td></tr>
+      <tr><td class="id">FN-4</td><td class="wrap">Portões e homologação no Live local; decisão no <code>docs/decisoes.md</code> e roadmap</td><td class="wrap">Typecheck, lint, build, check:bundle e Vitest verdes; no navegador: liberar num cliente, o usuário do cliente recarrega e vê Configurações › Atendimento; retirar e o menu some</td><td>0,5 dia</td></tr>
+      <tr><td class="id">FN-5</td><td class="wrap">Ligar e desligar cada tela (v1.2): interruptor na aba, coluna <code>disabled</code> no backend, menu, barra do celular e página "Desligada" no portal, coluna "Telas desligadas" na lista</td><td class="wrap">Integração do backend verde; unitários do cálculo e da aba; teste do portal (menu, grupo vazio, rota desligada, Demo); no Live local: desligar no admin, o cliente recarrega e não vê; religar</td><td>1 dia</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Cronograma</span></div>
+  <p>Uma pessoa, sem frentes paralelas: as etapas são curtas e mexem nos mesmos arquivos. Se as decisões vierem até 01/12/2026:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dia</th><th>Etapas</th><th>Saída</th></tr></thead>
+    <tbody>
+      <tr><td><strong>02/12/2026</strong></td><td>FN-0 e FN-1</td><td class="wrap">Função pura com testes, commitada na branch</td></tr>
+      <tr><td><strong>03/12/2026</strong></td><td>FN-2</td><td class="wrap">Aba pronta e testada</td></tr>
+      <tr><td><strong>04/12/2026</strong></td><td>FN-3 e FN-4</td><td class="wrap">Branch homologada; pedido de OK para push e PR</td></tr>
+      <tr><td><strong>30/11/2026 (real)</strong></td><td>FN-0 a FN-5</td><td class="wrap">Tudo construído e homologado no Live local antes do previsto; FN-1 a FN-4 no PR #61, FN-5 commitada na mesma branch, push aguardando OK</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Fluxo, testes e liberação</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tema</th><th>Como</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Branch e PR</strong></td><td class="wrap">Um PR só, da <code>feat/admin-funcionalidades</code> para a main. Push e PR só com o OK do usuário; o PR é aberto pelo navegador, com o modelo do repositório preenchido.</td></tr>
+      <tr><td><strong>Portões do PR</strong></td><td class="wrap"><code>bun run typecheck</code> no frontend, <code>bun run lint</code>, build, <code>check:bundle</code> e Vitest dos arquivos novos e do admin. Até a FN-4, sem <code>client.gen.ts</code> novo; a FN-5 o regera (campo <code>disabled</code>), mantendo o id do app do repositório, e roda o teste de integração da plataforma com o Encore.</td></tr>
+      <tr><td><strong>Homologação</strong></td><td class="wrap">Live local (backend na 4100, frontend na 5180) com o seed: admin da plataforma libera e retira o Atendimento num cliente Live; um Administrador desse cliente recarrega e confere o menu. Um cliente Demo confere o aviso.</td></tr>
+      <tr><td><strong>Liberação</strong></td><td class="wrap">Sem flag de entrega (D-PF-01 e D-FN-03): o que chega à main chega funcional ao Live. O staging recebe pelo deploy da main; depois dele, uma conferida no staging (D-PF-03).</td></tr>
+      <tr><td><strong>Volta atrás</strong></td><td class="wrap">Reverter o commit do merge. Os recursos gravados não mudam, porque a aba usa o mesmo campo e o mesmo endpoint de hoje. A coluna <code>disabled</code> fica no banco sem efeito: o portal antigo não a lê.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Riscos</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risco</th><th>Efeito</th><th>Resposta</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A aba diverge do portal</strong></td><td class="wrap">Diz "Ligada" e o cliente não vê</td><td class="wrap">A situação vem só de <code>availabilityOf</code> e <code>ligadaNoModo</code> (RN-FN-01); teste que compara a aba com o menu montado para o mesmo cliente</td></tr>
+      <tr><td><strong>Tela sem rota no menu</strong></td><td class="wrap">Uma tela aberta só por URL não aparece na aba</td><td class="wrap">A aba lista o menu, que é o que o cliente enxerga; telas fora dele ficam fora, e isso vai escrito no rodapé da aba</td></tr>
+      <tr><td><strong>Liberar por engano</strong></td><td class="wrap">Cliente vê o Atendimento antes da hora</td><td class="wrap">A confirmação de hoje continua; liberar não ativa nada (RN-FN-05); o Histórico guarda quem e quando</td></tr>
+      <tr><td><strong>Lista de Clientes mais larga</strong></td><td class="wrap">Coluna nova aperta o celular</td><td class="wrap">A coluna entra no seletor de colunas e começa escondida abaixo de 768 px</td></tr>
+      <tr><td><strong>Desligada no portal, aberta na API</strong></td><td class="wrap">Uma integração ou um usuário que chame a API direto ainda usa o módulo</td><td class="wrap">Previsto pela D-FN-08: a confirmação e a nota da aba dizem isso; o bloqueio por módulo na API entra em entregas seguintes</td></tr>
+      <tr><td><strong>Cartões do Início</strong></td><td class="wrap">Um cartão de uma tela desligada continua no Início</td><td class="wrap">Anotado como pendência no roadmap do repositório; entra junto com o bloqueio na API</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Dependências das decisões da proposta</span></div>
+  <p>Todas tomadas em 30/11/2026; nenhuma etapa está travada.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Decisão</th><th>Etapa</th><th>Efeito no plano</th></tr></thead>
+    <tbody>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-01">D-FN-01</a></td><td>FN-2</td><td class="wrap">A, aba própria: como planejado</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-02">D-FN-02</a></td><td>FN-1, FN-2</td><td class="wrap">A, cada tela do menu: como planejado</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-03">D-FN-03</a></td><td>FN-1</td><td class="wrap">C, sem flag de entrega no Live: +0,25 dia na FN-1 para mudar <code>ligadaNoModo</code> e seus testes; a aba mostra flags só nos clientes Demo</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-04">D-FN-04</a></td><td>FN-2</td><td class="wrap">A, Demo sem botões e com aviso: como planejado na FN-2; revista pela D-FN-10 na FN-5</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-05">D-FN-05</a></td><td>FN-3</td><td class="wrap">A, coluna na lista: como planejado</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-06">D-FN-06</a></td><td>—</td><td class="wrap">Depende do módulo: não muda este plano; vale para os próximos módulos</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-07">D-FN-07</a></td><td>FN-5</td><td class="wrap">A, padrão ligado: o banco guarda só o desligado (<code>disabled</code>)</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-08">D-FN-08</a></td><td>FN-5</td><td class="wrap">A, portal agora: sem mudança nas APIs dos módulos; +1 dia no total</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-09">D-FN-09</a></td><td>FN-5</td><td class="wrap">A, Em breve fixas: sem interruptor nelas</td></tr>
+      <tr><td class="id"><a href="../taxrs-funcionalidades-cliente.html#D-FN-10">D-FN-10</a></td><td>FN-5</td><td class="wrap">A, vale no Demo também: a aba do Demo ganha interruptor</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Decisões de execução</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Decisão</th><th>Opções</th><th>Recomendação</th><th>Situação</th></tr></thead>
+    <tbody>
+      <tr id="D-PF-01"><td class="id">D-PF-01</td><td class="wrap"><strong>Flag de entrega para a aba</strong></td><td class="wrap">A · sem flag<br>B · pacote novo em <code>features.ts</code>, em avaliação</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, sem flag, de acordo com a D-FN-03.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-PF-02"><td class="id">D-PF-02</td><td class="wrap"><strong>Base da branch</strong></td><td class="wrap">A · main atual (<code>a68809a</code>)<br>B · esperar outro PR</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, main atual.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-PF-03"><td class="id">D-PF-03</td><td class="wrap"><strong>Homologação no staging</strong></td><td class="wrap">A · só no Live local antes do PR, e uma conferida no staging depois do deploy<br>B · também antes do merge, num ambiente de PR</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, Live local antes do PR e staging depois do deploy.</td><td><span class="chip ok">Decidida</span></td></tr>
+      <tr id="D-PF-04"><td class="id">D-PF-04</td><td class="wrap"><strong>PRD</strong></td><td class="wrap">A · registrar a aba no PRD de gestão de usuários e administração depois do merge<br>B · sem PRD, só a decisão no repositório</td><td class="wrap"><strong>Decidida em 30/11/2026: A</strong>, PRD depois do merge.</td><td><span class="chip ok">Decidida</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Versão</th><th>Data</th><th>O que mudou</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1.2</td><td>30/11/2026</td><td>Atualizado e revisto com a proposta v1.2: etapa FN-5 (ligar e desligar cada tela), com as D-FN-07 a 10 tomadas como recomendado. Alvo, fluxo, riscos e dependências refletem a coluna <code>disabled</code> no backend. Esforço vai a 4,25 dias; na prática, FN-0 a FN-5 foram construídas e homologadas em 30/11/2026, no PR #61.</td></tr>
+      <tr><td class="id">1.1</td><td>30/11/2026</td><td>Atualizado e revisto com a proposta v1.1: as seis D-FN e as quatro D-PF foram tomadas pelo usuário. A D-FN-03 (sem flag de entrega no Live) acrescenta à FN-1 a mudança em <code>ligadaNoModo</code>, +0,25 dia (3,25 no total); o cronograma de 02/12 a 04/12/2026 se mantém. Status: Aprovado.</td></tr>
+      <tr><td class="id">1.0</td><td>30/11/2026</td><td>Primeira versão, a pedido do usuário, junto com a publicação da proposta v1.0: ponto de partida no código, alvo por arquivo, cinco etapas (FN-0 a FN-4), cronograma de 02/12 a 04/12/2026, fluxo, riscos, dependências das D-FN e quatro decisões de execução.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<div class="foot">Funcionalidades por cliente: plano de desenvolvimento · v1.2 · 30/11/2026</div>
+</div>
+</body>
+</html>

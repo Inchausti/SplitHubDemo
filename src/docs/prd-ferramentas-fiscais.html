@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD — Ferramentas fiscais · SplitHub v1.0</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F7F8FA; --sur: #FFFFFF; --sur2: #F0F2F6; --sur3: #E8EBF2; --brd: #DDE1EA;
+  --txt1: #131720; --txt2: #4A5568; --txt3: #8A92A3;
+  --teal: #0E9E8E; --teal-d: rgba(14,158,142,.1);
+  --blue: #1D5FCC; --blue-d: rgba(29,95,204,.08);
+  --red: #D63A49; --red-d: rgba(214,58,73,.08);
+  --amber: #B97A10; --amber-d: rgba(185,122,16,.08);
+  --green: #1A7940; --green-d: rgba(26,121,64,.08);
+  --purple: #6B3FA0; --purple-d: rgba(107,63,160,.08);
+  --gray: #6B7280; --gray-d: rgba(107,114,128,.08);
+  --mono: #EDF0F5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+    --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+    --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+    --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+    --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+    --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+    --green: #22C55E; --green-d: rgba(34,197,94,.1);
+    --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+    --gray: #9CA3AF; --gray-d: rgba(156,163,175,.1);
+    --mono: #1A2030;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+  --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+  --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+  --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+  --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+  --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+  --green: #22C55E; --green-d: rgba(34,197,94,.1);
+  --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+  --gray: #9CA3AF; --gray-d: rgba(156,163,175,.1);
+  --mono: #1A2030;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 20px 80px; }
+.doc { max-width: 940px; margin: 0 auto; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--txt3); text-decoration: none; margin-bottom: 28px; }
+.back:hover { color: var(--amber); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 680px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); }
+.chip.teal { background: var(--teal-d); color: var(--teal); }
+.chip.red { background: var(--red-d); color: var(--red); }
+.chip.gray { background: var(--gray-d); color: var(--gray); }
+
+/* TOC */
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: 1fr; } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+
+.section { margin-bottom: 46px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; color: var(--txt1); }
+.sec-sub { font-size: 13px; color: var(--txt2); margin-bottom: 16px; line-height: 1.65; }
+h3 { font-size: 14px; font-weight: 700; color: var(--txt1); margin: 24px 0 8px; }
+h4 { font-size: 12.5px; font-weight: 700; color: var(--txt2); margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .05em; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+ul.plain li { font-size: 13px; color: var(--txt2); display: flex; align-items: baseline; gap: 8px; }
+ul.plain li::before { content: "·"; color: var(--amber); font-weight: 900; flex-shrink: 0; }
+ul.plain li strong { color: var(--txt1); }
+
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid; }
+.callout.warn { background: var(--amber-d); border-color: var(--amber); }
+.callout.warn .ct { color: var(--amber); }
+.callout.info { background: var(--blue-d); border-color: var(--blue); }
+.callout.info .ct { color: var(--blue); }
+.callout.ok { background: var(--green-d); border-color: var(--green); }
+.callout.ok .ct { color: var(--green); }
+.callout.red { background: var(--red-d); border-color: var(--red); }
+.callout.red .ct { color: var(--red); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.callout p:last-child { margin-bottom: 0; }
+
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 10px 13px; border-bottom: 1px solid var(--brd); color: var(--txt2); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--sur2); }
+td strong { color: var(--txt1); font-weight: 600; }
+td code, th code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); }
+td.rid { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: var(--amber); white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+@media (max-width: 620px) { .two-col { grid-template-columns: 1fr; } }
+.card { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 16px 18px; }
+.card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); margin-bottom: 10px; }
+.card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.card li { font-size: 12.5px; color: var(--txt2); display: flex; align-items: baseline; gap: 7px; }
+.card li::before { content: "·"; color: var(--amber); font-weight: 900; flex-shrink: 0; }
+.card li strong { color: var(--txt1); }
+
+.code-block { background: var(--mono); border: 1px solid var(--brd); border-radius: 8px; padding: 14px 16px; margin: 10px 0; overflow-x: auto; }
+.code-block code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--txt1); white-space: pre; display: block; line-height: 1.75; }
+.code-block code .k { color: var(--blue); font-weight: 600; }
+.code-block code .s { color: var(--green); }
+.code-block code .c { color: var(--txt3); font-style: italic; }
+.code-block code .v { color: var(--teal); }
+.code-block code .n { color: var(--amber); }
+
+/* Feature blocks */
+.feat { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; margin: 16px 0; overflow: hidden; }
+.feat-hdr { padding: 13px 18px; background: var(--sur2); border-bottom: 1px solid var(--brd); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.feat-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); padding: 2px 8px; border-radius: 4px; }
+.feat-name { font-size: 13.5px; font-weight: 700; color: var(--txt1); }
+.feat-loc { font-size: 10.5px; color: var(--txt3); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+.feat-body { padding: 16px 18px; }
+.feat-body p:last-child { margin-bottom: 0; }
+
+/* Chart spec */
+.chart-spec { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; margin: 16px 0; overflow: hidden; }
+.chart-hdr { padding: 14px 18px; border-bottom: 1px solid var(--brd); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chart-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--purple); background: var(--purple-d); padding: 2px 8px; border-radius: 4px; }
+.chart-name { font-size: 13.5px; font-weight: 700; color: var(--txt1); }
+.chart-type { font-size: 10.5px; color: var(--txt3); margin-left: auto; }
+.chart-body { padding: 16px 18px; }
+.spec-grid { display: grid; grid-template-columns: 130px 1fr; gap: 8px 14px; font-size: 12.5px; }
+.spec-k { color: var(--txt3); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.spec-v { color: var(--txt2); }
+.spec-v code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); }
+.swatch { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; font-size: 12px; }
+.sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+
+/* State rows */
+.state-grid { display: flex; flex-direction: column; gap: 7px; margin: 14px 0; }
+.state-row { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; background: var(--sur); border: 1px solid var(--brd); border-radius: 6px; flex-wrap: wrap; }
+.state-name { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; min-width: 150px; flex-shrink: 0; }
+.sn-amber { color: var(--amber); } .sn-blue { color: var(--blue); } .sn-teal { color: var(--teal); }
+.sn-green { color: var(--green); } .sn-red { color: var(--red); } .sn-gray { color: var(--txt3); }
+.sn-purple { color: var(--purple); }
+.state-desc { font-size: 12.5px; color: var(--txt2); flex: 1; min-width: 240px; }
+
+code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); }
+hr { border: none; border-top: 1px solid var(--brd); margin: 36px 0; }
+a.xref { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+a.xref:hover { border-bottom-style: solid; }
+.ver-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--brd); align-items: baseline; }
+.ver-row:last-child { border-bottom: none; }
+.ver-num { font-size: 12px; font-weight: 700; color: var(--amber); min-width: 60px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; }
+.ver-desc { font-size: 12.5px; color: var(--txt2); flex: 1; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível — endpoint, chave,
+   JSON, ID — quebra dentro do próprio bloco em vez de empurrar a
+   página. Bloco largo rola dentro do seu container, nunca no body. */
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { overflow-wrap: normal; }
+ul.plain li, ul.plain li > * { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+.twrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .doc, .section, .tr-left, .tr-desc, .tr-name { overflow-wrap: anywhere; }
+}
+
+.rid { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--teal); white-space: nowrap; }
+.gap { color: var(--amber); font-weight: 700; }
+</style>
+</head>
+
+<body>
+<div class="doc">
+
+<a class="back" href="prds.html">← Hub de PRDs</a>
+<div class="eyebrow">PRD · Ferramentas fiscais</div>
+<h1>Ferramentas fiscais — Validador de DF-e e Tabelas oficiais</h1>
+<p class="subtitle">Duas ferramentas de consulta que usam a mesma calculadora da Receita Federal que confere a etapa 1 da CAPUR: conferir um lote de XMLs antes de lançar, sem efeito nenhum na empresa, e ler a cClassTrib, a NCM e a NBS na data que importa.</p>
+<div class="meta-bar">
+<div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">1.0</span></div>
+<div class="meta-pill"><span class="meta-label">Módulo</span>&nbsp;<span class="meta-val">Ferramentas fiscais</span></div>
+<div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">04/12/2026</span></div>
+<div class="meta-pill"><span class="meta-label">Menu</span>&nbsp;<span class="meta-val">Ferramentas fiscais › Validador de DF-e · Tabelas oficiais</span></div>
+<div class="meta-pill"><span class="meta-label">Faixa MVP</span>&nbsp;<span class="meta-val">M2 — 2 funcionalidades</span></div>
+<div class="meta-pill"><span class="meta-label">Decisão</span>&nbsp;<span class="meta-val">D-AT-calc-02</span></div>
+<div class="meta-pill" style="margin-left:auto"><span class="chip ok">Publicado</span>&nbsp;<span class="chip warn">v1.0</span></div>
+</div>
+
+<div class="callout info">
+<div class="ct">Onde já existe</div>
+<div class="table-wrap"><table><thead><tr><th>Ambiente</th><th>Estado</th><th>Desde</th></tr></thead><tbody>
+<tr><td><strong>App (protótipo)</strong></td><td><span class="chip gray">Não está no app</span> Nenhuma das duas ferramentas existe no protótipo.</td><td>—</td></tr>
+<tr><td><strong>tax-rs · Demo</strong></td><td><span class="chip teal">tax-rs · Demo</span> As duas telas, atrás da flag <code>calculadora</code>, aprovada. No Demo, as Tabelas oficiais leem uma base de exemplo e o Validador usa cenários fixos.</td><td>PRs #62, #64, #66 e #98</td></tr>
+<tr><td><strong>tax-rs · Live</strong></td><td><span class="chip warn">Live com recurso · desligado</span> Na main desde 03/12/2026. Só o cliente com o recurso <code>calculadora</code> ligado no painel da plataforma vê o grupo de menu (PR #91). Desde o PR #93, nenhum ambiente chama a calculadora: as Tabelas oficiais mostram o aviso de calculadora não configurada, e todo documento do Validador sai “Não conferido”.</td><td>PR #88 (03/12/2026); #91; #93</td></tr>
+</tbody></table></div>
+<p>As etapas do plano são a CR-4 (Validador) e a CR-5a (Tabelas oficiais: CR-5a.1 com lista e painel, CR-5a.2 com o código clicável e a sugestão). Fontes: proposta <a class="xref" href="taxrs-calculadora-rtc.html">Calculadora da Receita no Live</a> v1.17.1, seções 7, 17.9, 18 e 20.9; <a class="xref" href="taxrs-plano-calculadora.html">plano</a> v1.8.12.</p>
+</div>
+
+<div class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
+<li><a href="#s01"><span class="toc-num">01</span> Contexto e posicionamento</a></li>
+<li><a href="#s02"><span class="toc-num">02</span> Escopo e recorte do módulo</a></li>
+<li><a href="#s03"><span class="toc-num">03</span> Modelo de dados</a></li>
+<li><a href="#s04"><span class="toc-num">04</span> Funcionalidades detalhadas</a></li>
+<li><a href="#s05"><span class="toc-num">05</span> Requisitos funcionais</a></li>
+<li><a href="#s06"><span class="toc-num">06</span> Regras de negócio</a></li>
+<li><a href="#s07"><span class="toc-num">07</span> Integrações e dependências</a></li>
+<li><a href="#s08"><span class="toc-num">08</span> Glossário</a></li>
+<li><a href="#s09"><span class="toc-num">09</span> Defeitos e lacunas</a></li>
+<li><a href="#s10"><span class="toc-num">10</span> Histórico de versões</a></li>
+</ul></div>
+
+<div class="section" id="s01">
+<div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Contexto e posicionamento</span></div>
+<h3>1.1 Por que um módulo próprio</h3>
+<p>A calculadora da Receita Federal entrou no SplitHub como <strong>etapa 1 da CAPUR</strong>, descrita na <a class="xref" href="prd-conciliacao.html">Conciliação</a>. Ela confere o que o fornecedor destacou antes de a Receita Federal (CBS) e o Comitê Gestor (IBS) apurarem. Duas ferramentas usam a mesma calculadora sem participar da apuração:</p>
+<ul class="plain">
+<li><strong>Validador de DF-e.</strong> O usuário sobe XMLs soltos ou um ZIP e recebe um relatório de aceite ou de divergências. Serve para conferir notas antes de lançar no ERP, testar a parametrização do próprio faturamento e checar um lote de um fornecedor.</li>
+<li><strong>Tabelas oficiais.</strong> Quem lê a etapa 1 vê códigos como 200034 ou REG-006. Sem a tabela à mão, o analista não sabe o que a cClassTrib permite, se ela dá crédito ao adquirente nem que NCM ela aceita. A consulta substitui a planilha copiada à mão.</li>
+</ul>
+<p>No tax-rs, as duas ficam num grupo de menu próprio, <strong>Ferramentas fiscais</strong>, fora da Apuração Assistida (D-RT-20 = B). Em 04/12/2026, o usuário decidiu que elas formam este PRD (D-AT-calc-02), em vez de entrarem na Conciliação como F-12 e F-13.</p>
+<h3>1.2 O que liga as duas à Conciliação</h3>
+<p>Na Conciliação ficam só dois pontos, que remetem a este PRD: o <strong>código clicável</strong> no bloco da etapa 1, que abre a tabela na data do fato gerador do DF, e a <strong>sugestão de classificação</strong> na ocorrência de classificação. Os dois são descritos na Conciliação v3.9; aqui, só a remissão.</p>
+<div class="callout warn"><div class="ct">O que este módulo não é</div><p>Nenhuma das duas ferramentas move crédito, débito ou apuração. O Validador não cria DF, RF, execução nem ocorrência, e a consulta não grava nada. Quem garante a apropriação do crédito é a CAPUR; estas ferramentas antecipam a divergência e explicam a causa.</p></div>
+</div>
+
+<div class="section" id="s02">
+<div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Escopo e recorte do módulo</span></div>
+<h3>2.1 O que entra</h3>
+<div class="table-wrap"><table><thead><tr><th>Ferramenta</th><th>Entrega</th><th>Etapa</th></tr></thead><tbody>
+<tr><td><strong>Tabelas oficiais</strong></td><td>Abas cClassTrib, NCM e NBS numa data de referência; busca, filtros e CSV com a data e a versão da base; painel da cClassTrib; painel da NCM e da NBS; aviso de calculadora fora do ar</td><td>CR-5a.1</td></tr>
+<tr><td><strong>Validador de DF-e</strong></td><td>Envio de XML ou ZIP, até 500 documentos e 50 MB; XSD opcional; lote em segundo plano; relatório com resumo, resultados por documento e detalhe por item; CSV e PDF pela impressão; retenção</td><td>CR-4, com o ajuste do Simples Nacional</td></tr>
+</tbody></table></div>
+<h3>2.2 O que não entra</h3>
+<div class="table-wrap"><table><thead><tr><th>Fora do módulo</th><th>Por quê</th><th>Onde fica</th></tr></thead><tbody>
+<tr><td>Importar os documentos aceitos para a ingestão</td><td>O Validador não tem efeito na empresa na primeira versão</td><td>Depois da v1 (D-CR-07)</td></tr>
+<tr><td>Exportação em XLSX do Validador</td><td>CSV gerado no servidor e PDF pela impressão da tela, sem biblioteca nova</td><td>Decidido fora (D-RT-23 = B)</td></tr>
+<tr><td>Código clicável no bloco da etapa 1</td><td>Faz parte da leitura da CAPUR</td><td><a class="xref" href="prd-conciliacao.html">Conciliação</a> v3.9</td></tr>
+<tr><td>Sugestão de classificação na ocorrência</td><td>Faz parte da ocorrência de classificação</td><td><a class="xref" href="prd-conciliacao.html">Conciliação</a> v3.9</td></tr>
+<tr><td>Seletor de cClassTrib nos cadastros</td><td>Nenhum cadastro guarda cClassTrib hoje; o componente fica pronto para quando um precisar</td><td>D-CR-34</td></tr>
+<tr><td>Configuração da conferência de cálculo</td><td>É do fluxo de apuração; aqui só se lê a chave do cliente</td><td><a class="xref" href="prd-conciliacao.html">Conciliação</a> (Configurações › Conferência de cálculo)</td></tr>
+</tbody></table></div>
+<h3>2.3 Quem usa</h3>
+<div class="table-wrap"><table><thead><tr><th>Perfil</th><th>Tabelas oficiais</th><th>Validador de DF-e</th></tr></thead><tbody>
+<tr><td><strong>Administrador</strong></td><td>Vê</td><td>Envia e vê (<code>validador: operar</code>)</td></tr>
+<tr><td><strong>Fiscal</strong></td><td>Vê</td><td>Envia e vê (<code>validador: operar</code>)</td></tr>
+<tr><td><strong>Tesouraria</strong></td><td>Vê, se acessa a Conciliação</td><td>Só vê os relatórios (<code>validador: ver</code>)</td></tr>
+<tr><td><strong>Leitura</strong></td><td>Vê, se acessa a Conciliação</td><td>Só vê os relatórios (<code>validador: ver</code>)</td></tr>
+</tbody></table></div>
+<p>A consulta não tem permissão própria: quem vê a Conciliação vê as Tabelas oficiais (<code>conciliacao: ver</code>). O Validador tem o módulo de permissão <code>validador</code> (D-RT-17). Quem tem escopo que não cobre a empresa inteira vê só os lotes que enviou.</p>
+</div>
+
+<div class="section" id="s03">
+<div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Modelo de dados</span></div>
+<h3>3.1 Tabelas oficiais: nada guardado</h3>
+<p>A consulta lê, na hora, a calculadora do nosso container, na mesma versão que confere a etapa 1 (D-CR-32). Não há cópia no banco do tax-rs. Toda resposta traz a <strong>base</strong>: a data de referência e a versão da aplicação e do banco da calculadora.</p>
+<div class="table-wrap"><table><thead><tr><th>Entidade lida</th><th>Campos mostrados</th></tr></thead><tbody>
+<tr><td><strong>cClassTrib</strong></td><td>Código, CST, descrição, tratamento, tipo de alíquota, redução da CBS, do IBS UF e do IBS Mun, crédito ao adquirente, crédito presumido do fornecedor e do adquirente, crédito da operação anterior, tipo de receita do Simples, nomenclatura, DFs em que vale, data de atualização, se está implementada na calculadora, fundamentação legal</td></tr>
+<tr><td><strong>NCM</strong></td><td>Código, descrição, capítulo, posição, subposição, item, subitem, unidade, alíquotas ad valorem e ad rem do Imposto Seletivo, cClassTrib que a aceitam</td></tr>
+<tr><td><strong>NBS</strong></td><td>Código, descrição, capítulo, posição, subposições 1 e 2, item, alíquotas do Imposto Seletivo, cClassTrib que a aceitam</td></tr>
+</tbody></table></div>
+<h3>3.2 Validador: lote e documentos</h3>
+<div class="table-wrap"><table><thead><tr><th>Estrutura</th><th>Campos principais</th><th>Observação</th></tr></thead><tbody>
+<tr><td><code>validation_batches</code></td><td><code>id</code> (VL-0001), <code>company_id</code>, <code>created_by</code>, <code>options</code> (XSD da nota inteira), <code>n_docs</code>, <code>bytes</code>, <code>status</code> (<code>processing</code>, <code>done</code>), <code>summary</code>, <code>xml_expires_at</code>, <code>xml_purged_at</code>, <code>report_expires_at</code></td><td>O lote pertence à empresa da sessão</td></tr>
+<tr><td><code>validation_documents</code></td><td><code>batch_id</code>, <code>n</code>, <code>file_name</code>, <code>xml_sha256</code>, <code>dfe_key</code>, <code>model</code>, <code>emit_cnpj</code>, <code>crt</code>, <code>regime_tag</code>, <code>result</code>, <code>reason</code>, <code>out_of_scope</code>, <code>calculator</code>, <code>codes</code>, <code>first_problem</code>, <code>cbs</code>, <code>ibs</code>, <code>app_version</code>, <code>db_version</code></td><td>Separado das execuções da CAPUR, para nada do Validador virar execução (D-CR-07)</td></tr>
+<tr><td>Repositório <code>calc-validator</code></td><td>O XML enviado</td><td>Privado; o XML sai em 90 dias</td></tr>
+</tbody></table></div>
+<h3>3.3 Os resultados de um documento</h3>
+<div class="state-grid">
+<div class="state-row"><span class="state-name sn-green">Aceito</span><span class="state-desc">XSD válido, quando pedido; todos os itens calculados; o destacado igual ao calculado em CBS e IBS, dentro da tolerância do cliente.</span></div>
+<div class="state-row"><span class="state-name sn-teal">Aceito · alíquota do Simples não conferida</span><span class="state-desc">DF de optante do Simples Nacional: a alíquota efetiva foi declarada pelo emitente e não foi conferida com o PGDAS-D.</span></div>
+<div class="state-row"><span class="state-name sn-amber">Divergente</span><span class="state-desc">Itens calculados e valor diferente do destacado. Mostra destacado, calculado e diferença por item e por tributo.</span></div>
+<div class="state-row"><span class="state-name sn-red">Rejeitado no regime</span><span class="state-desc">Dados do Simples Nacional inconsistentes: o regime do emitente não é coerente com o DF.</span></div>
+<div class="state-row"><span class="state-name sn-red">Rejeitado na classificação</span><span class="state-desc">A calculadora recusou a classificação ou a entrada. Mostra o código, o campo e o texto.</span></div>
+<div class="state-row"><span class="state-name sn-red">XML inválido</span><span class="state-desc">XML malformado, fora de UTF-8, com DTD ou entidade, ou reprovado no XSD da nota.</span></div>
+<div class="state-row"><span class="state-name sn-gray">Não conferido</span><span class="state-desc">Item que a calculadora ainda não implementa, falha técnica ou calculadora indisponível. Sempre com o motivo.</span></div>
+<div class="state-row"><span class="state-name sn-gray">Aguardando a calculadora do Simples</span><span class="state-desc">DF que vai à calculadora do Simples Nacional num ambiente que ainda não a tem.</span></div>
+</div>
+</div>
+
+<div class="section" id="s04">
+<div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Funcionalidades detalhadas</span></div>
+
+<div class="feat" id="f-01"><div class="feat-hdr"><span class="feat-id">F-01</span><span class="feat-name">Consultar as tabelas oficiais</span><span class="chip teal">tax-rs · Demo</span><span class="chip warn">Live com recurso · desligado</span><span class="chip gray">Não está no app</span><span class="feat-loc">Ferramentas fiscais › Tabelas oficiais · M2</span></div><div class="feat-body">
+<p>Consulta só de leitura da cClassTrib, da NCM e da NBS da calculadora da Receita Federal, numa data de referência. O cabeçalho diz: “Só leitura · a mesma calculadora da Receita Federal que confere a etapa 1, na data escolhida”.</p>
+<h4>Data de referência</h4>
+<ul class="plain">
+<li>Vem preenchida com hoje e pode mudar (D-CR-33). A data mínima é 01/01/2026. Com outra data, aparece “Voltar para hoje”.</li>
+<li>Toda lista e todo painel mostram a <strong>data de referência</strong> e a <strong>versão da base</strong> da calculadora.</li>
+<li>O endereço guarda a aba, a data, a busca e o painel aberto. É assim que o código clicável da Conciliação abre a tabela na data do fato gerador.</li>
+</ul>
+<h4>Aba cClassTrib</h4>
+<ul class="plain">
+<li>Lista “cClassTrib de CBS e IBS” com as colunas cClassTrib, CST, Descrição, Crédito ao adquirente, Redução, Tipo de alíquota e Nomenclatura; 25 por página, ordenável por código, CST, descrição e redução.</li>
+<li>Busca por código, CST ou texto; filtros “Crédito” (Crédito ao adquirente, Com redução, Sem crédito) e “CST”; campo “Ir direto a uma cClassTrib”.</li>
+<li>O contador diz, por exemplo, “40 de 100 cClassTrib vigentes em 01/12/2026”. A cClassTrib que ainda não vale na data fica fora da lista.</li>
+</ul>
+<h4>Painel da cClassTrib</h4>
+<p>Gaveta “cClassTrib 000001 · Na data 01/12/2026 · só leitura”, aberta por clique na linha. Mostra CST, tratamento, tipo de alíquota, redução, crédito ao adquirente, crédito presumido do fornecedor e do adquirente, crédito da operação anterior, tipo de receita do Simples, nomenclatura, DFs em que vale, data de atualização e se está implementada na calculadora. Abaixo, a fundamentação legal e o “Verificar uma NCM” (ou NBS), que diz se a NCM é aceita com aquela cClassTrib na data.</p>
+<h4>Abas NCM e NBS</h4>
+<ul class="plain">
+<li>Listas “NCM vigentes” e “NBS vigentes” na data, com busca pelo código (como 3923.30.00 ou 1.0101.11.00) ou pelo texto. O código que não existe na base da data recebe o aviso.</li>
+<li>O painel da NCM ou da NBS mostra a nomenclatura, as alíquotas do Imposto Seletivo e as cClassTrib que a aceitam, separadas em vinculadas e gerais. Cada cClassTrib abre o painel dela.</li>
+</ul>
+<h4>Exportação</h4>
+<p>“Exportar CSV” baixa a lista filtrada inteira, não só a página, com a data de referência, a versão da base e os filtros no cabeçalho (D-CR-36).</p>
+<h4>Calculadora fora do ar</h4>
+<p>A tela mostra “Calculadora indisponível” com o motivo, por exemplo: a calculadora fora do ar, não configurada no ambiente ou sem a versão da base. Nenhuma lista antiga fica na tela como se fosse atual.</p>
+<p><strong>Requisitos:</strong> RF-FF-001 a 005. <strong>Regras:</strong> RN-FF-01, 02 e 03. <strong>Ligação com a Conciliação:</strong> o código clicável e a sugestão de classificação, na <a class="xref" href="prd-conciliacao.html">Conciliação</a> v3.9.</p>
+</div></div>
+
+<div class="feat" id="f-02"><div class="feat-hdr"><span class="feat-id">F-02</span><span class="feat-name">Validar DF-e em lote</span><span class="chip teal">tax-rs · Demo</span><span class="chip warn">Live com recurso · desligado</span><span class="chip gray">Não está no app</span><span class="feat-loc">Ferramentas fiscais › Validador de DF-e · M2</span></div><div class="feat-body">
+<p>Tela “Validador de DF-e”: “Confere XMLs pela calculadora da Receita Federal sem efeito na empresa: não cria DF, RF nem ocorrência. Até 500 documentos e 50 MB por lote.”</p>
+<h4>Envio</h4>
+<ul class="plain">
+<li>“Arraste XMLs ou um ZIP aqui” ou “Escolher arquivos”. Até <strong>500 documentos</strong> (as entradas do ZIP contam como documentos) e <strong>50 MB</strong> por lote (D-CR-08).</li>
+<li>Lote acima do limite, ou com ZIP recusado (cifrado, ZIP dentro de ZIP, caminho inválido, acima dos limites de descompressão, sem XML), é recusado inteiro, com a mensagem. Nada fica guardado.</li>
+<li>Opção “Validar também o XSD (nota inteira)”. Para DF de optante do Simples Nacional, o XSD só avisa e não reprova pelas tags do Simples (D-CR-26).</li>
+<li>“Usar o lote de exemplo (8 XMLs)”: oito XMLs sintéticos, com valores redondos e CNPJs fictícios, para ver o relatório sem dado de cliente.</li>
+<li>Botão “Validar”. O perfil que só vê recebe: “Seu perfil vê os relatórios, mas não envia lotes ao validador.”</li>
+</ul>
+<h4>Processamento em segundo plano</h4>
+<p>O lote vira um processo com progresso na tela (“Conferindo”, depois “Concluído”). O usuário pode sair e voltar. Os documentos são conferidos em partes de 25, um a um, pela mesma pré-rota e pela mesma rota da etapa 1: num lote convivem DFs conferidos pela calculadora do regime regular, pela do Simples Nacional e pelas duas. Quando a calculadora não responde, o documento espera e é tentado de novo.</p>
+<h4>Relatório</h4>
+<ul class="plain">
+<li>Cabeçalho “SplitHub · Validador de DF-e · Lote VL-0001”, com a data e as versões das calculadoras e do banco.</li>
+<li>Resumo: contagem por resultado, soma destacada × soma calculada por tributo, os códigos mais frequentes e os avisos (documento de fora dos estabelecimentos da empresa, documento conferido pela calculadora do Simples).</li>
+<li>Lista por documento, filtrável por resultado, com Arquivo, Resultado, Regime lido, Calculadora por tributo e Primeiro problema. Os oito resultados estão na seção <a class="xref" href="#s03">3.3</a>.</li>
+<li>Detalhe do documento: chave de acesso, regime lido, calculadora por tributo, XSD e cada item com destacado, calculado, diferença e as mensagens da calculadora.</li>
+</ul>
+<h4>Exportação</h4>
+<p>“Exportar CSV” baixa um arquivo por item, gerado no servidor, com lote, documento, arquivo, chave, modelo, CNPJ do emitente, resultado, motivo, regime lido, calculadora por tributo, NCM, NBS, CST, cClassTrib, códigos, base, CBS e IBS destacados e calculados, diferenças e o SHA-256 do XML. “Imprimir / PDF” imprime a tela do relatório, com a data, as versões e o hash de cada XML; para cada DF do Simples, a ressalva de que a alíquota efetiva foi declarada pelo emitente e não foi conferida com o PGDAS-D (D-RT-23 = B).</p>
+<h4>Retenção</h4>
+<p>O XML fica guardado por 90 dias e o relatório por 5 anos (D-CR-08). Uma rotina diária apaga o que venceu. Os lotes recentes aparecem em “Lotes recentes”, com Enviado em, Documentos e Situação.</p>
+<h4>Chave do cliente desligada</h4>
+<p>Quando o Administrador desliga “Usar a calculadora no fluxo de apuração”, em Configurações › Conferência de cálculo, a zona de envio dá lugar ao aviso “O Validador de DF-e está desligado: a empresa não usa a calculadora”. O servidor recusa lote novo. Os lotes e relatórios já feitos continuam abertos para consulta e exportação.</p>
+<p><strong>Requisitos:</strong> RF-FF-006 a 010. <strong>Regras:</strong> RN-FF-04 a 09.</p>
+</div></div>
+</div>
+
+<div class="section" id="s05">
+<div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Requisitos funcionais</span></div>
+<p class="sec-sub">Os requisitos vêm da proposta <a class="xref" href="taxrs-calculadora-rtc.html">Calculadora da Receita no Live</a>: os RF-FF-001 a 005 da seção 18 (Tabelas oficiais), os RF-FF-006 a 008 da seção 7 (Validador) e os RF-FF-009 e 010 das seções 7.3 e 20.9. A decisão D-AT-calc-02 reúne tudo neste PRD.</p>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Origem</th></tr></thead><tbody>
+<tr><td><span class="rid">RF-FF-001</span></td><td>A aba cClassTrib deve listar as cClassTrib de CBS e IBS vigentes na data de referência, com busca por código, CST ou texto, filtros de crédito e de CST, ordenação e paginação no servidor.</td><td>Com a data 01/01/2027, uma cClassTrib que só vale a partir de 2028 não aparece; o contador mostra quantas valem na data.</td><td>Proposta 18.3; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-002</span></td><td>As abas NCM e NBS devem listar a nomenclatura vigente na data, com busca por código ou texto, e o painel deve mostrar as cClassTrib que aceitam o código.</td><td>A busca por 3923.30.00 abre a NCM; um código que não existe na base da data recebe o aviso.</td><td>Proposta 18.3; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-003</span></td><td>O painel da cClassTrib deve mostrar os indicadores de crédito, as reduções, a fundamentação legal e o “Verificar uma NCM” (ou NBS) na data.</td><td>Verificar a NCM 3923.30.00 na 000001 responde se ela é aceita na data, sem gravar nada.</td><td>Proposta 18.3; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-004</span></td><td>Com a calculadora fora do ar ou não configurada, a consulta deve mostrar o aviso com o motivo e nenhuma lista anterior.</td><td>Derrubada a calculadora, a tela troca a lista pelo aviso “Calculadora indisponível”.</td><td>Proposta 18.4; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-005</span></td><td>O CSV de cada aba deve trazer a lista filtrada inteira, com a data de referência, a versão da base e os filtros.</td><td>Uma lista de 100 linhas em 4 páginas gera um CSV de 100 linhas, com a data e a versão no cabeçalho.</td><td>Proposta 18.3; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-006</span></td><td>O Validador deve aceitar XMLs soltos e ZIPs até 500 documentos e 50 MB por lote, recusar o lote inteiro acima do limite e oferecer a opção do XSD da nota inteira.</td><td>Um ZIP com 501 XMLs é recusado com “o validador aceita até 500 por lote”, e nada fica guardado.</td><td>Proposta 7; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-007</span></td><td>O lote deve ser conferido em segundo plano, com progresso, e gerar relatório com resumo, resultado por documento e detalhe por item.</td><td>Um lote de 100 documentos mostra o progresso, termina “Concluído” e soma 100 nas contagens por resultado.</td><td>Proposta 7; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-008</span></td><td>O relatório deve exportar CSV por item e PDF pela impressão, e o sistema deve apagar o XML em 90 dias e o relatório em 5 anos.</td><td>O CSV traz o SHA-256 de cada XML; no 91º dia, o XML do lote não existe mais e o relatório continua aberto.</td><td>Proposta 7; D-AT-calc-02</td></tr>
+<tr><td><span class="rid">RF-FF-009</span></td><td>Com o recurso <code>calculadora</code> fora do cliente ou com a chave “Usar a calculadora no fluxo de apuração” desligada, o servidor deve recusar lote novo, com o motivo; os relatórios seguem legíveis.</td><td>Desligada a chave, o envio responde com o aviso de desligado e o lote VL-0001, já feito, ainda exporta CSV.</td><td>Proposta 20.9 (v1.17.1)</td></tr>
+<tr><td><span class="rid">RF-FF-010</span></td><td>Enviar exige <code>validador: operar</code>; ler exige <code>validador: ver</code>. Quem não tem escopo da empresa inteira vê só os próprios lotes.</td><td>O perfil Leitura vê os relatórios e não vê a zona de envio; uma chamada direta de envio é recusada.</td><td>Proposta 7.3; D-RT-17</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s06">
+<div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Regras de negócio</span></div>
+<p class="sec-sub">As regras vêm da proposta <a class="xref" href="taxrs-calculadora-rtc.html">Calculadora da Receita no Live</a> (seções 7, 18 e 20) e ficam neste PRD pela decisão D-AT-calc-02.</p>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Regra</th><th>Onde vive</th></tr></thead><tbody>
+<tr><td><span class="rid">RN-FF-01</span></td><td><strong>A consulta só lê e é sempre datada.</strong> Ela não grava nada no DF, no RF, na ocorrência nem no cadastro. Toda resposta é da data escolhida e mostra a data e a versão da base. Aberta de um DF, a data é a do fato gerador. (proposta 18.4)</td><td>Tabelas oficiais</td></tr>
+<tr><td><span class="rid">RN-FF-02</span></td><td><strong>A consulta usa a mesma versão da calculadora que a etapa 1.</strong> Ela lê a calculadora do nosso container, sem cópia; quando a versão muda, a consulta muda junto (D-CR-32). (proposta 18.4)</td><td>Tabelas oficiais</td></tr>
+<tr><td><span class="rid">RN-FF-03</span></td><td><strong>Calculadora fora do ar não mostra dado velho como atual.</strong> A tela troca a lista e o painel pelo aviso; a CAPUR segue como está.</td><td>Tabelas oficiais</td></tr>
+<tr><td><span class="rid">RN-FF-04</span></td><td><strong>O Validador não tem efeito na empresa.</strong> O lote não cria DF, RF, execução da CAPUR nem ocorrência, e não toca o razão. A importação dos aceitos fica para depois da primeira versão (D-CR-07). (proposta 7; D-AT-calc-02)</td><td>Validador de DF-e</td></tr>
+<tr><td><span class="rid">RN-FF-05</span></td><td><strong>Lote acima do limite é recusado inteiro.</strong> 500 documentos e 50 MB por lote; ZIP recusado recusa o lote. Nada é guardado nem conferido (D-CR-08).</td><td>Validador de DF-e</td></tr>
+<tr><td><span class="rid">RN-FF-06</span></td><td><strong>Duas chaves para o Validador.</strong> Primeiro a da plataforma: sem o recurso <code>calculadora</code>, o cliente não usa nada da calculadora. Depois a do cliente: com “Usar a calculadora no fluxo de apuração” desligada, lote novo é recusado. Relatórios já gerados continuam abertos. As Tabelas oficiais dependem só do recurso da plataforma.</td><td>Validador de DF-e</td></tr>
+<tr><td><span class="rid">RN-FF-07</span></td><td><strong>A tolerância do Validador é a do cliente.</strong> “Aceito” ou “Divergente” usam a tolerância por tipo de alíquota e de base, de CBS e de IBS, da Conferência de cálculo; o padrão é R$ 0,01. Exemplo: com tolerância de R$ 0,01, CBS destacada de R$ 10,00 contra R$ 9,00 calculada sai “Divergente”.</td><td>Validador de DF-e</td></tr>
+<tr><td><span class="rid">RN-FF-08</span></td><td><strong>No Simples Nacional, a alíquota declarada não é conferida.</strong> O DF de optante sai “Aceito · alíquota do Simples não conferida”, com a ressalva do PGDAS-D no PDF. O XSD avisa e não reprova pelas tags do Simples até a Receita Federal publicar os XSDs da NT 2026.005 (D-CR-26).</td><td>Validador de DF-e</td></tr>
+<tr><td><span class="rid">RN-FF-09</span></td><td><strong>Documento de fora da empresa é conferido, com aviso.</strong> O lote pertence à empresa da sessão. Um DF cujo emitente e destinatário não são estabelecimentos dela é conferido igual e sai marcado no resumo.</td><td>Validador de DF-e</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s07">
+<div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Integrações e dependências</span></div>
+<div class="table-wrap"><table><thead><tr><th>Depende de</th><th>Para quê</th></tr></thead><tbody>
+<tr><td><strong>Calculadora da Receita Federal</strong></td><td>Regime regular e Simples Nacional, no container do tax-rs, pelo serviço <code>rtc-check</code>: dados abertos para as tabelas, cálculo e XSD para o Validador</td></tr>
+<tr><td><strong><a class="xref" href="prd-conciliacao.html">Conciliação</a></strong></td><td>Etapa 1 da CAPUR, que usa a mesma calculadora; Configurações › Conferência de cálculo, com a chave do cliente e as tolerâncias; o código clicável e a sugestão de classificação, que abrem as Tabelas oficiais</td></tr>
+<tr><td><strong><a class="xref" href="prd-inconsistencias.html">Inconsistências</a></strong></td><td>A ocorrência de classificação, onde aparece a sugestão; o Validador nunca abre ocorrência</td></tr>
+<tr><td><strong><a class="xref" href="prd-integracoes.html">Integrações</a></strong></td><td>O leitor de ZIP do barramento, reaproveitado pelo Validador com as mesmas recusas</td></tr>
+<tr><td><strong><a class="xref" href="prd-organizacao.html">Organização</a></strong></td><td>Perfis e o módulo de permissão <code>validador</code>; o escopo do usuário; os estabelecimentos da empresa</td></tr>
+<tr><td><strong><a class="xref" href="taxrs-funcionalidades-cliente.html">Funcionalidades por cliente</a></strong></td><td>O recurso <code>calculadora</code>, ligado pelo administrador da plataforma, que libera Conferência de cálculo, Validador e Tabelas oficiais juntos</td></tr>
+<tr><td><strong><a class="xref" href="relatorio-lgpd.html">Relatório LGPD</a></strong></td><td>O XML do Validador traz CNPJ e, às vezes, CPF: guardado em repositório privado por 90 dias e fora dos registros de log</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s08">
+<div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Glossário</span></div>
+<div class="table-wrap"><table><thead><tr><th>Termo</th><th>Definição</th></tr></thead><tbody>
+<tr><td><strong>cClassTrib</strong></td><td>Código de classificação tributária de CBS e IBS do item do DF, com seis dígitos. Diz o tratamento, as reduções e o direito a crédito.</td></tr>
+<tr><td><strong>CST</strong></td><td>Código de situação tributária de CBS e IBS, com três dígitos. Cada CST aceita um conjunto de cClassTrib.</td></tr>
+<tr><td><strong>NCM</strong></td><td>Nomenclatura Comum do Mercosul, com oito dígitos, que classifica a mercadoria.</td></tr>
+<tr><td><strong>NBS</strong></td><td>Nomenclatura Brasileira de Serviços, com nove dígitos, que classifica o serviço.</td></tr>
+<tr><td><strong>Data de referência</strong></td><td>A data em que a tabela é lida. Hoje, por padrão; a do fato gerador, quando aberta de um DF.</td></tr>
+<tr><td><strong>Versão da base</strong></td><td>A versão da aplicação e do banco de dados da calculadora que respondeu.</td></tr>
+<tr><td><strong>Etapa 1 da CAPUR</strong></td><td>A conferência do destacado pela calculadora da Receita Federal, antes da apuração da Receita Federal (CBS) e do Comitê Gestor (IBS).</td></tr>
+<tr><td><strong>Lote</strong></td><td>O conjunto de XMLs enviado de uma vez ao Validador, identificado como VL-0001, VL-0002 e assim por diante.</td></tr>
+<tr><td><strong>Recurso <code>calculadora</code></strong></td><td>A chave da plataforma que libera a calculadora para um cliente.</td></tr>
+<tr><td><strong>Conferência de cálculo</strong></td><td>A tela de Configurações em que o Administrador do cliente liga ou desliga a calculadora e ajusta grupos, tipos e tolerâncias.</td></tr>
+<tr><td><strong>Imposto Seletivo (IS)</strong></td><td>Tributo com alíquota ad valorem ou ad rem por NCM ou NBS, mostrado nos painéis de nomenclatura.</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s09">
+<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Defeitos e lacunas</span></div>
+<p class="sec-sub">Pela DT-07: o PRD acompanha o tax-rs quando há decisão posterior, quando o documento de origem se contradiz ou quando é detalhe que ele não escreve; o tax-rs corrige quando contraria regra aprovada.</p>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>O que acontece</th><th>Direção</th><th>Situação</th></tr></thead><tbody>
+<tr><td><span class="rid">LAC-01</span></td><td><strong>tax-rs.</strong> No Live, o painel da cClassTrib não traz a lista “NCM aceitas” nem os “DFs da empresa com esta cClassTrib”, que a proposta pede (18.3) e o Demo mostra. O Live tem só o “Verificar uma NCM”.</td><td>tax-rs corrige: contraria a proposta aceita (D-CR-31 a 38)</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td><span class="rid">LAC-02</span></td><td><strong>tax-rs.</strong> O envio do Validador não tem a opção “origem das alíquotas nominais” para fato gerador a partir de 2027 (proposta 7.1, D-CR-03). Só existe a opção do XSD.</td><td>tax-rs corrige, ou a proposta retira a opção; a confirmar com o usuário</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td><span class="rid">LAC-03</span></td><td><strong>tax-rs.</strong> O resultado “Aguardando a calculadora do Simples” existe no tax-rs e não na proposta.</td><td>PRD acompanha o tax-rs: detalhe que a proposta não escreve</td><td><span class="chip ok">Incorporada</span></td></tr>
+<tr><td><span class="rid">LAC-04</span></td><td><strong>tax-rs.</strong> A proposta (7.1) previa PDF de aceite assinado e XLSX; o tax-rs gera CSV no servidor e PDF pela impressão da tela.</td><td>PRD acompanha o tax-rs: decisão posterior (D-RT-23 = B)</td><td><span class="chip ok">Incorporada</span></td></tr>
+<tr><td><span class="rid">LAC-05</span></td><td><strong>tax-rs.</strong> O XML do evento do Simples (412140) no mesmo ZIP, pareado pela chave (proposta 17.9), sai “Não conferido”, aguardando a NT 2026.005.</td><td>PRD acompanha o tax-rs até a nota técnica sair</td><td><span class="chip gray">Depende de fora</span></td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s10">
+<div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Histórico de versões</span></div>
+<div class="ver-row"><div class="ver-num">v1.0</div><div class="ver-desc"><strong>04/12/2026</strong> — Primeira versão, pela decisão D-AT-calc-02 do usuário: o Validador de DF-e e as Tabelas oficiais formam um PRD próprio, em vez das F-12 e F-13 previstas para a Conciliação. Duas funcionalidades (F-01 Consultar as tabelas oficiais e F-02 Validar DF-e em lote, ambas M2), dez requisitos (RF-FF-001 a 010), nove regras (RN-FF-01 a 09) e cinco lacunas, tirados da proposta (seções 7, 18 e 20). Conferido no tax-rs na main (PR #111). Fontes: proposta <a class="xref" href="taxrs-calculadora-rtc.html">Calculadora da Receita no Live</a> v1.17.1 (seções 7, 17.9, 18 e 20.9), <a class="xref" href="taxrs-plano-calculadora.html">plano</a> v1.8.12 (CR-4 e CR-5a) e os PRs #88, #91 e #93 do tax-rs.</div></div>
+</div>
+</div>
+</body>
+</html>
