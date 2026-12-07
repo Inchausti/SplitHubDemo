@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD — Ingestão de DFs · SplitHub v2.5</title>
+<title>PRD — Ingestão de DFs · SplitHub v2.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
@@ -194,14 +194,14 @@ img, svg { max-width: 100%; height: auto; }
   <p class="subtitle">Captura os documentos fiscais eletrônicos emitidos e recebidos pelo grupo, valida-os e os transforma em <strong>Registros Fiscais</strong>. Sem DF ingerido e válido não há apuração, não há conciliação e não há crédito de IBS/CBS.</p>
 
   <div class="meta-bar">
-    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.5</span></div>
+    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.6</span></div>
     <div class="meta-pill"><span class="meta-label">Módulo</span>&nbsp;<span class="meta-val">Admin → Importação de DFs</span></div>
     <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Dez/2026</span></div>
     <div class="meta-pill"><span class="meta-label">View</span>&nbsp;<span class="meta-val">#admin-ingestao</span></div>
     <div class="meta-pill"><span class="meta-label">Base legal</span>&nbsp;<span class="meta-val">LC 214/2025 · Art. 48</span></div>
     <div class="meta-pill"><span class="meta-label">Norma</span>&nbsp;<span class="meta-val">IN RFB 2.240/2025</span></div>
     <div class="meta-pill" style="margin-left:auto">
-      <span class="chip ok">Publicado</span>&nbsp;<span class="chip warn">v2.5</span>
+      <span class="chip ok">Publicado</span>&nbsp;<span class="chip warn">v2.6</span>
     </div>
   </div>
 
@@ -210,10 +210,16 @@ img, svg { max-width: 100%; height: auto; }
   <div class="callout info" style="margin:18px 0">
     <div class="ct">Onde já existe</div>
     <p>Estado do que é novo ou muda nesta versão. O resto do PRD descreve o protótipo do app, como nas versões anteriores.</p>
+    <p>No tax-rs, a tela Importação de DFs (F-01 a F-07) existe <strong>só no Demo</strong>: para o cliente Live ela abre “Em breve”. O que é Live na ingestão é a API do ERP (<code>/v1</code>), conferida na main <code>2757caa</code> de 04/12/2026.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Item</th><th>Estado</th><th>Onde e desde quando</th></tr></thead>
         <tbody>
+          <tr><td><a class="xref" href="#f-01">F-01</a> a <a class="xref" href="#f-07">F-07</a> Tela de importação, listagem, pipeline e KPIs</td><td><span class="chip ok">No app</span> <span class="chip teal">tax-rs · Demo</span></td><td>No Demo do tax-rs, porte fiel do protótipo, com os DEF-01 a DEF-03 reproduzidos. No Live, a tela abre “Em breve”, e os DFs aparecem em Créditos e Débitos.</td></tr>
+          <tr><td><a class="xref" href="#f-08">F-08</a> Importação de arquivos pela API com prévia</td><td><span class="chip info">tax-rs · Live</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs pela API (<code>/v1/uploads</code> e <code>/v1/ingestions</code>), sem tela no Live. É o caminho do envio D-1 do <a class="xref" href="prd-cockpit-sap.html">Cockpit SAP</a>.</td></tr>
+          <tr><td><a class="xref" href="#rf-ing-010">RF-ING-010</a> Chave única por cliente</td><td><span class="chip info">tax-rs · Live</span> <span class="chip gray">Não está no app</span></td><td>No Live, a chave repetida com outro identificador é recusada e abre a ocorrência <code>duplicidade_rf</code>; a mesma chave em dois clientes é aceita (D-AT-cad-17). O protótipo do app não verifica a unicidade (DEF-01).</td></tr>
+          <tr><td><a class="xref" href="#d-01">D-01</a> Transferência entre estabelecimentos da mesma empresa</td><td><span class="chip warn">Em decisão</span></td><td>No Live, o DF é recusado na entrada e nada fica guardado. A regra do produto ainda não foi decidida (D-AT-cad-14).</td></tr>
+          <tr><td><a class="xref" href="#valor-total">Valor total do DF</a> com <code>vNFTot</code> menor que o <code>vNF</code></td><td><span class="chip info">tax-rs · Live</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs desde 04/12/2026, pelo PR #112 (D71): o <code>vNFTot</code> menor que o <code>vNF</code> é erro do emitente e é ignorado; o total do DF fica o <code>vNF</code>.</td></tr>
           <tr><td><a class="xref" href="#rn-ing-08">RN-ING-08</a> DF do Simples sem <code>IBSCBSTot</code> aceito com a marca</td><td><span class="chip info">tax-rs · Live</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs desde 03/12/2026, pelo PR #88 (etapa CR-1.1 da <a class="xref" href="taxrs-calculadora-rtc.html">calculadora</a>, D-CR-28). Vale na importação por arquivo pela API, para todo cliente: não depende do recurso <code>calculadora</code>.</td></tr>
           <tr><td><a class="xref" href="#rf-ing-025">RF-ING-025</a> Leitura do CRT junto dos itens</td><td><span class="chip info">tax-rs · Live</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs desde 03/12/2026, pelo PR #88 (CR-1.1). A conferência que usa o CRT só roda com o recurso <code>calculadora</code>; desde o PR #93, nenhum ambiente chama a calculadora.</td></tr>
           <tr><td><a class="xref" href="#rf-ing-026">RF-ING-026</a> Aviso do XSD da Receita Federal</td><td><span class="chip warn">Live com recurso · desligado</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs desde 03/12/2026, pelo PR #88 (etapa CR-5b, D-RT-24 = B). Só o cliente com o recurso <code>calculadora</code> ligado no painel da plataforma e a chave “Usar a calculadora no fluxo de apuração” ligada recebe o aviso (PR #91). Desde o PR #93, nenhum ambiente chama a calculadora: o XSD não é conferido, e o aviso que sai é “XSD não validado”.</td></tr>
@@ -326,16 +332,22 @@ img, svg { max-width: 100%; height: auto; }
         <tbody>
           <tr><td><strong>ERP / sistema de origem</strong></td><td><code>POST /v1/fiscal-documents</code> e <code>/batch</code>, com credencial emitida em <a class="xref" href="prd-integracoes.html">Integrações</a></td><td>Tempo real ou lote de até 500 documentos</td><td><span class="chip ok">Canal declarado</span></td></tr>
           <tr><td><strong>Upload manual CSV</strong></td><td>Arquivo <code>.csv</code> ou <code>.txt</code> separado por ponto e vírgula, com 16 colunas posicionais</td><td>Sob demanda</td><td><span class="chip ok">Implementado</span></td></tr>
-          <tr><td><strong>Upload de XML / ZIP</strong></td><td>Interface web, arrastar e soltar</td><td>Sob demanda</td><td><span class="chip warn">Não implementado</span></td></tr>
+          <tr><td><strong>Upload de XML / ZIP</strong></td><td>Pela API: <code>POST /v1/uploads</code> → <code>POST /v1/ingestions</code> (prévia) → <code>/confirm</code>, com XML, ZIP, JSON e CSV (<a class="xref" href="#f-08">F-08</a>). Na interface web, arrastar e soltar</td><td>Sob demanda</td><td><span class="chip info">tax-rs · Live</span> pela API; a tela <span class="chip warn">Não implementado</span></td></tr>
           <tr><td><strong>SFTP</strong></td><td>Diretório monitorado</td><td>Lote</td><td><span class="chip warn">Não implementado</span></td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="callout info">
+      <div class="ct">Nota: Captura de NF-e na SEFAZ (POC)</div>
+      <p>O tax-rs tem uma prova de conceito que busca as NF-e na distribuição nacional da SEFAZ, com o certificado da empresa, e registra o documento como uma entrada com origem <code>sefaz</code>. A busca é sob demanda, só de NF-e autorizada, e a tela fica em Configurações › Captura SEFAZ, só para o cliente Live; em demonstração, a tela diz “Implementação em construção” (PR #113). A captura <strong>não é fonte deste PRD</strong> até as regras de produto fecharem: precedência entre ERP e SEFAZ, consumidor único e tratamento do cancelamento (D-AT-cad-15).</p>
     </div>
 
     <div class="callout ok">
       <div class="ct">A emissão de credencial fechou o vão da ingestão por API</div>
       <p>O contrato da API sempre existiu no papel, mas o processo de <strong>geração das credenciais não era especificado</strong> — cada cliente era integrado por um caminho manual, fora do produto.</p>
       <p>O módulo de <a class="xref" href="prd-integracoes.html">Integrações</a> passou a emitir <code>client_id</code> e <code>client_secret</code> com escopos <code>dfs:write</code> e <code>dfs:read</code>, e a mostrar o <code>curl</code> da primeira chamada. É o canal que torna o upload manual uma exceção, não a regra.</p>
+      <p>Na v1, quem emite a credencial é a <strong>SplitHub</strong>, no painel da plataforma, como faz o tax-rs (D-AT-cad-11). O detalhe está em <a class="xref" href="prd-integracoes.html">Integrações</a>.</p>
     </div>
 
     <h3>3.2 Tipos de documento</h3>
@@ -345,8 +357,10 @@ img, svg { max-width: 100%; height: auto; }
     <h3>3.3 A chave de acesso</h3>
     <div class="code-block"><code>cUF(2) AAMM(4) CNPJ(14) mod(2) serie(3) nNF(9) tpEmis(1) cNF(8) cDV(1)
 └──────────────────────── 44 dígitos ────────────────────────┘</code></div>
-    <p>É a identidade do documento e a chave de unicidade da plataforma. Para NFS-e a chave é municipal, com
-    formato variável por provedor; NFCom e NF3-e têm estrutura própria conforme ato normativo setorial.</p>
+    <p>É a identidade do documento e a chave de unicidade <strong>dentro de cada cliente</strong>: a mesma nota é
+    saída de um cliente e entrada de outro, e os dois a registram (RF-ING-010, D-AT-cad-17). Para NFS-e a chave é municipal, com
+    formato variável por provedor; NFCom e NF3-e têm estrutura própria conforme ato normativo setorial. No tax-rs,
+    a chave exige 44 dígitos para todo tipo, e o XML de NFS-e é recusado (DEF-10).</p>
 
     <h3>3.4 O que está fora</h3>
     <div class="table-wrap">
@@ -357,7 +371,8 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td>Conciliação entre apuração e liquidação</td><td><a class="xref" href="prd-conciliacao.html">Conciliação</a></td></tr>
           <tr><td>Definição do método de pagamento</td><td><a class="xref" href="prd-contratos.html">Contratos</a></td></tr>
           <tr><td>Emissão das credenciais de API</td><td><a class="xref" href="prd-integracoes.html">Integrações</a></td></tr>
-          <tr><td>Consulta de eventos na SEFAZ</td><td>Não implementado</td></tr>
+          <tr><td>Consulta de eventos na SEFAZ</td><td>Não implementado. No tax-rs, a Captura de NF-e na SEFAZ (POC, ver a nota da 3.1) guarda os eventos que chegam junto das notas, mas não os processa</td></tr>
+          <tr><td>Captura de NF-e na SEFAZ</td><td>Só nota, como POC, até as regras de produto fecharem (D-AT-cad-15)</td></tr>
         </tbody>
       </table>
     </div>
@@ -402,7 +417,11 @@ img, svg { max-width: 100%; height: auto; }
   <span class="v">valDados</span>:    <span class="k">true</span>
 }</code></div>
 
-    <h3>4.2 Layout do CSV posicional</h3>
+    <h3>4.2 Layout do CSV posicional (tela)</h3>
+    <div class="callout info">
+      <div class="ct">Dois leiautes de CSV, por enquanto</div>
+      <p>Este é o CSV <strong>da tela</strong> do app (F-03). O CSV <strong>da API</strong>, que entra pela importação de arquivos (F-08), é outro: colunas por nome, separador lido do cabeçalho e ponto decimal, descrito na <a class="xref" href="#csv-api">seção 15</a>. Os dois ficam no PRD até a tela existir no Live; aí se unificam (D-AT-cad-13).</p>
+    </div>
     <p>Dezesseis colunas separadas por ponto e vírgula, a primeira linha ignorada como cabeçalho. Linhas com
     menos de 13 colunas são recusadas com o número da linha.</p>
     <div class="table-wrap">
@@ -446,7 +465,7 @@ img, svg { max-width: 100%; height: auto; }
         <tbody>
           <tr><td><strong>② Triagem</strong></td><td>Modelo do documento e versão do schema</td><td>Tipo desconhecido ou schema incompatível</td></tr>
           <tr><td><strong>③ Layout</strong></td><td>XSD 4.00 para NF-e, 3.00 para CT-e, ABRASF 1.00 para NFS-e; namespace, UTF-8, tags <code>&lt;infNFe&gt;</code>, <code>&lt;emit&gt;</code>, <code>&lt;dest&gt;</code>, assinatura xmldsig</td><td>Falha de schema, namespace, charset ou assinatura</td></tr>
-          <tr><td><strong>④ Dados</strong></td><td>Chave de 44 dígitos única na plataforma, CNPJ do emitente ativo na Receita, campos obrigatórios presentes</td><td>Duplicidade, CNPJ inexistente, campo ausente, alíquota inválida</td></tr>
+          <tr><td><strong>④ Dados</strong></td><td>Chave de 44 dígitos única no cliente, CNPJ do emitente ativo na Receita, campos obrigatórios presentes</td><td>Duplicidade, CNPJ inexistente, campo ausente, alíquota inválida</td></tr>
         </tbody>
       </table>
     </div>
@@ -471,7 +490,7 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td><strong>Schema XML</strong></td><td>layout</td><td>Estrutura válida conforme o XSD do modelo</td></tr>
           <tr><td><strong>Campos obrigatórios</strong></td><td>layout</td><td>Todos os campos exigidos presentes</td></tr>
           <tr><td><strong>CNPJ emitente</strong></td><td>dados</td><td>CNPJ ativo e regular na Receita Federal</td></tr>
-          <tr><td><strong>Chave de acesso</strong></td><td>dados</td><td>Chave única na plataforma</td></tr>
+          <tr><td><strong>Chave de acesso</strong></td><td>dados</td><td>Chave única no cliente</td></tr>
         </tbody>
       </table>
     </div>
@@ -520,7 +539,7 @@ img, svg { max-width: 100%; height: auto; }
   <!-- ══ 07 ══ -->
   <div class="section" id="s07">
     <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Funcionalidades detalhadas</span></div>
-    <p class="sec-sub">Sete funcionalidades compõem o módulo.</p>
+    <p class="sec-sub">Oito funcionalidades compõem o módulo: sete na tela e uma pela API.</p>
     <div class="feat" id="f-01">
       <div class="feat-hdr">
         <span class="feat-id">F-01</span>
@@ -623,6 +642,25 @@ img, svg { max-width: 100%; height: auto; }
         detalhe.</p>
       </div>
     </div>
+    <div class="feat" id="f-08">
+      <div class="feat-hdr">
+        <span class="feat-id">F-08</span>
+        <span class="feat-name">Importação de arquivos pela API com prévia</span>
+        <span class="chip info">tax-rs · Live</span> <span class="chip gray">Não está no app</span>
+        <span class="feat-loc">/v1/uploads · /v1/ingestions</span>
+      </div>
+      <div class="feat-body">
+        <p>O ERP manda <strong>arquivos</strong>, não só documentos montados em JSON. O fluxo tem três passos: sobe o arquivo em <code>POST /v1/uploads</code>; abre a importação em <code>POST /v1/ingestions</code>, que lê o arquivo e devolve a <strong>prévia</strong>; e confirma em <code>POST /v1/ingestions/{id}/confirm</code>. Só a confirmação grava os documentos e gera os Registros Fiscais.</p>
+        <ul class="plain">
+          <li><strong>Formatos:</strong> XML de DF-e, ZIP com XMLs, JSON e o CSV da API (<a class="xref" href="#csv-api">seção 15</a>).</li>
+          <li><strong>Limites:</strong> até 10.000 documentos e 50 MB por arquivo (RF-ING-028).</li>
+          <li><strong>Prévia:</strong> os documentos aproveitáveis em <code>/documents</code> e os recusados em <code>/unusable</code>, cada um com a posição no arquivo e o motivo. A prévia traz também o aviso do XSD da Receita Federal (RF-ING-026).</li>
+          <li><strong>Desistência:</strong> a importação ainda não confirmada pode ser cancelada em <code>/cancel</code>, sem gravar nada.</li>
+          <li><strong>Fim:</strong> a importação concluída emite o evento <code>ingestion.completed</code> para o ERP inscrito.</li>
+        </ul>
+        <p>O envio estruturado em <code>/v1/fiscal-documents/batch</code> continua para o JSON de até 500 documentos; o CSV vai sempre por aqui. No tax-rs, a F-08 existe pela API, sem tela no Live: a tela de upload do app (F-03) é a do protótipo.</p>
+      </div>
+    </div>
     <h3>Mapa de implementação</h3>
     <p>Todo elemento acionável da view, com o identificador que o implementa.</p>
     <div class="table-wrap">
@@ -696,9 +734,9 @@ img, svg { max-width: 100%; height: auto; }
         <thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri</th></tr></thead>
         <tbody>
           <tr><td class="rid">RF-ING-009</td><td>Todo documento deve passar pelas quatro verificações antes de ser marcado importado.</td><td>Schema, campos obrigatórios, CNPJ do emitente e unicidade da chave. O schema aqui é a validação de layout do produto (etapa ③), que recusa. O XSD da Receita Federal não é uma das quatro: só avisa e nunca recusa (RF-ING-026). <em>Hoje o upload marca importado sem verificar — DEF-01.</em></td><td>M</td></tr>
-          <tr><td class="rid">RF-ING-010</td><td>A chave de acesso deve ser única na plataforma.</td><td>Documento com chave já registrada é recusado como duplicidade. <em>Hoje não é verificado — DEF-01.</em></td><td>M</td></tr>
-          <tr><td class="rid">RF-ING-011</td><td>A chave de acesso deve ter 44 dígitos, com dígito verificador válido.</td><td>Chave malformada é recusada. <em>Hoje não é validada no upload — DEF-04.</em></td><td>M</td></tr>
-          <tr><td class="rid">RF-ING-012</td><td>O documento recusado deve registrar qual verificação falhou e por quê.</td><td>O modal de detalhe mostra a verificação, a categoria e a mensagem.</td><td>M</td></tr>
+          <tr id="rf-ing-010"><td class="rid">RF-ING-010</td><td>A chave de acesso deve ser única <strong>dentro do cliente</strong>. Em clientes diferentes a mesma chave é aceita: a mesma nota é saída de um e entrada de outro (D-AT-cad-17).</td><td>No mesmo cliente, documento com chave já registrada sob outro identificador é recusado como duplicidade e abre a ocorrência <code>duplicidade_rf</code>; o reenvio com o mesmo identificador devolve o documento que já existe, sem duplicar. Em outro cliente, a mesma chave entra. <em>No protótipo do app não é verificado — DEF-01.</em></td><td>M</td></tr>
+          <tr><td class="rid">RF-ING-011</td><td>A chave de acesso deve ter 44 dígitos, com dígito verificador válido.</td><td>Chave malformada é recusada. No tax-rs, os 44 dígitos são exigidos sempre; o dígito verificador, o CNPJ e a conferência da chave contra o documento valem só no ambiente de produção (D44). <em>No protótipo do app não é validada no upload — DEF-04.</em></td><td>M</td></tr>
+          <tr><td class="rid">RF-ING-012</td><td>O documento recusado deve registrar qual verificação falhou e por quê.</td><td>O modal de detalhe mostra a verificação, a categoria e a mensagem. Pela API, a recusa volta ao ERP com código e mensagem. Só três recusas abrem ocorrência na família A: nem o emitente nem o destinatário são estabelecimentos do cliente (<code>cnpj_divergente</code>), chave já registrada (<code>duplicidade_rf</code>) e chave que contradiz o documento (<code>chave_invalida</code>). Erro de leiaute não abre ocorrência: volta ao ERP como <code>400</code> ou na lista <code>/unusable</code> da prévia.</td><td>M</td></tr>
           <tr><td class="rid">RF-ING-013</td><td>O documento recusado não deve gerar Registro Fiscal.</td><td>Nenhum RF aparece na apuração para documento em inconsistência.</td><td>M</td></tr>
           <tr><td class="rid">RF-ING-014</td><td>A ingestão deve associar o documento ao CNPJ comprador cadastrado em Organização.</td><td>Destinatário não cadastrado ou inativo impede a associação ao grupo.</td><td>M</td></tr>
           <tr><td class="rid">RF-ING-015</td><td>A ingestão deve aplicar o método do contrato vigente na data de emissão.</td><td>O RF nasce com o método correto, e só o RAD entra na fila de Pagamentos.</td><td>M</td></tr>
@@ -740,6 +778,17 @@ img, svg { max-width: 100%; height: auto; }
         </tbody>
       </table>
     </div>
+    <h3>9.6 Importação de arquivos pela API</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr id="rf-ing-027"><td class="rid">RF-ING-027</td><td>A API deve aceitar arquivos de DF-e (XML, ZIP, JSON e o CSV da API) em três passos: envio do arquivo, prévia e confirmação (F-08).</td><td>Antes da confirmação, nada é gravado e nenhum Registro Fiscal nasce; a importação ainda não confirmada pode ser cancelada.</td><td>M</td></tr>
+          <tr id="rf-ing-028"><td class="rid">RF-ING-028</td><td>A importação por arquivo deve aceitar até 10.000 documentos e 50 MB por arquivo.</td><td>Acima disso, o arquivo é recusado com o limite que estourou.</td><td>M</td></tr>
+          <tr id="rf-ing-029"><td class="rid">RF-ING-029</td><td>A prévia deve separar os documentos aproveitáveis dos recusados, com a posição de cada recusado no arquivo e o motivo, e a importação concluída deve avisar o ERP pelo evento <code>ingestion.completed</code>.</td><td>ZIP com 100 XMLs, 2 deles ilegíveis: a prévia mostra 98 aproveitáveis e 2 recusados, cada um com o nome no ZIP e o motivo; confirmada, entram os 98 e sai o evento.</td><td>M</td></tr>
+        </tbody>
+      </table>
+    </div>
 
   </div>
 
@@ -750,7 +799,7 @@ img, svg { max-width: 100%; height: auto; }
       <table>
         <thead><tr><th>ID</th><th>Regra</th><th>Razão</th></tr></thead>
         <tbody>
-          <tr><td class="rid">RN-ING-01</td><td>A chave de acesso é a identidade do documento e não se repete na plataforma.</td><td>Chave repetida é crédito contado duas vezes — o erro mais caro que a ingestão pode produzir.</td></tr>
+          <tr><td class="rid">RN-ING-01</td><td>A chave de acesso é a identidade do documento e não se repete dentro do cliente. Em clientes diferentes, a mesma chave é a mesma nota vista dos dois lados (RF-ING-010).</td><td>Chave repetida é crédito contado duas vezes — o erro mais caro que a ingestão pode produzir.</td></tr>
           <tr><td class="rid">RN-ING-02</td><td>Documento com qualquer verificação reprovada não gera Registro Fiscal.</td><td>Crédito que nasce de documento inválido é crédito que o Fisco glosa.</td></tr>
           <tr><td class="rid">RN-ING-03</td><td>A data de emissão é o fato gerador; a data de ingestão é operacional.</td><td>A apuração se orienta pela primeira; misturar as duas fecha a competência errada.</td></tr>
           <tr><td class="rid">RN-ING-04</td><td>O método de pagamento aplicado ao RF vem do contrato vigente na data de emissão.</td><td>É o contrato daquele momento que define quem recolhe, não o vigente hoje.</td></tr>
@@ -758,6 +807,16 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td class="rid">RN-ING-06</td><td>Cada DF gera tipicamente dois Registros Fiscais, um de IBS e um de CBS.</td><td>Os dois tributos têm competências e ciclos distintos.</td></tr>
           <tr><td class="rid">RN-ING-07</td><td>A recusa é informativa, nunca silenciosa: registra qual verificação falhou e por quê.</td><td>Documento recusado sem motivo não pode ser corrigido.</td></tr>
           <tr id="rn-ing-08"><td class="rid">RN-ING-08</td><td>Na importação por XML, o DF de emitente do Simples Nacional ou MEI (CRT 1, 2 ou 4) que vem <strong>sem o grupo <code>IBSCBSTot</code></strong> é aceito com os totais de IBS e CBS em zero, e os seus Registros Fiscais nascem com a marca <code>simples_no_ibscbs_total</code>. O <code>/v1</code> em JSON segue estrito: lá o grupo continua obrigatório (D-CR-28).</td><td>Recusar o DF fazia o crédito sumir da plataforma sem marca nem indicador. Aceito e marcado, o documento fica à vista, e quem olha o crédito sabe por que os totais são zero. No JSON o produto não sabe o CRT, e por isso não abre a exceção.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="decisoes">10.1 Decisão em aberto</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Pergunta</th><th>Estado hoje</th><th>Situação</th></tr></thead>
+        <tbody>
+          <tr id="d-01"><td class="rid">D-01</td><td><strong>Transferência entre estabelecimentos da mesma empresa.</strong> O que a ingestão faz com o DF cujo emitente e destinatário são, os dois, CNPJs do mesmo cliente?</td><td>O <a class="xref" href="prd-classificacao-fg.html">PRD de Classificação FG</a> diz “sem fato gerador, registrado para rastreabilidade” (LC 214/2025, art. 4º, §2º), e a transferência intercompany com contrato é configurável. No Live do tax-rs, o DF é <strong>recusado na entrada</strong> (<code>intra_company_not_supported</code>) e nada fica guardado, inclusive a transferência intercompany com contrato entre CNPJs da mesma empresa. A recusa não abre ocorrência.</td><td><span class="chip warn">Em decisão</span> D-AT-cad-14. Não há regra da ingestão para o caso até a decisão.</td></tr>
         </tbody>
       </table>
     </div>
@@ -786,6 +845,7 @@ img, svg { max-width: 100%; height: auto; }
   <div class="section" id="s12">
     <div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Defeitos e divergências</span></div>
     <p class="sec-sub">Levantados na leitura do protótipo. Um PRD que descreve só o que funciona não serve para planejar.</p>
+    <p>No tax-rs, o Demo reproduz os DEF-01 a DEF-03 (porte fiel da tela). No Live, a unicidade da chave é verificada e a duplicidade vira a ocorrência <code>duplicidade_rf</code>. Os DEF-08 a DEF-10, marcados <span class="chip info">tax-rs</span>, são divergências do Live diante deste PRD, com a direção de cada uma.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>ID</th><th>Descrição</th><th>Impacto</th><th>Situação</th></tr></thead>
@@ -794,9 +854,12 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td class="rid">DEF-02</td><td>Três dos quatro contadores de recusa do pipeline são atribuídos literalmente como zero: erro de dados, duplicidade e rejeição.</td><td>O dashboard sugere que só existe um tipo de falha, e esconde as outras três categorias que o próprio modelo de validação prevê.</td><td><span class="chip red">Aberto</span></td></tr>
           <tr><td class="rid">DEF-03</td><td>O KPI <em>Duplicados</em> é fixo em zero.</td><td>Um dos cinco indicadores da tela nunca informou nada. Combinado ao DEF-01, o produto não tem hoje nenhum mecanismo que detecte chave repetida.</td><td><span class="chip red">Aberto</span></td></tr>
           <tr><td class="rid">DEF-04</td><td>A chave de acesso não é validada quanto a formato nem dígito verificador no upload.</td><td>Chave malformada entra e nunca casa com o documento real na conciliação.</td><td><span class="chip warn">Conhecido</span></td></tr>
-          <tr><td class="rid">DEF-05</td><td>Upload de XML e ZIP não existe, embora seja a fonte natural do documento assinado.</td><td>O CSV posicional carrega dados <em>sobre</em> o documento, não o documento — e a validação de schema e assinatura, que o pipeline descreve, não tem sobre o que operar.</td><td><span class="chip warn">Divergência</span></td></tr>
+          <tr><td class="rid">DEF-05</td><td>Upload de XML e ZIP não existe, embora seja a fonte natural do documento assinado.</td><td>O CSV posicional carrega dados <em>sobre</em> o documento, não o documento — e a validação de schema e assinatura, que o pipeline descreve, não tem sobre o que operar. No tax-rs, o upload existe pela API (F-08); falta a tela.</td><td><span class="chip warn">Divergência</span></td></tr>
           <tr><td class="rid">DEF-06</td><td>O gráfico de barras empilhadas do dashboard permanece no backlog desde a v1.8.</td><td>Registrado como não implementado no próprio PRD anterior.</td><td><span class="chip warn">Conhecido</span></td></tr>
-          <tr><td class="rid">DEF-07</td><td>Não há trilha de auditoria de quem importou o quê.</td><td>A data de ingestão é registrada, o autor não. Numa carga divergente, não há a quem perguntar.</td><td><span class="chip warn">Conhecido</span></td></tr>
+          <tr><td class="rid">DEF-07</td><td>Não há trilha de auditoria de quem importou o quê.</td><td>A data de ingestão é registrada, o autor não. Numa carga divergente, não há a quem perguntar. No Live do tax-rs, o documento guarda o canal da entrada (API, arquivo ou SEFAZ).</td><td><span class="chip warn">Conhecido</span></td></tr>
+          <tr id="def-08"><td class="rid">DEF-08</td><td><span class="chip info">tax-rs</span> CNPJ do cliente <strong>inativo</strong> ainda associa o DF ao grupo: a entrada lê todos os estabelecimentos do cliente, sem olhar a situação (contra a RN-ING-05 e o RF-ING-014). Direção: o tax-rs corrige.</td><td>DF de um estabelecimento desativado continua gerando Registro Fiscal e crédito, quando deveria ficar fora até o CNPJ ser reativado.</td><td><span class="chip red">Aberto</span></td></tr>
+          <tr id="def-09"><td class="rid">DEF-09</td><td><span class="chip info">tax-rs</span> O DF que chega <strong>depois do encerramento</strong> do contrato perde o contrato: a entrada só considera os contratos ativos hoje, e não o vigente na data de emissão (contra a RN-ING-04). Sem contrato, cai no método Fornecedor. Direção: o tax-rs corrige; ver o <a class="xref" href="prd-contratos.html">PRD de Contratos</a>, DEF-11.</td><td>Nota emitida em janeiro, sob contrato RAD encerrado em fevereiro, que chega em março, nasce com o método errado.</td><td><span class="chip red">Aberto</span></td></tr>
+          <tr id="def-10"><td class="rid">DEF-10</td><td><span class="chip info">tax-rs</span> <strong>NFS-e por arquivo é recusada.</strong> O contrato aceita 14 tipos, mas o XML da NFS-e nacional é recusado como modelo não suportado, o XML de NFS-e municipal (ABRASF) não tem leitor, e a chave exige 44 dígitos para todo tipo, quando a da NFS-e é municipal e de formato variável (3.3). Direção: o tax-rs corrige, antes do <a class="xref" href="prd-cockpit-sap.html">Cockpit SAP</a>, que envia NFS-e em ZIP (D-AT-cad-12).</td><td>O crédito de serviço tomado não entra por arquivo, e o ERP que manda XML de NFS-e recebe a recusa.</td><td><span class="chip red">Aberto</span></td></tr>
           <tr><td class="rid">LAC-01</td><td><span class="chip info">tax-rs</span> A marca <code>simples_no_ibscbs_total</code> da RN-ING-08 sem rótulo no portal. Na conferência de 04/12/2026, o tax-rs já mostra a marca como o selo <em>Simples sem total IBS/CBS</em> entre as marcas do Registro Fiscal, em Créditos e Débitos, pelo mesmo PR #88. Direção: o PRD acompanha o tax-rs.</td><td>No tax-rs, nenhum. O protótipo do app não tem a marca, porque não tem a RN-ING-08.</td><td><span class="chip ok">Resolvida no tax-rs</span></td></tr>
         </tbody>
       </table>
@@ -833,12 +896,12 @@ Authorization: Bearer {access_token}     <span class="c">// escopo dfs:write</sp
   <span class="v">identification</span>: { <span class="c">/* número, série, emissão */</span> },
   <span class="v">emission</span>:       { <span class="c">/* CNPJ, razão social, UF do emitente */</span> },
   <span class="v">destination</span>:    { <span class="c">/* CNPJ, nome, UF do destinatário */</span> },
-  <span class="v">items</span>: [{ <span class="v">tax</span>: { <span class="v">ibs_cbs</span>: { <span class="c">/* CST, classificação, base, IBS, CBS */</span> } } }],
+  <span class="v">items</span>: [{ <span class="v">tax</span>: { <span class="v">ibs_cbs</span>: { <span class="c">/* CST, classificação, IBS, CBS — sem base de cálculo */</span> } } }],
   <span class="v">total</span>:          { <span class="c">/* consolidado, com totais de IBS e CBS */</span> },
   <span class="v">contract_id</span>:    <span class="s">"CT-0011"</span>          <span class="c">// opcional</span>
 }
 → <span class="n">202</span> Accepted · { id, status: <span class="s">"processing"</span> }</code></div>
-    <p>O grupo <code>items[].tax.ibs_cbs</code> é <strong>obrigatório desde 01/01/2026</strong>. Documento
+    <p>O grupo <code>items[].tax.ibs_cbs</code> é <strong>obrigatório desde 01/01/2026</strong>, sem a base de cálculo (<code>v_bc</code>), que saiu do contrato na documentação v1.4.0 da API (D-AT-cad-10). Documento
     já <code>completed</code> não aceita alteração — só <code>pending</code> ou <code>error</code> admitem
     <code>PATCH</code>.</p>
 
@@ -853,7 +916,7 @@ Authorization: Bearer {access_token}     <span class="c">// escopo dfs:write</sp
         <tbody>
           <tr><td><strong>DF-e</strong></td><td>Documento Fiscal eletrônico. A plataforma aceita 14 modelos.</td></tr>
           <tr><td><strong>Registro Fiscal (RF)</strong></td><td>Unidade derivada do DF, uma por tributo. É o que percorre o resto da plataforma.</td></tr>
-          <tr><td><strong>Chave de acesso</strong></td><td>Identificador de 44 dígitos gerado pelo emitente. Chave de unicidade da plataforma.</td></tr>
+          <tr><td><strong>Chave de acesso</strong></td><td>Identificador de 44 dígitos gerado pelo emitente. Chave de unicidade dentro de cada cliente.</td></tr>
           <tr><td><strong>Pipeline</strong></td><td>As cinco etapas entre o recebimento e a criação do RF.</td></tr>
           <tr><td><strong>Triagem</strong></td><td>Identificação do modelo e da versão do schema.</td></tr>
           <tr><td><strong>Validação de layout</strong></td><td>Conformidade com o XSD, namespace, encoding e assinatura.</td></tr>
@@ -877,7 +940,8 @@ Authorization: Bearer {access_token}     <span class="c">// escopo dfs:write</sp
 <p class="sec-sub">Em produ&ccedil;&atilde;o o documento n&atilde;o &eacute; gerado: chega por <code>POST /v1/fiscal-documents</code>. Esta se&ccedil;&atilde;o descreve o contrato.</p>
 <div class="table-wrap"><table><thead><tr><th>Recurso</th><th>Detalhe</th></tr></thead><tbody>
 <tr><td><strong>Unit&aacute;rio</strong></td><td><code>POST /v1/fiscal-documents</code>, com <code>type</code>, <code>model</code>, <code>access_key</code>, <code>identification</code>, <code>emission</code>, <code>destination</code>, <code>items[]</code> e <code>total</code></td></tr>
-<tr><td><strong>Lote</strong></td><td><code>POST /v1/fiscal-documents/batch</code> &mdash; at&eacute; <strong>500 documentos</strong> por requisi&ccedil;&atilde;o, em JSON ou CSV. Acima disso, rejei&ccedil;&atilde;o</td></tr>
+<tr><td><strong>Lote</strong></td><td><code>POST /v1/fiscal-documents/batch</code> &mdash; at&eacute; <strong>500 documentos</strong> por requisi&ccedil;&atilde;o, <strong>s&oacute; em JSON</strong>. Acima disso, rejei&ccedil;&atilde;o. O CSV entra pela importa&ccedil;&atilde;o de arquivos</td></tr>
+<tr><td><strong>Importa&ccedil;&atilde;o de arquivos</strong></td><td><code>POST /v1/uploads</code> &rarr; <code>POST /v1/ingestions</code> (pr&eacute;via em <code>/documents</code> e <code>/unusable</code>) &rarr; <code>/confirm</code> ou <code>/cancel</code>. XML, ZIP, JSON e CSV, at&eacute; 10.000 documentos e 50 MB (<a class="xref" href="#f-08">F-08</a>)</td></tr>
 <tr><td><strong>Situa&ccedil;&atilde;o do lote</strong></td><td><code>GET /v1/fiscal-documents/batch/{batch_id}</code></td></tr>
 <tr><td><strong>Consulta e listagem</strong></td><td><code>GET /v1/fiscal-documents/{id}</code> e <code>GET /v1/fiscal-documents</code>, com filtro de tipo e situa&ccedil;&atilde;o</td></tr>
 <tr><td><strong>Corre&ccedil;&atilde;o</strong></td><td><code>PATCH</code> apenas em <em>pending</em> ou <em>error</em>. <strong>Documento conclu&iacute;do &eacute; imut&aacute;vel</strong></td></tr>
@@ -887,8 +951,24 @@ Authorization: Bearer {access_token}     <span class="c">// escopo dfs:write</sp
 <tr><td><code>pending</code></td><td>Recebido, aguardando processamento</td></tr>
 <tr><td><code>processing</code></td><td>Em processamento &mdash; a resposta de aceite &eacute; <code>202</code>, nunca <code>200</code></td></tr>
 <tr><td><code>completed</code></td><td>Processado, com IBS e CBS calculados. Imut&aacute;vel</td></tr>
-<tr><td><code>error</code></td><td>Falhou. Abre ocorr&ecirc;ncia na fam&iacute;lia A de <a class="xref" href="prd-inconsistencias.html#f-doc">Inconsist&ecirc;ncias</a></td></tr>
+<tr><td><code>error</code></td><td>Falhou. S&oacute; tr&ecirc;s recusas abrem ocorr&ecirc;ncia na fam&iacute;lia A de <a class="xref" href="prd-inconsistencias.html#f-doc">Inconsist&ecirc;ncias</a>: <code>cnpj_divergente</code>, <code>duplicidade_rf</code> e <code>chave_invalida</code> (RF-ING-012). Erro de leiaute volta ao ERP, como <code>400</code> ou na lista <code>/unusable</code></td></tr>
 </tbody></table></div>
+<h3>Unicidade da chave e verifica&ccedil;&otilde;es</h3>
+<ul class="plain">
+<li><strong>Unicidade por cliente.</strong> A chave n&atilde;o se repete dentro do cliente; a mesma chave em outro cliente entra, porque a mesma nota &eacute; sa&iacute;da de um e entrada de outro (<a class="xref" href="#rf-ing-010">RF-ING-010</a>, D-AT-cad-17). O reenvio com o mesmo identificador &eacute; idempotente.</li>
+<li><strong>Verifica&ccedil;&otilde;es s&oacute; em produ&ccedil;&atilde;o.</strong> Os 44 d&iacute;gitos s&atilde;o exigidos em todo ambiente. O d&iacute;gito verificador, o CNPJ e a confer&ecirc;ncia da chave contra o documento valem s&oacute; no ambiente de produ&ccedil;&atilde;o (D44); nos ambientes de teste, a chave com d&iacute;gito errado entra.</li>
+</ul>
+<h3 id="valor-total">Valor total do DF</h3>
+<p>O total do DF &eacute; o valor com o IBS e a CBS (<code>vNFTot</code> ou <code>vTotDFe</code>) quando o documento o traz; sen&atilde;o, o <code>vNF</code>. O <code>vNFTot</code> <strong>menor que o <code>vNF</code></strong> &eacute; erro do emitente (igual &agrave; base, ou s&oacute; o IBS mais a CBS) e &eacute; ignorado: o total fica o <code>vNF</code>. Exemplo: <code>vNF</code> de R$ 1.000,00 e <code>vNFTot</code> de R$ 100,00 &mdash; o total do DF &eacute; R$ 1.000,00. No tax-rs desde 04/12/2026 (PR #112, D71), na entrada e na revis&atilde;o dos valores de face.</p>
+<h3 id="csv-api">O CSV da API</h3>
+<p>O CSV que entra pela importa&ccedil;&atilde;o de arquivos (F-08) n&atilde;o &eacute; o da tela (4.2). Os dois ficam descritos at&eacute; a tela existir no Live, quando se unificam (D-AT-cad-13).</p>
+<div class="table-wrap"><table><thead><tr><th>Aspecto</th><th>CSV da tela (4.2)</th><th>CSV da API</th></tr></thead><tbody>
+<tr><td>Colunas</td><td>16, por posi&ccedil;&atilde;o</td><td>Por <strong>nome</strong>, em qualquer ordem, com cabe&ccedil;alho obrigat&oacute;rio; uma linha por documento</td></tr>
+<tr><td>Separador</td><td>Ponto e v&iacute;rgula</td><td>V&iacute;rgula ou ponto e v&iacute;rgula, lido do cabe&ccedil;alho</td></tr>
+<tr><td>Decimal</td><td>V&iacute;rgula (formato brasileiro)</td><td><strong>Ponto</strong></td></tr>
+<tr><td>Campos</td><td>Chave, emitente, destinat&aacute;rio, CFOP, valores e data</td><td>Os do contrato: tipo, modelo, chave, contrato e condi&ccedil;&atilde;o de pagamento, identifica&ccedil;&atilde;o, emitente, destinat&aacute;rio, compet&ecirc;ncia e totais, com IBS e CBS. C&eacute;lula vazia &eacute; &ldquo;n&atilde;o informado&rdquo;</td></tr>
+</tbody></table></div>
+<div class="callout warn"><div class="ct">No tax-rs, a base de c&aacute;lculo ainda &eacute; exigida</div><p>O tax-rs est&aacute; na documenta&ccedil;&atilde;o v1.3.1 da API e ainda exige o <code>v_bc</code> no item e no total, inclusive como coluna do CSV. Pela D-AT-cad-10, vale a v1.4.0, sem a base: o tax-rs sobe para a v1.4.0.</p></div>
 <h3>V&iacute;nculo com contrato</h3>
 <p><code>contract_id</code> amarra o documento ao contrato, e <code>override_contract_params</code> permite divergir dele no documento espec&iacute;fico. <code>payment_method</code> e <code>payment_term_days</code> completam a condi&ccedil;&atilde;o. &Eacute; por a&iacute; que o <code>rad_eligible</code> do contrato alcan&ccedil;a o documento &mdash; ver <a class="xref" href="prd-contratos.html">Contratos</a>.</p>
 <h3>DF do Simples Nacional sem <code>IBSCBSTot</code></h3>
@@ -901,6 +981,7 @@ Authorization: Bearer {access_token}     <span class="c">// escopo dfs:write</sp
 
 <div class="section" id="s16">
 <div class="sec-hdr"><span class="sec-num">16</span><span class="sec-title">Hist&oacute;rico de vers&otilde;es</span></div>
+    <div class="ver-row"><div class="ver-num">v2.6</div><div class="ver-desc"><strong>07/12/2026</strong> &mdash; <strong>A ingest&atilde;o como o Live do tax-rs.</strong> Entra a <a class="xref" href="#f-08">F-08</a> &ldquo;Importa&ccedil;&atilde;o de arquivos pela API com pr&eacute;via&rdquo;, com os requisitos <a class="xref" href="#rf-ing-027">RF-ING-027</a> a <a class="xref" href="#rf-ing-029">RF-ING-029</a>. 3.1 e 3.4: upload pela API e a nota da Captura de NF-e na SEFAZ como POC (D-AT-cad-15). <a class="xref" href="#rf-ing-010">RF-ING-010</a> e RN-ING-01: a chave &eacute; &uacute;nica por cliente (D-AT-cad-17). RF-ING-011: d&iacute;gito verificador e confer&ecirc;ncia da chave s&oacute; em produ&ccedil;&atilde;o. RF-ING-012 e se&ccedil;&atilde;o 15: s&oacute; tr&ecirc;s recusas viram ocorr&ecirc;ncia; o <code>/batch</code> &eacute; s&oacute; JSON. Base de c&aacute;lculo retirada da 13.1 e da 15 (D-AT-cad-10). Os dois leiautes do CSV, na 4.2 e na 15 (D-AT-cad-13). Valor total do DF com o <code>vNFTot</code> menor que o <code>vNF</code> ignorado (PR #112, D71). Transfer&ecirc;ncia entre estabelecimentos como decis&atilde;o em aberto <a class="xref" href="#d-01">D-01</a> (D-AT-cad-14), sem regra nova. Diverg&ecirc;ncias do tax-rs <a class="xref" href="#def-08">DEF-08</a> (CNPJ inativo), DEF-09 (contrato encerrado) e DEF-10 (NFS-e por arquivo recusada, o tax-rs corrige, D-AT-cad-12). Quadro &ldquo;Onde j&aacute; existe&rdquo; com o estado da tela (s&oacute; Demo) e da API (Live). Fonte: valida&ccedil;&atilde;o do tax-rs (main <code>2757caa</code>), decis&otilde;es D-AT-cad-10, 12 a 15 e 17. v2.5 em <a class="xref" href="versoes/prd-ingestao-v2.5.html">versoes/</a>.</div></div>
     <div class="ver-row"><div class="ver-num">v2.5</div><div class="ver-desc"><strong>04/12/2026</strong> &mdash; <strong>Simples sem <code>IBSCBSTot</code> e aviso do XSD.</strong> Regra nova <a class="xref" href="#rn-ing-08">RN-ING-08</a> (D-CR-28): na importa&ccedil;&atilde;o por XML, o DF de emitente do Simples Nacional ou MEI sem o grupo <code>IBSCBSTot</code> &eacute; aceito com totais zero e a marca <code>simples_no_ibscbs_total</code>; o <code>/v1</code> em JSON segue estrito. Requisitos novos <a class="xref" href="#rf-ing-025">RF-ING-025</a> (leitura do CRT junto dos itens, s&oacute; para a confer&ecirc;ncia) e <a class="xref" href="#rf-ing-026">RF-ING-026</a> (aviso do XSD da Receita Federal na pr&eacute;via e no detalhe do DF, que nunca recusa, D-RT-24 = B, e &eacute; diferente da valida&ccedil;&atilde;o de layout da etapa &#9314;). RF-ING-009 passa a dizer que o XSD da Receita Federal s&oacute; avisa. Lacuna LAC-01 (marca sem r&oacute;tulo no portal) registrada j&aacute; resolvida no tax-rs. Quadro &ldquo;Onde j&aacute; existe&rdquo; no topo. Fonte: <a class="xref" href="taxrs-calculadora-rtc.html">proposta da calculadora</a> v1.17.1 (14.5), <a class="xref" href="taxrs-plano-calculadora.html">plano</a> v1.8.12 (etapas CR-1.1 e CR-5b), decis&atilde;o D-AT-calc-03 e PRs #88, #91 e #93 do tax-rs. v2.4 em <a class="xref" href="versoes/prd-ingestao-v2.4.html">versoes/</a>.</div></div>
     <div class="ver-row"><div class="ver-num">v2.4</div><div class="ver-desc"><strong>09/11/2026</strong> &mdash; <strong>Rotas em ingl&ecirc;s.</strong> Pela decis&atilde;o de 05/10/2026, a API p&uacute;blica fala ingl&ecirc;s: a entrada do documento deixa o nome em portugu&ecirc;s e passa a <code>/v1/fiscal-documents</code>, com as mesmas sub-rotas &mdash; <code>/batch</code>, <code>/batch/{batch_id}</code> e <code>/{id}</code> &mdash;, como no docs da plataforma e no <a class="xref" href="prd-integracoes.html">PRD de Integra&ccedil;&otilde;es</a>. Contrato, valida&ccedil;&otilde;es e c&oacute;digos de erro n&atilde;o mudam.</div></div>
     <div class="ver-row"><div class="ver-num">v2.3</div><div class="ver-desc"><strong>22/09/2026</strong> &mdash; O contrato de entrada. Endpoint unit&aacute;rio e de lote com at&eacute; 500 documentos em JSON ou CSV, situa&ccedil;&atilde;o do lote, as quatro situa&ccedil;&otilde;es do documento com a imutabilidade do conclu&iacute;do, e o v&iacute;nculo com contrato por <code>contract_id</code>. Registra que o contrato aceita 14 tipos contra 13 do prot&oacute;tipo, e o modelo errado de NFAg e NFG&aacute;s na base sint&eacute;tica.</div></div>

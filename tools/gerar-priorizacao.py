@@ -21,9 +21,9 @@ BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.20'
-DATA = u'04/12/2026'
-BASE_MAPA = u'Mapa de Funcionalidades v2.18'
+VERSAO = u'v2.21'
+DATA = u'07/12/2026'
+BASE_MAPA = u'Mapa de Funcionalidades v2.19'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
 URL_DOCS = 'https://split-hubhq.github.io/app/docs/'
@@ -145,20 +145,25 @@ FAIXAS = {
     0: ['M0','M2','M2','M2','M0','M0','M1','M1'],
     1: ['M0','M0','M0','M0','M2','M0','M2','M2','M2','M0','M0','M0','M0','M0','M1','M1','M1','M1','M1','M1','M0','M0','M0','M0',
         # v2.19: o detalhe do DF e do RF (AV-DF, AV-RF e AV-HU no app), que era NOVAS, e o direito ao credito (calculadora)
-        'M0','M0','M0','M0','M0','M0','M0','M0','M0','M0','M1'],
-    2: ['M0','M0','M1','M1','M0','M1','M1','M1','M1','M1'],
-    3: ['M0','M0','M0','M0','M1','M1','M1','M0','M0','M1','M1','M0','M0','M0','M1','M1'],
+        'M0','M0','M0','M0','M0','M0','M0','M0','M0','M0','M1',
+        'M2'],   # v2.21: Visao Geral por valor de parcela
+    2: ['M0','M0','M1','M1','M0','M1','M1','M1','M1','M1',
+        'M1','M1'],   # v2.21: detalhe com abas e particao do debito
+    3: ['M0','M0','M0','M0','M1','M1','M1','M0','M0','M1','M1','M0','M0','M0','M1','M1',
+        'M1','M1','M1','M1'],   # v2.21: cancelar guia, a recuperar, cartoes de situacao, abrir a guia (D-PAG-08, D-PAG-09)
     4: ['M0','M0','M0','M0','M0','M1','M0','M1','M0','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M0','M0','M0',
         'M1','M1',   # v2.19: acoes no card e sugestao de classificacao (calculadora)
         # v2.20: lote 2 do atendimento, que era NOVAS (DT-02), com as faixas de antes, e o teto do SLA (D-ATL-03)
         'M0','M0','M0','M0','M1','M1','M1','M2','M2','M1'],
     5: ['M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M2',
-        'M0','M2'],   # v2.19: Simples sem IBSCBSTot (D-AT-calc-07) e aviso do XSD (D-AT-calc-03)
+        'M0','M2',
+        'M0'],   # v2.19: Simples sem IBSCBSTot (D-AT-calc-07) e aviso do XSD (D-AT-calc-03)
     6: ['M2','M2','M2','M2','M2','M2','M2','M1','M1','M1','M1','M1','M2'],
     7: ['M2','M2','M2','M2','M2','M2','M1','M1','M1'],
     8: ['M0','M0','M0','M0','M0','M1','M0','M1','M1','M2','M1'],
     9: ['M0','M0','M1','M0','M2','M0','M0','M0','M0','M0','M0','M0','M1','M1',
-        'M1'],   # v2.19: regime cadastro x observado
+        'M1',
+         'M1'],   # v2.19: regime cadastro x observado
     10: ['M0','M2','M0','M0','M1','M1',
          'M1','M1','M1','M1'],   # v2.20: funcionalidades por cliente (D-AT-cad-01)
     11: ['M0','M0','M1','M1','M1','M1','M1','M0','M1','M1','M0','M1','M1','M1','M2'],
@@ -248,16 +253,16 @@ REV_INDEX = {(h['bi'], h['i']): h for h in REV_HIST}
 # justificativa do corte, por modulo
 NOTA = {
     0:  u'Só o que responde “onde está meu crédito hoje”. Forecast e cockpit dependem de série histórica que o piloto ainda não tem. O <strong>card de saldo credor e ressarcimento</strong> entra em M1 (D17).',
-    1:  u'O módulo que a tese defende entra quase inteiro: 11 de 14. Ficam fora três gráficos analíticos — eles explicam o crédito, não o garantem. O Top 5 e Top 10 de fornecedores subiu na revisão de 15/09: saber de quem cobrar primeiro é operação, não análise. O painel <strong>Ressarcimento no ciclo do crédito</strong> entra em M1 (D17): o M0 do módulo não muda. A <strong>parcialidade</strong> (D19) passou ao mapa em 26/10, com o protótipo incorporado ao master: partição por tributo, selo por tributo, detalhe com as duas partições e histórico de movimentos, as quatro em M0. Em 27/11 entrou o <strong>novo detalhe do documento e do registro fiscal</strong>, com abas no topo: são onze funcionalidades no M0, porque é no detalhe que o analista confere o crédito de cada tributo e trata o que ficou pendente. Em 04/12/2026 (v2.19) o detalhe passou ao mapa, com o AV-DF, o AV-RF e o AV-HU no app: as onze novas viram <strong>dez funcionalidades em M0</strong>, porque a <em>Aba Movimentos do RF</em> se fundiu ao <em>Histórico de movimentos de valor</em>, que já era M0. Entra também o <strong>direito ao crédito e crédito esperado</strong>, da calculadora da Receita Federal, só no tax-rs, em M1 (D-AT-calc-06): a cadeia fecha pela apuração do ente; ele antecipa a divergência e qualificam a causa.',
-    2:  u'Débito entra só para a apuração fechar. O produto se vende pelo crédito. O aviso da trava da intenção de ressarcimento entra em M1 (D17).',
-    3:  u'Entra a guia, o comprovante e o rastro dos três status. A entrega ao ERP passa ao M0 junto com a API. Na revisão de 15/09 a <strong>aba Execução Programada</strong> entrou e a gestão de colunas saiu: o piloto precisa ver o que está agendado, não configurar a própria grade. Entra também o <strong>aviso ao fornecedor</strong> do recolhimento — sem ele o fornecedor paga o mesmo tributo de novo.',
+    1:  u'O módulo que a tese defende entra quase inteiro: 11 de 14. Ficam fora três gráficos analíticos — eles explicam o crédito, não o garantem. O Top 5 e Top 10 de fornecedores subiu na revisão de 15/09: saber de quem cobrar primeiro é operação, não análise. O painel <strong>Ressarcimento no ciclo do crédito</strong> entra em M1 (D17): o M0 do módulo não muda. A <strong>parcialidade</strong> (D19) passou ao mapa em 26/10, com o protótipo incorporado ao master: partição por tributo, selo por tributo, detalhe com as duas partições e histórico de movimentos, as quatro em M0. Em 27/11 entrou o <strong>novo detalhe do documento e do registro fiscal</strong>, com abas no topo: são onze funcionalidades no M0, porque é no detalhe que o analista confere o crédito de cada tributo e trata o que ficou pendente. Em 04/12/2026 (v2.19) o detalhe passou ao mapa, com o AV-DF, o AV-RF e o AV-HU no app: as onze novas viram <strong>dez funcionalidades em M0</strong>, porque a <em>Aba Movimentos do RF</em> se fundiu ao <em>Histórico de movimentos de valor</em>, que já era M0. Entra também o <strong>direito ao crédito e crédito esperado</strong>, da calculadora da Receita Federal, só no tax-rs, em M1 (D-AT-calc-06): a cadeia fecha pela apuração do ente; ele antecipa a divergência e qualificam a causa. Em 07/12/2026 (v2.21) entra a <strong>Visão Geral por valor de parcela</strong>, em M2: os indicadores passam a somar a fatia de cada parcela, o que explica o crédito; a cadeia fecha pelo registro. A glosa passa a ser tratada pela ficha (F-13 do PRD 3.5), na mesma faixa de antes.',
+    2:  u'Débito entra só para a apuração fechar. O produto se vende pelo crédito. O aviso da trava da intenção de ressarcimento entra em M1 (D17). Em 07/12/2026 (v2.21) entram o <strong>detalhe do documento e do registro de débito com abas</strong> e a <strong>partição do débito por tributo, com suspensão e causa</strong>, as duas em M1, como o resto do módulo: só o exigível entra no art. 53, e a cadeia do crédito fecha sem elas.',
+    3:  u'Entra a guia, o comprovante e o rastro dos três status. A entrega ao ERP passa ao M0 junto com a API. Na revisão de 15/09 a <strong>aba Execução Programada</strong> entrou e a gestão de colunas saiu: o piloto precisa ver o que está agendado, não configurar a própria grade. Entra também o <strong>aviso ao fornecedor</strong> do recolhimento — sem ele o fornecedor paga o mesmo tributo de novo; em 07/12/2026 ficou decidido que o aviso vai por e-mail (D-PAG-07). Na mesma data (v2.21) entram quatro em M1: <strong>cancelar guia RAD</strong>, <strong>a recuperar do fornecedor</strong>, os <strong>cartões de situação das guias</strong> (D-PAG-09) e <strong>abrir a guia emitida</strong>, com o PDF dela (D-PAG-08). Tiram o operador do meio; a cadeia fecha pela guia, pelo comprovante e pela listagem.',
     4:  u'A inconsistência é o que impede o crédito de morrer em silêncio. Na revisão de 15/09 a <strong>atribuição de responsável</strong> entrou — inconsistência sem dono não é tratada — e os filtros multiselect saíram. A família Ressarcimento de inconsistências entra em M1 (D17). Em 09/11/2026 entrou o <strong>evento fiscal ou a nota de ajuste como ação</strong> da inconsistência (AV-EV): pedir o evento e acompanhar a solicitação ficam em M1, porque tiram o operador do meio; a prévia do efeito fica em M2, porque explica o saldo antes de mudá-lo. Em 10/11/2026 entraram a <strong>família I</strong>, uma ocorrência por tributo, e os <strong>alertas de competência</strong> (AV-E2), em M1 com o módulo de Eventos fiscais de que dependem: sem a esteira no M0, as ocorrências dela também não estão. Em 12/11/2026 entra o <strong>atendimento</strong> da proposta de Grupos e SLA, aprovada no mesmo dia (PRD v1.6), com a faixa sugerida nela: grupos, regras, o sorteio pela menor carga, a exigência em cada passagem, o SLA com o relógio e a listagem para trabalhar em volume ficam em M0, porque ocorrência sem dono e sem prazo não é tratada; teste de combinação, matriz, redistribuição, avisos, dashboard e o chamado no detalhe do documento em M1; os indicadores por grupo e de SLA em M2. O teto do SLA pelo prazo do crédito ficou fora enquanto a D-14 da proposta estava em aberto. Em 02/12/2026 o <strong>lote 1</strong> entrou no app (AV-GS) e passou ao mapa: grupos, membros, regras, a atribuição pela menor carga, o grupo padrão, o kanban por grupo, as ações do card, os chamados sem regra, a exigência em cada passagem e a elegibilidade em M0; o teste de combinação, a matriz e a redistribuição em M1. As faixas não mudaram. SLA, listagem, dashboard, indicadores e o chamado no detalhe do documento seguem como novas, para o lote 2. Em 04/12/2026 entram da calculadora da Receita Federal, só no tax-rs, as <strong>ações para resolver no card</strong> e a <strong>sugestão de classificação na ocorrência</strong>, as duas em M1: a cadeia fecha pela apuração do ente; estes antecipam a divergência e qualificam a causa. Ainda em 04/12/2026 (v2.20), pela DT-02, o <strong>lote 2</strong> sai das novas e passa ao mapa, porque está no Live do tax-rs desde 30/11/2026, com as faixas de antes: tipos de SLA, regras de SLA, o relógio e a listagem com grupo e SLA em M0; avisos, dashboard e o chamado no detalhe do documento em M1; os indicadores por grupo e de SLA em M2. Entra também o <strong>teto do SLA pelo prazo do crédito</strong>, em M1 (D-ATL-03): a cadeia fecha sem ele, porque o prazo do crédito já está no relógio e na listagem; ele tira o operador da conta de quanto falta para perder o crédito.',
-    5:  u'A porta de entrada inteira, inclusive por API: com a decisão de 14/09, o documento entra por arquivo ou por integração desde o primeiro dia. Em 04/12/2026 o <strong>DF do Simples sem IBSCBSTot aceito com a marca</strong> entra em M0 (D-AT-calc-07): sem ele, a nota do optante é recusada na entrada e o crédito dela nem começa; está no Live do tax-rs e não depende da calculadora. O <strong>aviso do XSD da Receita Federal</strong> fica em M2 (D-AT-calc-03): nunca recusa o documento, só explica o que veio fora do leiaute.',
+    5:  u'A porta de entrada inteira, inclusive por API: com a decisão de 14/09, o documento entra por arquivo ou por integração desde o primeiro dia. Em 04/12/2026 o <strong>DF do Simples sem IBSCBSTot aceito com a marca</strong> entra em M0 (D-AT-calc-07): sem ele, a nota do optante é recusada na entrada e o crédito dela nem começa; está no Live do tax-rs e não depende da calculadora. O <strong>aviso do XSD da Receita Federal</strong> fica em M2 (D-AT-calc-03): nunca recusa o documento, só explica o que veio fora do leiaute. Em 07/12/2026 (v2.21) entra a <strong>importação de arquivos pela API com prévia</strong>, em M0: é a porta de entrada do documento quando o ERP manda arquivo, e sem ela o crédito desse documento não começa.',
     6:  u'Projeção pressupõe base real acumulada. Não existe piloto que comece por aqui.',
-    7:  u'<strong>Reclassificado em 15/09:</strong> 5 de 6 no M0. O score, o critério, o badge, o ranking e o mapa de bolhas deixam de ser argumento de renovação e passam a ser o que diz <em>de quem cobrar primeiro</em>. Só a evolução histórica do score fica para depois — ela exige série que o piloto ainda não tem.',
+    7:  u'<strong>Reclassificado em 15/09:</strong> 5 de 6 no M0. O score, o critério, o badge, o ranking e o mapa de bolhas deixam de ser argumento de renovação e passam a ser o que diz <em>de quem cobrar primeiro</em>. Só a evolução histórica do score fica para depois — ela exige série que o piloto ainda não tem. Em 07/12/2026 a pontuação passa a ser a saúde do fornecedor de 0 a 100, verde a partir de 70 e âmbar a partir de 50 (D-AT-anl-01); a fórmula continua em decisão (D-AT-cad-16).',
     8:  u'Dois dos três métodos são pré-requisito: sem saber quem recolhe, não há cadeia. Na revisão de 15/09 o <strong>Split Payment</strong> foi para M2 — o piloto cobre RAD e Fornecedor. O contrato como recorte de política acompanha Execução RAD. O <strong>ajuste dos DFs em aberto ao trocar o método</strong> é M1: sem ele a cadeia fecha, porque o operador assume o recolhimento DF a DF em Créditos; ele tira o operador desse trabalho.',
-    9:  u'Deixou de ser só cadastro: ganhou a gestão de acesso do fornecedor e a importação em massa, implementadas em 14/09. Na revisão de 15/09 saíram a revogação com motivo e a pré-visualização da importação — são refinamentos do fluxo, não o fluxo. Score de conformidade e trilha de auditoria seguem depois. Em 04/12/2026 entra o <strong>regime: cadastro × observado nos DFs</strong>, só no tax-rs, em M1: a divergência é nota, não ocorrência, e tira o operador da conferência do regime à mão.',
-    10: u'Hierarquia e filtro de grupo econômico atravessam todas as telas — sem eles, nenhum número fecha. O enquadramento por órgão para o ressarcimento entra em M1 (D17). Em 04/12/2026 entram as <strong>funcionalidades por cliente</strong> do painel da plataforma (seção 16 do PRD 2.6, D-AT-cad-01), quatro em M1, só no tax-rs: a situação das telas, o interruptor por tela, a tela desligada no portal e a lista de clientes com recursos e telas desligadas. Dizem o que cada cliente vê; a cadeia do crédito fecha sem elas.',
+    9:  u'Deixou de ser só cadastro: ganhou a gestão de acesso do fornecedor e a importação em massa, implementadas em 14/09. Na revisão de 15/09 saíram a revogação com motivo e a pré-visualização da importação — são refinamentos do fluxo, não o fluxo. Score de conformidade e trilha de auditoria seguem depois. Em 04/12/2026 entra o <strong>regime: cadastro × observado nos DFs</strong>, só no tax-rs, em M1: a divergência é nota, não ocorrência, e tira o operador da conferência do regime à mão. Em 07/12/2026 (v2.21) entra o <strong>pré-cadastro do fornecedor</strong>, em M1: o DF de emitente desconhecido não para, e o cadastro é completado depois. A fórmula do score continua em decisão (D-AT-cad-16).',
+    10: u'Hierarquia e filtro de grupo econômico atravessam todas as telas — sem eles, nenhum número fecha. O enquadramento por órgão para o ressarcimento entra em M1 (D17). Em 04/12/2026 entram as <strong>funcionalidades por cliente</strong> do painel da plataforma (seção 16 do PRD 2.6, D-AT-cad-01), quatro em M1, só no tax-rs: a situação das telas, o interruptor por tela, a tela desligada no portal e a lista de clientes com recursos e telas desligadas. Dizem o que cada cliente vê; a cadeia do crédito fecha sem elas. Em 07/12/2026 (D-AT-cad-09), a Hierarquia CNPJ continua em M0 com uma exigência: o próprio cliente cadastra os seus CNPJs. No tax-rs Live, só a SplitHub cadastra, no painel da plataforma (Organização 2.7, F-03 Parcial, DEF-13); o tax-rs constrói o cadastro pelo cliente.',
     11: u'Recortado em 14/09 e ampliado em 15/09: entram o painel inicial, a listagem dos documentos contra o comprador, os comprovantes de pagamento, o acesso por convite e — pela revisão — o <strong>envio de comprovante RAD/PIX</strong>. O fornecedor deixa de só se informar e passa a responder. Ver seção 06.',
     12: u'Login, perfis e o sistema de design. Pela D20, de 26/10, o MVP entra com o <strong>login próprio por e-mail e senha</strong>, '
         u'que ainda não existe, e o <strong>SSO corporativo</strong> desce a M1, para a fase 2 com o SCIM. A troca de perfil saiu do '
@@ -315,7 +320,7 @@ NOVAS = {
          u'com a conta corrente fiscal por operação. É a outra metade do confronto.'),
         (u'Integração RAD', 'a', 'M0', 'P1',
          u'Geração e liquidação da guia de recolhimento pelo adquirente junto ao órgão arrecadador, com retorno do '
-         u'pagamento. Hoje a guia é produzida dentro do produto e o comprovante volta à mão.'),
+         u'pagamento. A emissão real pelo órgão ainda não existe.'),
         (u'Integração Databricks para comprovantes', 'c', 'M0', 'P2',
          u'Ingestão de comprovantes de recolhimento a partir do lakehouse do cliente, em vez de upload arquivo a '
          u'arquivo. É o que alimenta a conciliação financeira em volume.'),
@@ -825,7 +830,7 @@ for nome, quem, o_que in [
     (u'Comitê Gestor — IBS', u'CG-IBS',
      u'A apuração assistida do IBS, com webhook, arquivo diferencial e a conta corrente fiscal por operação.'),
     (u'RAD', u'Órgão arrecadador',
-     u'Gerar e liquidar a guia de verdade, com retorno do pagamento. Hoje a guia nasce dentro do produto e o comprovante volta à mão.'),
+     u'Gerar e liquidar a guia de verdade, com retorno do pagamento. A emissão real pelo órgão ainda não existe.'),
     (u'Databricks', u'Lakehouse do cliente',
      u'Comprovantes em volume, em vez de upload arquivo a arquivo. É o que faz a conciliação financeira escalar.'),
 ]:
@@ -850,6 +855,35 @@ A(u'</div>')
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Decisões</span></div>')
 DEC = [
+    ('ok', u'D-AT-cad-09 · Hierarquia CNPJ em M0, com o cadastro pelo próprio cliente',
+     u'<strong>Decidido em 07/12/2026.</strong> O M0 exige que o próprio cliente cadastre os seus CNPJs. No Live do tax-rs só a SplitHub cadastra, no painel da plataforma: '
+     u'a F-03 de Organização fica Parcial (DEF-13), e o tax-rs constrói o cadastro pelo cliente. A faixa não muda.'),
+    ('ok', u'D-AT-cad-08 · Login próprio continua nas novas',
+     u'<strong>Decidido em 07/12/2026.</strong> O PRD de Organização mantém o provedor de identidade que já descreve (§15). O login próprio do Live vira divergência, a corrigir no tax-rs; '
+     u'o item não entra no mapa e não sai das novas.'),
+    ('ok', u'D-PAG-03 a D-PAG-10 · Pagamentos RAD e Execução RAD',
+     u'<strong>Decidido em 07/12/2026.</strong> A guia vence no último dia do mês seguinte (D-PAG-03); precedência entre políticas e uma guia por RF (D-PAG-04); só a recusa com motivo vai ao PRD (D-PAG-05); '
+     u'em_risco pela flag do RF, até 10 dias (D-PAG-06); o aviso ao fornecedor vai por e-mail, e no Live só se registra (D-PAG-07); abrir a guia emitida e o PDF dela são produto, em M1 (D-PAG-08); '
+     u'cartões de situação das guias em M1 (D-PAG-09); uma guia por tributo, Receita Federal e Comitê Gestor separados (D-PAG-10).'),
+    ('ok', u'D-CD-05 a D-CD-09 · Crédito e Débito',
+     u'<strong>Decidido em 07/12/2026.</strong> Unidade dos gráficos pela maior pilha (D-CD-05); “Em análise pelo órgão” fica no PRD do Débito (D-CD-06); glosa parcial como tipo próprio, com a parcela pelo código do lançamento (D-CD-07); '
+     u'a emissão do credit.released na §16 do Crédito (D-CD-08); o pagamento acima do exigível que consome o suspenso fica só como nota do Live (D-CD-09). As faixas não mudam.'),
+    ('ok', u'D-AT-ini-01, D-AT-ini-02, D-AT-anl-01 e D-AT-anl-02 · Início e Inteligência',
+     u'<strong>Decidido em 07/12/2026.</strong> O aproveitamento soma o ressarcimento e lê o valor de parcela (D-AT-ini-01); o cartão de inconsistências do Início divide pela família do catálogo (D-AT-ini-02); '
+     u'a pontuação do fornecedor é a saúde de 0 a 100, verde a partir de 70 e âmbar a partir de 50 (D-AT-anl-01), com a fórmula em decisão; uma alíquota efetiva só (D-AT-anl-02).'),
+    ('ok', u'D-AT-cad-05 a D-AT-cad-18 · Plataforma e cadastros',
+     u'<strong>Decidido em 07/12/2026.</strong> Sem contrato vigente, o método padrão é Fornecedor (05); vários contratos vigentes só com multi-contratos e o contrato nomeado no DF (06); contrato de um dia e estado Suspenso (07); '
+     u'documentação da API v1.4.0, sem a base de cálculo (10); credenciais emitidas pela SplitHub na v1 (11); recusa de NFS-e por arquivo corrigida no tax-rs (12); os dois leiautes do CSV (13); '
+     u'Captura SEFAZ só como nota, sem item no mapa (15); unicidade da chave do DF por cliente (17); número derivado “não informado” para quem não cobre todos os CNPJs ativos (18). As 08 e 09 estão acima.'),
+    ('ok', u'D-AT-evf-01 a 03, D-AT-res-01 e 02 e D-AT-arc-01 · Eventos, Ressarcimento e Arcabouço',
+     u'<strong>Decidido em 07/12/2026.</strong> Certificado por raiz de CNPJ no modo direto à SEFAZ (evf-01); competência fechada no PCONT, por tributo (evf-02); webhooks de Eventos em Integrações (evf-03); '
+     u'no deferimento parcial vale a data da decisão (res-01); intenção limitada ao saldo credor transportado (res-02); disponibilidade por cliente como regra transversal de interface (arc-01). As faixas não mudam.'),
+    ('ab', u'D-AT-cad-14 · Transferência entre estabelecimentos da mesma empresa',
+     u'<strong>Em aberto desde 07/12/2026.</strong> A regra ainda será decidida. O PRD de Classificação FG diz “sem fato gerador, registrado para rastreabilidade”; '
+     u'o Live do tax-rs recusa o DF na entrada e não guarda nada. Nada muda na priorização até a decisão.'),
+    ('ab', u'D-AT-cad-16 · Fórmula do score do fornecedor',
+     u'<strong>Em aberto desde 07/12/2026.</strong> A escala de 0 a 100, com verde a partir de 70 e âmbar a partir de 50, está decidida (D-AT-anl-01); a fórmula ainda precisa ser montada. '
+     u'As faixas do score em Inteligência e Fornecedores não mudam.'),
     ('ok', u'D-AT-conc-03 · Listagem por DF com a jornada na linha em M0',
      u'<strong>Decidido em 04/12/2026.</strong> A listagem com a jornada é a F-05 da Conciliação tornada explícita e entra em M0: é onde o analista vê, por DF, a etapa em que a jornada parou e o motivo. '
      u'Está no tax-rs (Demo e Live) desde 03/12/2026; não está no app. O M0 ganha uma.'),
@@ -863,7 +897,7 @@ DEC = [
     ('ok', u'DT-03 · “Novo” é o que não existe nem no app nem no tax-rs',
      u'<strong>Decidido em 04/12/2026.</strong> O selo <em>Novo</em> passa a valer só para o que não existe no app nem no tax-rs (Live ou Demo com a flag aprovada). '
      u'Item das novas que passa a existir sai de NOVAS e vai a FAIXAS, com a mesma faixa, no dia em que entra no mapa. Na v2.19 saem as onze do detalhe do DF e do RF, que já estão no app; '
-     u'as novas que já rodam no tax-rs saem nas próximas ondas: o lote 2 do atendimento saiu na v2.20 (DT-02); falta o login próprio.'),
+     u'as novas que já rodam no tax-rs saem nas próximas ondas: o lote 2 do atendimento saiu na v2.20 (DT-02). O login próprio fica nas novas: o PRD mantém o provedor de identidade (D-AT-cad-08).'),
     ('ok', u'D-AT-calc-07 · DF do Simples sem IBSCBSTot no M0',
      u'<strong>Decidido em 04/12/2026.</strong> O aceite do DF de optante sem o grupo IBSCBSTot, com os totais zerados e a marca, vai para o M0: sem ele, a nota é recusada e o crédito não começa. '
      u'Está no Live do tax-rs e não depende da calculadora. O M0 ganha uma.'),
@@ -954,6 +988,15 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v2.21</div><div class="ver-desc">'
+  u'07/12/2026 — Base: <strong>Mapa v2.19, com 397 funcionalidades em 24 módulos</strong>, sobre os PRDs das ondas 3 a 5 (Crédito 3.6, Débito 1.7, Pagamentos 2.13, Ingestão 2.6, Fornecedor 2.8, Organização 2.7 e outros). '
+  u'Entram nove: <strong>importação de arquivos pela API com prévia</strong> em M0; o <strong>detalhe do débito com abas</strong> e a <strong>partição do débito por tributo</strong> em M1; '
+  u'<strong>cancelar guia RAD</strong>, <strong>a recuperar do fornecedor</strong>, os <strong>cartões de situação das guias</strong> e <strong>abrir a guia emitida</strong> em M1; '
+  u'o <strong>pré-cadastro do fornecedor</strong> em M1; a <strong>Visão Geral por valor de parcela</strong> em M2. '
+  u'A glosa passa a “Tratar a glosa pela ficha”, na mesma faixa. A Hierarquia CNPJ segue em M0, com o cadastro pelo próprio cliente (D-AT-cad-09). '
+  u'A Integração RAD deixa de dizer como a guia é feita hoje: a emissão real pelo órgão ainda não existe. O login próprio continua nas novas (D-AT-cad-08). '
+  u'Decisões de 07/12 registradas com data; D-AT-cad-14 e D-AT-cad-16 em aberto. '
+  u'Total de 398 para <strong>407</strong> (397 do mapa + 10 novas); o <strong>M0 sobe para 148</strong>.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.20</div><div class="ver-desc">'
   u'04/12/2026 — Base: <strong>Mapa v2.18, com 388 funcionalidades em 24 módulos</strong>, sobre os PRDs de Conciliação 3.10, Inconsistências 1.9 e Organização 2.6. '
   u'<strong>Conciliação:</strong> entra a <strong>listagem por DF com a jornada na linha</strong> em M0 (D-AT-conc-03) e sai a <strong>listagem de registros com oito filtros</strong> (F-06, D-AT-conc-04), que era M0; '

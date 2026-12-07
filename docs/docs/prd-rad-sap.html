@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Proposta de RAD integrada com SAP · PRD v1.0</title>
+<title>Proposta de RAD integrada com SAP · PRD v1.0.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -101,12 +101,24 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
 
 <dl class="meta">
   <div><dt>Tipo</dt><dd>PRD</dd></div>
-  <div><dt>Versão</dt><dd>1.0</dd></div>
-  <div><dt>Data</dt><dd>02/12/2026</dd></div>
+  <div><dt>Versão</dt><dd>1.0.1</dd></div>
+  <div><dt>Data</dt><dd>07/12/2026</dd></div>
   <div><dt>Status</dt><dd><span class="chip warn">Em elaboração</span></dd></div>
   <div><dt>Decisões</dt><dd>2 de 10</dd></div>
   <div><dt>Piloto</dt><dd>Positivo (SAP)</dd></div>
 </dl>
+
+<div class="callout info" id="estado-taxrs"><strong>Estado do lado tax-rs · v1.0.1.</strong> O que o SplitHub já entrega para este fluxo, em POC:
+  <ul>
+    <li><code>GET /v1/rad/guides</code> e <code>POST /v1/rad/proofs</code> existem só fora de produção, para as guias da POC.</li>
+    <li>Uma guia por tributo (D-PAG-10) e um comprovante por RF. O vencimento segue o último dia do mês seguinte ao da emissão (RN-RAD-03).</li>
+    <li>Cancelamento só manual, sem substituição; guia com comprovante do ERP não se cancela (vale para a D-RAD-08 e o RF-RAD-15).</li>
+    <li>O evento <code>rad.darf_received</code> sai com código de barras, chave Pix e link do documento vazios; o <code>rad.proof_received</code> sai com a conferência pendente.</li>
+    <li>Os campos do CNAB ainda não são aceitos no comprovante.</li>
+    <li>Só o modo em que o ERP paga a guia (D68), o mesmo deste PRD.</li>
+    <li>O aviso ao fornecedor é só registrado, ainda sem envio (D64); o produto prevê o e-mail no registro do comprovante (RN-PAG-16).</li>
+  </ul>
+</div>
 
 <div class="layout">
 <nav class="toc" aria-label="Conteúdo">
@@ -129,6 +141,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
     <li><a href="#s15">Riscos</a></li>
     <li><a href="#s16">Premissas e dependências</a></li>
     <li><a href="#s17">Fontes</a></li>
+    <li><a href="#s18">Histórico de versões</a></li>
   </ol>
 </nav>
 
@@ -139,7 +152,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
     <thead><tr><th>Indicador</th><th>Valor</th><th>Detalhe</th></tr></thead>
     <tbody>
       <tr><td>Etapas do fluxo</td><td>10</td><td>Da MIRO bloqueada ao fornecedor avisado</td></tr>
-      <tr><td>Sistemas</td><td>5</td><td>SAP ERP, middleware, SplitHub, API RAD da Receita e banco</td></tr>
+      <tr><td>Sistemas</td><td>5</td><td>SAP ERP, middleware, SplitHub, API RAD (Receita Federal na CBS, Comitê Gestor no IBS) e banco</td></tr>
       <tr><td>Interfaces</td><td>3</td><td>NF e partida, guia RAD e comprovante, todas via middleware</td></tr>
       <tr><td>Histórias</td><td>8</td><td>Contas a pagar, fiscal, controladoria, suporte SAP e fornecedor</td></tr>
       <tr><td>Requisitos</td><td>23</td><td>15 funcionais e 8 não funcionais</td></tr>
@@ -158,11 +171,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
 <section id="s2">
   <h2><span class="n">02</span>Contexto, problema e objetivos</h2>
   <p>Com o RAD, parte do valor da NF (IBS/CBS) deixa de ir ao fornecedor e passa a ser recolhida pelo adquirente numa guia. A SAP não tem tratamento standard do RAD em FI: as SAP Notes de 30/11/2026 não definem o fluxo, e novas notas estão previstas para 18/12/2026.</p>
-  <p><strong>Problema.</strong> O contas a pagar não consegue pagar o líquido ao fornecedor e a guia ao fisco a partir de uma única MIRO, sem pagar o bruto e sem conciliar à mão.</p>
+  <p><strong>Problema.</strong> O contas a pagar não consegue pagar o líquido ao fornecedor e as guias à Receita Federal (CBS) e ao Comitê Gestor (IBS) a partir de uma única MIRO, sem pagar o bruto e sem conciliar à mão.</p>
   <h3>Objetivos</h3>
   <ul>
     <li>Nunca pagar o bruto a fornecedor elegível ao RAD.</li>
-    <li>Pagar a guia no prazo, com a perna do fornecedor e a do fisco em vencimentos próprios.</li>
+    <li>Pagar as guias no prazo, com a perna do fornecedor e a de cada órgão em vencimentos próprios.</li>
     <li>Conciliar MIRO, guia e pagamento sem intervenção manual.</li>
     <li>Devolver ao SplitHub o comprovante de cada guia paga, para conciliação e crédito.</li>
   </ul>
@@ -220,11 +233,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
   <div class="table"><table>
     <thead><tr><th>Documento</th><th>Como este PRD se apoia nele</th></tr></thead>
     <tbody>
-      <tr><td><a href="prd-execucao-rad.html">Execução RAD v1.8</a></td><td>Usa o modo em que o ERP paga a guia e devolve o comprovante</td></tr>
+      <tr><td><a href="prd-execucao-rad.html">Execução RAD v1.9</a></td><td>Usa o modo em que o ERP paga a guia e devolve o comprovante</td></tr>
       <tr><td><a href="prd-cockpit-sap.html">Cockpit Split Hub para SAP v0.5</a></td><td>A Onda 2 lê as guias; este PRD descreve o que o SAP faz com elas (D-29 do Cockpit)</td></tr>
       <tr><td><a href="proposta-comprovante-cnab.html">Comprovante de boleto pelo CNAB 240</a></td><td>Campos do comprovante que volta ao SplitHub</td></tr>
       <tr><td><a href="duplicata-escritural-rad-validacao.html">Duplicata escritural — validação RAD</a></td><td>NF cedida a banco antes do pagamento</td></tr>
-      <tr><td><a href="prd-pagamentos.html">Pagamentos v2.12</a></td><td>Geração da guia e aviso ao fornecedor</td></tr>
+      <tr><td><a href="prd-pagamentos.html">Pagamentos v2.13</a></td><td>Geração da guia por tributo, vencimento (RN-PAG-09), cancelamento e aviso ao fornecedor</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -249,13 +262,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
 
 <section id="s6">
   <h2><span class="n">06</span>Solução (TO-BE)</h2>
-  <p>A partida fica bloqueada até a guia voltar; o job no SAP lança a guia contra a NF, e o F-110 paga o líquido ao fornecedor e a guia ao fisco, cada um no seu vencimento. Toda troca entre SplitHub e SAP passa pelo middleware.</p>
+  <p>A partida fica bloqueada até a guia voltar; o job no SAP lança a guia contra a NF, e o F-110 paga o líquido ao fornecedor e as guias à Receita Federal (CBS) e ao Comitê Gestor (IBS), cada uma no seu vencimento. Toda troca entre SplitHub e SAP passa pelo middleware.</p>
   <figure>
     <div class="scroll">
     <svg viewBox="0 56 760 760" role="img" aria-label="Fluxo TO-BE: o fornecedor só é pago depois que a guia RAD volta ao SAP">
       <defs><marker id="rs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="d-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
       <g class="d-lane"><line x1="202" y1="64" x2="202" y2="800"/><line x1="380" y1="64" x2="380" y2="800"/><line x1="558" y1="64" x2="558" y2="800"/><line x1="24" y1="96" x2="736" y2="96"/></g>
-      <text class="d-h" x="113" y="84">SAP ERP</text><text class="d-h" x="291" y="84">Middleware</text><text class="d-h" x="469" y="84">SplitHub</text><text class="d-h" x="647" y="84">Receita / Banco</text>
+      <text class="d-h" x="113" y="84">SAP ERP</text><text class="d-h" x="291" y="84">Middleware</text><text class="d-h" x="469" y="84">SplitHub</text><text class="d-h" x="647" y="84">Órgãos / Banco</text>
       <g class="d-line" marker-end="url(#rs-arrow)">
         <path d="M194 136H210"/><path d="M291 172V240H388"/><path d="M550 232H566"/><path d="M566 248H550"/><path d="M469 276V344H372"/><path d="M291 380V448H194"/><path d="M113 484V516"/><path d="M194 552H566"/><path d="M647 588V656H194"/><path d="M113 692V760H210"/><path d="M372 760H388"/>
       </g>
@@ -263,9 +276,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
       <rect class="d-box" x="32" y="100" width="162" height="72" rx="8"/><text class="d-t" x="113" y="124">1. MIRO lançada</text><text class="d-q" x="113" y="140">partida bloqueada</text><text class="d-q" x="113" y="156">até a guia chegar</text>
       <rect class="d-box" x="210" y="100" width="162" height="72" rx="8"/><text class="d-t" x="291" y="124">2. Envia NF</text><text class="d-q" x="291" y="140">chave, vencimento,</text><text class="d-q" x="291" y="156">boleto, duplicata</text>
       <rect class="d-box" x="388" y="204" width="162" height="72" rx="8"/><text class="d-t" x="469" y="228">3. Apura IBS/CBS</text><text class="d-q" x="469" y="244">gera a guia 10 dias</text><text class="d-q" x="469" y="260">antes do vencimento</text>
-      <rect class="d-box" x="566" y="204" width="162" height="72" rx="8"/><text class="d-t" x="647" y="228">API RAD</text><text class="d-q" x="647" y="244">Receita emite guia</text><text class="d-q" x="647" y="260">e código de barras</text>
+      <rect class="d-box" x="566" y="204" width="162" height="72" rx="8"/><text class="d-t" x="647" y="228">API RAD</text><text class="d-q" x="647" y="244">uma guia por tributo</text><text class="d-q" x="647" y="260">e código de barras</text>
       <rect class="d-box" x="210" y="308" width="162" height="72" rx="8"/><text class="d-t" x="291" y="332">4. Integra guias</text><text class="d-q" x="291" y="348">retorno do SplitHub</text><text class="d-q" x="291" y="364">levado ao SAP</text>
-      <rect class="d-acc" x="32" y="412" width="162" height="72" rx="8"/><text class="d-t" x="113" y="436">5. Job lança RAD</text><text class="d-q" x="113" y="452" style="fill:var(--ink)">débito no fornecedor</text><text class="d-q" x="113" y="468" style="fill:var(--ink)">crédito no fisco</text>
+      <rect class="d-acc" x="32" y="412" width="162" height="72" rx="8"/><text class="d-t" x="113" y="436">5. Job lança RAD</text><text class="d-q" x="113" y="452" style="fill:var(--ink)">débito no fornecedor</text><text class="d-q" x="113" y="468" style="fill:var(--ink)">crédito nos órgãos</text>
       <rect class="d-box" x="32" y="516" width="162" height="72" rx="8"/><text class="d-t" x="113" y="540">6. Libera e F-110</text><text class="d-q" x="113" y="556">líquido ao fornecedor</text><text class="d-q" x="113" y="572">guia no vencimento</text>
       <rect class="d-box" x="566" y="516" width="162" height="72" rx="8"/><text class="d-t" x="647" y="540">7. Banco paga</text><text class="d-q" x="647" y="556">fornecedor e guia</text><text class="d-q" x="647" y="572">nas datas certas</text>
       <rect class="d-box" x="32" y="620" width="162" height="72" rx="8"/><text class="d-t" x="113" y="644">8. Compensação</text><text class="d-q" x="113" y="660">automática pelo</text><text class="d-q" x="113" y="676">retorno bancário</text>
@@ -282,7 +295,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
       <tr><td>2</td><td>Dados da NF e da partida enviados ao SplitHub</td><td>SAP → middleware → SplitHub</td><td>RF-RAD-02</td></tr>
       <tr><td>3</td><td>SplitHub apura IBS/CBS e gera a guia na API RAD</td><td>SplitHub ↔ API RAD</td><td>RF-RAD-03</td></tr>
       <tr><td>4</td><td>SplitHub obtém o retorno das guias geradas e as integra ao SAP</td><td>API RAD → SplitHub → middleware → SAP</td><td>RF-RAD-04, 12</td></tr>
-      <tr><td>5</td><td>Job lança o documento RAD contra o fornecedor e o credor Fisco</td><td>SAP FI</td><td>RF-RAD-05</td></tr>
+      <tr><td>5</td><td>Job lança o documento RAD contra o fornecedor e os credores Receita Federal (CBS) e Comitê Gestor (IBS)</td><td>SAP FI</td><td>RF-RAD-05</td></tr>
       <tr><td>6</td><td>Bloqueio removido; F-110 paga o líquido e a guia</td><td>SAP FI → banco</td><td>RF-RAD-06, 07</td></tr>
       <tr><td>7</td><td>Banco paga fornecedor e guia</td><td>Banco</td><td>—</td></tr>
       <tr><td>8</td><td>Retorno bancário compensa as partidas</td><td>SAP FI</td><td>RF-RAD-08</td></tr>
@@ -302,9 +315,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
       <tr><td class="id">RF-RAD-02</td><td>Enviar ao SplitHub, via middleware, a NF e a partida: chave, vencimento, forma de pagamento, boleto e duplicata</td><td>SAP, middleware</td><td>Obrigatório</td></tr>
       <tr><td class="id">RF-RAD-03</td><td>Apurar IBS/CBS e gerar a guia na API RAD dez dias antes do vencimento, ou antes, se a guia vencer primeiro</td><td>SplitHub</td><td>Obrigatório</td></tr>
       <tr><td class="id">RF-RAD-04</td><td>Obter na API RAD o retorno das guias geradas e integrá-las ao SAP via middleware, diariamente</td><td>SplitHub, middleware</td><td>Obrigatório</td></tr>
-      <tr><td class="id">RF-RAD-05</td><td>Lançar o documento RAD: débito no fornecedor, com o vencimento da MIRO, e crédito no credor Fisco IBS/CBS, com o vencimento da guia, ambos com a chave da NF</td><td>SAP</td><td>Obrigatório</td></tr>
+      <tr><td class="id">RF-RAD-05</td><td>Lançar o documento RAD: débito no fornecedor, com o vencimento da MIRO, e crédito no credor de cada guia (Receita Federal na CBS, Comitê Gestor no IBS), com o vencimento da guia, todos com a chave da NF</td><td>SAP</td><td>Obrigatório</td></tr>
       <tr><td class="id">RF-RAD-06</td><td>Remover o bloqueio da partida depois do lançamento RAD</td><td>SAP</td><td>Obrigatório</td></tr>
-      <tr><td class="id">RF-RAD-07</td><td>Pagar no F-110 o líquido ao fornecedor e a guia ao fisco, cada um no seu vencimento</td><td>SAP</td><td>Obrigatório</td></tr>
+      <tr><td class="id">RF-RAD-07</td><td>Pagar no F-110 o líquido ao fornecedor e cada guia ao seu órgão, cada um no seu vencimento</td><td>SAP</td><td>Obrigatório</td></tr>
       <tr><td class="id">RF-RAD-08</td><td>Compensar automaticamente MIRO, RAD e guia pelo retorno bancário</td><td>SAP</td><td>Obrigatório</td></tr>
       <tr><td class="id">RF-RAD-09</td><td>Enviar ao SplitHub, via middleware, o comprovante da guia e a contabilização</td><td>SAP, middleware</td><td>Obrigatório</td></tr>
       <tr><td class="id">RF-RAD-10</td><td>Avisar o fornecedor sobre o valor recolhido via RAD</td><td>SplitHub</td><td>Desejável</td></tr>
@@ -324,7 +337,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
     <tbody>
       <tr><td class="id">RN-RAD-01</td><td>A chave de acesso da NF liga MIRO, guia, documento RAD e comprovante</td><td>RF-RAD-05</td></tr>
       <tr><td class="id">RN-RAD-02</td><td>NF elegível nunca entra numa proposta de pagamento sem guia lançada</td><td>RF-RAD-01, 06</td></tr>
-      <tr><td class="id">RN-RAD-03</td><td>A guia vence um dia antes do último dia útil do mês seguinte ao da emissão da NF</td><td>Reunião de 01/12/2026</td></tr>
+      <tr><td class="id">RN-RAD-03</td><td>A guia vence no último dia do mês seguinte ao da emissão da NF, o prazo da apropriação. NF emitida em 10/12/2026: guia vence em 31/01/2027. <em>Revista na v1.0.1:</em> a regra da reunião de 01/12/2026 (um dia antes do último dia útil) foi substituída pela regra única do hub</td><td>D-PAG-03; RN-CRE-04 do <a href="prd-credito.html">Crédito</a>; RN-PAG-09 de <a href="prd-pagamentos.html">Pagamentos</a></td></tr>
       <tr><td class="id">RN-RAD-04</td><td>A guia é gerada dez dias antes do vencimento do fornecedor ou do da guia, o que vier primeiro</td><td>RF-RAD-03</td></tr>
       <tr><td class="id">RN-RAD-05</td><td>O SplitHub não troca dados direto com o SAP: toda integração passa pelo middleware</td><td>D-RAD-01</td></tr>
       <tr><td class="id">RN-RAD-06</td><td>Uma guia gera um só documento RAD; a mesma guia recebida de novo é ignorada e registrada no log</td><td>RF-RAD-14</td></tr>
@@ -341,14 +354,15 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
   <p>Uma transação Z no SAP GUI, sugerida como <code>ZRAD_MONITOR</code>, reúne as guias recebidas e as exceções. O nome e o namespace dependem da D-RAD-03: se o middleware for o Cockpit, as visões entram no <code>/SPH/COCKPIT</code>.</p>
   <h3>9.1 · Monitor de guias RAD</h3>
   <div class="table"><table>
-    <thead><tr><th>Status</th><th>Chave da NF</th><th>Fornecedor</th><th>Nº MIRO</th><th>Guia</th><th>IBS + CBS (R$)</th><th>Venc. guia</th><th>Venc. fornecedor</th></tr></thead>
+    <thead><tr><th>Status</th><th>Chave da NF</th><th>Fornecedor</th><th>Nº MIRO</th><th>Guia</th><th>Tributo</th><th>Valor (R$)</th><th>Venc. guia</th><th>Venc. fornecedor</th></tr></thead>
     <tbody>
-      <tr><td><span class="chip ok">Paga</span></td><td>4126…0012</td><td>Fornecedor Alfa</td><td>5105000123</td><td>RAD-0001</td><td>1.000,00</td><td>27/01/2027</td><td>15/02/2027</td></tr>
-      <tr><td><span class="chip info">Lançada</span></td><td>4126…0045</td><td>Embalagens Beta</td><td>5105000131</td><td>RAD-0002</td><td>500,00</td><td>27/01/2027</td><td>10/01/2027</td></tr>
-      <tr><td><span class="chip warn">Erro</span></td><td>4126…0078</td><td>Memórias Gama</td><td>5105000140</td><td>RAD-0003</td><td>2.000,00</td><td>27/01/2027</td><td>05/02/2027</td></tr>
+      <tr><td><span class="chip ok">Paga</span></td><td>4126…0012</td><td>Fornecedor Alfa</td><td>5105000123</td><td>RAD-0001</td><td>CBS</td><td>600,00</td><td>31/01/2027</td><td>15/02/2027</td></tr>
+      <tr><td><span class="chip ok">Paga</span></td><td>4126…0012</td><td>Fornecedor Alfa</td><td>5105000123</td><td>RAD-0002</td><td>IBS</td><td>400,00</td><td>31/01/2027</td><td>15/02/2027</td></tr>
+      <tr><td><span class="chip info">Lançada</span></td><td>4126…0045</td><td>Embalagens Beta</td><td>5105000131</td><td>RAD-0003</td><td>CBS</td><td>300,00</td><td>31/01/2027</td><td>10/01/2027</td></tr>
+      <tr><td><span class="chip warn">Erro</span></td><td>4126…0078</td><td>Memórias Gama</td><td>5105000140</td><td>RAD-0004</td><td>IBS</td><td>800,00</td><td>31/01/2027</td><td>05/02/2027</td></tr>
     </tbody>
   </table></div>
-  <p>Dados fictícios. Ações: abrir o documento RAD e a MIRO, ver o log, reprocessar, exportar.</p>
+  <p>Dados fictícios. <strong>Uma linha por guia, e uma guia por tributo</strong>: a NF com IBS e CBS tem duas guias, cada uma com o seu recebedor (Receita Federal na CBS, Comitê Gestor no IBS). <em>Revisto na v1.0.1:</em> a v1.0 mostrava uma guia única com IBS + CBS; a mudança vem da D-PAG-10. Ações: abrir o documento RAD e a MIRO, ver o log, reprocessar, exportar.</p>
   <h3>9.2 · Lista de exceções</h3>
   <div class="table"><table>
     <thead><tr><th>Motivo</th><th>Quando aparece</th><th>Ação sugerida</th></tr></thead>
@@ -366,8 +380,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
     <tbody>
       <tr><td>Chave de acesso</td><td>Chave da NF, 44 posições</td></tr>
       <tr><td>Empresa, ano e nº MIRO</td><td>Partida de origem</td></tr>
-      <tr><td>Nº da guia e código de barras</td><td>Retorno do SplitHub</td></tr>
-      <tr><td>Valor IBS, valor CBS, vencimento</td><td>Retorno do SplitHub</td></tr>
+      <tr><td>Nº da guia, tributo e código de barras</td><td>Retorno do SplitHub, uma linha por guia</td></tr>
+      <tr><td>Valor e vencimento da guia</td><td>Retorno do SplitHub</td></tr>
       <tr><td>Documento RAD e documento de compensação</td><td>Gravados pelo job e pelo retorno bancário</td></tr>
       <tr><td>Status</td><td>Recebida, lançada, paga, cancelada, erro</td></tr>
       <tr><td>Log</td><td>Data, usuário e mensagem de cada passagem</td></tr>
@@ -382,11 +396,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
     <thead><tr><th>Interface</th><th>Sentido</th><th>Gatilho</th><th>Dados principais</th><th>API SplitHub</th></tr></thead>
     <tbody>
       <tr><td class="id">I-01 · NF e partida</td><td>SAP → middleware → SplitHub</td><td>MIRO lançada ou job diário</td><td>Chave, CNPJ, nº MIRO, empresa e ano, bruto, IBS/CBS, data base, vencimento, condição e forma de pagamento, linha digitável, cessionário da duplicata</td><td><code>/v1/fiscal-documents</code> (a confirmar para os dados da partida)</td></tr>
-      <tr><td class="id">I-02 · Guia RAD</td><td>API RAD → SplitHub → middleware → SAP</td><td>Diário, guias geradas no dia</td><td>Chave, nº MIRO, nº da guia, IBS, CBS, vencimento, código de barras, status</td><td><code>GET /v1/rad/guides</code></td></tr>
+      <tr><td class="id">I-02 · Guia RAD</td><td>API RAD → SplitHub → middleware → SAP</td><td>Diário, guias geradas no dia</td><td>Chave, nº MIRO, nº da guia, tributo (IBS ou CBS), valor, vencimento, código de barras, status. Uma guia por tributo (<em>revisto na v1.0.1</em>; a v1.0 trazia IBS e CBS na mesma guia; D-PAG-10)</td><td><code>GET /v1/rad/guides</code></td></tr>
       <tr><td class="id">I-03 · Comprovante</td><td>SAP → middleware → SplitHub</td><td>Retorno bancário compensado</td><td>Chave, nº da guia, documento de compensação, data e valor pagos, campos do CNAB 240, contas contábeis</td><td><code>POST /v1/rad/proofs</code></td></tr>
     </tbody>
   </table></div>
-  <p><strong>Conciliação no SAP.</strong> O documento RAD leva a chave da NF na referência e na atribuição, como a partida da MIRO. Assim o F-110 agrupa MIRO e RAD do mesmo fornecedor e paga só a diferença; a guia fica no credor Fisco, com vencimento próprio.</p>
+  <p><strong>Conciliação no SAP.</strong> O documento RAD leva a chave da NF na referência e na atribuição, como a partida da MIRO. Assim o F-110 agrupa MIRO e RAD do mesmo fornecedor e paga só a diferença; cada guia fica no credor do seu órgão, com vencimento próprio.</p>
 </section>
 
 <section id="s11">
@@ -395,8 +409,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
   <div class="table"><table>
     <thead><tr><th>Opção</th><th>Como funciona</th><th>Prós</th><th>Contras</th></tr></thead>
     <tbody>
-      <tr><td><strong>A · Documento com duas pernas</strong> <span class="chip ok">recomendada</span></td><td>Débito no fornecedor e crédito no credor Fisco, referenciando a NF</td><td>MIRO intacta; compensação standard no F-110</td><td>Vencimento por perna no job</td></tr>
-      <tr><td><strong>B · Conta transitória</strong></td><td>A guia passa por conta transitória antes do credor Fisco</td><td>Conferência contábil mais simples</td><td>Mais uma compensação a automatizar</td></tr>
+      <tr><td><strong>A · Documento com duas pernas</strong> <span class="chip ok">recomendada</span></td><td>Débito no fornecedor e crédito nos credores Receita Federal (CBS) e Comitê Gestor (IBS), referenciando a NF</td><td>MIRO intacta; compensação standard no F-110</td><td>Vencimento por perna no job</td></tr>
+      <tr><td><strong>B · Conta transitória</strong></td><td>A guia passa por conta transitória antes do credor do órgão</td><td>Conferência contábil mais simples</td><td>Mais uma compensação a automatizar</td></tr>
       <tr><td><strong>C · Desmembrar a MIRO</strong></td><td>Estorna e reparte a MIRO em fornecedor e guia</td><td>Valores já nascem separados</td><td>Mexe no documento fiscal e na escrituração</td></tr>
     </tbody>
   </table></div>
@@ -405,9 +419,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
     <thead><tr><th>Documento</th><th>Débito</th><th>Crédito</th><th>Valor (R$)</th><th>Vencimento</th></tr></thead>
     <tbody>
       <tr><td>MIRO</td><td>Estoque / despesa e impostos</td><td>Fornecedor</td><td>10.000,00</td><td>Do fornecedor</td></tr>
-      <tr><td>RAD (job)</td><td>Fornecedor</td><td>Credor Fisco IBS/CBS</td><td>1.000,00</td><td>Da guia</td></tr>
+      <tr><td>RAD (job)</td><td>Fornecedor</td><td>Credor Receita Federal (CBS)</td><td>600,00</td><td>Da guia da CBS</td></tr>
+      <tr><td>RAD (job)</td><td>Fornecedor</td><td>Credor Comitê Gestor (IBS)</td><td>400,00</td><td>Da guia do IBS</td></tr>
       <tr><td>F-110 · fornecedor</td><td>Fornecedor</td><td>Banco</td><td>9.000,00</td><td>Do fornecedor</td></tr>
-      <tr><td>F-110 · guia</td><td>Credor Fisco IBS/CBS</td><td>Banco</td><td>1.000,00</td><td>Da guia</td></tr>
+      <tr><td>F-110 · guia da CBS</td><td>Credor Receita Federal (CBS)</td><td>Banco</td><td>600,00</td><td>Da guia da CBS</td></tr>
+      <tr><td>F-110 · guia do IBS</td><td>Credor Comitê Gestor (IBS)</td><td>Banco</td><td>400,00</td><td>Da guia do IBS</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -435,7 +451,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
   <div class="table"><table>
     <thead><tr><th>Etapa</th><th>Entrega</th><th>Pronto quando</th><th>Depende de</th></tr></thead>
     <tbody>
-      <tr><td class="id">RAD-0 · Fundação</td><td>Middleware escolhido, credor Fisco, tipo de documento, chave de bloqueio e contas</td><td>Uma MIRO elegível nasce bloqueada no ambiente de testes</td><td>D-RAD-03, 04, 05</td></tr>
+      <tr><td class="id">RAD-0 · Fundação</td><td>Middleware escolhido, credores Receita Federal e Comitê Gestor, tipo de documento, chave de bloqueio e contas</td><td>Uma MIRO elegível nasce bloqueada no ambiente de testes</td><td>D-RAD-03, 04, 05</td></tr>
       <tr><td class="id">RAD-1 · Saída da NF</td><td>Interface I-01</td><td>A NF chega ao SplitHub com os dados da partida</td><td>RAD-0</td></tr>
       <tr><td class="id">RAD-2 · Guia no SAP</td><td>Interface I-02, job de lançamento e desbloqueio, tabela Z se aprovada</td><td>HU-01 e HU-06</td><td>RAD-1, API RAD em produção</td></tr>
       <tr><td class="id">RAD-3 · Pagamento</td><td>F-110 com as duas pernas e compensação automática</td><td>HU-02</td><td>RAD-2, D-RAD-06, 07</td></tr>
@@ -458,7 +474,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
       <tr><td class="id">D-RAD-05</td><td>Quais fornecedores entram no RAD e a partir de quando?</td><td><span class="chip warn">Em aberto</span></td><td>RF-RAD-01</td></tr>
       <tr><td class="id">D-RAD-06</td><td>Boleto pelo líquido ou depósito para fornecedores RAD?</td><td><span class="chip warn">Em aberto</span></td><td>RF-RAD-07</td></tr>
       <tr><td class="id">D-RAD-07</td><td>Duplicata escritural cedida: pagar o banco pelo líquido ou pelo bruto?</td><td><span class="chip warn">Em aberto</span></td><td>RF-RAD-07</td></tr>
-      <tr><td class="id">D-RAD-08</td><td>Guia cancelada ou substituída depois do lançamento: estorno automático?</td><td><span class="chip warn">Em aberto</span></td><td>RF-RAD-15</td></tr>
+      <tr><td class="id">D-RAD-08</td><td>Guia cancelada ou substituída depois do lançamento: estorno automático? <em>No tax-rs hoje:</em> só há cancelamento manual, sem substituição, e guia com comprovante do ERP não se cancela</td><td><span class="chip warn">Em aberto</span></td><td>RF-RAD-15</td></tr>
       <tr><td class="id">D-RAD-09</td><td>Adiantamentos e parcelamentos: como ratear a guia entre parcelas?</td><td><span class="chip warn">Em aberto</span></td><td>RF-RAD-05</td></tr>
       <tr><td class="id">D-RAD-10</td><td>Job pronto até 31/12/2026 ou testes em janeiro com poucos fornecedores?</td><td><span class="chip warn">Em aberto</span></td><td>Seção 13</td></tr>
     </tbody>
@@ -489,7 +505,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
   <div class="table"><table>
     <thead><tr><th>Dependência</th><th>Quem entrega</th><th>Bloqueia</th><th>Decisão</th></tr></thead>
     <tbody>
-      <tr><td>API RAD em produção</td><td>Receita Federal</td><td>RAD-2</td><td>—</td></tr>
+      <tr><td>API RAD em produção</td><td>Receita Federal (CBS) e Comitê Gestor (IBS)</td><td>RAD-2</td><td>—</td></tr>
       <tr><td>SAP Notes de 18/12/2026</td><td>SAP</td><td>RAD-0</td><td>D-RAD-04</td></tr>
       <tr><td>Escolha do middleware</td><td>SplitHub e cliente</td><td>RAD-1 a RAD-4</td><td>D-RAD-03</td></tr>
       <tr><td>Fornecedores elegíveis e contas</td><td>Fiscal e controladoria do cliente</td><td>RAD-0</td><td>D-RAD-04, 05</td></tr>
@@ -507,10 +523,21 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
     <li>Base legal: LC 214/2025.</li>
   </ul>
 </section>
+
+<section id="s18">
+  <h2><span class="n">18</span>Histórico de versões</h2>
+  <div class="table"><table>
+    <thead><tr><th>Versão</th><th>Data</th><th>Mudança</th></tr></thead>
+    <tbody>
+      <tr><td>1.0.1</td><td>07/12/2026</td><td>Estado do lado tax-rs; RN-RAD-03 com o vencimento no último dia do mês seguinte (D-PAG-03, RN-CRE-04); monitor (9.1), tabela Z e I-02 com uma guia por tributo (D-PAG-10); Receita Federal (CBS) e Comitê Gestor (IBS) nomeados no lugar de “Fisco”</td></tr>
+      <tr><td>1.0</td><td>02/12/2026</td><td>Primeira versão, da reunião de 01/12/2026</td></tr>
+    </tbody>
+  </table></div>
+</section>
 </main>
 </div>
 
-<footer>Proposta de RAD integrada com SAP · PRD v1.0 · 02/12/2026 · Em elaboração</footer>
+<footer>Proposta de RAD integrada com SAP · PRD v1.0.1 · 07/12/2026 · Em elaboração</footer>
 </div>
 
 </body>

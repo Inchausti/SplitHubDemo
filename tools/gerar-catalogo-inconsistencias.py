@@ -31,7 +31,7 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.5'
+VERSAO = '1.6'
 DATA = '04/12/2026'
 
 # ---------------------------------------------------------------- familias --
@@ -138,19 +138,21 @@ def add(cod, titulo, fam, gatilho, regra, deteccao, crit, contorno, onde,
 add('INC-ING-01', u'Chave de acesso inv&aacute;lida', 'documento',
     u'A chave de 44 d&iacute;gitos n&atilde;o confere com o documento que a trouxe: d&iacute;gito verificador, UF, ano e '
     u'm&ecirc;s, CNPJ, modelo, s&eacute;rie ou n&uacute;mero (na NFS-e, s&oacute; o d&iacute;gito).',
-    'RN-ING-01, RN-ING-02',
+    'RN-ING-01, RN-ING-02, RF-ING-011',
     u'Confer&ecirc;ncia da chave contra o documento, na entrada e na importa&ccedil;&atilde;o por arquivo. No Live do '
     u'tax-rs, s&oacute; em produ&ccedil;&atilde;o. A chave fora do formato de 44 d&iacute;gitos &eacute; recusada na entrada e '
-    u'n&atilde;o chega aqui (se&ccedil;&atilde;o 04). Se a causa some, vale a RN-INC-13.',
+    u'n&atilde;o chega aqui (se&ccedil;&atilde;o 04). No Live, os 44 d&iacute;gitos s&atilde;o exigidos de todo tipo, '
+    u'inclusive da NFS-e, que o tax-rs corrige (DEF-10 da Ingest&atilde;o). Se a causa some, vale a RN-INC-13.',
     'critica',
     u'Reimportar o documento com a chave correta. Se o XML de origem estiver &iacute;ntegro, '
     u'o erro est&aacute; no extrator do ERP &mdash; corrigir l&aacute; evita a recorr&ecirc;ncia.',
     'misto', 'vivo', 'chave_invalida')
 
 add('INC-ING-02', u'Chave repetida &mdash; documento j&aacute; existente', 'documento',
-    u'A chave de acesso j&aacute; est&aacute; registrada sob outro documento. Aceitar contaria o mesmo cr&eacute;dito duas vezes.',
-    'RN-ING-01',
-    u'Chave j&aacute; registrada com outro identificador de entrada. A ocorr&ecirc;ncia aponta o DF que j&aacute; tem a '
+    u'A chave de acesso j&aacute; est&aacute; registrada sob outro documento do mesmo cliente. Aceitar contaria o mesmo '
+    u'cr&eacute;dito duas vezes. Em outro cliente a chave entra: a mesma nota &eacute; sa&iacute;da de um e entrada de outro.',
+    'RN-ING-01, RF-ING-010',
+    u'Chave j&aacute; registrada no mesmo cliente com outro identificador de entrada (D-AT-cad-17). A ocorr&ecirc;ncia aponta o DF que j&aacute; tem a '
     u'chave, uma por chave.',
     'critica',
     u'Descartar a reimporta&ccedil;&atilde;o. Se os dois documentos tiverem valores diferentes, '
@@ -160,8 +162,10 @@ add('INC-ING-02', u'Chave repetida &mdash; documento j&aacute; existente', 'docu
 add('INC-ING-03', u'Leiaute ilegível ou fora do esquema', 'documento',
     u'O arquivo n&atilde;o &eacute; interpret&aacute;vel: XML malformado, esquema de vers&atilde;o n&atilde;o suportada, '
     u'campo obrigat&oacute;rio ausente.',
-    'RN-ING-07, RN-INI-05',
-    u'Falha de parse registrada com a verifica&ccedil;&atilde;o que reprovou.',
+    'RN-ING-07, RN-INI-05, RF-ING-012',
+    u'Falha de parse registrada com a verifica&ccedil;&atilde;o que reprovou. No Live do tax-rs o erro de leiaute '
+    u'n&atilde;o abre ocorr&ecirc;ncia: volta ao ERP na resposta ou na lista de recusados da importa&ccedil;&atilde;o, e a NFS-e '
+    u'por arquivo recusada cai aqui at&eacute; o tax-rs corrigir (DEF-10 da Ingest&atilde;o, D-AT-cad-12).',
     'alta',
     u'Reenviar o arquivo. Vers&atilde;o de esquema n&atilde;o suportada &eacute; item de roadmap, '
     u'n&atilde;o de opera&ccedil;&atilde;o &mdash; deve escalar ao produto, n&atilde;o ao fiscal.',
@@ -169,8 +173,9 @@ add('INC-ING-03', u'Leiaute ilegível ou fora do esquema', 'documento',
 
 add('INC-ING-04', u'CNPJ divergente entre documento e cadastro', 'documento',
     u'O CNPJ do emitente ou do destinat&aacute;rio no documento n&atilde;o corresponde ao cadastrado.',
-    'RN-ING-05, RN-ORG-01',
-    u'Confronto com a base de estabelecimentos e de fornecedores.',
+    'RN-ING-05, RN-ORG-01, RF-ING-012',
+    u'Confronto com a base de estabelecimentos e de fornecedores. No Live do tax-rs o gatilho &eacute; nem o emitente '
+    u'nem o destinat&aacute;rio serem estabelecimentos do cliente.',
     'alta',
     u'Corrigir o cadastro quando o documento estiver certo; pedir carta de corre&ccedil;&atilde;o '
     u'ou novo documento ao emitente quando for o inverso.',
@@ -180,7 +185,8 @@ add('INC-ING-05', u'Destinat&aacute;rio n&atilde;o cadastrado ou inativo', 'cada
     u'O CNPJ destinat&aacute;rio n&atilde;o existe na base ou existe inativo. O documento n&atilde;o &eacute; '
     u'associado ao grupo e o cr&eacute;dito existe no papel, n&atilde;o na plataforma.',
     'RN-ING-05, RN-ORG-01',
-    u'Resolu&ccedil;&atilde;o do v&iacute;nculo falha na associa&ccedil;&atilde;o ao grupo.',
+    u'Resolu&ccedil;&atilde;o do v&iacute;nculo falha na associa&ccedil;&atilde;o ao grupo. No Live do tax-rs o CNPJ '
+    u'inativo ainda associa o DF e n&atilde;o abre ocorr&ecirc;ncia; o tax-rs corrige (DEF-08 da Ingest&atilde;o).',
     'critica',
     u'Cadastrar ou reativar o estabelecimento e reprocessar a ingest&atilde;o. '
     u'Enquanto n&atilde;o for feito, o documento n&atilde;o aparece em nenhum KPI &mdash; '
@@ -189,12 +195,13 @@ add('INC-ING-05', u'Destinat&aacute;rio n&atilde;o cadastrado ou inativo', 'cada
 
 add('INC-ING-06', u'Emitente fora da base de fornecedores', 'cadastro',
     u'O emitente n&atilde;o est&aacute; cadastrado; sem fornecedor n&atilde;o h&aacute; contrato, '
-    u'e sem contrato o m&eacute;todo de pagamento do RF nasce indeterminado.',
-    'RN-FORN-01, RN-FORN-02, RN-CTR-09',
-    u'Resolu&ccedil;&atilde;o do emitente na ingest&atilde;o.',
+    u'e, sem contrato, o RF nasce no m&eacute;todo padr&atilde;o Fornecedor, e n&atilde;o no contratado.',
+    'RN-FORN-01, RN-FORN-02, RN-CTR-09, RN-CTR-16, RF-FORN-045, RN-FORN-16',
+    u'Resolu&ccedil;&atilde;o do emitente na ingest&atilde;o. Com o pr&eacute;-cadastro (Fornecedor F-19), o emitente '
+    u'nasce sozinho e a ocorr&ecirc;ncia passa a ser o pr&eacute;-cadastro n&atilde;o completado.',
     'alta',
-    u'Cadastrar o fornecedor e o contrato. At&eacute; l&aacute;, o padr&atilde;o legal &eacute; Split Payment '
-    u'(RN-CTR-16) &mdash; o documento anda, mas sem m&eacute;todo escolhido.',
+    u'Cadastrar o fornecedor e o contrato. At&eacute; l&aacute;, vale o m&eacute;todo padr&atilde;o Fornecedor '
+    u'(RN-CTR-16): o fornecedor recolhe, e o documento anda sem o m&eacute;todo contratado.',
     'dentro')
 
 add('INC-ING-07', u'Data de emiss&atilde;o ausente ou n&atilde;o interpret&aacute;vel', 'fg',
@@ -228,31 +235,36 @@ add('INC-ING-09', u'Documento recusado na verifica&ccedil;&atilde;o fiscal', 'do
     'fora')
 
 # ---- CAD -------------------------------------------------------------------
-add('INC-CAD-01', u'Vig&ecirc;ncias de contrato sobrepostas no mesmo CNPJ', 'cadastro',
+add('INC-CAD-01', u'Vig&ecirc;ncias de contrato sobrepostas, ou DF sem contrato nomeado com multi-contratos', 'cadastro',
     u'Dois contratos vigentes na mesma data tornam amb&iacute;guo qual m&eacute;todo se aplica '
-    u'&agrave; nota emitida naquele dia.',
-    'RN-CTR-02, RN-FORN-04',
-    u'Valida&ccedil;&atilde;o no cadastro; a ocorr&ecirc;ncia s&oacute; existe para bases importadas, '
-    u'onde a valida&ccedil;&atilde;o n&atilde;o rodou linha a linha.',
+    u'&agrave; nota emitida naquele dia. Com multi-contratos ligado, v&aacute;rios vigentes s&atilde;o permitidos e o DF '
+    u'precisa nomear o contrato; sem o nome e com mais de um vigente na emiss&atilde;o, a ocorr&ecirc;ncia abre, e o '
+    u'produto n&atilde;o escolhe um deles.',
+    'RN-CTR-02, RF-CTR-012, RN-FORN-04',
+    u'Valida&ccedil;&atilde;o no cadastro e na edi&ccedil;&atilde;o pela tela, pelo painel da plataforma e pela API de '
+    u'contratos (RF-CTR-022 e 023); na entrada do DF, quando h&aacute; mais de um vigente e o DF n&atilde;o nomeia o '
+    u'contrato; e em bases importadas. No Live do tax-rs a sobreposi&ccedil;&atilde;o s&oacute; &eacute; checada na tela, e a '
+    u'entrada escolhe um contrato sozinha (DEF-15 do PRD de Contratos).',
     'alta',
-    u'Encerrar ou corrigir a vig&ecirc;ncia de um dos contratos e reprocessar os RFs '
-    u'do per&iacute;odo sobreposto &mdash; o m&eacute;todo aplicado pode ter sido o errado.',
+    u'Encerrar ou corrigir a vig&ecirc;ncia de um dos contratos, ou nomear o contrato no DF (reenvio pelo ERP), e '
+    u'reprocessar os RFs do per&iacute;odo sobreposto &mdash; o m&eacute;todo aplicado pode ter sido o errado.',
     'dentro')
 
 add('INC-CAD-02', u'Contrato com datas inv&aacute;lidas', 'cadastro',
     u'Data n&atilde;o interpret&aacute;vel isola o contrato no estado <code>invalido</code>; '
     u'ele deixa de participar da resolu&ccedil;&atilde;o de vig&ecirc;ncia.',
-    'RN-CTR-06',
+    'RN-CTR-06, RN-CTR-16',
     u'Deriva&ccedil;&atilde;o de status na leitura do contrato.',
     'alta',
-    u'Corrigir as datas. Enquanto durar, as notas daquele fornecedor caem no padr&atilde;o '
-    u'Split Payment sem que ningu&eacute;m tenha decidido isso.',
+    u'Corrigir as datas. Enquanto durar, as notas daquele fornecedor caem no m&eacute;todo padr&atilde;o '
+    u'Fornecedor (RN-CTR-16) sem que ningu&eacute;m tenha decidido isso.',
     'dentro')
 
 add('INC-CAD-03', u'Nota emitida em janela sem contrato vigente', 'cadastro',
     u'O contrato expirou e o fornecedor continua emitindo. A cobertura cai abaixo '
-    u'de 100% e o m&eacute;todo passa a ser o padr&atilde;o legal, n&atilde;o o contratado.',
-    'RN-CTR-11, RN-CTR-16, RN-ING-04',
+    u'de 100% e o m&eacute;todo passa a ser o padr&atilde;o Fornecedor (RN-CTR-16), n&atilde;o o contratado. Vale '
+    u'tamb&eacute;m para o contrato suspenso, que n&atilde;o decide o m&eacute;todo enquanto durar (RN-CTR-26).',
+    'RN-CTR-11, RN-CTR-16, RN-CTR-26, RN-ING-04',
     u'KPI de cobertura e resolu&ccedil;&atilde;o de m&eacute;todo na ingest&atilde;o.',
     'alta',
     u'Renovar o contrato. Se a renova&ccedil;&atilde;o for retroativa, gravar com o ajuste dos DFs em aberto '
@@ -290,10 +302,11 @@ add('INC-CAD-06', u'Agrupamento econ&ocirc;mico resolvido por fallback', 'cadast
     'dentro')
 
 add('INC-CAD-07', u'Score e classifica&ccedil;&atilde;o do fornecedor em desacordo', 'cadastro',
-    u'A classifica&ccedil;&atilde;o deve derivar do score de 0 a 100. Dois campos independentes '
-    u'contam hist&oacute;rias diferentes sobre o mesmo fornecedor.',
+    u'A classifica&ccedil;&atilde;o deve derivar do score de 0 a 100; a f&oacute;rmula e as faixas est&atilde;o em '
+    u'decis&atilde;o (D-AT-cad-16). Dois campos independentes contam hist&oacute;rias diferentes sobre o mesmo fornecedor.',
     'RN-FORN-05',
-    u'Confronto entre o score e a faixa declarada.',
+    u'Confronto entre o score e a faixa declarada. No Live do tax-rs o status deriva do score, ent&atilde;o o '
+    u'desacordo n&atilde;o ocorre l&aacute;.',
     'baixa',
     u'Recalcular a classifica&ccedil;&atilde;o a partir do score. N&atilde;o afeta apura&ccedil;&atilde;o &mdash; '
     u'afeta a prioridade com que o time cobra o fornecedor.',
@@ -578,10 +591,10 @@ add('INC-CONC-21', u'Dados do Simples inconsistentes no DF', 'documento',
     'fora', 'live', 'capur_simples', desligado=True)
 
 # ---- CRE -------------------------------------------------------------------
-add('INC-CRE-01', u'Glosa do cr&eacute;dito', 'ciclo',
-    u'O &oacute;rg&atilde;o recusou todo o cr&eacute;dito ou parte dele. A parte negada vai para inapropri&aacute;vel, '
-    u'se ainda estava a apropriar, ou para inutiliz&aacute;vel, se j&aacute; estava dispon&iacute;vel; o resto segue no fluxo. '
-    u'O RF s&oacute; fica <code>disallowed</code> com todo o apurado glosado.',
+add('INC-CRE-01', u'Glosa total do cr&eacute;dito', 'ciclo',
+    u'O &oacute;rg&atilde;o recusou todo o cr&eacute;dito do RF, e o RF fica <code>disallowed</code>. A glosa de parte '
+    u'do cr&eacute;dito &eacute; a INC-CRE-10 (D-CD-07). No Live do tax-rs este tipo ainda abre tamb&eacute;m na glosa '
+    u'parcial; o tax-rs corrige (LAC-CRE-29 do PRD de Cr&eacute;dito).',
     'RN-CRE-28, RN-CRE-02, RN-APU-07',
     u'Retorno do &oacute;rg&atilde;o ou marca&ccedil;&atilde;o manual.',
     'critica',
@@ -674,6 +687,19 @@ add('INC-CRE-09', u'Classifica&ccedil;&atilde;o sem direito a cr&eacute;dito', '
     u'N&atilde;o pausa a CAPUR. No DF de optante do Simples Nacional, o cr&eacute;dito esperado n&atilde;o muda '
     u'at&eacute; o parecer jur&iacute;dico (D-CR-24).',
     'misto', 'live', 'credito_sem_direito', desligado=True)
+
+add('INC-CRE-10', u'Glosa parcial do cr&eacute;dito', 'ciclo',
+    u'O &oacute;rg&atilde;o recusou parte do cr&eacute;dito do RF. A parte negada vai para inapropri&aacute;vel, se ainda '
+    u'estava a apropriar, ou para inutiliz&aacute;vel, se j&aacute; estava dispon&iacute;vel; o resto segue no fluxo. A '
+    u'parcela atingida segue o c&oacute;digo do lan&ccedil;amento do &oacute;rg&atilde;o.',
+    'RN-CRE-28, RN-CRE-32',
+    u'Glosa parcial informada pelo &oacute;rg&atilde;o, ou glosa n&atilde;o movida por inteiro. A ocorr&ecirc;ncia fica '
+    u'aberta at&eacute; a revers&atilde;o &agrave; parcela de origem (RN-CRE-32) ou o fim do contencioso. No app e no Live '
+    u'do tax-rs.',
+    'critica',
+    u'Tratar pela ficha da glosa (Cr&eacute;dito F-13): impugnar ou atribuir dono. A revers&atilde;o devolve o valor '
+    u'&agrave; parcela de origem; a impugna&ccedil;&atilde;o em si acontece junto ao &oacute;rg&atilde;o.',
+    'misto', 'vivo', 'glosa_parcial')
 
 # ---- DEB -------------------------------------------------------------------
 add('INC-DEB-01', u'D&eacute;bito vencido e n&atilde;o extinto', 'financeiro',
@@ -811,19 +837,20 @@ add('INC-PAG-04', u'Comprovante de CBS divergente', 'financeiro',
     'misto', 'vivo', 'cfin_cbs_valor')
 
 add('INC-PAG-05', u'Guia RAD vencida sem pagamento', 'financeiro',
-    u'A guia vence 15 dias depois da data do registro e passou dessa data em aberto.',
-    'RN-PAG-09',
+    u'A guia vence no &uacute;ltimo dia do m&ecirc;s seguinte ao do registro, o mesmo prazo da apropria&ccedil;&atilde;o '
+    u'(D-PAG-03), e passou dessa data sem pagamento. A reserva do valor continua (RN-PAG-19).',
+    'RN-PAG-09, RN-CRE-04, RN-PAG-19',
     u'R&eacute;gua de vencimento sobre as guias geradas.',
     'critica',
-    u'Gerar nova guia com multa e juros. O adquirente que assumiu o recolhimento '
+    u'Cancelar a guia (Pagamentos F-15) e emitir outra com multa e juros. O adquirente que assumiu o recolhimento '
     u'assume tamb&eacute;m os acr&eacute;scimos do atraso que ele pr&oacute;prio causou.',
     'dentro')
 
 add('INC-PAG-06', u'Guia gerada em duplicidade', 'financeiro',
     u'O mesmo registro entrou em dois lotes e saiu em duas guias. Produz cobran&ccedil;a '
     u'em duplicidade.',
-    'RN-EXR-02, RN-EXR-03, RN-EXR-05',
-    u'Unicidade de guia por registro fiscal.',
+    'RN-EXR-02, RN-EXR-03, RN-EXR-05, RN-EXR-18',
+    u'Unicidade de guia por registro fiscal, pela pol&iacute;tica dona do RF (RN-EXR-18).',
     'critica',
     u'Cancelar a segunda guia antes do vencimento. Depois de paga, o caminho &eacute; '
     u'a restitui&ccedil;&atilde;o junto ao &oacute;rg&atilde;o &mdash; a&ccedil;&atilde;o fora do produto.',
@@ -860,11 +887,12 @@ add('INC-PAG-09', u'Comprovante sem guia correspondente', 'financeiro',
 add('INC-PAG-10', u'Recolhimento em duplicidade &mdash; fornecedor e adquirente', 'financeiro',
     u'O fornecedor recolheu e o adquirente tamb&eacute;m emitiu a guia. &Eacute; o risco que o '
     u'aviso do portal existe para evitar.',
-    'RN-POR-05, art. 36 &sect; 3&ordm;, II',
+    'RN-POR-05, RN-PAG-16, art. 36 &sect; 3&ordm;, II',
     u'Confronto entre comprovante do fornecedor e guia do adquirente no mesmo registro.',
     'critica',
-    u'Um dos dois pede restitui&ccedil;&atilde;o. O contorno real &eacute; preventivo: o aviso ao '
-    u'fornecedor sai cerca de doze minutos depois do pagamento da guia (RN-PAG-16).',
+    u'Um dos dois pede restitui&ccedil;&atilde;o. O contorno real &eacute; preventivo: o fornecedor recebe um e-mail '
+    u'quando o comprovante do pagamento da guia &eacute; registrado (RN-PAG-16). No Live do tax-rs o aviso s&oacute; '
+    u'&eacute; registrado, sem envio (LAC-PAG-04).',
     'fora')
 
 add('INC-PAG-11', u'Registro RAD sem guia e sem comprovante', 'financeiro',
@@ -927,6 +955,16 @@ add('INC-PAG-16', u'Reconhecido diferente do pago', 'financeiro',
     u'menor: contestar com o &oacute;rg&atilde;o, a&ccedil;&atilde;o fora do produto.',
     'misto', 'vivo', 'reconhecido_diferente_pago')
 
+add('INC-PAG-17', u'Pagamento acima do d&eacute;bito a recuperar do fornecedor', 'financeiro',
+    u'O adquirente recolheu, por RAD, mais do que o valor do RF, e o excedente virou valor a recuperar do '
+    u'fornecedor (RN-PAG-20). A ocorr&ecirc;ncia abre quando esse valor a recuperar vence sem ser recuperado.',
+    'RN-PAG-20, art. 36 &sect; 3&ordm;',
+    u'Valor a recuperar do fornecedor vencido (Pagamentos F-16). No Live do tax-rs; o app ainda n&atilde;o tem a '
+    u'lista A recuperar.',
+    'alta',
+    u'Cobrar o fornecedor ou compensar em pagamento futuro a ele; a cobran&ccedil;a acontece fora do produto.',
+    'misto', 'live', 'pagamento_acima_debito')
+
 # ---- EXR -------------------------------------------------------------------
 add('INC-EXR-01', u'Registro retido por marca de risco', 'financeiro',
     u'A nota foi separada do lote por uma marca de risco e est&aacute; fora da gera&ccedil;&atilde;o '
@@ -939,11 +977,12 @@ add('INC-EXR-01', u'Registro retido por marca de risco', 'financeiro',
     'dentro')
 
 add('INC-EXR-02', u'Sobreposi&ccedil;&atilde;o entre pol&iacute;ticas de modelos diferentes', 'financeiro',
-    u'Uma pol&iacute;tica por CNPJ e outra por faixa de valor alcan&ccedil;am o mesmo registro. '
-    u'N&atilde;o d&aacute; para decidir no salvamento; s&oacute; se mede sobre registros concretos.',
-    'RN-EXR-06, RN-EXR-07',
+    u'Uma pol&iacute;tica por CNPJ e outra por faixa de valor alcan&ccedil;am o mesmo registro. A preced&ecirc;ncia '
+    u'(contrato, faixa de valor, CNPJ; no empate, a mais antiga) d&aacute; o RF a uma s&oacute;, e a guia n&atilde;o '
+    u'duplica; o risco &eacute; a pol&iacute;tica dona ser a errada.',
+    'RN-EXR-06, RN-EXR-07, RN-EXR-18',
     u'Medi&ccedil;&atilde;o de interse&ccedil;&atilde;o sobre os registros do per&iacute;odo.',
-    'alta',
+    'media',
     u'Ajustar o escopo de uma das duas. A listagem nomeia o par &mdash; '
     u'a decis&atilde;o de qual ajustar &eacute; do time fiscal.',
     'dentro')
@@ -955,7 +994,8 @@ add('INC-EXR-03', u'Pol&iacute;tica ativa sem conex&atilde;o de destino', 'integ
     u'Aus&ecirc;ncia de conex&atilde;o <code>rad_erp</code> vinculada &agrave; pol&iacute;tica ativa.',
     'media',
     u'Vincular a conex&atilde;o ou baixar as guias manualmente. '
-    u'O risco &eacute; o ERP n&atilde;o saber que a guia existe.',
+    u'O risco &eacute; o ERP n&atilde;o saber que a guia existe. No Live do tax-rs s&oacute; h&aacute; o modo '
+    u'&ldquo;somente plataforma&rdquo; (LAC-EXR-01 da Execu&ccedil;&atilde;o RAD).',
     'dentro')
 
 add('INC-EXR-04', u'Pol&iacute;tica apontando para conex&atilde;o desativada', 'integracao',
@@ -1048,12 +1088,15 @@ add('INC-INT-01', u'Falha de entrega ao ERP ap&oacute;s esgotada a retentativa',
 
 add('INC-INT-02', u'Credencial rotacionada com janela vencida', 'integracao',
     u'A rota&ccedil;&atilde;o mant&eacute;m o segredo anterior aceito por 24 horas. Passada a janela, '
-    u'o ERP que n&atilde;o trocou para de autenticar.',
+    u'o ERP que n&atilde;o trocou para de autenticar. No tax-rs, a janela de 24 horas vale s&oacute; para o segredo '
+    u'do webhook; o segredo da credencial n&atilde;o roda, s&oacute; se revoga e se emite outro, e a rota&ccedil;&atilde;o '
+    u'fica a cargo do tax-rs (D-AT-cad-11; Integra&ccedil;&otilde;es 2.4, DEF-03).',
     'RN-INT-03',
     u'Erros de autentica&ccedil;&atilde;o concentrados ap&oacute;s uma rota&ccedil;&atilde;o.',
     'alta',
     u'Atualizar o segredo no ERP. O segredo n&atilde;o &eacute; recuper&aacute;vel (RN-INT-02): '
-    u'perdido o valor, a sa&iacute;da &eacute; nova rota&ccedil;&atilde;o.',
+    u'perdido o valor, a sa&iacute;da &eacute; nova rota&ccedil;&atilde;o. Revogar vale para os tokens novos; o '
+    u'j&aacute; emitido dura at&eacute; expirar (RN-INT-14).',
     'misto')
 
 add('INC-INT-03', u'Chamada fora do escopo declarado', 'integracao',
@@ -1066,11 +1109,13 @@ add('INC-INT-03', u'Chamada fora do escopo declarado', 'integracao',
     'misto')
 
 add('INC-INT-04', u'Credencial de sandbox em uso produtivo', 'integracao',
-    u'Chave com prefixo <code>test</code> chamando o ambiente de produ&ccedil;&atilde;o, ou o inverso.',
+    u'Credencial marcada como de sandbox chamando o ambiente de produ&ccedil;&atilde;o, ou o inverso.',
     'RN-INT-04',
-    u'Confronto do prefixo da credencial com o ambiente de origem.',
+    u'Confronto da marca de ambiente da credencial com o ambiente de origem. O formato da marca n&atilde;o &eacute; '
+    u'prescrito (D-AT-cad-11). No tax-rs a credencial ainda n&atilde;o carrega a marca, ent&atilde;o a detec&ccedil;&atilde;o '
+    u's&oacute; existe depois da corre&ccedil;&atilde;o (Integra&ccedil;&otilde;es 2.4, DEF-03).',
     'critica',
-    u'Trocar a credencial imediatamente. O prefixo &eacute; a &uacute;ltima defesa contra usar '
+    u'Trocar a credencial imediatamente. A marca &eacute; a &uacute;ltima defesa contra usar '
     u'a chave errada &mdash; se ele foi acionado, tudo antes falhou.',
     'misto')
 
@@ -1569,6 +1614,30 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       <strong>s&oacute; mostra</strong>: nada se move e nenhuma ocorr&ecirc;ncia pr&oacute;pria abre. A parti&ccedil;&atilde;o que
       n&atilde;o fecha &eacute; a INC-CRE-08.</td>
       <td>Estado derivado</td></tr>
+    <tr><td class="mono">RN-DEB-09</td>
+      <td>A compensa&ccedil;&atilde;o do art. 53 <strong>s&oacute; consome o exig&iacute;vel</strong> do d&eacute;bito: o
+      suspenso e o inexig&iacute;vel ficam fora. O motor barra; nenhuma ocorr&ecirc;ncia abre.</td>
+      <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">D&eacute;bito F-11</td>
+      <td>D&eacute;bito <strong>suspenso</strong> por fato do &oacute;rg&atilde;o (CTN, art. 151) &eacute; parcela da
+      parti&ccedil;&atilde;o, com selo e causa. N&atilde;o &eacute; inconsist&ecirc;ncia.</td>
+      <td>Estado derivado</td></tr>
+    <tr><td class="mono">RN-CRE-33</td>
+      <td>Lan&ccedil;amento C04 ou C08 <strong>sem causa</strong> s&oacute; move o saldo, sem glosa; com causa, &eacute;
+      glosa e vale a INC-CRE-01 ou a INC-CRE-10.</td>
+      <td>Estado derivado</td></tr>
+    <tr><td class="mono">RN-PAG-19</td>
+      <td>Guia RAD vencida <strong>mant&eacute;m a reserva</strong> do valor at&eacute; ser cancelada: &eacute; estado da
+      guia, n&atilde;o ocorr&ecirc;ncia. A guia vencida sem pagamento &eacute; a INC-PAG-05.</td>
+      <td>Estado derivado</td></tr>
+    <tr><td class="mono">RN-CTR-27</td>
+      <td>O CNPJ comprador do contrato &eacute; <strong>s&oacute; descritivo</strong>: n&atilde;o restringe a
+      resolu&ccedil;&atilde;o do contrato do DF.</td>
+      <td>Estado derivado</td></tr>
+    <tr><td class="mono">RN-ORG-15<br>RN-ORG-16</td>
+      <td>Desativar ou rebaixar o <strong>&uacute;ltimo Administrador ativo</strong>, ou alterar o pr&oacute;prio perfil,
+      escopo ou acesso, &eacute; recusado no salvamento.</td>
+      <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
     <tr><td class="mono">RN-CONC-02<br>D30 (CFIN)</td>
       <td>Apropria&ccedil;&atilde;o RAD sem comprovante, com dados reais e sem canal de entrada do comprovante pelo cliente,
       <strong>fica pendente, sem prazo e sem ocorr&ecirc;ncia</strong>, at&eacute; existir essa entrada. Com ela, vale a
@@ -1606,7 +1675,7 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       <td>Evento confirmado que cai em <strong>apura&ccedil;&atilde;o j&aacute; fechada</strong> n&atilde;o diverge de nada &mdash; o &oacute;rg&atilde;o
       confirmou. Falta decidir o que fazer com o per&iacute;odo, e o SplitHub n&atilde;o reabre sozinho. Vai para a
       <a href="proposta-inconsistencias-alertas.html">aba de Alertas</a>. S&oacute; vira ocorr&ecirc;ncia se a janela de ajuste
-      fechar sem tratamento.</td>
+      fechar sem tratamento. O per&iacute;odo fechado &eacute; o fechado no PCONT, por tributo (RN-EVF-15, D-AT-evf-02).</td>
       <td>Alerta de compet&ecirc;ncia</td></tr>
   </tbody></table></div>
 </div>
@@ -1777,7 +1846,20 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.5</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.6</td><td class="mono">%(data)s</td>
+      <td><strong>Ondas 3 a 5 do alinhamento com o tax-rs</strong> (Cr&eacute;dito 3.6, D&eacute;bito 1.7, Pagamentos 2.13,
+      Execu&ccedil;&atilde;o RAD 1.9, Contratos 2.11, Organiza&ccedil;&atilde;o 2.7, Integra&ccedil;&otilde;es 2.4, Ingest&atilde;o 2.6,
+      Fornecedor 2.8, Eventos 1.6). Entram a <strong>INC-CRE-10</strong>, glosa parcial (no produto), e a
+      <strong>INC-PAG-17</strong>, pagamento acima do d&eacute;bito a recuperar do fornecedor (no Live do tax-rs). A
+      <strong>INC-CRE-01</strong> passa a ser s&oacute; a glosa total (D-CD-07). Alteradas: INC-PAG-05 (vencimento no
+      &uacute;ltimo dia do m&ecirc;s seguinte, D-PAG-03), INC-PAG-06 e INC-EXR-02 (preced&ecirc;ncia entre pol&iacute;ticas,
+      RN-EXR-18), INC-PAG-10 (e-mail ao fornecedor, D-PAG-07), INC-ING-01 a 06 (chave por cliente, pr&eacute;-cadastro,
+      estado do Live), INC-CAD-01 a 03 (m&eacute;todo padr&atilde;o Fornecedor e multi-contratos), INC-CAD-07 (f&oacute;rmula do
+      score em decis&atilde;o), INC-INT-02 e 04 (credenciais) e INC-EXR-03 (conferida). A fronteira ganha RN-DEB-09, a
+      suspens&atilde;o do d&eacute;bito, RN-CRE-33, RN-PAG-19, RN-CTR-27, RN-ORG-15 e 16, e o alerta de compet&ecirc;ncia passa a
+      ler o fechamento do PCONT. A transfer&ecirc;ncia entre estabelecimentos fica fora: a regra est&aacute; em
+      decis&atilde;o.</td></tr>
+    <tr><td class="mono">v1.5</td><td class="mono">04/12/2026</td>
       <td><strong>Concilia&ccedil;&atilde;o 3.10, Inconsist&ecirc;ncias 1.9 e Organiza&ccedil;&atilde;o 2.6.</strong> Entra a <strong>INC-PAG-16</strong>, reconhecido diferente do pago (fam&iacute;lia D, no produto). <strong>INC-PAG-12 a 15</strong> ganham a chave e passam a <em>no Live do tax-rs</em> (PR #54, 26/11), com a ressalva do prazo com dados reais &mdash; a CF-0 de 25/11, que as criou, n&atilde;o tinha ganhado linha aqui. INC-PAG-03 e 04 com a nota do Live; INC-ING-01 e 02 como o Live detecta (D-ATL-12); INC-CONC-01 com o DEF-08 (D-AT-conc-07). A fronteira ganha cinco linhas: a chave fora do formato, o salvamento das funcionalidades por cliente, o excedente do &oacute;rg&atilde;o (RN-CONC-28), o confronto parcela a parcela e a apropria&ccedil;&atilde;o RAD sem canal de comprovante. As frases de tela ficam no PRD (D-AT-conc-11).</td></tr>
     <tr><td class="mono">v1.4</td><td class="mono">04/12/2026</td>
       <td><strong>Calculadora da Receita Federal</strong> (Concilia&ccedil;&atilde;o 3.9, Cr&eacute;dito 3.4, Inconsist&ecirc;ncias 1.8). Novo estado <strong>no Live do tax-rs</strong>, para o tipo que o tax-rs detecta e o app n&atilde;o, e a marca <strong>live &middot; desligado</strong>, para o que depende de um recurso hoje desligado em todo cliente (a calculadora, desde o PR #93). Entram nove tipos, todos assim: <strong>INC-CONC-14 e 15</strong>, base divergente do c&aacute;lculo oficial (fam&iacute;lia B); <strong>INC-CONC-16 a 21</strong>, a fam&iacute;lia A da etapa 1 da CAPUR, que o emitente corrige em 5 dias &uacute;teis (D-AT-calc-11), com o regime sob a condi&ccedil;&atilde;o da D-CR-20; e <strong>INC-CRE-09</strong>, a classifica&ccedil;&atilde;o sem direito a cr&eacute;dito (fam&iacute;lia C, RN-CRE-30). <strong>INC-CONC-12, INC-CONC-13 e INC-CRE-08</strong> passam a <em>no produto</em>. INC-CRE-02 alinhada ao Cr&eacute;dito 3.4: expirado no raz&atilde;o, por RF. A fam&iacute;lia B deixa o r&oacute;tulo &ldquo;Fisco&rdquo; e passa a <em>Confronto com o &oacute;rg&atilde;o</em>; o texto continua dizendo qual: Receita Federal na CBS, Comit&ecirc; Gestor no IBS: est&atilde;o no cat&aacute;logo do app desde o lote 2 da parcialidade e o Live do tax-rs os detecta. INC-CONC-03 e 04 passam a ser detectadas pela etapa 1, com o crit&eacute;rio do Live (D-LI-08) quando ela n&atilde;o confere.</td></tr>
