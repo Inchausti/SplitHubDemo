@@ -21,8 +21,8 @@ BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.21'
-DATA = u'07/12/2026'
+VERSAO = u'v2.22'
+DATA = u'08/12/2026'
 BASE_MAPA = u'Mapa de Funcionalidades v2.19'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
@@ -214,6 +214,21 @@ REVISOES = [
         (u'Automações', u'Integração ITSM por evento', 'M2'),
         (u'Usuários e Acessos', u'Painel de acessos externos', 'M0'),
     ]),
+    (u'Roadmap planejado de dezembro', u'Vitor', u'08/12/2026', [
+        (u'Eventos fiscais', u'Esteira de eventos fiscais', 'M0'),
+        (u'Eventos fiscais', u'Estado por tributo, sem somar CBS e IBS', 'M0'),
+        (u'Eventos fiscais', u'Filtros e busca da esteira', 'M0'),
+        (u'Eventos fiscais', u'Detalhe do evento em quatro fases', 'M0'),
+        (u'Eventos fiscais', u'Confirmação por órgão', 'M0'),
+        (u'Eventos fiscais', u'Divergência sem valor aplicado', 'M0'),
+        (u'Eventos fiscais', u'Pedido de evento no detalhe do documento', 'M0'),
+        (u'Eventos fiscais', u'Emissão pelo ERP por webhook', 'M0'),
+        (u'Eventos fiscais', u'Nota de ajuste com aceite, rejeição e cancelamento', 'M0'),
+        (u'Eventos fiscais', u'Configuração de eventos fiscais', 'M0'),
+        (u'Eventos fiscais', u'Transmissão direta à SEFAZ', 'M0'),
+        (u'Eventos fiscais', u'Importação de eventos por CSV', 'M0'),
+        (u'Eventos fiscais', u'Eventos e linha do tempo fiscal no documento', 'M0'),
+    ]),
 ]
 
 
@@ -275,7 +290,7 @@ NOTA = {
     18: u'A <strong>régua de cobrança</strong> entra no M0 por decisão de 14/09: cobrança não feita é crédito perdido. Relatórios agendados ficam em M1 e a integração ITSM desceu a M2 em 15/09 — abrir chamado é rotina de time grande, não do piloto.',
     20: u'<strong>Fora do M0 por decisão de 18/09/2026.</strong> A cadeia do crédito fecha na apropriação; o ressarcimento é o passo seguinte — transformar o saldo que sobrou em dinheiro. E o primeiro pedido real só existe em 2027: saldos de 2026 não são ressarcíveis. Treze funcionalidades em M1, o ciclo que tira o analista da planilha — saldo, intenção, pedido, decisão, recebimento, prazos, conferência e impedimentos. Duas em M2: o comparativo compensar × ressarcir e a previsão de caixa, que explicam a decisão em vez de executá-la. Implementado no protótipo em simulação 2026.',
     21: u'<strong>Entrou no app em 29/10/2026</strong> (AV-PC). Seis no M0, pelo critério: a empresa do grupo, a competência, a visão consolidada, o demonstrativo contra o ente, o ciclo recalcular–fechar–reabrir — que era da tela da Apuração e continua contado lá também — e as <strong>divergências com chamado</strong>, porque crédito que o ente não reconhece é crédito que falhou e precisa virar tratável. A guia do saldo, o ERP, o histórico e a auditoria ficam em M1: pagar o próprio saldo é obrigação a partir de 2027, mas a cadeia do crédito fecha sem a guia sair daqui — ela pode sair do portal. Três em M2, que explicam em vez de garantir: a simulação de parcial, os encargos e o <strong>painel executivo</strong>.',
-    22: u'<strong>Entrou no app em 09/11/2026</strong> (AV-EF, lote 1, e a parte de configuração e emissão do AV-EV). <strong>Faixa provisória: o módulo inteiro em M1</strong>, até a decisão de escopo. Pelo critério, a cadeia mínima do crédito fecha sem ele: o efeito do evento chega ao crédito pelo reflexo da Receita Federal e do Comitê Gestor, que a conciliação e o PCONT já confrontam, e a divergência e a ausência viram ocorrência da família I. O módulo tira o operador do meio — mostra o que mudou no documento depois da emissão, recebe por arquivo o evento de quem ainda não integrou e pede o evento pelo ERP. A pergunta aberta é se a esteira, o estado por tributo, a confirmação por órgão e a divergência sem valor aplicado sobem ao M0: sobem se o piloto tiver volume de eventos que mude o crédito antes da apropriação. O <strong>lote 2</strong> entrou em 10/11/2026 (AV-E2): cinco funcionalidades aqui — os eventos no documento, a variação não atribuível, a reversão, a fila de órfãos e as solicitações na esteira —, duas em Inconsistências e uma em Integrações, todas em M1 pelo mesmo motivo. O lote 3 (reflexos em crédito e débito) ainda não está no mapa.',
+    22: u'<strong>Entrou no app em 09/11/2026</strong> (AV-EF, lote 1, e a parte de configuração e emissão do AV-EV). <strong>Faixa provisória: o módulo inteiro em M1</strong>, até a decisão de escopo. Pelo critério, a cadeia mínima do crédito fecha sem ele: o efeito do evento chega ao crédito pelo reflexo da Receita Federal e do Comitê Gestor, que a conciliação e o PCONT já confrontam, e a divergência e a ausência viram ocorrência da família I. O módulo tira o operador do meio — mostra o que mudou no documento depois da emissão, recebe por arquivo o evento de quem ainda não integrou e pede o evento pelo ERP. A pergunta aberta é se a esteira, o estado por tributo, a confirmação por órgão e a divergência sem valor aplicado sobem ao M0: sobem se o piloto tiver volume de eventos que mude o crédito antes da apropriação. O <strong>lote 2</strong> entrou em 10/11/2026 (AV-E2): cinco funcionalidades aqui — os eventos no documento, a variação não atribuível, a reversão, a fila de órfãos e as solicitações na esteira —, duas em Inconsistências e uma em Integrações, todas em M1 pelo mesmo motivo. O lote 3 (reflexos em crédito e débito) ainda não está no mapa. Em 08/12/2026 (v2.22), pela decisão do roadmap planejado de dezembro, <strong>treze sobem ao M0</strong>: o fluxo na plataforma (a esteira, o estado por tributo, os filtros, o detalhe em quatro fases, a confirmação por órgão e a divergência sem valor aplicado), a configuração, a importação por CSV e os eventos no documento, que o roadmap põe em dezembro, e a emissão (o pedido no detalhe do documento, o ERP por webhook, a nota de ajuste e a transmissão direta à SEFAZ), que ele põe em janeiro. As outras oito seguem em M1. A família I e os alertas de competência, no módulo de Inconsistências, não mudam de faixa nesta versão.',
     23: u'<strong>Módulo novo em 04/12/2026</strong> (D-AT-calc-02), só no tax-rs: as tabelas oficiais (cClassTrib, NCM e NBS), o painel da cClassTrib e o Validador de DF-e, os três em M2. Explicam a classificação e o cálculo em vez de garantir o crédito; a conferência que conta na cadeia é a etapa 1, na Conciliação.',
     19: u'Multiusuário interno é consequência de adoção. A exceção é o painel de acessos externos, que entrou no M0 junto com o acesso do fornecedor — e foi confirmado na revisão de 15/09. A gestão de usuários implementada em 26/10 trouxe o <strong>histórico do usuário</strong> e a <strong>redefinição de senha pelo administrador</strong>, as duas em M1 com o resto do módulo. O <strong>escopo por CNPJ</strong> (D-USR-05) também entra em M1, pelo critério: é multiusuário, e a cadeia do crédito fecha sem ele. O que a autenticação muda no M0 está na D20.',
 }
@@ -988,6 +1003,11 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v2.22</div><div class="ver-desc">'
+  u'08/12/2026 — Base: <strong>Mapa v2.19</strong>, o mesmo da v2.21. Pela decisão do <a href="roadmap-proposta-a.html">roadmap planejado</a> de dezembro, '
+  u'<strong>treze funcionalidades de Eventos fiscais sobem de M1 a M0</strong> (seção 04): as que o roadmap põe em dezembro e em janeiro e que estavam com a faixa a rever. '
+  u'As outras oito do módulo seguem em M1. Corrige também o texto de três funcionalidades de Inconsistências que diziam “o Fisco”: agora nomeiam a Receita Federal e o Comitê Gestor, ou o órgão. '
+  u'Total de <strong>407</strong>, sem mudar; o <strong>M0 sobe de 148 para 161</strong>.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.21</div><div class="ver-desc">'
   u'07/12/2026 — Base: <strong>Mapa v2.19, com 397 funcionalidades em 24 módulos</strong>, sobre os PRDs das ondas 3 a 5 (Crédito 3.6, Débito 1.7, Pagamentos 2.13, Ingestão 2.6, Fornecedor 2.8, Organização 2.7 e outros). '
   u'Entram nove: <strong>importação de arquivos pela API com prévia</strong> em M0; o <strong>detalhe do débito com abas</strong> e a <strong>partição do débito por tributo</strong> em M1; '
