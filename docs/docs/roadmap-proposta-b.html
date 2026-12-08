@@ -235,7 +235,8 @@ const refsHtml = x => x.refs.map(r => r.h ? `<a href="${esc(r.h)}">${esc(r.l)}</
 const busca = (x, q) => !q || [x.nm, x.grupo, x.desc, x.stl, x.ts, TM[x.tema].nm, ORIG[x.orig], x.flag, S.nota[x.id] || ''].join(' ').toLowerCase().includes(q);
 
 const COLS = ['Mês','Prioridade no mês','Tema','Grupo','Item','Origem','Status atual','Tarefas e status','Referência','Ressalva','Nota'];
-const linhasExp = () => ordemCols().flatMap(m => S.col[m].map((id, k) => { const x = BY[id];
+let filtroExp = x => true;
+const linhasExp = () => ordemCols().flatMap(m => S.col[m].filter(i => filtroExp(BY[i])).map((id, k) => { const x = BY[id];
   return [rotMes(m), k + 1, TM[x.tema].nm, x.grupo, x.nm, ORIG[x.orig], x.stl, x.ts || '', x.refs.map(r => r.l + (r.h ? ' (' + r.h + ')' : '')).join(', '), x.fk ? FLAG[x.fk] + ': ' + x.flag : '', S.nota[id] || '']; }));
 const hoje = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 function baixar(nome, conteudo, tipo) {
@@ -253,7 +254,7 @@ function ligarAcoes(avisar, render) {
   $('a-mes').addEventListener('click', () => { const k = novoMes(); render(); avisar(`${rotMes(k)} criado.`); });
   $('a-copiar').addEventListener('click', async () => {
     const txt = [COLS, ...linhasExp()].map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
-    avisar(await copiarTexto(txt) ? `Roadmap copiado: ${ITENS.length} itens. Cole numa planilha.` : 'Não foi possível copiar. Use Exportar CSV.');
+    avisar(await copiarTexto(txt) ? `Roadmap copiado: ${linhasExp().length} itens. Cole numa planilha.` : 'Não foi possível copiar. Use Exportar CSV.');
   });
   $('a-csv').addEventListener('click', () => {
     const q = v => { const s = String(v); return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
