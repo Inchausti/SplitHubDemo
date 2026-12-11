@@ -31,8 +31,8 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.6'
-DATA = '04/12/2026'
+VERSAO = '1.7'
+DATA = '11/12/2026'
 
 # ---------------------------------------------------------------- familias --
 FAMILIAS = {
@@ -410,8 +410,9 @@ add('INC-CONC-04', u'Al&iacute;quota de CBS incorreta', 'fisco',
 
 add('INC-CONC-05', u'DF sem registro na apura&ccedil;&atilde;o assistida', 'fisco',
     u'O documento existe na plataforma e n&atilde;o aparece no extrato do &oacute;rg&atilde;o. '
-    u'S&oacute; vira ocorr&ecirc;ncia 30 dias depois da emiss&atilde;o.',
-    'RN-INC-07, art. 46',
+    u'S&oacute; vira ocorr&ecirc;ncia 30 dias depois da emiss&atilde;o. No documento de sa&iacute;da, o d&eacute;bito '
+    u'fica em <em>Em an&aacute;lise pelo &oacute;rg&atilde;o</em>, pela estimativa do SplitHub, at&eacute; o &oacute;rg&atilde;o registr&aacute;-lo (RN-DEB-10).',
+    'RN-INC-07, RN-DEB-10, art. 46',
     u'Confronto CAPUR por aus&ecirc;ncia, com carência de 30 dias.',
     'critica',
     u'Conferir se o documento foi efetivamente transmitido. '
@@ -1618,6 +1619,14 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       <td>A compensa&ccedil;&atilde;o do art. 53 <strong>s&oacute; consome o exig&iacute;vel</strong> do d&eacute;bito: o
       suspenso e o inexig&iacute;vel ficam fora. O motor barra; nenhuma ocorr&ecirc;ncia abre.</td>
       <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">RN-DEB-10</td>
+      <td>D&eacute;bito de documento de sa&iacute;da que o &oacute;rg&atilde;o ainda n&atilde;o registrou (sem o D01 da CBS ou o
+      IBS-02 do IBS) fica na parcela <strong>Em an&aacute;lise pelo &oacute;rg&atilde;o</strong>, pela estimativa do SplitHub.
+      A parcela &eacute; derivada da aus&ecirc;ncia do registro e zera quando ele chega; fica fora do art. 53 e dos vencidos.
+      O registro que n&atilde;o chega em 30 dias &eacute; a <a href="#INC-CONC-05">INC-CONC-05</a>; o valor registrado
+      diferente da estimativa &eacute; a <a href="#INC-CONC-01">INC-CONC-01</a> ou a <a href="#INC-CONC-02">INC-CONC-02</a>;
+      o que passa do apurado &eacute; o n&atilde;o processado da RN-CONC-28.</td>
+      <td>Car&ecirc;ncia declarada</td></tr>
     <tr><td class="mono">D&eacute;bito F-11</td>
       <td>D&eacute;bito <strong>suspenso</strong> por fato do &oacute;rg&atilde;o (CTN, art. 151) &eacute; parcela da
       parti&ccedil;&atilde;o, com selo e causa. N&atilde;o &eacute; inconsist&ecirc;ncia.</td>
@@ -1846,7 +1855,13 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.6</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.7</td><td class="mono">%(data)s</td>
+      <td><strong>Em an&aacute;lise pelo &oacute;rg&atilde;o</strong> (D&eacute;bito 1.7.2, RN-DEB-10). Nenhum tipo novo: a parcela
+      &eacute; a car&ecirc;ncia antes de o &oacute;rg&atilde;o registrar o d&eacute;bito e entra na fronteira. A
+      <strong>INC-CONC-05</strong> passa a citar a RN-DEB-10: no documento de sa&iacute;da, o d&eacute;bito fica em an&aacute;lise
+      at&eacute; o registro, e a ocorr&ecirc;ncia s&oacute; abre depois dos 30 dias. Valor registrado diferente da estimativa
+      segue na INC-CONC-01 e 02.</td></tr>
+    <tr><td class="mono">v1.6</td><td class="mono">04/12/2026</td>
       <td><strong>Ondas 3 a 5 do alinhamento com o tax-rs</strong> (Cr&eacute;dito 3.6, D&eacute;bito 1.7, Pagamentos 2.13,
       Execu&ccedil;&atilde;o RAD 1.9, Contratos 2.11, Organiza&ccedil;&atilde;o 2.7, Integra&ccedil;&otilde;es 2.4, Ingest&atilde;o 2.6,
       Fornecedor 2.8, Eventos 1.6). Entram a <strong>INC-CRE-10</strong>, glosa parcial (no produto), e a
