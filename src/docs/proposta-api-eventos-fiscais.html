@@ -142,16 +142,18 @@ img, svg { max-width: 100%; height: auto; }
 <h1>API de eventos fiscais</h1>
 <p class="subtitle">A API pública do SplitHub recebe documentos fiscais e não recebe eventos. Esta proposta documenta <strong>a API única pela qual o ERP envia ao SplitHub os eventos da Reforma Tributária</strong>: um layout JSON único para os 32 eventos, enviado <strong>em lote</strong>. O ERP faz o envio e depois consulta o status do processamento.</p>
 <div class="meta-bar">
-<div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.0.1</span></div>
+<div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.1</span></div>
 <div class="meta-pill"><span class="meta-label">Tipo</span>&nbsp;<span class="meta-val">Proposta · Integração</span></div>
 <div class="meta-pill"><span class="meta-label">Base</span>&nbsp;<span class="meta-val">NT 2026.011, 2026.006 e 2026.005</span></div>
 <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">11/12/2026</span></div>
-<div class="meta-pill" style="margin-left:auto"><span class="chip warn">Aguardando aprovação</span>&nbsp;<span class="chip info">v2.0.1</span></div>
+<div class="meta-pill" style="margin-left:auto"><span class="chip warn">Aguardando aprovação</span>&nbsp;<span class="chip info">v2.1</span></div>
 </div>
 
-<div class="callout info"><div class="ct">Escopo deste PRD</div><p><strong>Dentro:</strong> o contrato de integração do ERP. O layout do evento, o envio em lote, as validações de entrada e a consulta do status do lote.</p><p><strong>Fora:</strong> o que acontece com o evento depois de aceito. Correlação com o documento, efeito no crédito e no débito, conciliação com o Fisco, telas, consultas por evento, filtros e webhooks ficam no <strong>PRD de processamento dos eventos</strong>, a ser escrito (seção 09).</p></div>
+<div class="callout info"><div class="ct">Escopo deste PRD</div><p><strong>Dentro:</strong> o contrato de integração do ERP. O layout do evento, o envio em lote, as validações de entrada e a consulta do status do lote.</p><p><strong>Fora:</strong> o que acontece com o evento depois de aceito. Correlação com o documento, efeito no crédito e no débito, conciliação com o Fisco, telas, consultas por evento e filtros ficam no <strong>PRD de processamento dos eventos</strong>, a ser escrito (seção 09).</p><p><strong>Não existe nesta API:</strong> envio de evento avulso (todo envio é um lote), webhook de mudança de fase (o ERP acompanha pela consulta do status) e rota para desfazer um evento enviado (cada evento termina aceito ou recusado).</p></div>
 
-<div class="callout warn"><div class="ct">O que mudou na v2.0</div><p><strong>A norma mudou.</strong> A NT 2025.002-RTC v1.60, de 04/12/2026, tirou os eventos do seu texto. Eles foram consolidados na <strong>NT 2026.011-RTC v1.00</strong> (ATC nº 14, de 03/12/2026), com <strong>14 eventos novos</strong>, campos alterados em 11 e cancelamento restrito a alguns códigos. Entram também o <code>110300</code> (vinculação do pagamento ao split, <strong>NT 2026.006 v1.02</strong>) e o <code>412140</code> (tributação do Simples Nacional, <strong>NT 2026.005 v1.01</strong>).</p><p><strong>O desenho mudou.</strong> Os oito formatos de <code>detail</code> deram lugar a um <strong>layout único completo</strong>, e a entrada passou a ser <strong>só em lote</strong>, com consulta de status. O ciclo de vida, a conciliação e os webhooks da v1.x saíram para o PRD de processamento. A v1.5.1 está em <a class="xref" href="versoes/proposta-api-eventos-fiscais-v1.5.1.html">versões</a>.</p></div>
+<div class="callout ok"><div class="ct">Eventos cobertos: 32</div><p>Todos os eventos da Reforma Tributária publicados para <strong>NF-e e NFC-e</strong> até 11/12/2026: os <strong>30</strong> da NT 2026.011-RTC v1.00, o <strong>110300</strong> da NT 2026.006 v1.02 e o <strong>412140</strong> da NT 2026.005 v1.01. Ficam de fora o 211120 (eliminado), os eventos da NF-e que não são da Reforma e os eventos de NFS-e e CT-e. A lista completa, código a código, está na <a class="xref" href="#cobertura">seção 6.0</a>.</p></div>
+
+<div class="callout warn"><div class="ct">O que mudou na v2.0</div><p><strong>A norma mudou.</strong> A NT 2025.002-RTC v1.60, de 04/12/2026, tirou os eventos do seu texto. Eles foram consolidados na <strong>NT 2026.011-RTC v1.00</strong> (ATC nº 14, de 03/12/2026), com <strong>14 eventos novos</strong>, campos alterados em 11 e cancelamento restrito a alguns códigos. Entram também o <code>110300</code> (vinculação do pagamento ao split, <strong>NT 2026.006 v1.02</strong>) e o <code>412140</code> (tributação do Simples Nacional, <strong>NT 2026.005 v1.01</strong>).</p><p><strong>O desenho mudou.</strong> Os oito formatos de <code>detail</code> deram lugar a um <strong>layout único completo</strong>, e a entrada passou a ser <strong>só em lote</strong>, com consulta de status. O ciclo de vida e a conciliação da v1.x saíram para o PRD de processamento; os webhooks e o <code>DELETE</code> saíram de vez (v2.1). A v1.5.1 está em <a class="xref" href="versoes/proposta-api-eventos-fiscais-v1.5.1.html">versões</a>.</p></div>
 
 <div class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
 <li><a href="#s01"><span class="toc-num">01</span> O buraco no contrato</a></li>
@@ -159,7 +161,7 @@ img, svg { max-width: 100%; height: auto; }
 <li><a href="#s03"><span class="toc-num">03</span> O fluxo e as rotas</a></li>
 <li><a href="#s04"><span class="toc-num">04</span> O layout único</a></li>
 <li><a href="#s05"><span class="toc-num">05</span> O que a API faz com o que o ERP mandou</a></li>
-<li><a href="#s06"><span class="toc-num">06</span> Os eventos da Reforma</a></li>
+<li><a href="#s06"><span class="toc-num">06</span> Os eventos da Reforma: 32 cobertos</a></li>
 <li><a href="#s07"><span class="toc-num">07</span> Validações</a></li>
 <li><a href="#s08"><span class="toc-num">08</span> O lote: envio e consulta do status</a></li>
 <li><a href="#s09"><span class="toc-num">09</span> Fora deste PRD</a></li>
@@ -203,7 +205,7 @@ img, svg { max-width: 100%; height: auto; }
 <!-- 03 -->
 <div class="section" id="s03">
 <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">O fluxo e as rotas</span></div>
-<p class="sec-sub">A entrada é <strong>só em lote</strong>. O ERP envia, recebe um identificador e consulta o status até o lote terminar. Um evento sozinho é um lote de um item.</p>
+<p class="sec-sub">A entrada é <strong>só em lote</strong>. O ERP envia, recebe um identificador e consulta o status até o lote terminar. <strong>Não há rota para enviar um evento avulso</strong>: todo envio é um lote, de 1 a 500 eventos.</p>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>O ERP</th><th>O SplitHub</th></tr></thead><tbody>
 <tr><td class="mono">1</td><td>Consulta o catálogo (<code>GET /v1/fiscal-event-types</code>) para saber o que cada código exige. Opcional, e só quando o catálogo muda.</td><td>Devolve os 32 eventos, com campos usados, mínimo, autores, se é cancelável e data de produção</td></tr>
 <tr><td class="mono">2</td><td>Envia de 1 a 500 eventos (<code>POST /v1/fiscal-events/batch</code>)</td><td>Confere só o pedido (autenticação, JSON, tamanho) e responde <code>202</code> com o <code>batch_id</code>. <strong>Nenhum evento é validado nesse momento.</strong></td></tr>
@@ -215,7 +217,7 @@ img, svg { max-width: 100%; height: auto; }
 <tr><td><span class="verb get">GET</span></td><td class="mono"><code>/v1/fiscal-events/batch/{batch_id}</code></td><td>Status do lote e resultado de cada evento, paginado</td><td><code>200</code></td></tr>
 <tr><td><span class="verb get">GET</span></td><td class="mono"><code>/v1/fiscal-event-types</code></td><td>O catálogo da seção 06, legível por máquina</td><td><code>200</code></td></tr>
 </tbody></table></div>
-<div class="callout red"><div class="ct">Evento autorizado não se altera: corrige-se com outro evento</div><p>Não há <code>PATCH</code> nem <code>DELETE</code>. A norma corrige de três formas, e as três chegam aqui como <strong>mais um evento num lote</strong>:</p><ul class="plain"><li><strong>Cancelamento</strong>, pelo <code>110001</code>, nos 15 eventos canceláveis: 13 da NT 2026.011, o <code>110300</code> e o <code>412140</code>.</li><li><strong>Estorno</strong>, nos eventos que não podem ser cancelados: <code>211118</code> estorna o <code>211110</code>, <code>211144</code> estorna o <code>211140</code> e <code>211154</code> estorna o <code>211150</code>.</li><li><strong>Substituição</strong>, por um novo evento do mesmo tipo, nos substitutivos (<code>112150</code>, <code>211128</code>, <code>211134</code>, <code>211180</code>, <code>212xxx</code>, <code>412120</code>, <code>412130</code>).</li></ul><p style="margin-top:8px">As rotas da v1.x para consultar e listar eventos e a história do documento (<code>GET /v1/fiscal-events/{id}</code>, <code>GET /v1/fiscal-events</code>, <code>GET /v1/fiscal-documents/{id}/events</code>) e o <code>DELETE</code> de importação indevida passam ao PRD de processamento.</p></div>
+<div class="callout red"><div class="ct">Um evento enviado termina aceito ou recusado</div><p>Não há <code>PATCH</code>, <code>DELETE</code> nem outra forma de desfazer um evento enviado. Cada evento do lote termina <strong>aceito</strong>, <strong>recusado</strong> (com os erros) ou <strong>repetido</strong>, e o resultado está na consulta do status (seção 8.3). O recusado não entrou: o ERP corrige e envia de novo num lote novo. Cancelamentos (<code>110001</code>) e estornos (211118, 211144, 211154) são eventos do catálogo como os outros: registrados na SEFAZ e enviados aqui num lote.</p></div>
 </div>
 
 <!-- 04 -->
@@ -392,6 +394,21 @@ img, svg { max-width: 100%; height: auto; }
 <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Os eventos da Reforma</span></div>
 <p class="sec-sub">O catálogo completo: os 30 eventos da NT 2026.011-RTC v1.00, o <code>110300</code> da NT 2026.006 v1.02 e o <code>412140</code> da NT 2026.005 v1.01. É o que <code>GET /v1/fiscal-event-types</code> devolve. A coluna "Mínimo" é o que a validação do lote exige (V-15); a coluna "Efeito" é aplicada pelo processamento (AE-12). Todos são de NF-e modelo 55; 211150, 211154, 211158, 110300 e 412140 valem também para NFC-e (65). Na coluna "Canc.", "não → X" quer dizer que o evento não pode ser cancelado e se corrige pelo evento X.</p>
 
+<h3 id="cobertura">6.0 Cobertura: 32 eventos</h3>
+<div class="table-wrap"><table><thead><tr><th>Série</th><th>Quem registra</th><th>Eventos cobertos</th><th>Qtd.</th></tr></thead><tbody>
+<tr><td class="mono">110001</td><td>O autor do evento cancelado</td><td><code>110001</code> cancelamento de evento</td><td class="mono">1</td></tr>
+<tr><td class="mono">112xxx, 110300</td><td>Emitente da nota (fornecedor)¹</td><td><code>112110</code> <code>112120</code> <code>112124</code> <code>112130</code> <code>112140</code> <code>112150</code> <code>112160</code> <code>110300</code></td><td class="mono">8</td></tr>
+<tr><td class="mono">211xxx</td><td>Destinatário (adquirente)¹</td><td><code>211110</code> <code>211114</code> <code>211118</code> <code>211122</code> <code>211124</code> <code>211128</code> <code>211130</code> <code>211134</code> <code>211140</code> <code>211144</code> <code>211150</code> <code>211154</code> <code>211158</code> <code>211170</code> <code>211180</code> <code>211190</code></td><td class="mono">16</td></tr>
+<tr><td class="mono">212xxx</td><td>Sucessora</td><td><code>212110</code> <code>212120</code></td><td class="mono">2</td></tr>
+<tr><td class="mono">412xxx</td><td>Fisco²</td><td><code>412120</code> <code>412130</code> <code>412140</code> <code>412150</code> <code>412154</code></td><td class="mono">5</td></tr>
+<tr><td colspan="3"><strong>Total</strong>: 30 da NT 2026.011 + 110300 (NT 2026.006) + 412140 (NT 2026.005)</td><td class="mono"><strong>32</strong></td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Não coberto</th><th>Por quê</th><th>Qtd.</th></tr></thead><tbody>
+<tr><td><code>211120</code></td><td>Eliminado pela Reforma. Se chegar, entra com aviso e sem efeito (6.3)</td><td class="mono">1</td></tr>
+<tr><td><code>210200</code> <code>210210</code> <code>210220</code> <code>210240</code> <code>110110</code> <code>110111</code></td><td>Eventos da NF-e que não são da Reforma: manifestação do destinatário, carta de correção e cancelamento da NF-e. Recusados</td><td class="mono">6</td></tr>
+<tr><td>NFS-e, CT-e</td><td>Outros documentos, fora do escopo deste PRD</td><td class="mono">—</td></tr>
+</tbody></table></div>
+
 <h3 id="nota">6.1 Eventos de nota: 13, sem itens nem totais</h3>
 <div class="table-wrap"><table><thead><tr><th><code>event_code</code></th><th><code>type</code></th><th>Autor</th><th>Mínimo</th><th>Natureza</th><th>Canc.</th><th>Produção</th><th>Efeito na apuração</th></tr></thead><tbody>
 <tr><td class="mono"><strong>110001</strong></td><td class="mono">cancelamento</td><td>o mesmo do original</td><td><code>reference.event_code</code> + <code>protocol</code></td><td>—</td><td>—</td><td>vigente</td><td>Desfaz o efeito do evento cancelado. <strong>Só cancela 15 códigos</strong>: 110300, 112120, 112124, 112130, 112140, 112160, 211122, 211124, 211130, 211158, 211170, 211190, 412140, 412150 e 412154.</td></tr>
@@ -558,7 +575,7 @@ Location: /v1/fiscal-events/batch/evtbatch_3k9m2x
 <tr><td>Paginação</td><td>Por cursor (<code>?cursor=…&amp;limit=100</code>, máximo 500). Filtro por <code>?status=rejected</code>, para o ERP buscar só o que precisa reenviar.</td></tr>
 <tr><td>Retenção</td><td>O resultado do lote fica consultável por 90 dias</td></tr>
 </tbody></table></div>
-<div class="callout warn"><div class="ct">Frequência da consulta</div><p>O ERP consulta o status do lote; não há aviso automático nesta versão. Recomenda-se esperar o tempo de <code>Retry-After</code>, que a resposta traz enquanto o lote está em <code>received</code> ou <code>processing</code>. Webhooks são do PRD de processamento.</p></div>
+<div class="callout warn"><div class="ct">Acompanhamento pela consulta, sem webhook</div><p>O ERP acompanha o lote <strong>só pela consulta do status</strong>: não há webhook. Recomenda-se esperar o tempo de <code>Retry-After</code>, que a resposta traz enquanto o lote está em <code>received</code> ou <code>processing</code>.</p></div>
 
 <h3 id="lote-erros">8.4 Erros do pedido</h3>
 <div class="table-wrap"><table><thead><tr><th>HTTP</th><th><code>error</code></th><th>Quando</th></tr></thead><tbody>
@@ -586,11 +603,9 @@ Location: /v1/fiscal-events/batch/evtbatch_3k9m2x
 <tr><td>Efeito e conciliação</td><td>Efeito previsto por tributo, conciliação de IBS e CBS com o Fisco, <code>sem_saldo_a_mover</code>, ocorrências</td></tr>
 <tr><td>Cadeia de eventos</td><td>Estorno até o saldo do original (V-18), cancelamento já feito (V-11), unicidade (V-19), 110300 repetido (V-24)</td></tr>
 <tr><td>Consultas e filtros</td><td><code>GET /v1/fiscal-events/{id}</code>, listagem com filtros, história do documento</td></tr>
-<tr><td>Correção de importação</td><td><code>DELETE /v1/fiscal-events/{id}</code></td></tr>
-<tr><td>Webhooks</td><td><code>evento_fiscal.correlacionado</code>, <code>.conciliado</code>, <code>.divergente</code> e o aviso de lote concluído (AE-02, D-01)</td></tr>
 <tr><td>Visualização</td><td>A aba de eventos no documento e o dossiê</td></tr>
 </tbody></table></div>
-<p class="src-note">O que está na v1.5.1 continua valendo como ponto de partida para o PRD de processamento: <a class="xref" href="versoes/proposta-api-eventos-fiscais-v1.5.1.html#s08">ciclo de vida e conciliação</a>.</p>
+<p class="src-note">Saíram de vez, e não vão para o PRD de processamento: o <code>DELETE /v1/fiscal-events/{id}</code> (AE-19) e os webhooks, inclusive o de lote concluído (AE-02, AE-20). O que está na v1.5.1 continua valendo como ponto de partida para o PRD de processamento: <a class="xref" href="versoes/proposta-api-eventos-fiscais-v1.5.1.html#s08">ciclo de vida e conciliação</a>.</p>
 </div>
 
 <!-- 10 -->
@@ -608,10 +623,17 @@ Location: /v1/fiscal-events/batch/evtbatch_3k9m2x
 <tr><td><strong>AE-16</strong></td><td>Modelo de entrada</td><td><span class="chip ok">Aprovada</span> <strong>Só em lote</strong>: envio com <code>202</code> e consulta posterior do status, até 500 eventos, aceite parcial.</td></tr>
 </tbody></table></div>
 
-<h3>10.2 Decisões anteriores</h3>
+<h3>10.2 Decisões da v2.1, de 11/12/2026</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Decisão</th><th>Resultado</th></tr></thead><tbody>
+<tr><td><strong>AE-18</strong></td><td>Envio de evento avulso</td><td><span class="chip ok">Aprovada</span> <strong>Não há.</strong> Todo envio é um lote, de 1 a 500 eventos.</td></tr>
+<tr><td><strong>AE-19</strong></td><td>Desfazer um evento enviado</td><td><span class="chip ok">Aprovada</span> <strong>Não há.</strong> O evento enviado termina aceito ou recusado; o <code>DELETE</code> da v1.x sai de vez.</td></tr>
+<tr><td><strong>AE-20</strong></td><td>Webhook de mudança de fase</td><td><span class="chip ok">Aprovada</span> <strong>Não há.</strong> O ERP acompanha pela consulta do status do lote.</td></tr>
+</tbody></table></div>
+
+<h3>10.3 Decisões anteriores</h3>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>Decisão</th><th>Situação</th></tr></thead><tbody>
 <tr><td><strong>AE-01</strong></td><td>Protocolo obrigatório (V-05)</td><td><span class="chip ok">Mantida</span></td></tr>
-<tr><td><strong>AE-02</strong></td><td>Nomes dos webhooks</td><td><span class="chip gray">Movida</span> Para o PRD de processamento, preso à D-01</td></tr>
+<tr><td><strong>AE-02</strong></td><td>Nomes dos webhooks</td><td><span class="chip gray">Retirada</span> Não há webhook (AE-20)</td></tr>
 <tr><td><strong>AE-03</strong></td><td><code>type</code> legível ao lado do <code>event_code</code> (V-02)</td><td><span class="chip ok">Mantida</span> Opcional no envio, sempre devolvido na consulta</td></tr>
 <tr><td><strong>AE-04</strong></td><td>Ingestão por CSV</td><td><span class="chip ok">Mantida</span> Gera o mesmo lote (seção 8.5)</td></tr>
 <tr><td><strong>AE-05</strong></td><td>Código eliminado entra com aviso</td><td><span class="chip ok">Mantida</span> Vale para o 211120</td></tr>
@@ -619,7 +641,7 @@ Location: /v1/fiscal-events/batch/evtbatch_3k9m2x
 <tr><td><strong>AE-07</strong></td><td><code>evt_divergencia_entre_orgaos</code> retirado</td><td><span class="chip gray">Movida</span> Para o PRD de processamento</td></tr>
 </tbody></table></div>
 
-<h3>10.3 Em aberto</h3>
+<h3>10.4 Em aberto</h3>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>Decisão</th><th>Proposta</th></tr></thead><tbody>
 <tr><td><strong>AE-15</strong></td><td>110300 repetido para a mesma transação na mesma nota</td><td>Recusar no processamento (V-24). A NT 2026.006 não proíbe; aceitar duplicaria a expectativa de pagamento.</td></tr>
 <tr><td><strong>AE-17</strong></td><td>Limite de 10 MB por pedido</td><td>Confirmar com o limite da ingestão de DFs, para ficar no mesmo padrão</td></tr>
@@ -630,6 +652,7 @@ Location: /v1/fiscal-events/batch/evtbatch_3k9m2x
 <!-- 11 -->
 <div class="section" id="s11">
 <div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Histórico de versões</span></div>
+<div class="ver-row"><div class="ver-num">v2.1</div><div class="ver-desc"><strong>11/12/2026</strong> · <strong>Cobertura explícita e API mais enxuta.</strong> Os eventos cobertos ficam claros no topo e na nova seção 6.0: 32, código a código, por quem registra, e os que ficam de fora. Saem de vez o envio de evento avulso (AE-18), o <code>DELETE</code> para desfazer um evento enviado (AE-19) e os webhooks (AE-20, AE-02): o ERP acompanha pela consulta do status. A v2.0.1 foi para <a class="xref" href="versoes/proposta-api-eventos-fiscais-v2.0.1.html">versões</a>.</div></div>
 <div class="ver-row"><div class="ver-num">v2.0.1</div><div class="ver-desc"><strong>11/12/2026</strong> · Correção sem mudança de regra. O <code>110300</code> passa à <strong>NT 2026.006 v1.02</strong>, de 02/12/2026, que adiou a produção do evento de 16/11/2026 para <strong>14/12/2026</strong>. Conferido contra a lista de Notas Técnicas do portal da NF-e em 11/12/2026: a NT 2025.002 v1.61 (09/12) só ajusta regras de validação da nota, e nenhuma outra publicação cria evento da Reforma além dos 32 do catálogo. A v2.0 foi para <a class="xref" href="versoes/proposta-api-eventos-fiscais-v2.0.html">versões</a>.</div></div>
 <div class="ver-row"><div class="ver-num">v2.0</div><div class="ver-desc"><strong>10/12/2026</strong> · <strong>API única de entrada, em lote.</strong> O escopo passa a ser só a integração do ERP: o layout, o envio em lote e a consulta do status. Ciclo de vida, conciliação, consultas por evento, filtros, <code>DELETE</code> e webhooks saem para o PRD de processamento. A base passa à <strong>NT 2026.011-RTC v1.00</strong> (30 eventos, 14 novos, cancelamento restrito, estorno por evento próprio), mais o <code>110300</code> (NT 2026.006 v1.02) e o <code>412140</code> (NT 2026.005 v1.01): <strong>32 eventos</strong>. Os oito formatos de <code>detail</code> dão lugar ao <strong>layout único completo</strong> (AE-08), com mínimo por evento. Evento de item exige itens (AE-09); campo que não se aplica é ignorado com aviso (AE-10); entram <code>ibs_state</code>, <code>ibs_municipal</code> e <code>presumed_credit_code</code> (AE-11); <code>payment</code> e <code>simples_national</code> para os dois eventos novos (AE-13). Rotas: <code>POST /v1/fiscal-events/batch</code>, <code>GET /v1/fiscal-events/batch/{batch_id}</code> e <code>GET /v1/fiscal-event-types</code>. A v1.5.1 foi para <code>versoes/</code>.</div></div>
 <div class="ver-row"><div class="ver-num">v1.5.1</div><div class="ver-desc"><strong>09/11/2026</strong> &mdash; Na compara&ccedil;&atilde;o dos formatos de evento, o recurso de documentos passa a ser citado pelo nome em ingl&ecirc;s, <code>fiscal-documents</code>, como no resto da proposta desde a v1.5.</div></div>
