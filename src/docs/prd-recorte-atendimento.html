@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD — Atendimento, Inconsistências e Suporte: recorte sem SLA · SplitHub v1.0</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F7F8FA; --sur: #FFFFFF; --sur2: #F0F2F6; --sur3: #E8EBF2; --brd: #DDE1EA;
+  --txt1: #131720; --txt2: #4A5568; --txt3: #8A92A3;
+  --teal: #0E9E8E; --teal-d: rgba(14,158,142,.1);
+  --blue: #1D5FCC; --blue-d: rgba(29,95,204,.08);
+  --red: #D63A49; --red-d: rgba(214,58,73,.08);
+  --amber: #B97A10; --amber-d: rgba(185,122,16,.08);
+  --green: #1A7940; --green-d: rgba(26,121,64,.08);
+  --purple: #6B3FA0; --purple-d: rgba(107,63,160,.08);
+  --gray: #6B7280; --gray-d: rgba(107,114,128,.08);
+  --mono: #EDF0F5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+    --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+    --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+    --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+    --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+    --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+    --green: #22C55E; --green-d: rgba(34,197,94,.1);
+    --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+    --gray: #9CA3AF; --gray-d: rgba(156,163,175,.1);
+    --mono: #1A2030;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+  --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+  --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+  --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+  --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+  --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+  --green: #22C55E; --green-d: rgba(34,197,94,.1);
+  --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+  --gray: #9CA3AF; --gray-d: rgba(156,163,175,.1);
+  --mono: #1A2030;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 20px 80px; }
+.doc { max-width: 940px; margin: 0 auto; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--txt3); text-decoration: none; margin-bottom: 28px; }
+.back:hover { color: var(--red); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--red); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 680px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); }
+.chip.teal { background: var(--teal-d); color: var(--teal); }
+.chip.red { background: var(--red-d); color: var(--red); }
+.chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ref { background: rgba(107,63,160,.12); color: var(--purple); }
+
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: 1fr; } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--red); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+
+.section { margin-bottom: 46px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--red); background: var(--red-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; color: var(--txt1); }
+.sec-sub { font-size: 13px; color: var(--txt2); margin-bottom: 16px; line-height: 1.65; }
+h3 { font-size: 14px; font-weight: 700; color: var(--txt1); margin: 24px 0 8px; scroll-margin-top: 20px; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+ul.plain li { font-size: 13px; color: var(--txt2); display: flex; align-items: baseline; gap: 8px; }
+ul.plain li::before { content: "\00B7"; color: var(--red); font-weight: 900; flex-shrink: 0; }
+ul.plain li strong { color: var(--txt1); }
+
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid; }
+.callout.warn { background: var(--amber-d); border-color: var(--amber); }
+.callout.warn .ct { color: var(--amber); }
+.callout.info { background: var(--blue-d); border-color: var(--blue); }
+.callout.info .ct { color: var(--blue); }
+.callout.ok { background: var(--green-d); border-color: var(--green); }
+.callout.ok .ct { color: var(--green); }
+.callout.red { background: var(--red-d); border-color: var(--red); }
+.callout.red .ct { color: var(--red); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.callout p:last-child { margin-bottom: 0; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 10px 13px; border-bottom: 1px solid var(--brd); color: var(--txt2); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--sur2); }
+td strong { color: var(--txt1); font-weight: 600; }
+td code, th code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.feat { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; margin: 16px 0; overflow: hidden; scroll-margin-top: 20px; }
+.feat-hdr { padding: 13px 18px; background: var(--sur2); border-bottom: 1px solid var(--brd); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.feat-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--red); background: var(--red-d); padding: 2px 8px; border-radius: 4px; }
+.feat-name { font-size: 13.5px; font-weight: 700; color: var(--txt1); }
+.feat-loc { font-size: 10.5px; color: var(--txt3); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+@media (max-width: 620px) { .feat-loc { margin-left: 0; width: 100%; } }
+.feat-body { padding: 16px 18px; }
+.feat-body p:last-child { margin-bottom: 0; }
+
+.state-grid { display: flex; flex-direction: column; gap: 7px; margin: 14px 0; }
+.state-row { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; background: var(--sur); border: 1px solid var(--brd); border-radius: 6px; flex-wrap: wrap; }
+.state-name { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; min-width: 132px; flex-shrink: 0; }
+.sn-amber { color: var(--amber); } .sn-blue { color: var(--blue); } .sn-teal { color: var(--teal); }
+.sn-green { color: var(--green); } .sn-red { color: var(--red); } .sn-gray { color: var(--txt3); }
+.state-desc { font-size: 12.5px; color: var(--txt2); flex: 1; min-width: 220px; }
+
+.rid { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--red); white-space: nowrap; }
+.gap { color: var(--amber); font-weight: 700; }
+.done { color: var(--green); font-weight: 700; }
+.st-ok { color: var(--green); font-weight: 700; white-space: nowrap; }
+.st-par { color: var(--amber); font-weight: 700; white-space: nowrap; }
+.st-no { color: var(--txt3); font-weight: 700; white-space: nowrap; }
+
+code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); overflow-wrap: anywhere; }
+a.xref { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+a.xref:hover { border-bottom-style: solid; }
+.ver-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--brd); align-items: baseline; }
+.ver-row:last-child { border-bottom: none; }
+.ver-num { font-size: 12px; font-weight: 700; color: var(--red); min-width: 60px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; }
+.ver-desc { font-size: 12.5px; color: var(--txt2); flex: 1; }
+
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+ul.plain li, ul.plain li > * { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+@media (max-width: 640px) { .doc, .section { overflow-wrap: anywhere; } }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<a class="back" href="prds.html#card-recorte-atendimento">&larr; Hub de PRDs</a>
+<div class="eyebrow">PRD · Recorte da primeira entrega · Atendimento + Inconsistências + Suporte</div>
+<h1>Atendimento, Inconsistências e Suporte Positivo: o recorte sem SLA</h1>
+<p class="subtitle">A priorização do roadmap de 15/12/2026 pôs três módulos na frente: Atendimento, Inconsistências e Suporte Positivo. Os três entram fatiados pela mesma régua: <strong>tudo entra, menos o SLA</strong>. Este PRD diz o que entra, o que sai, como cada tela fica sem o SLA e o que muda nas regras. Não substitui os PRDs de origem: as funcionalidades continuam descritas lá, e aqui fica só o recorte e o ajuste de cada uma.</p>
+<div class="meta-bar">
+<div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">1.0</span></div>
+<div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">15/12/2026</span></div>
+<div class="meta-pill"><span class="meta-label">Base</span>&nbsp;<span class="meta-val">PRD de Inconsistências v1.10 · Chamados de suporte v2.1 · roadmap planejado A v1.9</span></div>
+<div class="meta-pill"><span class="meta-label">Funcionalidades</span>&nbsp;<span class="meta-val">34 de 40 + 16 do Suporte</span></div>
+<div class="meta-pill"><span class="meta-label">Protótipo</span>&nbsp;<span class="meta-val"><a class="xref" href="prototipo-recorte-atendimento.html">navegável</a></span></div>
+<div class="meta-pill" style="margin-left:auto"><span class="chip warn">Em avaliação</span>&nbsp;<span class="chip red">v1.0</span></div>
+</div>
+
+<div class="callout warn" style="margin:18px 0"><div class="ct">A régua do recorte</div>
+<ul class="plain">
+<li><span><strong>Atendimento:</strong> o SLA fica de fora; as outras funcionalidades entram.</span></li>
+<li><span><strong>Inconsistências:</strong> segue o atendimento, e o SLA continua fora.</span></li>
+<li><span><strong>Suporte Positivo:</strong> entra sem o SLA, pela mesma régua (decidido em 15/12/2026).</span></li>
+</ul></div>
+
+<div class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
+<li><a href="#s01"><span class="toc-num">01</span> O que sai: o que é SLA neste recorte</a></li>
+<li><a href="#s02"><span class="toc-num">02</span> O que fica e não é SLA</a></li>
+<li><a href="#s03"><span class="toc-num">03</span> Inconsistências: funcionalidades</a></li>
+<li><a href="#s04"><span class="toc-num">04</span> Atendimento: funcionalidades</a></li>
+<li><a href="#s05"><span class="toc-num">05</span> Suporte Positivo: funcionalidades</a></li>
+<li><a href="#s06"><span class="toc-num">06</span> As telas sem o SLA</a></li>
+<li><a href="#s07"><span class="toc-num">07</span> Regras de negócio do recorte</a></li>
+<li><a href="#s08"><span class="toc-num">08</span> Requisitos funcionais</a></li>
+<li><a href="#s09"><span class="toc-num">09</span> Protótipo</a></li>
+<li><a href="#s10"><span class="toc-num">10</span> Impacto no que já existe</a></li>
+<li><a href="#s11"><span class="toc-num">11</span> Decisões</a></li>
+<li><a href="#s12"><span class="toc-num">12</span> Histórico de versões</a></li>
+</ul></div>
+
+<!-- 01 -->
+<div class="section" id="s01">
+<div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">O que sai: o que é SLA neste recorte</span></div>
+<p class="sec-sub">SLA, aqui, é todo prazo <strong>interno de atendimento</strong>: quanto tempo o time ou a Positivo tem para responder ou resolver, o relógio que mede esse tempo, a pausa desse relógio e tudo o que se calcula ou avisa a partir dele. Sai inteiro, nos três módulos.</p>
+<div class="table-wrap"><table><thead><tr><th>Módulo</th><th>O que sai</th><th>Origem</th></tr></thead><tbody>
+<tr><td><strong>Atendimento</strong></td><td>Tipos de SLA (primeiro atendimento, resolução, retorno do terceiro), com início, fim, pausa, calendário, alerta e ação</td><td><a class="xref" href="prd-inconsistencias.html#f-27">F-27</a> · RF-SLA-001</td></tr>
+<tr><td><strong>Atendimento</strong></td><td>Regras de SLA e SLA padrão por família, com a precedência do roteamento</td><td><a class="xref" href="prd-inconsistencias.html#f-28">F-28</a> · RF-SLA-002 a 004</td></tr>
+<tr><td><strong>Atendimento</strong></td><td>Relógio de SLA na ocorrência, no card e no detalhe, com pausa e calendário</td><td><a class="xref" href="prd-inconsistencias.html#f-29">F-29</a> · RF-SLA-005</td></tr>
+<tr><td><strong>Atendimento</strong></td><td>Teto do SLA pelo prazo do crédito, com a folga e a janela de ajuste da família I</td><td><a class="xref" href="prd-inconsistencias.html#f-30">F-30</a> · RF-SLA-006 e 009 · D-12</td></tr>
+<tr><td><strong>Atendimento</strong></td><td>Avisos de risco e de estouro do SLA</td><td><a class="xref" href="prd-inconsistencias.html#f-31">F-31</a> · RF-SLA-007</td></tr>
+<tr><td><strong>Atendimento</strong></td><td>Indicadores de SLA por grupo, regra e tipo</td><td><a class="xref" href="prd-inconsistencias.html#f-32">F-32</a></td></tr>
+<tr><td><strong>Atendimento</strong></td><td>As partes de SLA de funcionalidades que entram: relógio no card (F-20), “transferir não reinicia o SLA” (F-21), percentual no prazo e tempo médio contra o SLA (F-25), coluna SLA e Prazo, filtro de estado do SLA e ordenação pelo menor prazo (F-33, RF-SLA-008), cartões em risco e estourado e “onde o prazo estoura” (F-34), relógio na linha do documento (F-37)</td><td>seção <a class="xref" href="#s04">04</a></td></tr>
+<tr><td><strong>Inconsistências</strong></td><td>A pausa da resolução em <em>Aguardando terceiro</em> e o relógio do retorno do terceiro (F-06); a suspensão do prazo quando depende de terceiro; o prazo por família de ocorrência</td><td><a class="xref" href="prd-inconsistencias.html#f-06">F-06</a> · roadmap <code>inc-016</code> e <code>inc-018</code></td></tr>
+<tr><td><strong>Suporte</strong></td><td>Os dois relógios (1ª resposta e solução), o estado <em>em risco</em> e <em>estourado</em>, a pausa em <em>Aguardando cliente</em> como efeito de prazo</td><td><a class="xref" href="taxrs-chamados-suporte.html#s7">RN-SUP-05</a></td></tr>
+<tr><td><strong>Suporte</strong></td><td>Prazos de SLA por severidade e o contrato de SLA por cliente, com o P1 24×7</td><td>seção 03 de Chamados · D-SUP-03 e 04</td></tr>
+<tr><td><strong>Suporte</strong></td><td>Cartões de SLA estourado, em risco e “1ª resposta no prazo” no cliente e na central; coluna SLA na lista, na fila e no kanban; o bloco SLA do detalhe; “SLA recalculado” na reclassificação; o evento <code>sla.updated</code></td><td>seções 03 e 07 de Chamados · RN-SUP-04</td></tr>
+<tr><td><strong>Suporte</strong></td><td>O motor de SLA do ITSM, com contrato e calendário por cliente</td><td>etapa SUP-2 de Chamados (parte)</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 02 -->
+<div class="section" id="s02">
+<div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">O que fica e não é SLA</span></div>
+<p class="sec-sub">Quatro coisas parecem prazo e continuam no recorte, porque não medem o atendimento.</p>
+<ul class="plain">
+<li><span><strong>O prazo do crédito.</strong> É o prazo legal da parte do crédito afetada. Continua no card, na listagem (coluna <em>Prazo do crédito</em>) e no detalhe, e continua correndo em qualquer estado, inclusive em <em>Aguardando terceiro</em>.</span></li>
+<li><span><strong>A prioridade.</strong> Continua calculada pelo valor em risco cruzado com o prazo do crédito (<a class="xref" href="prd-inconsistencias.html#f-02">F-02</a>, seção 05 do PRD de Inconsistências). Sem o SLA, ela passa a ser a primeira chave da ordenação padrão.</span></li>
+<li><span><strong>A severidade do Suporte.</strong> P1 a P4 continuam como classificação: quem abre escolhe, a Positivo reclassifica com justificativa, e a severidade ordena a fila. Ela não gera prazo.</span></li>
+<li><span><strong>O encerramento automático do chamado resolvido.</strong> É um prazo de aceite do cliente, não de atendimento da Positivo (RN-SUP-09). Fica, com a <a class="xref" href="#d-rec-03">D-REC-03</a> para confirmar.</span></li>
+</ul>
+</div>
+
+<!-- 03 -->
+<div class="section" id="s03">
+<div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Inconsistências: funcionalidades</span></div>
+<p class="sec-sub">Todas as funcionalidades do núcleo entram. Só a F-06 muda, porque perde a pausa do relógio. A descrição de cada uma continua no <a class="xref" href="prd-inconsistencias.html#s08">PRD de Inconsistências</a>.</p>
+<div class="table-wrap"><table><thead><tr><th>F</th><th>Funcionalidade</th><th>No recorte</th><th>Ajuste</th></tr></thead><tbody>
+<tr><td><span class="rid">F-01</span></td><td>Detectar e abrir a ocorrência</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-02</span></td><td>Calcular a prioridade</td><td><span class="st-ok">Entra</span></td><td>Vira a primeira chave da ordenação padrão (RN-REC-02)</td></tr>
+<tr><td><span class="rid">F-03</span></td><td>Ver a fila em três modos</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-04</span></td><td>Filtrar e buscar</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-05</span></td><td>Assumir a ocorrência</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-06</span></td><td>Aguardar terceiro</td><td><span class="st-par">Entra com ajuste</span></td><td>O estado e a exigência (quem é o terceiro e o que se espera) ficam; a pausa da resolução e o relógio do retorno saem (RN-REC-03)</td></tr>
+<tr><td><span class="rid">F-07</span></td><td>Registrar o desfecho</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-08</span></td><td>Reabrir pela mesma causa</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-09</span></td><td>Abrir o documento e o registro de origem</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-10</span></td><td>Reenviar o evento ao ERP</td><td><span class="st-ok">Entra</span></td><td>Roadmap <code>inc-019</code>, antes fora do plano do time</td></tr>
+<tr><td><span class="rid">F-11</span></td><td>Medir o volume e a evolução</td><td><span class="st-ok">Entra</span></td><td>CBS e IBS sempre separados, nunca somados</td></tr>
+<tr><td><span class="rid">F-12</span></td><td>Ver a trilha completa</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-13</span></td><td>Separar por órgão</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-14</span></td><td>Escalar a glosa ao contencioso</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-38</span></td><td>Evento fiscal pedido da ocorrência no ciclo</td><td><span class="st-ok">Entra</span></td><td>A passagem para <em>Aguardando terceiro</em> preenche o terceiro, sem relógio</td></tr>
+<tr><td><span class="rid">F-39</span></td><td>Como resolver a inconsistência da calculadora</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-40</span></td><td>Entenda o problema no detalhe da inconsistência</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+</tbody></table></div>
+<h3>Os itens da base no roadmap</h3>
+<p>O roadmap planejado tinha vinte e oito itens da base de inconsistências, dezoito deles marcados “Fora do plano do time”. Com a régua do recorte, entram todos, menos dois.</p>
+<div class="table-wrap"><table><thead><tr><th>Roadmap</th><th>Item</th><th>No recorte</th></tr></thead><tbody>
+<tr><td><code>inc-001</code> a <code>inc-009</code></td><td>Cards centrados no DF, várias inconsistências por DF, taxonomias CAPUR e CFIN, kanban de cinco estados, atribuição, histórico, diagnóstico guiado e filtros</td><td><span class="st-ok">Entram</span></td></tr>
+<tr><td><code>inc-010</code> a <code>inc-015</code>, <code>inc-017</code></td><td>Família Ressarcimento, falha de integração com o ERP, as duas ocorrências do art. 46, catálogo em famílias, prioridade calculada, reabertura pela mesma causa</td><td><span class="st-ok">Entram</span></td></tr>
+<tr><td><code>inc-016</code></td><td>Suspensão do prazo quando depende de terceiro</td><td><span class="st-no">Sai</span> · é a pausa do SLA</td></tr>
+<tr><td><code>inc-018</code></td><td>Responsável e prazo por família de ocorrência</td><td><span class="st-par">Entra com ajuste</span> · o responsável vem do roteamento (F-17 e F-18); o prazo por família sai</td></tr>
+<tr><td><code>inc-020</code> a <code>inc-028</code></td><td>Volume em risco, filtro e coluna de família, filtros no kanban, evento ou nota de ajuste como ação, prévia do efeito, a inconsistência junto da solicitação, família I com uma ocorrência por tributo, alertas de competência</td><td><span class="st-ok">Entram</span></td></tr>
+<tr><td><code>inc-051</code></td><td>Entenda o problema</td><td><span class="st-ok">Entra</span> · F-40</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 04 -->
+<div class="section" id="s04">
+<div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Atendimento: funcionalidades</span></div>
+<p class="sec-sub">Das vinte e três funcionalidades do atendimento (F-15 a F-37), dezessete entram e seis saem. Das dezessete, seis entram sem a parte de SLA.</p>
+<div class="table-wrap"><table><thead><tr><th>F</th><th>Roadmap</th><th>Funcionalidade</th><th>No recorte</th><th>Ajuste</th></tr></thead><tbody>
+<tr><td><span class="rid">F-15</span></td><td><code>inc-029</code></td><td>Cadastrar grupos de atendimento</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-16</span></td><td><code>inc-030</code></td><td>Gerir membros e disponibilidade</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-17</span></td><td><code>inc-031</code></td><td>Regras de roteamento</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-18</span></td><td><code>inc-032</code></td><td>Atribuição automática pela menor carga</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-19</span></td><td><code>inc-033</code></td><td>Grupo padrão e fila do grupo</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-20</span></td><td><code>inc-034</code></td><td>Kanban por grupo e responsável</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem o relógio no card e sem “Ordenar: menor prazo”; o card traz o prazo do crédito</td></tr>
+<tr><td><span class="rid">F-21</span></td><td><code>inc-035</code></td><td>Assumir, reatribuir, transferir e devolver</td><td><span class="st-par">Entra com ajuste</span></td><td>Nenhuma das quatro ações mexe em prazo (RN-REC-04)</td></tr>
+<tr><td><span class="rid">F-22</span></td><td><code>inc-036</code></td><td>Testar uma combinação</td><td><span class="st-ok">Entra</span></td><td>Mostra a regra vencedora, o grupo e os elegíveis; não mostra SLA</td></tr>
+<tr><td><span class="rid">F-23</span></td><td><code>inc-037</code></td><td>Matriz de cobertura</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-24</span></td><td><code>inc-038</code></td><td>Redistribuição</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-25</span></td><td><code>inc-039</code></td><td>Indicadores por grupo</td><td><span class="st-par">Entra com ajuste</span></td><td>Abertas, sem responsável, idade média e carga por membro; sem “no prazo” e sem tempo médio contra o SLA</td></tr>
+<tr><td><span class="rid">F-26</span></td><td><code>inc-040</code></td><td>Chamados sem regra de roteamento</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-27</span></td><td><code>inc-041</code></td><td>Tipos de SLA</td><td><span class="st-no">Sai</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-28</span></td><td><code>inc-042</code></td><td>Regras de SLA e SLA padrão</td><td><span class="st-no">Sai</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-29</span></td><td><code>inc-043</code></td><td>Relógio de SLA na ocorrência</td><td><span class="st-no">Sai</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-30</span></td><td>—</td><td>Teto do SLA pelo prazo do crédito</td><td><span class="st-no">Sai</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-31</span></td><td><code>inc-044</code></td><td>Avisos de risco e estouro</td><td><span class="st-no">Sai</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-32</span></td><td><code>inc-045</code></td><td>Indicadores de SLA</td><td><span class="st-no">Sai</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-33</span></td><td><code>inc-046</code></td><td>Listagem com grupo e SLA</td><td><span class="st-par">Entra com ajuste</span></td><td>Sete das oito colunas: sai <em>SLA e Prazo</em>. Saem o filtro de estado do SLA e a ordenação pelo prazo de SLA</td></tr>
+<tr><td><span class="rid">F-34</span></td><td><code>inc-047</code></td><td>Dashboard de atendimento</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem responsável, sem regra, tabela por grupo e onde a ocorrência espera; saem em risco, estourado e “onde o prazo estoura”. “Crédito em risco pelo prazo” fica, pelo prazo do crédito</td></tr>
+<tr><td><span class="rid">F-35</span></td><td><code>inc-048</code></td><td>Exigência em cada passagem de estado</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">F-36</span></td><td><code>inc-049</code></td><td>Elegibilidade por perfil e escopo</td><td><span class="st-ok">Entra</span></td><td>Administrador, Fiscal e Tesouraria nas sete famílias (D-18)</td></tr>
+<tr><td><span class="rid">F-37</span></td><td><code>inc-050</code></td><td>Ocorrência no detalhe do documento</td><td><span class="st-par">Entra com ajuste</span></td><td>Grupo, responsável e o link para o card; sem o relógio</td></tr>
+</tbody></table></div>
+<p>Configurações › Atendimento fica com quatro abas: <strong>Grupos, Regras de roteamento, Matriz de cobertura e Chamados sem regra</strong>. As abas Tipos de SLA e Regras de SLA não existem no recorte.</p>
+</div>
+
+<!-- 05 -->
+<div class="section" id="s05">
+<div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Suporte Positivo: funcionalidades</span></div>
+<p class="sec-sub">O Suporte não tem F-xx no hub; as funcionalidades abaixo saem da seção 03 da <a class="xref" href="taxrs-chamados-suporte.html#s3">proposta de Chamados de suporte v2.1</a>, numeradas aqui como S-01 a S-16. O módulo continua isolado de Inconsistências e de Atendimento (RN-SUP-02).</p>
+<div class="table-wrap"><table><thead><tr><th>S</th><th>Lado</th><th>Funcionalidade</th><th>No recorte</th><th>Ajuste</th></tr></thead><tbody>
+<tr><td><span class="rid">S-01</span></td><td>tax-rs</td><td>Visão geral do cliente</td><td><span class="st-par">Entra com ajuste</span></td><td>Abertos, aguardando você, P1 e P2 abertos, resolvidos para aceitar, chamados por situação, precisam de você e mais graves em aberto. Saem SLA estourado, em risco e 1ª resposta no prazo</td></tr>
+<tr><td><span class="rid">S-02</span></td><td>tax-rs</td><td>Kanban do cliente, colunas fixas (D-SUP-05, RN-SUP-08)</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem o selo de SLA no card; a coluna <em>Aguardando você</em> diz “responda para devolver”, sem “SLA pausado”</td></tr>
+<tr><td><span class="rid">S-03</span></td><td>tax-rs</td><td>Lista de chamados com busca e filtros</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem a coluna SLA</td></tr>
+<tr><td><span class="rid">S-04</span></td><td>tax-rs</td><td>Detalhe: conversa, anexos, histórico, responder, aceitar e reabrir</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem o bloco dos dois relógios</td></tr>
+<tr><td><span class="rid">S-05</span></td><td>tax-rs</td><td>Novo chamado com categoria, módulo, severidade, responsável e anexos</td><td><span class="st-par">Entra com ajuste</span></td><td>A ajuda da severidade mostra a definição, sem os prazos de resposta e solução</td></tr>
+<tr><td><span class="rid">S-06</span></td><td>tax-rs</td><td>Isolamento por cliente (RN-SUP-01) e permissões (RN-SUP-03)</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">S-07</span></td><td>os dois</td><td>Anexos com limite e antivírus (RN-SUP-06)</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">S-08</span></td><td>os dois</td><td>Sincronização por eventos, fila de envio com o ITSM fora do ar, reconciliação</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem o evento <code>sla.updated</code></td></tr>
+<tr><td><span class="rid">S-09</span></td><td>ITSM</td><td>Central multiclientes</td><td><span class="st-par">Entra com ajuste</span></td><td>Abertos, P1, com desenvolvimento, aguardando cliente e a tabela por cliente sem as colunas de SLA</td></tr>
+<tr><td><span class="rid">S-10</span></td><td>ITSM</td><td>Fila e kanban de todos os clientes</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem a coluna e o selo de SLA</td></tr>
+<tr><td><span class="rid">S-11</span></td><td>ITSM</td><td>Detalhe com resposta pública, nota interna (RN-SUP-07), analista e reclassificação (RN-SUP-04)</td><td><span class="st-par">Entra com ajuste</span></td><td>A reclassificação pede justificativa e não recalcula prazo</td></tr>
+<tr><td><span class="rid">S-12</span></td><td>ITSM</td><td>Incidentes ligando chamados (RN-SUP-11)</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">S-13</span></td><td>ITSM</td><td>Clientes: instâncias e estado da integração</td><td><span class="st-par">Entra com ajuste</span></td><td>Sem o contrato de SLA; fica a configuração do encerramento automático</td></tr>
+<tr><td><span class="rid">S-14</span></td><td>ITSM</td><td>Encerramento automático configurável (RN-SUP-09)</td><td><span class="st-ok">Entra</span></td><td>Ver a <a class="xref" href="#d-rec-03">D-REC-03</a></td></tr>
+<tr><td><span class="rid">S-15</span></td><td>os dois</td><td>Pesquisa de satisfação ao encerrar (RN-SUP-13)</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+<tr><td><span class="rid">S-16</span></td><td>tax-rs</td><td>Contato no ITSM e e-mail a cada resposta e na resolução (RN-SUP-14)</td><td><span class="st-ok">Entra</span></td><td>—</td></tr>
+</tbody></table></div>
+<p><strong>Sai do Suporte:</strong> o motor de SLA do ITSM com contrato e calendário por cliente, os prazos por severidade (D-SUP-03 e D-SUP-04 ficam suspensas) e a RN-SUP-05 inteira.</p>
+</div>
+
+<!-- 06 -->
+<div class="section" id="s06">
+<div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">As telas sem o SLA</span></div>
+<p class="sec-sub">O protótipo de hoje continua o mesmo, menos os artefatos de SLA. Onde o SLA ordenava ou chamava a atenção, entra o que já existia.</p>
+<div class="table-wrap"><table><thead><tr><th>Tela</th><th>Sai</th><th>No lugar</th></tr></thead><tbody>
+<tr><td><strong>Inconsistências › Visão Geral</strong></td><td>Cartões SLA em risco e estourado; onde o prazo estoura; % no prazo por grupo</td><td>Cartões de abertas, crédito em risco da CBS e do IBS separados, sem responsável e sem regra; tabela por grupo com idade média e carga; onde a ocorrência espera, por terceiro; prazo do crédito nos próximos 30 dias</td></tr>
+<tr><td><strong>Inconsistências › Kanban</strong></td><td>Relógio no card; “Ordenar: menor prazo”; filtro por estado do SLA</td><td>Card com prioridade, valor, prazo do crédito, família, tributo, grupo e responsável; cada coluna ordenada por prioridade e, no empate, pelo prazo do crédito</td></tr>
+<tr><td><strong>Inconsistências › Listagem</strong></td><td>Coluna SLA e Prazo; filtro por estado do SLA; ordenação padrão pelo prazo de SLA</td><td>Sete colunas do atendimento, atalhos sem regra, sem responsável e com solicitação em curso; ordem padrão por prioridade e prazo do crédito; o CSV leva as mesmas colunas</td></tr>
+<tr><td><strong>Inconsistências › Detalhe</strong></td><td>Bloco do relógio; selo do estado do SLA</td><td>Bloco Atendimento com grupo, regra, responsável e as quatro ações; Entenda o problema; Como resolver; estado com as passagens e a trilha</td></tr>
+<tr><td><strong>Detalhe do DF e do RF</strong></td><td>Relógio na linha da ocorrência</td><td>Grupo, responsável e o link para o card</td></tr>
+<tr><td><strong>Configurações › Atendimento</strong></td><td>Abas Tipos de SLA e Regras de SLA; SLA no teste de combinação; calendário do grupo</td><td>Quatro abas: Grupos, Regras de roteamento, Matriz de cobertura, Chamados sem regra</td></tr>
+<tr><td><strong>Suporte · tax-rs</strong></td><td>Cartões de SLA; selo de SLA no card e na lista; bloco SLA no detalhe; prazos na ajuda da severidade</td><td>Cartões por situação e severidade; “Mais graves em aberto”, ordenados pela severidade</td></tr>
+<tr><td><strong>Suporte · ITSM</strong></td><td>Cartão e colunas de SLA na central; coluna SLA na fila; contrato de SLA em Clientes; bloco SLA no detalhe</td><td>Cartões de abertos, P1, com desenvolvimento e aguardando cliente; coluna Sem analista; encerramento automático em Clientes</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 07 -->
+<div class="section" id="s07">
+<div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Regras de negócio do recorte</span></div>
+<p class="sec-sub">As regras dos PRDs de origem valem como estão (RN-INC-*, RN-GRP-*, RN-FLX-* e RN-SUP-*), menos as de SLA (RN-SLA-* e RN-SUP-05). As regras abaixo dizem o que muda.</p>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Regra</th></tr></thead><tbody>
+<tr><td><span class="rid">RN-REC-01</span></td><td><strong>Sem relógio.</strong> Nenhum dos três módulos cria, calcula, guarda para exibir ou mostra relógio de SLA, prazo de atendimento, estado em risco ou estourado, nem aviso de SLA.</td></tr>
+<tr><td><span class="rid">RN-REC-02</span></td><td><strong>Ordem padrão.</strong> Kanban e Listagem de Inconsistências ordenam por prioridade (Crítica, Alta, Média, Baixa) e, no empate, pelo prazo do crédito mais próximo. No Suporte, a ordem é pela severidade e, no empate, pela abertura mais antiga.</td></tr>
+<tr><td><span class="rid">RN-REC-03</span></td><td><strong>Aguardando terceiro é estado, não pausa.</strong> A passagem continua exigindo quem é o terceiro e o que se espera (F-06, F-35), e a volta exige a resposta. O prazo do crédito continua correndo, porque é legal.</td></tr>
+<tr><td><span class="rid">RN-REC-04</span></td><td><strong>Ações de atendimento sem prazo.</strong> Assumir, reatribuir, transferir e devolver mudam só grupo e responsável, com a origem na trilha. Transferir e devolver continuam pedindo motivo (F-21).</td></tr>
+<tr><td><span class="rid">RN-REC-05</span></td><td><strong>A prioridade não é SLA.</strong> Continua calculada pelo produto a partir do valor em risco e do prazo do crédito, recalculada a cada mudança de valor ou data, com a elevação manual com justificativa (RN-INC-03).</td></tr>
+<tr><td><span class="rid">RN-REC-06</span></td><td><strong>Severidade não gera prazo.</strong> No Suporte, a severidade classifica e ordena. A reclassificação pela Positivo continua exigindo justificativa visível ao cliente (RN-SUP-04, sem a frase do recálculo do SLA).</td></tr>
+<tr><td><span class="rid">RN-REC-07</span></td><td><strong>Situação Aguardando você.</strong> Continua devolvendo o chamado à Positivo quando o cliente responde (RN-SUP-08 e 10), sem efeito sobre prazo.</td></tr>
+<tr><td><span class="rid">RN-REC-08</span></td><td><strong>Indicadores sem SLA.</strong> Os indicadores dos três módulos medem volume, idade, carga, fila e situação. Nenhum mede cumprimento de prazo de atendimento.</td></tr>
+<tr><td><span class="rid">RN-REC-09</span></td><td><strong>CBS e IBS nunca somados.</strong> Os cartões de crédito em risco trazem a CBS (Receita Federal) e o IBS (Comitê Gestor) separados, como no RF-INC-015.</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 08 -->
+<div class="section" id="s08">
+<div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Requisitos funcionais</span></div>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Requisito</th><th>Critério de aceite</th><th>Pri.</th></tr></thead><tbody>
+<tr><td><span class="rid">RF-REC-001</span></td><td>Configurações › Atendimento sem as abas de SLA.</td><td>As abas são Grupos, Regras de roteamento, Matriz de cobertura e Chamados sem regra; nenhuma rota leva a Tipos ou Regras de SLA.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-002</span></td><td>Card do Kanban sem relógio.</td><td>O card mostra prioridade, valor, prazo do crédito, família, tributo, grupo, responsável, a linha do terceiro e “reaberto N×”; nenhum texto de SLA.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-003</span></td><td>Ordenação padrão por prioridade e prazo do crédito.</td><td>Em cada coluna do Kanban e na Listagem, Crítica vem antes de Alta; entre duas Altas, vem antes a de prazo do crédito mais próximo.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-004</span></td><td>Listagem com sete colunas do atendimento.</td><td>Tributo e órgão, Grupo, Responsável, Regra, Prazo do crédito, Reaberturas e Solicitação; o CSV leva as mesmas; não há coluna nem filtro de SLA.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-005</span></td><td>Aguardando terceiro sem pausa.</td><td>A passagem exige terceiro e o que se espera; a volta exige a resposta; nenhum relógio é pausado ou retomado; o prazo do crédito não muda.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-006</span></td><td>Visão Geral sem cartões de SLA.</td><td>Os cartões são abertas, crédito em risco da CBS, crédito em risco do IBS, sem responsável e sem regra; a tabela por grupo tem abertas, sem responsável, idade média e carga por membro.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-007</span></td><td>Detalhe da ocorrência sem bloco de SLA.</td><td>O bloco Atendimento tem grupo, regra, responsável e as ações de assumir, reatribuir, transferir e devolver; não há relógio.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-008</span></td><td>Linha da ocorrência no detalhe do DF e do RF.</td><td>Mostra o tipo, o estado, o grupo, o responsável e o link para o card; nenhum relógio.</td><td>Média</td></tr>
+<tr><td><span class="rid">RF-REC-009</span></td><td>Suporte sem SLA no tax-rs.</td><td>Visão geral, kanban, lista, detalhe e novo chamado sem cartão, coluna, selo, bloco ou ajuda com prazo de SLA.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-010</span></td><td>Suporte sem SLA no ITSM.</td><td>Central, fila, kanban, detalhe e clientes sem SLA; a reclassificação pede justificativa e não fala em prazo.</td><td>Alta</td></tr>
+<tr><td><span class="rid">RF-REC-011</span></td><td>Sincronização sem o evento de SLA.</td><td>O ITSM não emite <code>sla.updated</code> e o tax-rs não o espera; os outros eventos seguem a seção 07 de Chamados.</td><td>Média</td></tr>
+<tr><td><span class="rid">RF-REC-012</span></td><td>Avisos sem SLA.</td><td>Nenhum aviso de risco ou estouro é gerado, no histórico, no sino ou por e-mail. O aviso ao gestor quando ninguém é elegível (fila do grupo) continua.</td><td>Média</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 09 -->
+<div class="section" id="s09">
+<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Protótipo</span></div>
+<p>O <a class="xref" href="prototipo-recorte-atendimento.html">protótipo navegável do recorte</a> junta os três módulos numa tela só, no visual do tax-rs. Ele parte do protótipo de hoje: o atendimento do app (AV-GS) e o Entenda o problema (AV-MC), as telas do atendimento da proposta de Gestão de Inconsistências v2.2 e as telas clicáveis de Chamados de suporte v2.1. Os artefatos de SLA foram retirados.</p>
+<ul class="plain">
+<li><span><strong>Inconsistências:</strong> Visão Geral, Kanban com recortes e filtros, Listagem com atalhos, Alertas e o detalhe com Entenda o problema, Como resolver, estado, trilha e Atendimento. Arrastar um card pede o que falta em cada passagem.</span></li>
+<li><span><strong>Configurações › Atendimento:</strong> grupos com membros, ausência e indicadores; regras com ordem, inclusão e teste de combinação; matriz de cobertura; chamados sem regra com “Criar regra”. Tirar um membro do grupo redistribui os chamados dele.</span></li>
+<li><span><strong>Suporte SplitHub:</strong> os dois lados, tax-rs e ITSM, com a fila de envio quando o ITSM sai do ar.</span></li>
+<li><span><strong>Marcar onde o SLA saiu:</strong> um interruptor na barra mostra, riscado e tracejado, o lugar de cada artefato retirado. Serve para revisar o recorte sem abrir o protótipo anterior.</span></li>
+<li><span><strong>Simular detecção:</strong> abre uma ocorrência nova, roteada pela regra mais específica e sorteada entre os elegíveis de menor carga (F-01, F-17, F-18).</span></li>
+</ul>
+</div>
+
+<!-- 10 -->
+<div class="section" id="s10">
+<div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Impacto no que já existe</span></div>
+<div class="table-wrap"><table><thead><tr><th>Onde</th><th>Hoje</th><th>Com o recorte</th></tr></thead><tbody>
+<tr><td><strong>App (protótipo)</strong></td><td>Lote 1 do atendimento desde 02/12/2026 (AV-GS), sem SLA. O lote 2 previa SLA, listagem, dashboard e indicadores</td><td>O lote 2 fica com a listagem, o dashboard, os indicadores por grupo e a linha no detalhe do documento, sem o SLA</td></tr>
+<tr><td><strong>tax-rs Live e Demo</strong></td><td>Atendimento com SLA desde o PR #60 (Live) e as flags do Demo; Suporte com SLA vindo do ITSM</td><td>O SLA não aparece para o cliente; como, depende da <a class="xref" href="#d-rec-01">D-REC-01</a></td></tr>
+<tr><td><strong>ITSMPositivo</strong></td><td>Motor de SLA na etapa SUP-2</td><td>O motor fica fora da primeira entrega; central, fila, kanban e clientes sem SLA</td></tr>
+<tr><td><strong>PRD de Inconsistências</strong></td><td>v1.10, com F-27 a F-32 e as partes de SLA</td><td>Continua sendo o alvo completo. Este PRD só recorta a primeira entrega; não muda o PRD de origem</td></tr>
+<tr><td><strong>Roadmap e priorização</strong></td><td>Planejado A v1.9 e B v1.8; os itens de SLA em M0 e M1</td><td>Os itens de SLA saem da primeira entrega; os itens “fora do plano do time” do atendimento e da base entram. Os dois documentos precisam refletir o recorte</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 11 -->
+<div class="section" id="s11">
+<div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Decisões</span><span class="chip warn">1 de 5</span></div>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Pergunta</th><th>Opções</th><th>Situação</th></tr></thead><tbody>
+<tr id="d-rec-00"><td><span class="rid">D-REC-00</span></td><td>O Suporte Positivo entra no recorte?</td><td>Entra sem o SLA · entra completo · fica fora</td><td><span class="st-ok">Decidida em 15/12/2026:</span> entra sem o SLA</td></tr>
+<tr id="d-rec-01"><td><span class="rid">D-REC-01</span></td><td>O SLA que já existe no tax-rs (Live e Demo) e no ITSM sai do código ou fica desligado?</td><td><strong>A (recomendada):</strong> fica no código, desligado por recurso do cliente, sem tela nem aviso; volta quando o SLA entrar. <strong>B:</strong> sai do código e volta depois como entrega nova.</td><td><span class="st-par">Aberta</span></td></tr>
+<tr id="d-rec-02"><td><span class="rid">D-REC-02</span></td><td>Qual a ordem padrão sem o SLA?</td><td><strong>A (recomendada):</strong> prioridade e, no empate, prazo do crédito (RN-REC-02). <strong>B:</strong> idade da ocorrência, da mais antiga.</td><td><span class="st-par">Aberta</span></td></tr>
+<tr id="d-rec-03"><td><span class="rid">D-REC-03</span></td><td>O encerramento automático do chamado resolvido (RN-SUP-09) fica?</td><td><strong>A (recomendada):</strong> fica, porque é prazo de aceite do cliente, não de atendimento. <strong>B:</strong> sai junto com o SLA, e só o cliente encerra.</td><td><span class="st-par">Aberta</span></td></tr>
+<tr id="d-rec-04"><td><span class="rid">D-REC-04</span></td><td>A suspensão do prazo quando depende de terceiro (<code>inc-016</code>) e o prazo por família (<code>inc-018</code>) saem?</td><td><strong>A (recomendada):</strong> saem, porque são o SLA com outro nome; o responsável por família continua pelo roteamento. <strong>B:</strong> entram como prazo simples, sem relógio nem aviso.</td><td><span class="st-par">Aberta</span></td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 12 -->
+<div class="section" id="s12">
+<div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Histórico de versões</span></div>
+<div class="ver-row"><div class="ver-num">v1.0</div><div class="ver-desc"><strong>15/12/2026</strong> &mdash; <strong>Recorte da primeira entrega.</strong> Pela priorização do roadmap, Atendimento, Inconsistências e Suporte Positivo entram sem o SLA (D-REC-00). Inconsistências com as dezessete funcionalidades do núcleo; atendimento com dezessete de vinte e três, das quais seis com ajuste; Suporte com dezesseis funcionalidades S-01 a S-16. Regras RN-REC-01 a 09, requisitos RF-REC-001 a 012, quatro decisões abertas e o protótipo navegável com o interruptor que marca onde o SLA saiu.</div></div>
+</div>
+
+</div>
+</body>
+</html>
