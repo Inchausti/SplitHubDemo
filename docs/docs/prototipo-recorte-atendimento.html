@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protótipo — Atendimento, Inconsistências e Suporte sem SLA · v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace;
+  /* protótipo: valores de hoje do tax-rs (frontend/styles/tokens.css), os mesmos do protótipo de Chamados de suporte */
+  --tx-bg:#1a1817; --tx-sidebar:#2c2a29; --tx-card:#232120; --tx-card2:#2c2a29; --tx-border:#3a3836; --tx-txt1:#f2f0ef; --tx-txt2:#a7a8aa; --tx-txt3:#7a7c7f;
+  --tx-teal:#1d9e75; --tx-teal-d:rgba(29,158,117,.16); --tx-btn:#0b7a6e; --tx-btn-h:#086058; --tx-amber:#ba7517; --tx-amber-d:rgba(186,117,23,.18);
+  --tx-red:#e0525c; --tx-red-d:rgba(224,82,92,.16); --tx-blue:#4d8fd6; --tx-blue-d:rgba(77,143,214,.16); --tx-gray-d:rgba(167,168,170,.14);
+  --tx-purple:#a184e0; --tx-purple-d:rgba(161,132,224,.16); --tx-overlay:rgba(10,9,9,.72);
+  /* protótipo: ITSM Positivo (claro, para distinguir as duas aplicações) */
+  --it-bg:#F4F6F9; --it-nav:#12263F; --it-nav-txt:#C9D3E0; --it-nav-on:#FFFFFF; --it-card:#FFFFFF; --it-brd:#DCE2EA; --it-txt1:#14202E; --it-txt2:#526173; --it-txt3:#8794A5;
+  --it-pri:#1F5FBF; --it-pri-d:rgba(31,95,191,.1); --it-ok:#1A7940; --it-ok-d:rgba(26,121,64,.1); --it-warn:#A86B0C; --it-warn-d:rgba(168,107,12,.12); --it-err:#C2303E; --it-err-d:rgba(194,48,62,.1); --it-int:#6E4BB8; --it-int-d:rgba(110,75,184,.1);
+  --it-nav-h:rgba(255,255,255,.06); --it-nav-sel:rgba(255,255,255,.12); --it-overlay:rgba(20,32,46,.82);
+  --shadow: 0 1px 2px rgba(0,0,0,.06); --shadow-lg: 0 6px 20px rgba(0,0,0,.25); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1280px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 20px; max-width: 900px; }
+.subtitle a, p a { color: var(--blue); font-weight: 600; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 16px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong, li strong { color: var(--txt1); }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; }
+.callout { border-radius: 8px; padding: 12px 16px; margin: 12px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout p:last-child { margin-bottom: 0; }
+.callout ul { margin: 4px 0 0 18px; } .callout li { font-size: 12.5px; color: var(--txt2); }
+.chip { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--gray-d); color: var(--gray); white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); } .chip.info { background: var(--blue-d); color: var(--blue); }
+
+/* ============ moldura do protótipo ============ */
+.pt { border: 1px solid var(--brd); border-radius: 12px; overflow: hidden; background: var(--sur); margin: 14px 0; }
+.pt-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--brd); background: var(--sur2); }
+.pt-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); }
+.seg { display: inline-flex; border: 1px solid var(--brd); border-radius: 8px; overflow: hidden; background: var(--sur); }
+.seg button { border: 0; background: transparent; color: var(--txt2); font: 600 12px 'Inter', sans-serif; padding: 7px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--brd); }
+.seg button.on { background: var(--teal); color: var(--sur); }
+.pt-ck { font-size: 12px; color: var(--txt2); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.pt-grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pt-sel { background: var(--sur); border: 1px solid var(--brd); color: var(--txt1); border-radius: 6px; font: 12.5px 'Inter', sans-serif; padding: 6px 8px; }
+.pt-btn { border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); font: 600 12px 'Inter', sans-serif; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+.pt-btn:hover { color: var(--txt1); border-color: var(--teal); }
+.pt-hint { padding: 9px 14px; font-size: 12px; color: var(--txt2); background: var(--blue-d); border-bottom: 1px solid var(--brd); }
+.pt-stage { position: relative; }
+.pt-sync { border-top: 1px solid var(--brd); background: var(--sur2); padding: 10px 14px; }
+.pt-sync-h { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.pt-sync ol { list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 150px; overflow-y: auto; }
+.pt-sync li { font-size: 11.5px; color: var(--txt2); font-family: var(--ff-mono); }
+.pt-sync li .ok { color: var(--green); } .pt-sync li .pend { color: var(--amber); } .pt-sync li .err { color: var(--red); }
+.toast { position: absolute; right: 14px; bottom: 14px; background: var(--txt1); color: var(--bg); font-size: 12px; padding: 9px 14px; border-radius: 8px; max-width: 380px; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 9; }
+.toast.on { opacity: 1; transform: none; }
+
+/* ============ app tax-rs ============ */
+.tx { background: var(--tx-bg); color: var(--tx-txt1); display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 620px; font-size: 13px; }
+.tx-nav { background: var(--tx-sidebar); border-right: 1px solid var(--tx-border); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.tx-brand { font-weight: 800; font-size: 14px; padding: 2px 8px 10px; color: var(--tx-txt1); }
+.tx-brand small { display: block; font-size: 10.5px; font-weight: 500; color: var(--tx-txt2); }
+.tx-sec { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--tx-txt3); padding: 10px 8px 4px; }
+.tx-it { border: 0; background: transparent; color: var(--tx-txt2); text-align: left; font: 500 12.5px 'Inter', sans-serif; padding: 7px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+.tx-it:hover { background: var(--tx-card); color: var(--tx-txt1); }
+.tx-it.on { background: var(--tx-teal-d); color: var(--tx-teal); font-weight: 700; }
+.tx-it.off { opacity: .45; cursor: default; }
+.tx-it.off:hover { background: transparent; color: var(--tx-txt2); }
+.tx-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--tx-border); margin-bottom: 16px; overflow-x: auto; }
+.tx-tab { border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--tx-txt2); font: 600 12.5px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; margin-bottom: -1px; }
+.tx-tab:hover { color: var(--tx-txt1); }
+.tx-tab.on { color: var(--tx-teal); border-bottom-color: var(--tx-teal); }
+.tx-tab.novo { margin-left: auto; color: var(--tx-teal); }
+.tx-cnt { font-size: 10.5px; background: var(--tx-card); color: var(--tx-txt2); border-radius: 9px; padding: 0 6px; }
+.tx-main { padding: 18px 20px; min-width: 0; }
+.tx-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.tx-h h2 { font-size: 18px; font-weight: 700; }
+.tx-sub { font-size: 12px; color: var(--tx-txt2); }
+.tx-iso { font-size: 11px; color: var(--tx-txt2); background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 6px; padding: 4px 8px; }
+.tx-btn { border: 0; background: var(--tx-btn); color: var(--tx-txt1); font: 600 12.5px 'Inter', sans-serif; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.tx-btn:hover { background: var(--tx-btn-h); }
+.tx-btn.ghost { background: transparent; border: 1px solid var(--tx-border); color: var(--tx-txt2); }
+.tx-btn.ghost:hover { color: var(--tx-txt1); background: var(--tx-card); }
+.tx-btn.sm { padding: 5px 10px; font-size: 11.5px; }
+.tx-btn:disabled { opacity: .4; cursor: not-allowed; }
+.tx-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.tx-pill { border: 1px solid var(--tx-border); background: transparent; color: var(--tx-txt2); font: 600 11.5px 'Inter', sans-serif; padding: 5px 10px; border-radius: 14px; cursor: pointer; }
+.tx-pill.on { background: var(--tx-teal); border-color: var(--tx-teal); color: var(--tx-txt1); }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi { background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 8px; padding: 12px 14px; cursor: default; min-width: 0; }
+.kpi.click { cursor: pointer; } .kpi.click:hover { border-color: var(--tx-teal); }
+.kpi-l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx-txt2); }
+.kpi-v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+.kpi-s { font-size: 11px; color: var(--tx-txt2); }
+.kpi-v.red { color: var(--tx-red); } .kpi-v.amber { color: var(--tx-amber); } .kpi-v.teal { color: var(--tx-teal); } .kpi-v.blue { color: var(--tx-blue); }
+.tx-g2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.tx-box { background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.tx-box + .tx-box { margin-top: 12px; }
+.tx-box h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--tx-txt2); margin: 0 0 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tx-box p { color: var(--tx-txt2); font-size: 12.5px; margin-bottom: 6px; }
+.tx-box p strong { color: var(--tx-txt1); }
+.bars { display: flex; flex-direction: column; gap: 7px; }
+.bar-r { display: grid; grid-template-columns: 170px minmax(0, 1fr) 28px; gap: 8px; align-items: center; font-size: 12px; color: var(--tx-txt2); }
+.bar-t { height: 9px; background: var(--tx-bg); border-radius: 5px; overflow: hidden; }
+.bar-f { height: 100%; background: var(--tx-teal); border-radius: 5px; }
+.bar-f.amber { background: var(--tx-amber); } .bar-f.red { background: var(--tx-red); } .bar-f.blue { background: var(--tx-blue); } .bar-f.gray { background: var(--tx-txt3); }
+.tx-li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--tx-border); cursor: pointer; font-size: 12.5px; }
+.tx-li:last-child { border-bottom: 0; }
+.tx-li:hover .tx-li-t { color: var(--tx-teal); }
+.tx-li-t { font-weight: 600; }
+.tx-filt { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+.tx-filt-box { background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tx-sel, .tx-inp, .tx-ta { background: var(--tx-card); border: 1px solid var(--tx-border); color: var(--tx-txt1); border-radius: 6px; font: 12.5px 'Inter', sans-serif; padding: 7px 9px; max-width: 100%; }
+.tx-filt-box .tx-sel { background: var(--tx-bg); }
+.tx-ta { width: 100%; min-height: 70px; resize: vertical; }
+.tx-inp { width: 100%; }
+.tx-ck { font-size: 12px; color: var(--tx-txt2); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.kb { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.kb-col { background: var(--tx-card); border: 1px solid var(--tx-border); border-top: 3px solid var(--tx-txt3); border-radius: 8px; padding: 8px; min-height: 320px; display: flex; flex-direction: column; gap: 8px; }
+.kb-col.c-aberta { border-top-color: var(--tx-red); } .kb-col.c-analise { border-top-color: var(--tx-amber); } .kb-col.c-terceiro { border-top-color: var(--tx-blue); } .kb-col.c-resolvida { border-top-color: var(--tx-teal); } .kb-col.c-glosada { border-top-color: var(--tx-purple); }
+.kb-col.over { border-color: var(--tx-teal); background: var(--tx-teal-d); }
+.kb-col.lock { opacity: .85; }
+.kb-h { display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx-txt2); padding: 2px 4px; }
+.kb-h small { text-transform: none; letter-spacing: 0; color: var(--tx-txt3); display: block; font-size: 10px; }
+.kb-c { background: var(--tx-card2); border: 1px solid var(--tx-border); border-radius: 7px; padding: 9px; cursor: grab; display: flex; flex-direction: column; gap: 5px; }
+.kb-c:hover { border-color: var(--tx-teal); }
+.kb-c.drag { opacity: .4; }
+.kb-c-t { font-weight: 600; font-size: 12.5px; line-height: 1.35; }
+.kb-c-m { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--tx-txt2); }
+.kb-c-id { font-family: var(--ff-mono); font-size: 10.5px; color: var(--tx-purple); }
+.kb-c-v { font-weight: 700; font-size: 13px; }
+.kb-c-f { display: flex; justify-content: space-between; gap: 6px; align-items: center; border-top: 1px solid var(--tx-border); padding-top: 6px; font-size: 11px; color: var(--tx-txt2); flex-wrap: wrap; }
+.av { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--tx-teal); color: var(--tx-txt1); font-size: 10px; font-weight: 700; align-items: center; justify-content: center; }
+.av.fila { background: var(--tx-gray-d); color: var(--tx-txt2); }
+.tc { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: var(--tx-gray-d); color: var(--tx-txt2); white-space: nowrap; }
+.tc.teal { background: var(--tx-teal-d); color: var(--tx-teal); } .tc.amber { background: var(--tx-amber-d); color: var(--tx-amber); }
+.tc.red { background: var(--tx-red-d); color: var(--tx-red); } .tc.blue { background: var(--tx-blue-d); color: var(--tx-blue); } .tc.purple { background: var(--tx-purple-d); color: var(--tx-purple); }
+.tc.fam { font-family: var(--ff-mono); }
+.ghost { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 9px; border: 1px dashed var(--tx-red); color: var(--tx-red); text-decoration: line-through; white-space: nowrap; }
+.ghost-box { border: 1px dashed var(--tx-red); border-radius: 8px; padding: 9px 12px; color: var(--tx-red); font-size: 11.5px; margin-top: 12px; }
+.ghost-box s { opacity: .85; }
+.tx-tw { overflow-x: auto; border: 1px solid var(--tx-border); border-radius: 8px; }
+table.tx-t { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12.5px; }
+table.tx-t th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx-txt2); background: var(--tx-card); padding: 8px 10px; border-bottom: 1px solid var(--tx-border); white-space: nowrap; }
+table.tx-t td { padding: 8px 10px; border-bottom: 1px solid var(--tx-border); vertical-align: top; }
+table.tx-t tbody tr.click { cursor: pointer; } table.tx-t tbody tr.click:hover td { background: var(--tx-card); }
+table.tx-t td.num { text-align: right; white-space: nowrap; }
+table.tx-t th.num { text-align: right; }
+.det { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+.trail { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.trail li { font-size: 12px; color: var(--tx-txt2); border-left: 2px solid var(--tx-border); padding-left: 9px; }
+.trail li strong { color: var(--tx-txt1); }
+.trail li span { color: var(--tx-txt3); font-family: var(--ff-mono); font-size: 11px; }
+.memo { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.memo td { padding: 4px 6px; border-bottom: 1px solid var(--tx-border); color: var(--tx-txt2); }
+.memo td.num { text-align: right; color: var(--tx-txt1); font-family: var(--ff-mono); }
+.memo tr.tot td { color: var(--tx-txt1); font-weight: 700; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.msg { border: 1px solid var(--tx-border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; background: var(--tx-card2); }
+.msg.pos { border-left: 3px solid var(--tx-blue); }
+.msg.cli { border-left: 3px solid var(--tx-teal); }
+.msg-h { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--tx-txt2); margin-bottom: 3px; flex-wrap: wrap; }
+.msg-b { font-size: 12.5px; line-height: 1.5; }
+.att { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--tx-border); }
+.att:last-child { border-bottom: 0; }
+.att a { color: var(--tx-teal); text-decoration: none; }
+.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 5px 8px; font-size: 12px; }
+.kv dt { color: var(--tx-txt2); } .kv dd { color: var(--tx-txt1); min-width: 0; overflow-wrap: anywhere; }
+.frm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; }
+.frm .full { grid-column: 1 / -1; }
+.frm label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--tx-txt2); }
+.sev-help { font-size: 11px; color: var(--tx-txt3); }
+.drop { border: 1px dashed var(--tx-border); border-radius: 8px; padding: 14px; text-align: center; color: var(--tx-txt2); font-size: 12px; cursor: pointer; }
+.drop:hover { border-color: var(--tx-teal); color: var(--tx-txt1); }
+.tx-off { background: var(--tx-amber-d); color: var(--tx-amber); border: 1px solid var(--tx-amber); border-radius: 8px; padding: 9px 12px; font-size: 12px; margin-bottom: 12px; }
+.tx-note { font-size: 11.5px; color: var(--tx-txt3); margin-top: 8px; }
+.mtx td.m-g { color: var(--tx-txt1); } .mtx td.m-p { color: var(--tx-txt3); font-style: italic; }
+.mem { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px 10px; align-items: center; font-size: 12px; padding: 7px 0; border-bottom: 1px solid var(--tx-border); }
+.mem:last-child { border-bottom: 0; }
+.ok-t { color: var(--tx-teal); } .no-t { color: var(--tx-red); }
+
+/* modal */
+.mdl-bg { position: absolute; inset: 0; background: var(--tx-overlay); display: flex; align-items: flex-start; justify-content: center; padding: 40px 14px; z-index: 8; }
+.mdl { background: var(--tx-card); color: var(--tx-txt1); border: 1px solid var(--tx-border); border-radius: 10px; width: 100%; max-width: 480px; padding: 16px 18px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; }
+.mdl h4 { font-size: 15px; font-weight: 700; }
+.mdl label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--tx-txt2); }
+.mdl .tx-sel, .mdl .tx-inp, .mdl .tx-ta { background: var(--tx-bg); width: 100%; }
+.mdl-a { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ============ app ITSM ============ */
+.it { background: var(--it-bg); color: var(--it-txt1); display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 620px; font-size: 13px; }
+.it-nav { background: var(--it-nav); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.it-brand { font-weight: 800; font-size: 14px; padding: 2px 8px 10px; color: var(--it-nav-on); }
+.it-brand small { display: block; font-size: 10.5px; font-weight: 500; color: var(--it-nav-txt); }
+.it-it { border: 0; background: transparent; color: var(--it-nav-txt); text-align: left; font: 500 12.5px 'Inter', sans-serif; padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+.it-it:hover { color: var(--it-nav-on); background: var(--it-nav-h); }
+.it-it.on { background: var(--it-nav-sel); color: var(--it-nav-on); font-weight: 700; }
+.it-main { padding: 18px 20px; min-width: 0; position: relative; }
+.it .kpi, .it .tx-box, .it .kb-col { background: var(--it-card); border-color: var(--it-brd); box-shadow: var(--shadow); }
+.it .kb-col { border-top: 1px solid var(--it-brd); }
+.it .kpi-l, .it .tx-box h3, .it .kb-h, .it .tx-sub, .it .kpi-s { color: var(--it-txt2); }
+.it .kpi-v.red { color: var(--it-err); } .it .kpi-v.amber { color: var(--it-warn); } .it .kpi-v.teal { color: var(--it-ok); }
+.it .kb-c { background: var(--it-bg); border-color: var(--it-brd); }
+.it .kb-c:hover, .it .kb-col.over { border-color: var(--it-pri); }
+.it .kb-col.over { background: var(--it-pri-d); }
+.it .kb-c-m { color: var(--it-txt2); }
+.it .tx-sel, .it .tx-inp, .it .tx-ta { background: var(--it-card); border-color: var(--it-brd); color: var(--it-txt1); }
+.it .tx-btn { background: var(--it-pri); color: var(--it-card); }
+.it .tx-btn.ghost { background: transparent; color: var(--it-txt2); border-color: var(--it-brd); }
+.it .tx-tw { border-color: var(--it-brd); background: var(--it-card); }
+.it table.tx-t th { background: var(--it-bg); color: var(--it-txt2); border-color: var(--it-brd); }
+.it table.tx-t td { border-color: var(--it-brd); }
+.it table.tx-t tbody tr.click:hover td { background: var(--it-pri-d); }
+.it .msg { background: var(--it-card); border-color: var(--it-brd); }
+.it .msg.int { border-left: 3px solid var(--it-int); background: var(--it-int-d); }
+.it .msg.pos { border-left-color: var(--it-pri); }
+.it .msg-h, .it .kv dt { color: var(--it-txt2); } .it .kv dd { color: var(--it-txt1); }
+.it .att { border-color: var(--it-brd); } .it .att a { color: var(--it-pri); }
+.it .tx-li { border-color: var(--it-brd); } .it .tx-li:hover .tx-li-t { color: var(--it-pri); }
+.it .bar-t { background: var(--it-bg); } .it .bar-f { background: var(--it-pri); }
+.it .bar-r { color: var(--it-txt2); }
+.it .tc { background: var(--it-bg); color: var(--it-txt2); }
+.it .tc.teal { background: var(--it-ok-d); color: var(--it-ok); } .it .tc.amber { background: var(--it-warn-d); color: var(--it-warn); }
+.it .tc.red { background: var(--it-err-d); color: var(--it-err); } .it .tc.blue { background: var(--it-pri-d); color: var(--it-pri); } .it .tc.int { background: var(--it-int-d); color: var(--it-int); }
+.it .ghost, .it .ghost-box { border-color: var(--it-err); color: var(--it-err); }
+.it-down { position: absolute; inset: 0; background: var(--it-overlay); color: var(--it-nav-on); display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; font-size: 14px; z-index: 3; }
+.it .frm label { color: var(--it-txt2); }
+
+@media (max-width: 1100px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .det { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .tx-g2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .tx, .it { grid-template-columns: minmax(0, 1fr); }
+  .tx-nav, .it-nav { flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 8px; }
+  .tx-sec { display: none; }
+  .tx-brand, .it-brand { width: 100%; padding-bottom: 4px; }
+  .frm { grid-template-columns: minmax(0, 1fr); }
+  .kpis, .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .tx-main, .it-main { padding: 14px 12px; }
+  .bar-r { grid-template-columns: 110px minmax(0, 1fr) 24px; }
+  .mem { grid-template-columns: minmax(0, 1fr) auto; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="prds.html#card-recorte-atendimento">← Hub de PRDs</a>
+<div class="eyebrow">Protótipo navegável · recorte da primeira entrega</div>
+<h1>Atendimento, Inconsistências e Suporte Positivo, sem o SLA</h1>
+<p class="subtitle">É o protótipo de hoje com o recorte da priorização de 15/12/2026: o atendimento entra inteiro, menos o SLA; as inconsistências seguem o atendimento; o Suporte Positivo entra sem o SLA. Os artefatos de SLA (tipos e regras de SLA, relógio no card e no detalhe, colunas de prazo do SLA, avisos de risco e estouro, indicadores de SLA) saíram das telas. Ligue <em>Marcar onde o SLA saiu</em> para ver o lugar de cada um. As regras estão no <a href="prd-recorte-atendimento.html">PRD do recorte</a>.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">15/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">app (AV-GS, AV-MC) · Gestão de Inconsistências v2.2 · Chamados de suporte v2.1</span></span>
+  <span class="meta-pill"><span class="meta-label">PRD</span><span class="meta-val"><a href="prd-recorte-atendimento.html">Recorte sem SLA v1.0</a></span></span>
+  <span class="chip info">Em avaliação</span>
+</div>
+
+<div class="pt" id="pt">
+  <div class="pt-bar">
+    <div class="pt-grp"><span class="pt-lbl">Módulo</span>
+      <div class="seg" id="pt-mod"><button data-v="inc" class="on">Inconsistências</button><button data-v="cfg">Config. › Atendimento</button><button data-v="sup">Suporte SplitHub</button></div></div>
+    <div class="pt-grp" id="pt-user-wrap"><span class="pt-lbl">Ver como</span><select class="pt-sel" id="pt-user" aria-label="Usuário do protótipo"></select></div>
+    <div class="pt-grp" id="pt-side-wrap"><span class="pt-lbl">Lado</span>
+      <div class="seg" id="pt-side"><button data-v="cli" class="on">tax-rs · cliente</button><button data-v="itsm">ITSM · Positivo</button></div></div>
+    <div class="pt-grp" id="pt-cli-wrap"><span class="pt-lbl">Cliente</span>
+      <select class="pt-sel" id="pt-cli" aria-label="Cliente logado no tax-rs"><option value="alfa">Cliente Alfa</option><option value="beta">Cliente Beta</option></select></div>
+    <label class="pt-ck" id="pt-off-wrap"><input type="checkbox" id="pt-off"> ITSM fora do ar</label>
+    <button class="pt-btn" id="pt-det" type="button">+ Simular detecção</button>
+    <label class="pt-ck"><input type="checkbox" id="pt-mark"> Marcar onde o SLA saiu</label>
+    <button class="pt-btn" id="pt-reset" type="button">Recomeçar</button>
+  </div>
+  <div class="pt-hint" id="pt-hint"></div>
+  <div class="pt-stage"><div id="pt-app"></div><div id="pt-mdl"></div><div class="toast" id="pt-toast" role="status" aria-live="polite"></div></div>
+  <div class="pt-sync">
+    <div class="pt-sync-h"><span class="pt-lbl" id="pt-log-t">Registro do protótipo</span><span class="chip" id="pt-q"></span></div>
+    <ol id="pt-log"></ol>
+  </div>
+</div>
+<p>Os dados são fictícios, com valores redondos, e o relógio do protótipo está parado em 15/12/2026. O estado vive em memória: <em>Recomeçar</em> volta ao início.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var HOJE = new Date(2026, 11, 15);
+  var NOW = "15/12 10:00";
+
+  /* ── Cadastros ─────────────────────────────────────────────────────────── */
+  var FAM = { A: "Documento", B: "Confronto com o órgão", C: "Ciclo do crédito e do débito", D: "Recolhimento e comprovação", E: "Ressarcimento", F: "Integração", I: "Eventos fiscais" };
+  var TIPOS = {
+    chave_invalida: { n: "Chave de acesso inválida", f: "A" },
+    cnpj_divergente: { n: "CNPJ divergente", f: "A" },
+    aliq_cbs: { n: "Alíquota CBS incorreta", f: "B" },
+    valor_ibs_div: { n: "Valor IBS divergente da apuração", f: "B" },
+    df_sem_registro: { n: "DF sem registro na apuração assistida", f: "B" },
+    glosa: { n: "Glosa do crédito", f: "C" },
+    prazo_expirado: { n: "Prazo de apuração expirado", f: "C" },
+    split_ibs: { n: "Split IBS não executado", f: "D" },
+    comprovante_cbs: { n: "Comprovante CBS divergente", f: "D" },
+    saldo_div: { n: "Saldo credor divergente da Receita", f: "E" },
+    erp: { n: "Integração ao ERP falhou", f: "F" },
+    evento_valor: { n: "Evento com valor divergente no órgão", f: "I" },
+    evento_nao_chegou: { n: "Evento esperado que não chegou", f: "I" }
+  };
+  var DFS = ["NF-e", "CT-e", "NFCom", "NFS-e"];
+  var ESTADOS = [["aberta", "Aberta", "c-aberta"], ["analise", "Em análise", "c-analise"], ["terceiro", "Ag. terceiro", "c-terceiro"], ["resolvida", "Resolvida", "c-resolvida"], ["glosada", "Glosada", "c-glosada"]];
+  var EST_N = {}; ESTADOS.forEach(function (e) { EST_N[e[0]] = e[1]; });
+  var U = {
+    jose: { n: "José da Silva", p: "Administrador", esc: "", ini: "JS" },
+    maria: { n: "Maria Costa", p: "Fiscal", esc: "", ini: "MC" },
+    rafael: { n: "Rafael Lima", p: "Fiscal", esc: "0001", ini: "RL" },
+    ana: { n: "Ana Ferreira", p: "Tesouraria", esc: "", ini: "AF" },
+    bruno: { n: "Bruno Alves", p: "Fiscal", esc: "0002", ini: "BA" },
+    paulo: { n: "Paulo Torres", p: "Leitura", esc: "", ini: "PT" }
+  };
+  var CNPJ = { "0001": "12.345.678/0001-90 · matriz", "0002": "12.345.678/0002-71 · filial" };
+  var OPERA = ["Administrador", "Fiscal", "Tesouraria"];
+  var TERCEIROS = ["Fornecedor ou emitente", "Receita Federal", "Comitê Gestor do IBS", "ERP do cliente", "Outro"];
+  var DESFECHOS = ["Corrigida na origem", "Superada pela apuração do ente", "Efeito revertido", "Aceita sem correção, com justificativa"];
+
+  function seedInc() {
+    return [
+      inc("INC-0101", "aliq_cbs", "NF-e 000120", "CBS", "Metalúrgica Alfa", 10000, "aberta", "g1", "rafael", "r2", "2027-03-31", "2026-12-01"),
+      inc("INC-0102", "valor_ibs_div", "CT-e 000045", "IBS", "Transportes Beta", 50000, "analise", "g1", "maria", "r3", "2027-02-28", "2026-11-20"),
+      inc("INC-0103", "df_sem_registro", "NF-e 000133", "CBS", "Química Gama", 100000, "aberta", "g1", null, "r2", "2027-01-10", "2026-12-12", { fila: "Maria ausente e Rafael no limite de carga quando o sorteio rodou" }),
+      inc("INC-0104", "glosa", "NF-e 000098", "IBS", "Metalúrgica Alfa", 20000, "glosada", "g2", "rafael", "r4", "2027-04-30", "2026-10-15", { glosa: { v: 20000, m: "Fornecedor sem recolhimento no período", o: "Comitê Gestor do IBS" } }),
+      inc("INC-0105", "prazo_expirado", "NF-e 000077", "CBS", "Papelaria Ômega", 5000, "aberta", "g2", "jose", "r4", "2027-05-31", "2026-12-03"),
+      inc("INC-0106", "split_ibs", "NFCom 000030", "IBS", "Telecom Delta", 40000, "terceiro", "g3", "ana", "r5", "2027-01-31", "2026-11-28", { ter: "Fornecedor ou emitente", esp: "Comprovante do split do IBS de novembro", desde: "05/12", cnpj: "0002" }),
+      inc("INC-0107", "comprovante_cbs", "NF-e 000150", "CBS", "Elétrica Sigma", 30000, "resolvida", "g3", "ana", "r5", "2027-06-30", "2026-11-10", { desf: "Corrigida na origem" }),
+      inc("INC-0108", "saldo_div", "—", "CBS", "—", 200000, "analise", "g3", "jose", "r6", "2027-01-20", "2026-12-08"),
+      inc("INC-0109", "erp", "NF-e 000161", "IBS", "Metalúrgica Alfa", 10000, "aberta", "g4", "bruno", "r1", "2027-03-31", "2026-12-14", { cnpj: "0002" }),
+      inc("INC-0110", "erp", "CT-e 000162", "CBS", "Transportes Beta", 10000, "aberta", "g4", "bruno", "r1", "2027-03-31", "2026-12-14", { cnpj: "0002" }),
+      inc("INC-0111", "chave_invalida", "NF-e 000170", "", "Química Gama", 1000, "aberta", "g0", "jose", null, "2027-06-30", "2026-12-10"),
+      inc("INC-0112", "evento_valor", "NF-e 500088", "CBS", "Cliente final", 2000, "aberta", "g0", "jose", null, "2027-02-28", "2026-12-11", { saida: true }),
+      inc("INC-0113", "evento_nao_chegou", "NF-e 500090", "IBS", "Cliente final", 3000, "terceiro", "g0", "jose", null, "2027-02-28", "2026-12-02", { saida: true, ter: "Comitê Gestor do IBS", esp: "Reflexo do evento de cancelamento no arquivo do IBS", desde: "09/12" }),
+      inc("INC-0114", "valor_ibs_div", "NF-e 000120", "IBS", "Metalúrgica Alfa", 10000, "analise", "g1", "rafael", "r2", "2027-03-31", "2026-11-05", { reab: 2 }),
+      inc("INC-0115", "cnpj_divergente", "NF-e 000180", "", "Elétrica Sigma", 500, "resolvida", "g0", "jose", null, "2027-06-30", "2026-11-25", { desf: "Corrigida na origem" })
+    ];
+  }
+  function inc(id, tipo, df, trib, forn, val, st, g, resp, regra, prazo, det, x) {
+    x = x || {};
+    var o = { id: id, tipo: tipo, df: df, trib: trib, forn: forn, val: val, st: st, g: g, resp: resp, regra: regra, prazo: prazo, det: det, reab: x.reab || 0, ter: x.ter || "", esp: x.esp || "", desde: x.desde || "", desf: x.desf || "", glosa: x.glosa || null, saida: !!x.saida, cnpj: x.cnpj || "0001", fila: x.fila || "", sol: "", trail: [] };
+    o.trail.push(tr(fmtD(det), "Detectada", TIPOS[tipo].n + (df !== "—" ? " no " + df : "")));
+    o.trail.push(tr(fmtD(det), "Grupo pela regra", regra ? "regra " + regra.toUpperCase() : "sem regra: grupo padrão"));
+    if (resp) o.trail.push(tr(fmtD(det), "Responsável sorteado", U[resp].n + " · menor carga entre os elegíveis"));
+    else o.trail.push(tr(fmtD(det), "Na fila do grupo", x.fila || "sem elegível disponível"));
+    if (st === "analise") o.trail.push(tr(fmtD(det), "Em análise", "assumida por " + U[resp].n));
+    if (st === "terceiro") o.trail.push(tr(x.desde || fmtD(det), "Aguardando terceiro", x.ter + " · " + x.esp));
+    if (st === "resolvida") o.trail.push(tr(fmtD(det), "Resolvida", x.desf));
+    if (st === "glosada") o.trail.push(tr(fmtD(det), "Glosada", "ficha de glosa: " + brl(x.glosa.v)));
+    if (o.reab) o.trail.push(tr("10/12", "Reaberta pela mesma causa", "reaberta " + o.reab + "×"));
+    return o;
+  }
+  function tr(h, a, d) { return { h: h, a: a, d: d }; }
+  function seedGrupos() {
+    return [
+      { id: "g1", n: "Fiscal — Confronto", gestor: "maria", ativo: true, mem: [{ u: "maria", aus: "18/12" }, { u: "rafael", aus: "" }] },
+      { id: "g2", n: "Fiscal — Ciclo do crédito", gestor: "rafael", ativo: true, mem: [{ u: "rafael", aus: "" }, { u: "jose", aus: "" }] },
+      { id: "g3", n: "Tesouraria — Recolhimento", gestor: "ana", ativo: true, mem: [{ u: "ana", aus: "" }, { u: "jose", aus: "" }] },
+      { id: "g4", n: "Integração ERP", gestor: "bruno", ativo: true, mem: [{ u: "bruno", aus: "" }, { u: "maria", aus: "18/12" }] },
+      { id: "g0", n: "Fila geral", gestor: "jose", ativo: true, padrao: true, mem: [{ u: "jose", aus: "" }] }
+    ];
+  }
+  function seedRegras() {
+    return [
+      { id: "r1", tipo: "erp", fam: "", df: "", g: "g4" },
+      { id: "r2", tipo: "", fam: "B", df: "NF-e", g: "g1" },
+      { id: "r3", tipo: "", fam: "B", df: "", g: "g1" },
+      { id: "r4", tipo: "", fam: "C", df: "", g: "g2" },
+      { id: "r5", tipo: "", fam: "D", df: "", g: "g3" },
+      { id: "r6", tipo: "", fam: "E", df: "", g: "g3" }
+    ];
+  }
+
+  /* ── Suporte (base: protótipo de Chamados de suporte v2.1, sem o SLA) ──── */
+  var CLI = { alfa: "Cliente Alfa", beta: "Cliente Beta" };
+  var KUSER = { alfa: ["Marina (fiscal)", "Rafael (TI)", "Sem responsável"], beta: ["Paulo (fiscal)", "Sem responsável"] };
+  var ANALISTAS = ["Paula · N1", "Diego · N2", "Equipe dev · N3"];
+  var SEV = { P1: { n: "P1 · Crítica", d: "SplitHub parado ou apropriação interrompida para o cliente inteiro" }, P2: { n: "P2 · Alta", d: "Funcionalidade importante falhando, sem contorno" }, P3: { n: "P3 · Média", d: "Falha com contorno ou que afeta poucos usuários" }, P4: { n: "P4 · Baixa", d: "Dúvida, ajuste ou pedido de melhoria" } };
+  var ST_IT = { novo: "Novo", atend: "Em atendimento", dev: "Com desenvolvimento", aguard: "Aguardando cliente", resol: "Resolvido", encer: "Encerrado" };
+  var ST_CLI = { novo: "Aberto", atend: "Em atendimento", dev: "Em atendimento", aguard: "Aguardando você", resol: "Resolvido", encer: "Encerrado" };
+  var COL_CLI = [["novo", "Aberto", "a Positivo assume"], ["atend", "Em atendimento", "com a Positivo"], ["aguard", "Aguardando você", "responda para devolver"], ["resol", "Resolvido", "aceite ou reabra"], ["encer", "Encerrado", ""]];
+  var COL_IT = ["novo", "atend", "dev", "aguard", "resol", "encer"];
+  var CATS = ["Erro na aplicação", "Integração / ERP", "Apuração e créditos", "Acesso e usuários", "Dúvida de uso", "Melhoria"];
+  var MODS = ["Débito", "Crédito", "Conciliação", "Apuração", "Inconsistências", "Ingestão de DFs", "Configurações", "Outro"];
+  function seedTk() {
+    return [
+      { id: "SUP-0012", it: "ITSM-0101", c: "alfa", t: "Importação de XML trava em lotes acima de 500 arquivos", cat: "Erro na aplicação", mod: "Ingestão de DFs", sev: "P2", st: "atend", an: "Diego · N2", ku: "Rafael (TI)", ab: "14/12 09:00", msgs: [m("cli", "Rafael (TI)", "Ao importar o lote de novembro (800 XMLs), a tela para em 60%.", "14/12 09:00"), m("pos", "Paula · N1", "Recebido. Pode anexar o log do navegador?", "14/12 10:00"), m("int", "Diego · N2", "Reproduzido no staging; limite do parser. Abrir com o dev.", "14/12 11:00"), m("cli", "Rafael (TI)", "Log anexado.", "14/12 11:30")], anx: [a("log-navegador.txt", "40 KB", "cli")], v: 6 },
+      { id: "SUP-0011", it: "ITSM-0098", c: "alfa", t: "Dúvida: crédito de IBS aparece como a apropriar após o pagamento", cat: "Apuração e créditos", mod: "Crédito", sev: "P3", st: "aguard", an: "Paula · N1", ku: "Marina (fiscal)", ab: "13/12 14:00", msgs: [m("cli", "Marina (fiscal)", "Paguei a DF de R$ 10.000,00 e o IBS continua a apropriar.", "13/12 14:00"), m("pos", "Paula · N1", "Pode enviar a chave da DF e o comprovante de pagamento?", "13/12 15:00")], anx: [], v: 3 },
+      { id: "SUP-0010", it: "ITSM-0090", c: "alfa", t: "Usuário novo não recebe o e-mail de convite", cat: "Acesso e usuários", mod: "Configurações", sev: "P4", st: "resol", an: "Paula · N1", ku: "Marina (fiscal)", ab: "10/12 10:00", msgs: [m("cli", "Marina (fiscal)", "O convite para joao@cliente não chega.", "10/12 10:00"), m("pos", "Paula · N1", "O domínio bloqueava o remetente. Liberado; reenviamos o convite.", "12/12 16:00")], anx: [], v: 4 },
+      { id: "SUP-0009", it: "ITSM-0085", c: "alfa", t: "Conciliação da CBS sem o pagamento de 05/12", cat: "Integração / ERP", mod: "Conciliação", sev: "P2", st: "novo", an: "", ku: "Sem responsável", ab: "15/12 08:30", msgs: [m("cli", "Marina (fiscal)", "O pagamento de R$ 100.000,00 de 05/12 não aparece na conciliação.", "15/12 08:30")], anx: [a("extrato-05-12.pdf", "200 KB", "cli")], v: 1 },
+      { id: "SUP-0007", it: "ITSM-0070", c: "alfa", t: "Relatório de apuração exporta sem a coluna do município", cat: "Erro na aplicação", mod: "Apuração", sev: "P3", st: "encer", an: "Diego · N2", ku: "Marina (fiscal)", ab: "01/12 09:00", msgs: [m("cli", "Marina (fiscal)", "Falta a coluna do município no Excel.", "01/12 09:00"), m("pos", "Diego · N2", "Corrigido na versão de 04/12.", "04/12 10:00")], anx: [], v: 5 },
+      { id: "SUP-0004", it: "ITSM-0099", c: "beta", t: "SplitHub fora do ar para todos os usuários", cat: "Erro na aplicação", mod: "Outro", sev: "P1", st: "dev", an: "Equipe dev · N3", ku: "Paulo (fiscal)", ab: "15/12 07:00", msgs: [m("cli", "Paulo (fiscal)", "Tela branca depois do login.", "15/12 07:00"), m("pos", "Diego · N2", "Incidente aberto; a equipe de desenvolvimento está atuando.", "15/12 07:30")], anx: [a("print-tela.png", "300 KB", "cli")], inc: "INC-0007", v: 3 },
+      { id: "SUP-0003", it: "ITSM-0080", c: "beta", t: "Como cadastrar um novo CNPJ do grupo", cat: "Dúvida de uso", mod: "Configurações", sev: "P4", st: "atend", an: "Paula · N1", ku: "Sem responsável", ab: "12/12 09:00", msgs: [m("cli", "Paulo (fiscal)", "Precisamos incluir a filial nova.", "12/12 09:00")], anx: [], v: 2 }
+    ];
+  }
+  function m(de, au, tx, h, pend) { return { de: de, au: au, tx: tx, h: h, pend: !!pend }; }
+  function a(n, s, de, pend) { return { n: n, s: s, de: de, pend: !!pend }; }
+
+  /* ── Estado ────────────────────────────────────────────────────────────── */
+  var S;
+  var NOVAS = [
+    { tipo: "aliq_cbs", df: "NF-e 000201", trib: "CBS", forn: "Metalúrgica Alfa", val: 10000, prazo: "2027-03-31" },
+    { tipo: "split_ibs", df: "NFCom 000202", trib: "IBS", forn: "Telecom Delta", val: 20000, prazo: "2027-02-28" },
+    { tipo: "evento_nao_chegou", df: "NF-e 500203", trib: "CBS", forn: "Cliente final", val: 1000, prazo: "2027-02-28", saida: true },
+    { tipo: "erp", df: "CT-e 000204", trib: "IBS", forn: "Transportes Beta", val: 5000, prazo: "2027-04-30", cnpj: "0002" },
+    { tipo: "glosa", df: "NF-e 000205", trib: "CBS", forn: "Química Gama", val: 100000, prazo: "2027-01-15" }
+  ];
+  function reset() {
+    S = { mod: "inc", vInc: "vg", vCfg: "grupos", sel: null, grpEdit: null, user: "jose", rec: "todos", fGrp: "", fTrib: "", fFam: "", fFila: false, fSemRegra: false, fResp: "", fAtalho: "",
+      mark: false, side: "cli", cli: "alfa", off: false, vC: "vg", vI: "central", selC: null, selI: null, fI: "", fSt: "", fKu: "", q: 0,
+      incs: seedInc(), grupos: seedGrupos(), regras: seedRegras(), rseq: 7, iseq: 116, nova: 0, tk: seedTk(), seq: 13, itseq: 102, log: [] };
+    log("protótipo iniciado · 15/12/2026 10:00 · recorte sem SLA", "ok");
+  }
+
+  /* ── Utilitários ───────────────────────────────────────────────────────── */
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function dt(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmtD(iso) { if (iso.indexOf("-") < 0) return iso; var d = dt(iso); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear(); }
+  function dias(iso) { return Math.round((dt(iso) - HOJE) / 86400000); }
+  function brl(v) { return "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function brlK(v) { return v >= 1000000 ? "R$ " + (v / 1000000).toFixed(1).replace(".", ",") + " mi" : v >= 1000 ? "R$ " + Math.round(v / 1000) + " mil" : brl(v); }
+  var tt;
+  function toast(msg) { var e = $("pt-toast"); e.textContent = msg; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove("on"); }, 3600); }
+  function clock() { var d = new Date(); return "15/12 10:" + pad(d.getSeconds()); }
+  function log(t, k) { S.log.unshift({ h: clock(), t: t, k: k || "ok" }); }
+  function ghost(t) { return S.mark ? ' <span class="ghost" title="Fora do recorte">' + esc(t) + "</span>" : ""; }
+  function ghostBox(t) { return S.mark ? '<div class="ghost-box">⊘ <s>' + esc(t) + "</s> · fora do recorte</div>" : ""; }
+  function grp(id) { return S.grupos.filter(function (g) { return g.id === id; })[0]; }
+  function regra(id) { return S.regras.filter(function (r) { return r.id === id; })[0]; }
+  function incById(id) { return S.incs.filter(function (o) { return o.id === id; })[0]; }
+  function famOf(o) { return TIPOS[o.tipo].f; }
+  function aberta(o) { return o.st !== "resolvida" && o.st !== "glosada"; }
+  function orgao(t) { return t === "CBS" ? "Receita Federal" : t === "IBS" ? "Comitê Gestor" : ""; }
+
+  /* F-02: prioridade pelo valor em risco e pelo prazo do crédito, nunca digitada */
+  function prio(o) {
+    var d = dias(o.prazo);
+    if (o.val >= 100000 || d <= 30) return "Crítica";
+    if (o.val >= 10000 || d <= 90) return "Alta";
+    if (o.val >= 1000) return "Média";
+    return "Baixa";
+  }
+  var PRIO_ORD = { "Crítica": 0, "Alta": 1, "Média": 2, "Baixa": 3 };
+  function prioChip(o) { var p = prio(o); return '<span class="tc ' + (p === "Crítica" ? "red" : p === "Alta" ? "amber" : p === "Média" ? "blue" : "") + '">' + p.toUpperCase() + "</span>"; }
+
+  /* F-17 e F-19: regra mais específica vence, depois a ordem da lista; sem regra, grupo padrão */
+  function rotear(tipo, df) {
+    var f = TIPOS[tipo].f, dfTipo = (df || "").split(" ")[0], best = null, bs = -1;
+    S.regras.forEach(function (r, i) {
+      var g = grp(r.g);
+      if (!g || !g.ativo) return;
+      if (r.tipo && r.tipo !== tipo) return;
+      if (!r.tipo && r.fam !== f) return;
+      if (r.df && r.df !== dfTipo) return;
+      var sc = (r.tipo ? 2 : 0) + (r.df ? 1 : 0);
+      if (sc > bs) { bs = sc; best = r; }
+    });
+    var pad0 = S.grupos.filter(function (g) { return g.padrao; })[0];
+    return best ? { g: best.g, r: best.id } : { g: pad0.id, r: null };
+  }
+  /* F-18 e F-36: elegível é quem está no grupo, disponível, com perfil que opera (Administrador, Fiscal, Tesouraria · D-18) e o CNPJ no escopo; menor carga, acaso só no desempate */
+  function carga(u) { return S.incs.filter(function (o) { return o.resp === u && aberta(o); }).length; }
+  function elegivel(u, cnpj) { return OPERA.indexOf(U[u].p) >= 0 && (!U[u].esc || U[u].esc === cnpj); }
+  function escopoTxt(u) { return U[u].esc ? "CNPJ " + U[u].esc : "todos os CNPJs"; }
+  function elegiveis(gid, cnpj, excluir) {
+    var g = grp(gid); if (!g) return [];
+    return g.mem.filter(function (mm) { return !mm.aus && elegivel(mm.u, cnpj) && mm.u !== excluir; }).map(function (mm) { return mm.u; });
+  }
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function sortear(gid, cnpj, excluir, seed) {
+    var el = elegiveis(gid, cnpj, excluir);
+    if (!el.length) return null;
+    var min = Math.min.apply(null, el.map(carga));
+    var emp = el.filter(function (u) { return carga(u) === min; });
+    return emp[hash(seed || "x") % emp.length];
+  }
+
+  /* ── Render geral ──────────────────────────────────────────────────────── */
+  function hint() {
+    var h;
+    if (S.mod === "inc") h = "Arraste os cards no Kanban: cada passagem pede o que falta (F-35). Troque o <em>Ver como</em> para ver os recortes Meus e Do meu grupo e a elegibilidade por perfil e CNPJ. <em>+ Simular detecção</em> abre uma ocorrência nova, roteada e sorteada pela menor carga.";
+    else if (S.mod === "cfg") h = "Configurações › Atendimento com quatro abas: Grupos, Regras de roteamento, Matriz de cobertura e Chamados sem regra. As abas Tipos de SLA e Regras de SLA saíram do recorte. Ponha um membro como ausente para tirá-lo do sorteio, ou tire-o do grupo para ver a redistribuição (F-24).";
+    else h = "Suporte com a Positivo, sem relógios de SLA: a severidade continua, como classificação. Marque <em>ITSM fora do ar</em>, abra um chamado e veja a fila de envio; desmarque e veja a entrega.";
+    $("pt-hint").innerHTML = h;
+  }
+  function render() {
+    hint();
+    $("pt-user-wrap").style.display = S.mod === "sup" ? "none" : "";
+    $("pt-side-wrap").style.display = S.mod === "sup" ? "" : "none";
+    $("pt-cli-wrap").style.display = S.mod === "sup" && S.side === "cli" ? "" : "none";
+    $("pt-off-wrap").style.display = S.mod === "sup" ? "" : "none";
+    $("pt-det").style.display = S.mod === "sup" ? "none" : "";
+    $("pt-app").innerHTML = S.mod === "sup" ? (S.side === "cli" ? renderCli() : renderIt()) : '<div class="tx">' + navTx() + '<div class="tx-main">' + (S.mod === "inc" ? renderInc() : renderCfg()) + "</div></div>";
+    var pend = S.tk.reduce(function (n, t) { return n + (t.pend ? 1 : 0) + t.msgs.filter(function (x) { return x.pend; }).length; }, 0);
+    var q = $("pt-q");
+    if (S.mod === "sup") { q.style.display = ""; q.textContent = pend ? pend + " pendente(s) na fila de envio" : "fila de envio vazia"; q.className = "chip " + (pend ? "warn" : "ok"); }
+    else q.style.display = "none";
+    $("pt-log").innerHTML = S.log.slice(0, 40).map(function (l) { return '<li><span class="' + l.k + '">●</span> ' + l.h + " · " + esc(l.t) + "</li>"; }).join("");
+    bind();
+  }
+  function navTx() {
+    var abertasMinhas = S.incs.filter(function (o) { return o.resp === S.user && aberta(o); }).length;
+    return '<nav class="tx-nav"><div class="tx-brand">SplitHub<small>Induspar Tecnologia</small></div>' +
+      '<div class="tx-sec">Operação</div><span class="tx-it off">Crédito</span><span class="tx-it off">Débito</span>' +
+      '<div class="tx-sec">Apuração assistida</div><button class="tx-it' + (S.mod === "inc" ? " on" : "") + '" data-mod="inc">Inconsistências' + (abertasMinhas ? '<span class="tx-cnt">' + abertasMinhas + "</span>" : "") + "</button>" +
+      '<div class="tx-sec">Configurações</div><button class="tx-it' + (S.mod === "cfg" ? " on" : "") + '" data-mod="cfg">Atendimento</button>' +
+      '<div class="tx-sec">Suporte</div><button class="tx-it" data-mod="sup">Suporte SplitHub</button></nav>';
+  }
+
+  /* ── Inconsistências ───────────────────────────────────────────────────── */
+  function meusGrupos() { return S.grupos.filter(function (g) { return g.mem.some(function (mm) { return mm.u === S.user; }) || g.gestor === S.user; }).map(function (g) { return g.id; }); }
+  function recorte(list) {
+    if (S.rec === "meus") return list.filter(function (o) { return o.resp === S.user; });
+    if (S.rec === "grupo") { var mg = meusGrupos(); return list.filter(function (o) { return mg.indexOf(o.g) >= 0; }); }
+    return list;
+  }
+  function filtrar(list) {
+    return list.filter(function (o) {
+      if (S.fGrp && o.g !== S.fGrp) return false;
+      if (S.fTrib && (S.fTrib === "-" ? o.trib : o.trib !== S.fTrib)) return false;
+      if (S.fFam && famOf(o) !== S.fFam) return false;
+      if (S.fFila && o.resp) return false;
+      if (S.fSemRegra && o.regra) return false;
+      if (S.fResp && o.resp !== S.fResp) return false;
+      return true;
+    });
+  }
+  function tabsInc() {
+    var tab = function (v, l, cnt) { var on = S.vInc === v || (v === "kb" && S.vInc === "det" && S.from === "kb") || (v === "lista" && S.vInc === "det" && S.from === "lista") || (v === "vg" && S.vInc === "det" && S.from === "vg"); return '<button class="tx-tab' + (on ? " on" : "") + '" data-vinc="' + v + '">' + l + (cnt != null ? '<span class="tx-cnt">' + cnt + "</span>" : "") + "</button>"; };
+    return '<div class="tx-tabs">' + tab("vg", "Visão Geral") + tab("kb", "Kanban") + tab("lista", "Listagem") + tab("al", "Alertas", 2) + "</div>" +
+      '<div class="tx-h"><div><h2 style="color:var(--tx-teal)">Inconsistências</h2><div class="tx-sub">Ciclo de vida do documento fiscal · importação, confronto com o órgão, crédito, recolhimento e eventos</div></div></div>';
+  }
+  function renderInc() {
+    var v = S.vInc === "vg" ? vgInc() : S.vInc === "kb" ? kbInc() : S.vInc === "lista" ? listaInc() : S.vInc === "al" ? alInc() : detInc();
+    return tabsInc() + v;
+  }
+  function vgInc() {
+    var all = S.incs, ab = all.filter(aberta);
+    var cbs = ab.filter(function (o) { return o.trib === "CBS"; }).reduce(function (s, o) { return s + o.val; }, 0);
+    var ibs = ab.filter(function (o) { return o.trib === "IBS"; }).reduce(function (s, o) { return s + o.val; }, 0);
+    var semResp = ab.filter(function (o) { return !o.resp; }).length, semRegra = ab.filter(function (o) { return !o.regra; }).length, ter = ab.filter(function (o) { return o.st === "terceiro"; });
+    var porTipo = {}; ab.forEach(function (o) { porTipo[o.tipo] = (porTipo[o.tipo] || 0) + 1; });
+    var tipos = Object.keys(porTipo).sort(function (x, y) { return porTipo[y] - porTipo[x]; });
+    var mx = Math.max.apply(null, tipos.map(function (k) { return porTipo[k]; }).concat([1]));
+    var prazo30 = ab.filter(function (o) { return dias(o.prazo) <= 30; });
+    return '<div class="kpis">' +
+      '<div class="kpi click" data-vinc="kb"><div class="kpi-l">Abertas</div><div class="kpi-v">' + ab.length + '</div><div class="kpi-s">' + all.length + " no total</div></div>" +
+      '<div class="kpi"><div class="kpi-l">Crédito em risco · CBS</div><div class="kpi-v">' + brlK(cbs) + '</div><div class="kpi-s">Receita Federal</div></div>' +
+      '<div class="kpi"><div class="kpi-l">Crédito em risco · IBS</div><div class="kpi-v">' + brlK(ibs) + '</div><div class="kpi-s">Comitê Gestor · não se soma à CBS</div></div>' +
+      '<div class="kpi click" data-atalho="semresp"><div class="kpi-l">Sem responsável</div><div class="kpi-v amber">' + semResp + '</div><div class="kpi-s">na fila do grupo</div></div>' +
+      '<div class="kpi click" data-atalho="semregra"><div class="kpi-l">Sem regra</div><div class="kpi-v amber">' + semRegra + '</div><div class="kpi-s">caíram no grupo padrão</div></div></div>' +
+      (S.mark ? '<div class="ghost-box" style="margin:-4px 0 12px">⊘ <s>KPIs “SLA em risco” e “SLA estourado” · “onde o prazo estoura”</s> · fora do recorte (F-34 sem o SLA)</div>' : "") +
+      '<div class="tx-g2"><div class="tx-box"><h3>Atendimento por grupo <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-34 · F-25</span></h3><div class="tx-tw"><table class="tx-t" style="min-width:520px"><thead><tr><th>Grupo</th><th class="num">Abertas</th><th class="num">Sem resp.</th><th class="num">Idade média</th><th class="num">Carga por membro</th></tr></thead><tbody>' +
+      S.grupos.map(function (g) { var x = indGrupo(g); return '<tr class="click" data-fgrp="' + g.id + '"><td><strong>' + esc(g.n) + "</strong>" + (g.padrao ? ' <span class="tc">padrão</span>' : "") + '</td><td class="num">' + x.ab + '</td><td class="num">' + x.sem + '</td><td class="num">' + x.idade + ' d</td><td class="num">' + x.carga + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" + (S.mark ? '<div class="tx-note"><span class="ghost">% no prazo do SLA</span> <span class="ghost">tempo médio de resolução contra o SLA</span></div>' : "") + "</div>" +
+      '<div class="tx-box"><h3>Onde a ocorrência espera, por terceiro</h3>' + (ter.length ? ter.map(function (o) { return '<div class="tx-li" data-open="' + o.id + '"><div><div class="tx-li-t">' + o.id + " · " + esc(TIPOS[o.tipo].n) + '</div><div class="tx-sub">' + esc(o.ter) + " · desde " + o.desde + "</div></div>" + prioChip(o) + "</div>"; }).join("") : '<div class="tx-sub">Nada aguardando terceiro.</div>') +
+      '<h3 style="margin-top:14px">Prazo do crédito nos próximos 30 dias</h3>' + (prazo30.length ? prazo30.map(function (o) { return '<div class="tx-li" data-open="' + o.id + '"><div><div class="tx-li-t">' + o.id + " · " + brl(o.val) + " " + o.trib + '</div><div class="tx-sub">prazo do crédito ' + fmtD(o.prazo) + " · em " + dias(o.prazo) + " d</div></div>" + prioChip(o) + "</div>"; }).join("") : '<div class="tx-sub">Nenhum.</div>') +
+      '<div class="tx-note">É o prazo fiscal do crédito, que alimenta a prioridade (F-02). Não é SLA.</div></div></div>' +
+      '<div class="tx-box"><h3>Abertas por tipo <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-11</span></h3><div class="bars">' + tipos.map(function (k) { return '<div class="bar-r"><span>' + esc(TIPOS[k].n) + '</span><div class="bar-t"><div class="bar-f" style="width:' + Math.round(100 * porTipo[k] / mx) + '%"></div></div><span>' + porTipo[k] + "</span></div>"; }).join("") + "</div></div>";
+  }
+  function indGrupo(g) {
+    var ab = S.incs.filter(function (o) { return o.g === g.id && aberta(o); });
+    var idade = ab.length ? Math.round(ab.reduce(function (s, o) { return s + (-dias(o.det)); }, 0) / ab.length) : 0;
+    var disp = g.mem.filter(function (mm) { return !mm.aus; }).length || 1;
+    return { ab: ab.length, sem: ab.filter(function (o) { return !o.resp; }).length, idade: idade, carga: (Math.round(10 * ab.length / disp) / 10).toString().replace(".", ",") };
+  }
+  function filtrosInc(comEstado) {
+    var cnt = function (r) { var old = S.rec; S.rec = r; var n = recorte(S.incs.filter(aberta)).length; S.rec = old; return n; };
+    var pill = function (v, l) { return '<button class="tx-pill' + (S.rec === v ? " on" : "") + '" data-rec="' + v + '">' + l + " · " + cnt(v) + "</button>"; };
+    var famCnt = function (f) { return recorte(S.incs.filter(function (o) { return aberta(o) && famOf(o) === f; })).length; };
+    return '<div class="tx-filt-box"><div class="tx-filt" style="margin:0"><div class="tx-pills">' + pill("meus", "Meus") + pill("grupo", "Do meu grupo") + pill("todos", "Todos") + "</div>" +
+      '<select class="tx-sel" id="f-grp"><option value="">Grupo: todos</option>' + S.grupos.map(function (g) { return '<option value="' + g.id + '"' + (S.fGrp === g.id ? " selected" : "") + ">" + esc(g.n) + "</option>"; }).join("") + "</select>" +
+      '<select class="tx-sel" id="f-trib"><option value="">Tributo: todos</option><option value="CBS"' + (S.fTrib === "CBS" ? " selected" : "") + '>CBS · Receita Federal</option><option value="IBS"' + (S.fTrib === "IBS" ? " selected" : "") + '>IBS · Comitê Gestor</option><option value="-"' + (S.fTrib === "-" ? " selected" : "") + ">Sem tributo (família A)</option></select>" +
+      '<select class="tx-sel" id="f-fam"><option value="">Todas as famílias</option>' + Object.keys(FAM).map(function (f) { return '<option value="' + f + '"' + (S.fFam === f ? " selected" : "") + ">" + f + " · " + FAM[f] + " " + famCnt(f) + "</option>"; }).join("") + "</select>" +
+      '<label class="tx-ck"><input type="checkbox" id="f-fila"' + (S.fFila ? " checked" : "") + "> Na fila do grupo</label>" +
+      '<label class="tx-ck"><input type="checkbox" id="f-sr"' + (S.fSemRegra ? " checked" : "") + "> Sem regra</label>" +
+      (comEstado ? '<select class="tx-sel" id="f-resp"><option value="">Responsável: todos</option>' + Object.keys(U).map(function (u) { return '<option value="' + u + '"' + (S.fResp === u ? " selected" : "") + ">" + U[u].n + "</option>"; }).join("") + "</select>" : "") +
+      "</div>" + (S.mark ? '<div><span class="ghost">Ordenar: menor prazo de SLA</span> <span class="ghost">Filtro: estado do SLA (em risco, estourado)</span></div>' : "") + "</div>";
+  }
+  function cardInc(o) {
+    var g = grp(o.g), r = o.resp ? U[o.resp] : null;
+    return '<div class="kb-c" draggable="true" data-id="' + o.id + '">' +
+      '<div class="kb-c-m" style="justify-content:space-between"><span class="kb-c-id">' + o.id + "</span>" + prioChip(o) + "</div>" +
+      '<div class="kb-c-t">' + esc(TIPOS[o.tipo].n) + "</div>" +
+      '<div class="kb-c-m">📄 ' + esc(o.df) + (o.trib ? " · " + o.trib : "") + "</div>" +
+      '<div class="kb-c-v">' + brl(o.val) + "</div>" +
+      '<div class="kb-c-m"><span class="tc ' + (o.saida ? "red" : "teal") + '">' + (o.saida ? "↑ Saída" : "↓ Entrada") + '</span><span class="tc">prazo do crédito ' + fmtD(o.prazo) + "</span></div>" +
+      (o.st === "terceiro" ? '<div class="kb-c-m">⏸ ' + esc(o.ter) + " · desde " + o.desde + "</div>" : "") +
+      (o.reab ? '<div class="kb-c-m"><span class="tc amber">reaberto ' + o.reab + "×</span></div>" : "") +
+      ghost("relógio do SLA · 2 d úteis") +
+      '<div class="kb-c-f"><span><span class="tc fam">' + famOf(o) + "</span>" + (o.trib ? ' <span class="tc blue">' + o.trib + "</span>" : "") + " " + esc(g.n) + (o.regra ? "" : ' <span class="tc amber">sem regra</span>') + "</span>" +
+      (r ? '<span class="av" title="' + esc(r.n) + '">' + r.ini + "</span>" : '<span class="av fila" title="Na fila do grupo">—</span>') + "</div></div>";
+  }
+  function kbInc() {
+    var list = filtrar(recorte(S.incs));
+    return '<div class="tx-h"><div><h2>Kanban — Inconsistências</h2><div class="tx-sub">Arraste os cartões entre colunas; cada passagem pede o que falta</div></div><span class="tx-sub">' + list.length + " inconsistências · ordem: prioridade e prazo do crédito</span></div>" +
+      filtrosInc(false) +
+      '<div class="kb">' + ESTADOS.map(function (e) {
+        var it = ordenar(list.filter(function (o) { return o.st === e[0]; }));
+        return '<div class="kb-col ' + e[2] + '" data-col="' + e[0] + '"><div class="kb-h"><div>' + e[1] + "</div><span>" + it.length + "</span></div>" + it.map(cardInc).join("") + "</div>";
+      }).join("") + "</div>";
+  }
+  function ordenar(l) { return l.slice().sort(function (x, y) { return PRIO_ORD[prio(x)] - PRIO_ORD[prio(y)] || dias(x.prazo) - dias(y.prazo); }); }
+  function listaInc() {
+    var list = ordenar(filtrar(recorte(S.incs)));
+    if (S.fAtalho === "semresp") list = list.filter(function (o) { return !o.resp && aberta(o); });
+    if (S.fAtalho === "semregra") list = list.filter(function (o) { return !o.regra && aberta(o); });
+    if (S.fAtalho === "sol") list = list.filter(function (o) { return o.sol; });
+    var at = function (v, l) { return '<button class="tx-pill' + (S.fAtalho === v ? " on" : "") + '" data-atl="' + v + '">' + l + "</button>"; };
+    return '<div class="tx-h"><div><h2>Listagem</h2><div class="tx-sub">' + list.length + ' ocorrências · ordem padrão: prioridade, depois prazo do crédito</div></div><button class="tx-btn ghost sm" id="l-csv">Exportar CSV</button></div>' +
+      filtrosInc(true) +
+      '<div class="tx-filt"><span class="tx-sub">Atalhos:</span><div class="tx-pills">' + at("", "Nenhum") + at("semregra", "Sem regra") + at("semresp", "Sem responsável") + at("sol", "Com solicitação em curso") + "</div></div>" +
+      '<div class="tx-tw"><table class="tx-t" style="min-width:1240px"><thead><tr><th>ID</th><th>Documento</th><th>Inconsistência</th><th>Fam.</th><th class="num">Crédito</th><th>Prioridade</th><th>Status</th><th>Tributo e órgão</th><th>Grupo</th><th>Responsável</th><th>Regra</th><th>Prazo do crédito</th><th class="num">Reab.</th><th>Solicitação</th>' + (S.mark ? '<th><span class="ghost">SLA e prazo</span></th>' : "") + "</tr></thead><tbody>" +
+      list.map(function (o) {
+        return '<tr class="click" data-open="' + o.id + '"><td><span class="kb-c-id">' + o.id + "</span></td><td>" + esc(o.df) + '<div class="tx-sub">' + esc(o.forn) + "</div></td><td>" + esc(TIPOS[o.tipo].n) + '</td><td><span class="tc fam">' + famOf(o) + '</span></td><td class="num">' + brl(o.val) + "</td><td>" + prioChip(o) + "</td><td>" + EST_N[o.st] + "</td><td>" + (o.trib ? o.trib + " · " + orgao(o.trib) : "—") + "</td><td>" + esc(grp(o.g).n) + "</td><td>" + (o.resp ? esc(U[o.resp].n) : '<span class="tc amber">na fila</span>') + "</td><td>" + (o.regra ? o.regra.toUpperCase() : '<span class="tc amber">sem regra</span>') + "</td><td>" + fmtD(o.prazo) + '</td><td class="num">' + (o.reab || "—") + "</td><td>" + (o.sol ? '<span class="tc blue">' + esc(o.sol) + "</span>" : "—") + "</td>" + (S.mark ? '<td><span class="ghost">—</span></td>' : "") + "</tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<div class="tx-note">As colunas do atendimento no recorte: Tributo e órgão, Grupo, Responsável, Regra, Prazo do crédito, Reaberturas e Solicitação (F-33 sem a coluna SLA e Prazo). As colunas da listagem atual continuam no gerenciador de colunas.</div>';
+  }
+  function alInc() {
+    return '<div class="tx-h"><div><h2>Alertas de competência</h2><div class="tx-sub">Evento que mexe em apuração já fechada (F-26 do PRD de Eventos fiscais)</div></div></div>' +
+      '<div class="tx-box"><div class="tx-li"><div><div class="tx-li-t">Cancelamento da NF-e 500090 mexe na apuração de novembro/2026 do IBS</div><div class="tx-sub">competência fechada em 10/12 · ligado a INC-0113</div></div><span class="tc amber">a revisar</span></div>' +
+      '<div class="tx-li"><div><div class="tx-li-t">Carta de correção da NF-e 500088 muda a base da CBS de novembro/2026</div><div class="tx-sub">competência fechada em 10/12 · ligado a INC-0112</div></div><span class="tc amber">a revisar</span></div></div>';
+  }
+
+  /* Detalhe da ocorrência */
+  var COMO = {
+    A: "Peça ao emitente a correção do documento e reimporte o XML. A ocorrência fecha quando o documento novo passar na validação.",
+    B: "Confira o valor do documento com o arquivo do órgão. Se o erro estiver no documento, peça a nota de ajuste ou o evento ao emitente; se estiver no órgão, aguarde o reflexo.",
+    C: "Confira a parte do crédito afetada e o prazo legal. Glosa confirmada pede a ficha de glosa e pode ir ao contencioso.",
+    D: "Peça ao fornecedor o comprovante do recolhimento ou do split e confira com o pagamento registrado.",
+    E: "Compare o saldo credor do SplitHub com o da Receita Federal pela competência e registre a diferença.",
+    F: "Veja o erro da entrega ao ERP, corrija o cadastro se for o caso e reenvie o evento.",
+    I: "Confira o evento pedido e o reflexo no arquivo do órgão; sem reflexo no prazo, aguarde o órgão como terceiro."
+  };
+  function entenda(o) {
+    var f = famOf(o);
+    if (o.tipo === "aliq_cbs" || o.tipo === "valor_ibs_div") {
+      var doc = o.val, apur = o.val / 2;
+      return '<p>O valor do ' + o.trib + " no documento não bate com o que o " + orgao(o.trib) + " apurou para a mesma chave. A diferença é o crédito em risco.</p>" +
+        '<table class="memo"><tbody><tr><td>' + o.trib + ' no documento</td><td class="num">' + brl(doc) + "</td></tr><tr><td>" + o.trib + " na apuração do órgão</td><td class=\"num\">" + brl(apur) + '</td></tr><tr class="tot"><td>Diferença · crédito em risco</td><td class="num">' + brl(doc - apur) + "</td></tr></tbody></table>";
+    }
+    var t = { A: "O documento não passou na validação de entrada e não gera crédito enquanto não for corrigido.", B: "O documento existe no SplitHub, mas não aparece no arquivo do órgão para a competência.", C: "A parte do crédito afetada está perto do prazo legal ou foi glosada pelo órgão.", D: "O recolhimento esperado não foi comprovado; sem ele, o crédito não se apropria.", E: "O saldo credor do SplitHub difere do saldo informado pela Receita Federal.", F: "O evento não chegou ao ERP do cliente; o lançamento contábil está pendente.", I: "O evento fiscal pedido não teve o reflexo esperado no arquivo do órgão." };
+    return "<p>" + t[f] + "</p>";
+  }
+  function detInc() {
+    var o = incById(S.sel); if (!o) { S.vInc = "kb"; return kbInc(); }
+    var g = grp(o.g), f = famOf(o);
+    var atend = '<div class="tx-box"><h3>Atendimento</h3><dl class="kv"><dt>Grupo</dt><dd>' + esc(g.n) + (g.padrao ? ' <span class="tc">padrão</span>' : "") + "</dd><dt>Regra</dt><dd>" + (o.regra ? o.regra.toUpperCase() + " · " + descRegra(regra(o.regra)) : '<span class="tc amber">sem regra</span>') + "</dd><dt>Responsável</dt><dd>" + (o.resp ? esc(U[o.resp].n) : '<span class="tc amber">na fila do grupo</span>') + "</dd></dl>" +
+      (aberta(o) ? '<div class="acts" style="margin-top:10px">' + (o.resp !== S.user ? '<button class="tx-btn sm" id="a-ass">Assumir</button>' : "") + '<button class="tx-btn ghost sm" id="a-rea">Reatribuir</button><button class="tx-btn ghost sm" id="a-tra">Transferir</button>' + (o.resp ? '<button class="tx-btn ghost sm" id="a-dev">Devolver</button>' : "") + "</div>" : "") +
+      ghostBox("Relógio de SLA · resolução e retorno do terceiro") + "</div>";
+    var dados = '<div class="tx-box"><h3>Dados</h3><dl class="kv"><dt>Família</dt><dd>' + f + " · " + FAM[f] + "</dd><dt>Tributo</dt><dd>" + (o.trib ? o.trib + " · " + orgao(o.trib) : "—") + "</dd><dt>Documento</dt><dd>" + esc(o.df) + (o.df !== "—" ? ' · <a href="#" id="d-doc" style="color:var(--tx-teal)">abrir</a>' : "") + "</dd><dt>Estabelecimento</dt><dd>" + CNPJ[o.cnpj] + "</dd><dt>Contraparte</dt><dd>" + esc(o.forn) + "</dd><dt>Crédito</dt><dd>" + brl(o.val) + "</dd><dt>Prazo do crédito</dt><dd>" + fmtD(o.prazo) + " · em " + dias(o.prazo) + " d</dd><dt>Prioridade</dt><dd>" + prioChip(o) + "</dd><dt>Detectada</dt><dd>" + fmtD(o.det) + "</dd>" + (o.reab ? "<dt>Reaberturas</dt><dd>" + o.reab + "</dd>" : "") + "</dl></div>";
+    var est = '<div class="tx-box"><h3>Estado · ' + EST_N[o.st] + "</h3>" +
+      (o.st === "terceiro" ? "<p><strong>Aguardando:</strong> " + esc(o.ter) + " · " + esc(o.esp) + " · desde " + o.desde + "</p>" : "") +
+      (o.st === "resolvida" ? "<p><strong>Desfecho:</strong> " + esc(o.desf) + "</p>" : "") +
+      (o.st === "glosada" && o.glosa ? "<p><strong>Ficha de glosa:</strong> " + brl(o.glosa.v) + " · " + esc(o.glosa.m) + " · " + esc(o.glosa.o) + "</p>" : "") +
+      '<div class="acts">' + ESTADOS.filter(function (e) { return e[0] !== o.st; }).map(function (e) { return '<button class="tx-btn ghost sm" data-mv="' + e[0] + '">→ ' + e[1] + "</button>"; }).join("") +
+      (f === "F" && aberta(o) ? '<button class="tx-btn sm" id="a-ree">Reenviar o evento ao ERP</button>' : "") +
+      ((f === "B" || f === "I") && aberta(o) && !o.sol ? '<button class="tx-btn ghost sm" id="a-evt">Pedir evento fiscal</button>' : "") +
+      (o.st === "glosada" ? '<button class="tx-btn sm" id="a-cont">Escalar ao contencioso</button>' : "") +
+      (!aberta(o) ? '<button class="tx-btn ghost sm" id="a-rein">Simular reincidência da causa</button>' : "") +
+      "</div></div>";
+    return '<div class="tx-h"><div><div class="tx-sub"><a href="#" data-vinc="' + (S.from || "kb") + '" style="color:var(--tx-txt2)">← Voltar</a> · <span class="kb-c-id">' + o.id + '</span></div><h2>' + esc(TIPOS[o.tipo].n) + '</h2><div class="kb-c-m">' + prioChip(o) + ' <span class="tc blue">' + EST_N[o.st] + "</span>" + (o.trib ? ' <span class="tc">' + o.trib + "</span>" : "") + (o.sol ? ' <span class="tc blue">' + esc(o.sol) + "</span>" : "") + ghost("SLA em risco") + "</div></div></div>" +
+      '<div class="det"><div><div class="tx-box"><h3>Entenda o problema <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-40</span></h3>' + entenda(o) + "</div>" +
+      '<div class="tx-box"><h3>Como resolver <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-39</span></h3><p>' + COMO[f] + "</p></div>" + est +
+      '<div class="tx-box"><h3>Trilha <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-12</span></h3><ul class="trail">' + o.trail.slice().reverse().map(function (t) { return "<li><span>" + esc(t.h) + "</span> <strong>" + esc(t.a) + "</strong> · " + esc(t.d) + "</li>"; }).join("") + "</ul></div></div>" +
+      "<div>" + atend + dados + "</div></div>";
+  }
+  function descRegra(r) { if (!r) return ""; return (r.tipo ? TIPOS[r.tipo].n : "família " + r.fam) + (r.df ? " · " + r.df : " · todo DF"); }
+
+  /* Modal genérico */
+  function modal(title, intro, fields, okLbl, onOk) {
+    var h = '<div class="mdl-bg" id="mdl-bg"><div class="mdl" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><h4>' + esc(title) + "</h4>" + (intro ? '<div class="tx-sub">' + intro + "</div>" : "") +
+      fields.map(function (f) {
+        var inp = f.type === "select" ? '<select class="tx-sel" id="m-' + f.id + '">' + f.opts.map(function (op) { var v = typeof op === "string" ? op : op[0], l = typeof op === "string" ? op : op[1]; return '<option value="' + esc(v) + '"' + (f.val === v ? " selected" : "") + ">" + esc(l) + "</option>"; }).join("") + "</select>"
+          : f.type === "textarea" ? '<textarea class="tx-ta" id="m-' + f.id + '">' + esc(f.val || "") + "</textarea>" : '<input class="tx-inp" id="m-' + f.id + '" value="' + esc(f.val || "") + '">';
+        return "<label>" + esc(f.l) + inp + "</label>";
+      }).join("") +
+      '<div class="mdl-a"><button class="tx-btn ghost" id="m-no">Cancelar</button><button class="tx-btn" id="m-ok">' + esc(okLbl) + "</button></div></div></div>";
+    $("pt-mdl").innerHTML = h;
+    $("m-no").onclick = fecharModal;
+    $("mdl-bg").onclick = function (e) { if (e.target.id === "mdl-bg") fecharModal(); };
+    $("m-ok").onclick = function () {
+      var v = {}, falta = [];
+      fields.forEach(function (f) { var x = $("m-" + f.id).value.trim(); v[f.id] = x; if (f.req !== false && !x) falta.push(f.l); });
+      if (falta.length) { toast("Falta: " + falta.join(", ") + " (F-35)."); return; }
+      fecharModal(); onOk(v);
+    };
+    var first = $("pt-mdl").querySelector("input,select,textarea"); if (first) first.focus();
+  }
+  function fecharModal() { $("pt-mdl").innerHTML = ""; }
+  function podeOperar(o) {
+    if (U[S.user].p === "Leitura") { toast("O perfil Leitura só consulta (F-36)."); return false; }
+    if (!elegivel(S.user, o.cnpj)) { toast(U[S.user].n + " não tem o CNPJ " + o.cnpj + " no escopo (F-36)."); return false; }
+    return true;
+  }
+
+  /* F-35: exigência em cada passagem */
+  function mover(o, to) {
+    if (o.st === to) return;
+    if (!podeOperar(o)) { render(); return; }
+    var from = o.st;
+    if (!aberta(o) && aberta({ st: to })) { toast("Resolvida ou glosada só reabre pela mesma causa (F-08)."); render(); return; }
+    var feito = function (acao, det, extra) { if (extra) extra(); o.st = to; o.trail.push(tr(NOW, acao, det)); log(o.id + " · " + EST_N[from] + " → " + EST_N[to] + " · " + det, "ok"); render(); };
+    if (to === "analise" && from === "terceiro") return modal("Voltar para Em análise", "O terceiro respondeu? Registre a resposta.", [{ id: "r", l: "Resposta do terceiro", type: "textarea" }], "Registrar", function (v) { feito("Em análise", "resposta de " + o.ter + ": " + v.r, function () { o.ter = ""; o.esp = ""; }); });
+    if (to === "analise") {
+      if (!o.resp || o.resp !== S.user) return modal("Assumir e analisar", "Para analisar, a ocorrência precisa de responsável. Ao confirmar, " + esc(U[S.user].n) + " assume.", [], "Assumir", function () { feito("Em análise", "assumida por " + U[S.user].n, function () { o.resp = S.user; }); });
+      return feito("Em análise", "por " + U[S.user].n);
+    }
+    if (to === "aberta") return modal("Voltar para Aberta", "", [{ id: "m", l: "Motivo", type: "textarea" }], "Voltar", function (v) { feito("Aberta", v.m); });
+    if (to === "terceiro") return modal("Aguardar terceiro", "Quem é o terceiro e o que se espera dele (F-06).", [{ id: "t", l: "Terceiro", type: "select", opts: TERCEIROS }, { id: "e", l: "O que se espera", type: "textarea" }], "Aguardar", function (v) { feito("Aguardando terceiro", v.t + " · " + v.e, function () { o.ter = v.t; o.esp = v.e; o.desde = "15/12"; if (!o.resp) o.resp = S.user; }); });
+    if (to === "resolvida") return modal("Registrar o desfecho", "", [{ id: "d", l: "Desfecho", type: "select", opts: DESFECHOS }, { id: "j", l: "Justificativa", type: "textarea" }], "Resolver", function (v) { feito("Resolvida", v.d + " · " + v.j, function () { o.desf = v.d; if (!o.resp) o.resp = S.user; }); });
+    if (to === "glosada") return modal("Ficha de glosa", "A glosa fecha a ocorrência e pode seguir ao contencioso (F-14).", [{ id: "v", l: "Valor glosado (R$)", val: String(o.val) }, { id: "o", l: "Órgão", type: "select", opts: ["Receita Federal", "Comitê Gestor do IBS"], val: o.trib === "IBS" ? "Comitê Gestor do IBS" : "Receita Federal" }, { id: "m", l: "Motivo", type: "textarea" }], "Glosar", function (v) { feito("Glosada", "ficha de glosa: " + brl(+v.v || 0) + " · " + v.o, function () { o.glosa = { v: +v.v || 0, m: v.m, o: v.o }; if (!o.resp) o.resp = S.user; }); });
+  }
+
+  /* F-21: assumir, reatribuir, transferir, devolver */
+  function assumir(o) {
+    if (!podeOperar(o)) return;
+    var g = grp(o.g);
+    if (!g.mem.some(function (mm) { return mm.u === S.user; }) && U[S.user].p !== "Administrador") { toast(U[S.user].n + " não é membro de " + g.n + "."); return; }
+    var de = o.resp; o.resp = S.user; o.trail.push(tr(NOW, "Assumida", (de ? "de " + U[de].n + " para " : "da fila para ") + U[S.user].n)); log(o.id + " · assumida por " + U[S.user].n, "ok"); render();
+  }
+  function reatribuir(o) {
+    if (U[S.user].p === "Leitura") { toast("O perfil Leitura só consulta (F-36)."); return; }
+    var g = grp(o.g), el = g.mem.filter(function (mm) { return !mm.aus && elegivel(mm.u, o.cnpj); }).map(function (mm) { return [mm.u, U[mm.u].n + " · carga " + carga(mm.u)]; });
+    if (!el.length) { toast("Ninguém elegível e disponível em " + g.n + "."); return; }
+    modal("Reatribuir no grupo", "Só membros disponíveis com o CNPJ " + o.cnpj + " no escopo.", [{ id: "u", l: "Novo responsável", type: "select", opts: el }], "Reatribuir", function (v) { var de = o.resp; o.resp = v.u; o.trail.push(tr(NOW, "Reatribuída", (de ? U[de].n : "fila") + " → " + U[v.u].n + " · por " + U[S.user].n)); log(o.id + " · reatribuída a " + U[v.u].n, "ok"); render(); });
+  }
+  function transferir(o) {
+    if (U[S.user].p === "Leitura") { toast("O perfil Leitura só consulta (F-36)."); return; }
+    var opts = S.grupos.filter(function (g) { return g.id !== o.g && g.ativo; }).map(function (g) { return [g.id, g.n]; });
+    modal("Transferir de grupo", "O responsável no destino sai do sorteio entre os elegíveis de menor carga. O estado continua o mesmo.", [{ id: "g", l: "Grupo de destino", type: "select", opts: opts }, { id: "m", l: "Motivo", type: "textarea" }], "Transferir", function (v) {
+      var de = grp(o.g).n; o.g = v.g; o.resp = sortear(v.g, o.cnpj, null, o.id + v.g);
+      o.trail.push(tr(NOW, "Transferida", de + " → " + grp(v.g).n + " · " + v.m + " · " + (o.resp ? "sorteado " + U[o.resp].n : "na fila do destino")));
+      log(o.id + " · transferida para " + grp(v.g).n + (o.resp ? " · " + U[o.resp].n : " · na fila"), o.resp ? "ok" : "pend"); render();
+    });
+  }
+  function devolver(o) {
+    if (!podeOperar(o)) return;
+    modal("Devolver", "Sorteia entre os outros elegíveis do grupo; sem outro elegível, a ocorrência fica na fila.", [{ id: "m", l: "Motivo", type: "textarea" }], "Devolver", function (v) {
+      var de = o.resp; o.resp = sortear(o.g, o.cnpj, de, o.id + "dev");
+      o.trail.push(tr(NOW, "Devolvida", "por " + U[de].n + " · " + v.m + " · " + (o.resp ? "sorteado " + U[o.resp].n : "na fila do grupo")));
+      log(o.id + " · devolvida · " + (o.resp ? "sorteado " + U[o.resp].n : "na fila do grupo"), o.resp ? "ok" : "pend"); render();
+    });
+  }
+  /* F-01, F-17, F-18: detecção nova */
+  function detectar() {
+    var n = NOVAS[S.nova++ % NOVAS.length], id = "INC-0" + S.iseq++;
+    var rt = rotear(n.tipo, n.df);
+    var o = inc(id, n.tipo, n.df, n.trib, n.forn, n.val, "aberta", rt.g, null, rt.r, n.prazo, "2026-12-15", { saida: n.saida, cnpj: n.cnpj });
+    o.trail = [tr("15/12", "Detectada", TIPOS[n.tipo].n + " no " + n.df), tr("15/12", "Grupo pela regra", rt.r ? "regra " + rt.r.toUpperCase() + " · " + descRegra(regra(rt.r)) : "sem regra: grupo padrão")];
+    o.resp = sortear(rt.g, o.cnpj, null, id);
+    o.trail.push(tr("15/12", o.resp ? "Responsável sorteado" : "Na fila do grupo", o.resp ? U[o.resp].n + " · menor carga entre os elegíveis" : "sem elegível disponível; o gestor é avisado"));
+    S.incs.unshift(o);
+    log(id + " detectada · " + TIPOS[n.tipo].n + " · " + grp(rt.g).n + (rt.r ? " (" + rt.r.toUpperCase() + ")" : " (sem regra)") + " · " + (o.resp ? U[o.resp].n : "na fila"), o.resp ? "ok" : "pend");
+    toast(id + " aberta em " + grp(rt.g).n + (o.resp ? ", com " + U[o.resp].n + "." : ", na fila do grupo."));
+    render();
+  }
+  function abrirDoc(o) {
+    var mesmos = S.incs.filter(function (x) { return x.df === o.df; });
+    $("pt-mdl").innerHTML = '<div class="mdl-bg" id="mdl-bg"><div class="mdl" style="max-width:620px" role="dialog" aria-modal="true" aria-label="Detalhe do documento"><h4>Detalhe do DF · ' + esc(o.df) + '</h4><div class="tx-sub">' + esc(o.forn) + " · aba Alertas · ocorrências vinculadas (F-37)</div>" +
+      mesmos.map(function (x) { return '<div class="tx-li" data-open2="' + x.id + '"><div><div class="tx-li-t">' + x.id + " · " + esc(TIPOS[x.tipo].n) + '</div><div class="tx-sub">' + EST_N[x.st] + " · " + esc(grp(x.g).n) + " · " + (x.resp ? esc(U[x.resp].n) : "na fila") + "</div></div>" + ghost("SLA") + '<span class="tc teal">abrir card →</span></div>'; }).join("") +
+      '<div class="mdl-a"><button class="tx-btn ghost" id="m-no">Fechar</button></div></div></div>';
+    $("m-no").onclick = fecharModal;
+    $("mdl-bg").onclick = function (e) { if (e.target.id === "mdl-bg") fecharModal(); };
+    $("pt-mdl").querySelectorAll("[data-open2]").forEach(function (b) { b.onclick = function () { fecharModal(); S.sel = b.getAttribute("data-open2"); S.vInc = "det"; render(); }; });
+  }
+
+  /* ── Configurações › Atendimento ───────────────────────────────────────── */
+  function renderCfg() {
+    var tab = function (v, l, cnt) { return '<button class="tx-tab' + (S.vCfg === v ? " on" : "") + '" data-vcfg="' + v + '">' + l + (cnt != null ? '<span class="tx-cnt">' + cnt + "</span>" : "") + "</button>"; };
+    var semRegra = S.incs.filter(function (o) { return !o.regra && aberta(o); }).length;
+    var v = S.vCfg === "grupos" ? (S.grpEdit ? edGrupo() : cfgGrupos()) : S.vCfg === "regras" ? cfgRegras() : S.vCfg === "matriz" ? cfgMatriz() : cfgSemRegra();
+    return '<div class="tx-h"><div><h2>Atendimento</h2><div class="tx-sub">Configurações · quem atende cada ocorrência e como ela chega lá</div></div></div>' +
+      '<div class="tx-tabs">' + tab("grupos", "Grupos", S.grupos.length) + tab("regras", "Regras de roteamento", S.regras.length) + tab("matriz", "Matriz de cobertura") + tab("semregra", "Chamados sem regra", semRegra) +
+      (S.mark ? '<span class="tx-tab"><span class="ghost">Tipos de SLA</span></span><span class="tx-tab"><span class="ghost">Regras de SLA</span></span>' : "") + "</div>" + v;
+  }
+  function cfgGrupos() {
+    return '<div class="tx-filt"><button class="tx-btn" id="g-novo">+ Novo grupo</button><span class="tx-sub">Membros vêm da gestão de usuários. O grupo padrão recebe o que nenhuma regra cobre.</span></div>' +
+      '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Grupo</th><th>Gestor</th><th>Membros</th><th>Situação</th><th class="num">Abertas</th><th class="num">Sem resp.</th><th class="num">Idade média</th><th class="num">Carga por membro</th>' + (S.mark ? '<th><span class="ghost">% no prazo</span></th>' : "") + "</tr></thead><tbody>" +
+      S.grupos.map(function (g) { var x = indGrupo(g); return '<tr class="click" data-edg="' + g.id + '"><td><strong>' + esc(g.n) + "</strong>" + (g.padrao ? ' <span class="tc">padrão</span>' : "") + "</td><td>" + esc(U[g.gestor].n) + "</td><td>" + g.mem.map(function (mm) { return esc(U[mm.u].n.split(" ")[0]) + (mm.aus ? " (ausente)" : ""); }).join(", ") + "</td><td>" + (g.ativo ? '<span class="tc teal">ativo</span>' : '<span class="tc">inativo</span>') + '</td><td class="num">' + x.ab + '</td><td class="num">' + x.sem + '</td><td class="num">' + x.idade + ' d</td><td class="num">' + x.carga + "</td>" + (S.mark ? '<td><span class="ghost">—</span></td>' : "") + "</tr>"; }).join("") +
+      "</tbody></table></div><div class=\"tx-note\">Indicadores por grupo (F-25) sem o percentual no prazo do SLA.</div>";
+  }
+  function edGrupo() {
+    var g = grp(S.grpEdit);
+    var fora = Object.keys(U).filter(function (u) { return OPERA.indexOf(U[u].p) >= 0 && !g.mem.some(function (mm) { return mm.u === u; }); });
+    return '<div class="tx-h"><div><div class="tx-sub"><a href="#" id="g-back" style="color:var(--tx-txt2)">← Grupos</a></div><h2>' + esc(g.n) + "</h2></div>" + (g.padrao ? "" : '<button class="tx-btn ghost sm" id="g-ativo">' + (g.ativo ? "Inativar grupo" : "Ativar grupo") + "</button>") + "</div>" +
+      '<div class="tx-g2"><div class="tx-box"><h3>Membros e disponibilidade <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-16 · F-36</span></h3>' +
+      g.mem.map(function (mm) {
+        return '<div class="mem"><div><strong>' + esc(U[mm.u].n) + '</strong> <span class="tx-sub">' + U[mm.u].p + " · carga " + carga(mm.u) + '</span><div class="tx-sub">opera as sete famílias · escopo: ' + escopoTxt(mm.u) + "</div></div>" +
+          '<span class="tc ' + (mm.aus ? "amber" : "teal") + '">' + (mm.aus ? "ausente até " + mm.aus : "disponível") + "</span>" +
+          '<button class="tx-btn ghost sm" data-aus="' + mm.u + '">' + (mm.aus ? "Voltou" : "Ausência") + '</button><button class="tx-btn ghost sm" data-rem="' + mm.u + '">Tirar</button></div>';
+      }).join("") +
+      (fora.length ? '<div class="tx-filt" style="margin-top:10px"><select class="tx-sel" id="g-add">' + fora.map(function (u) { return '<option value="' + u + '">' + U[u].n + " · " + U[u].p + "</option>"; }).join("") + '</select><button class="tx-btn sm" id="g-addb">Incluir</button></div>' : "") +
+      '<div class="tx-note">Só Administrador, Fiscal e Tesouraria podem ser membros. A ausência tira a pessoa do sorteio até a data de volta, e os chamados abertos continuam com ela. Quem sai do grupo, perde o perfil ou o CNPJ tem os chamados abertos sorteados de novo entre os elegíveis (F-24).</div></div>' +
+      '<div class="tx-box"><h3>Dados do grupo</h3><dl class="kv"><dt>Gestor</dt><dd><select class="tx-sel" id="g-gestor">' + g.mem.map(function (mm) { return '<option value="' + mm.u + '"' + (mm.u === g.gestor ? " selected" : "") + ">" + U[mm.u].n + "</option>"; }).join("") + "</select></dd><dt>Situação</dt><dd>" + (g.ativo ? "ativo" : "inativo") + "</dd><dt>Regras</dt><dd>" + (S.regras.filter(function (r) { return r.g === g.id; }).map(function (r) { return r.id.toUpperCase(); }).join(", ") || (g.padrao ? "grupo padrão" : "nenhuma")) + "</dd></dl>" +
+      ghostBox("Calendário e SLA padrão do grupo") + "</div></div>";
+  }
+  function redistribuir(u, gid, motivo) {
+    var n = 0, fila = 0;
+    S.incs.forEach(function (o) {
+      if (o.resp === u && o.g === gid && aberta(o)) {
+        o.resp = sortear(gid, o.cnpj, u, o.id + "red");
+        o.trail.push(tr(NOW, "Redistribuída", motivo + " · " + (o.resp ? "sorteado " + U[o.resp].n : "na fila do grupo")));
+        n++; if (!o.resp) fila++;
+      }
+    });
+    if (n) log("redistribuição · " + U[u].n + " · " + motivo + " · " + n + " chamado(s) sorteado(s) de novo" + (fila ? ", " + fila + " na fila" : ""), fila ? "pend" : "ok");
+    return n;
+  }
+  function cfgRegras() {
+    var sel = function (id, opts, v) { return '<select class="tx-sel" id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; };
+    var crit = [["", "— escolha —"]].concat(Object.keys(FAM).map(function (f) { return ["fam:" + f, "Família " + f + " · " + FAM[f]]; })).concat(Object.keys(TIPOS).map(function (t) { return ["tipo:" + t, "Tipo · " + TIPOS[t].n]; }));
+    var gsel = S.grupos.filter(function (g) { return !g.padrao; }).map(function (g) { return [g.id, g.n]; });
+    var t = S.teste || { tipo: "aliq_cbs", df: "NF-e" };
+    var res = rotear(t.tipo, t.df), el = elegiveis(res.g, "0001");
+    return '<div class="tx-g2"><div class="tx-box"><h3>Regras, na ordem <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-17</span></h3>' +
+      '<div class="tx-tw"><table class="tx-t" style="min-width:480px"><thead><tr><th>#</th><th>Critério</th><th>Tipo de DF</th><th>Grupo</th><th></th></tr></thead><tbody>' +
+      S.regras.map(function (r, i) { return "<tr><td>" + r.id.toUpperCase() + "</td><td>" + (r.tipo ? "Tipo · " + esc(TIPOS[r.tipo].n) : "Família " + r.fam) + "</td><td>" + (r.df || "todos") + "</td><td>" + esc(grp(r.g).n) + '</td><td style="white-space:nowrap"><button class="tx-btn ghost sm" data-up="' + i + '" title="Subir">↑</button> <button class="tx-btn ghost sm" data-del="' + i + '" title="Excluir">✕</button></td></tr>'; }).join("") +
+      "</tbody></table></div>" +
+      '<div class="tx-filt" style="margin-top:10px">' + sel("r-crit", crit, S.preCrit || "") + sel("r-df", [["", "Todo tipo de DF"]].concat(DFS.map(function (d) { return [d, d]; })), "") + sel("r-g", gsel, "") + '<button class="tx-btn sm" id="r-add">+ Regra</button></div>' +
+      '<div class="tx-note">A regra mais específica vence (tipo antes de família, com tipo de DF antes de sem); empatadas, vale a ordem. Regra sem critério não é salva. O que nenhuma cobre vai para o grupo padrão, com a marca “sem regra”.</div></div>' +
+      '<div class="tx-box"><h3>Testar uma combinação <span class="tx-sub" style="text-transform:none;letter-spacing:0">F-22</span></h3><div class="tx-filt">' + sel("t-tipo", Object.keys(TIPOS).map(function (k) { return [k, TIPOS[k].n]; }), t.tipo) + sel("t-df", DFS.map(function (d) { return [d, d]; }), t.df) + "</div>" +
+      "<p><strong>Regra vencedora:</strong> " + (res.r ? res.r.toUpperCase() + " · " + descRegra(regra(res.r)) : "nenhuma · cai no grupo padrão, sem regra") + "</p><p><strong>Grupo:</strong> " + esc(grp(res.g).n) + "</p><p><strong>Elegíveis agora:</strong> " + (el.length ? el.map(function (u) { return U[u].n + " (carga " + carga(u) + ")"; }).join(", ") : '<span class="no-t">ninguém: ficaria na fila do grupo</span>') + "</p>" +
+      ghostBox("SLA que valeria para a combinação") + "</div></div>";
+  }
+  function cfgMatriz() {
+    return '<div class="tx-sub" style="margin-bottom:10px">Família × tipo de DF com o grupo que resulta das regras (F-23). Em itálico, o que cai no grupo padrão.</div>' +
+      '<div class="tx-tw"><table class="tx-t mtx"><thead><tr><th>Família</th>' + DFS.map(function (d) { return "<th>" + d + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      Object.keys(FAM).map(function (f) {
+        var tipo = Object.keys(TIPOS).filter(function (k) { return TIPOS[k].f === f; })[0];
+        return "<tr><td><strong>" + f + "</strong> · " + FAM[f] + "</td>" + DFS.map(function (d) { var r = rotear(tipo, d); return '<td class="' + (r.r ? "m-g" : "m-p") + '">' + esc(grp(r.g).n) + (r.r ? ' <span class="tx-sub">' + r.r.toUpperCase() + "</span>" : "") + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div><div class=\"tx-note\">A matriz usa o primeiro tipo de cada família; uma regra por tipo pode mudar o grupo de um tipo só, e o teste de combinação mostra o caso exato.</div>";
+  }
+  function cfgSemRegra() {
+    var l = S.incs.filter(function (o) { return !o.regra && aberta(o); });
+    return '<div class="tx-sub" style="margin-bottom:10px">O que caiu no grupo padrão por falta de regra (F-26). Crie a regra a partir do chamado.</div>' +
+      (l.length ? '<div class="tx-tw"><table class="tx-t"><thead><tr><th>ID</th><th>Tipo</th><th>Família</th><th>DF</th><th>Responsável</th><th></th></tr></thead><tbody>' +
+        l.map(function (o) { return "<tr><td><span class=\"kb-c-id\">" + o.id + "</span></td><td>" + esc(TIPOS[o.tipo].n) + "</td><td>" + famOf(o) + "</td><td>" + esc(o.df) + "</td><td>" + (o.resp ? esc(U[o.resp].n) : "na fila") + '</td><td><button class="tx-btn sm" data-cr="' + o.tipo + '">Criar regra</button></td></tr>'; }).join("") + "</tbody></table></div>" : '<div class="tx-box"><div class="tx-sub">Nenhum chamado sem regra.</div></div>');
+  }
+
+  /* ── Suporte · tax-rs ──────────────────────────────────────────────────── */
+  function find(id) { return S.tk.filter(function (t) { return t.id === id; })[0]; }
+  function itsmKnows(t) { return !t.pend; }
+  function cliTickets() { return S.tk.filter(function (t) { return t.c === S.cli; }); }
+  function itTickets() { return S.tk.filter(function (t) { return itsmKnows(t) && (!S.fI || t.c === S.fI); }); }
+  function cliMsgs(t) { return t.msgs.filter(function (x) { return x.de !== "int"; }); }
+  /* RN-REC-02: sem SLA, a fila do Suporte vai pela severidade */
+  function porSev(l) { var o = { P1: 0, P2: 1, P3: 2, P4: 3 }; return l.slice().sort(function (x, y) { return o[x.sev] - o[y.sev]; }); }
+  function sevChip(s) { return '<span class="tc ' + (s === "P1" ? "red" : s === "P2" ? "amber" : "") + '">' + s + "</span>"; }
+  function emitCli(t, what) {
+    t.v++;
+    if (S.off) { t.pend = t.pend || what === "ticket.opened"; S.q++; log("tax-rs → ITSM · " + t.id + " · " + what + " · pendente (ITSM fora do ar), na fila de envio", "pend"); }
+    else log("tax-rs → ITSM · evento support." + what + " · " + t.id + " v" + t.v + " · entregue e confirmado", "ok");
+  }
+  function emitIt(t, what, pub) {
+    if (!pub) { log("ITSM · " + t.it + " · nota interna gravada · não sai do ITSM (RN-SUP-07)", "ok"); return; }
+    t.v++; log("ITSM → tax-rs · evento " + what + " · " + t.id + " v" + t.v + " · entregue ao " + CLI[t.c], "ok");
+  }
+  function flush() {
+    var n = 0;
+    S.tk.forEach(function (t) { if (t.pend) { t.pend = false; n++; } t.msgs.forEach(function (x) { if (x.pend) { x.pend = false; n++; } }); t.anx.forEach(function (x) { if (x.pend) { x.pend = false; n++; } }); });
+    if (n || S.q) log("ITSM de volta · fila de envio entregue em ordem: " + (S.q || n) + " evento(s), sem repetição (chave de idempotência)", "ok");
+    S.q = 0;
+  }
+  function newTicket(f) {
+    var id = "SUP-" + String(S.seq++).padStart(4, "0");
+    var t = { id: id, it: "ITSM-0" + S.itseq++, c: S.cli, t: f.t, cat: f.cat, mod: f.mod, sev: f.sev, st: "novo", an: "", ku: f.ku, ab: NOW, msgs: [m("cli", KUSER[S.cli][0], f.d, NOW)], anx: f.anx.map(function (n) { return a(n.n, n.s, "cli", S.off); }), v: 1, pend: S.off };
+    S.tk.unshift(t); emitCli(t, "ticket.opened");
+    if (t.anx.length) log("tax-rs → bucket de anexos · " + t.anx.length + " arquivo(s) · antivírus ok", S.off ? "pend" : "ok");
+    return t;
+  }
+  function moveCli(t, to) {
+    var from = t.st;
+    if (from === to) return;
+    var ok = (from === "aguard" && to === "atend") || (from === "resol" && (to === "encer" || to === "atend"));
+    if (!ok) { toast("Só a Positivo move de “" + ST_CLI[from] + "” para “" + ST_CLI[to] + "” (RN-SUP-08)."); render(); return; }
+    if (from === "aguard") return modal("Responder à Positivo", "Para devolver o chamado, escreva a resposta.", [{ id: "r", l: "Resposta", type: "textarea" }], "Responder", function (v) { t.msgs.push(m("cli", KUSER[S.cli][0], v.r, NOW, S.off)); t.st = "atend"; emitCli(t, "message.added"); render(); });
+    if (to === "encer") { t.st = "encer"; emitCli(t, "ticket.accepted"); toast(t.id + " encerrado: solução aceita. Avalie o atendimento de 1 a 5 (RN-SUP-13)."); render(); return; }
+    modal("Reabrir o chamado", "", [{ id: "m", l: "Motivo da reabertura", type: "textarea" }], "Reabrir", function (v) { t.msgs.push(m("cli", KUSER[S.cli][0], "Reaberto: " + v.m, NOW, S.off)); t.st = "atend"; emitCli(t, "ticket.reopened"); render(); });
+  }
+  function moveIt(t, to) {
+    if (S.off) { toast("ITSM fora do ar."); return; }
+    if (t.st === to) return;
+    t.st = to; if (to !== "novo" && !t.an) t.an = "Paula · N1";
+    emitIt(t, "status.changed → " + ST_IT[to] + " (cliente vê: " + ST_CLI[to] + ")", true); render();
+  }
+  function navCli() {
+    var aguard = cliTickets().filter(function (t) { return t.st === "aguard"; }).length;
+    return '<nav class="tx-nav"><div class="tx-brand">SplitHub<small>' + CLI[S.cli] + "</small></div>" +
+      '<div class="tx-sec">Operação</div><span class="tx-it off">Débito</span><span class="tx-it off">Crédito</span><button class="tx-it" data-mod="inc">Inconsistências</button>' +
+      '<div class="tx-sec">Suporte</div><button class="tx-it on" data-vc="vg">Suporte SplitHub' + (aguard ? '<span class="tx-cnt">' + aguard + "</span>" : "") + "</button></nav>";
+  }
+  function tabsCli() {
+    var tks = cliTickets();
+    var tab = function (v, l, cnt, cls) { var on = S.vC === v || (v === "lista" && S.vC === "det"); return '<button class="tx-tab' + (on ? " on" : "") + (cls ? " " + cls : "") + '" data-vc="' + v + '">' + l + (cnt != null ? '<span class="tx-cnt">' + cnt + "</span>" : "") + "</button>"; };
+    return '<div class="tx-h"><div><h2>Suporte SplitHub</h2><div class="tx-sub">chamados do ' + CLI[S.cli] + ' com a Positivo</div></div><span class="tx-iso">🔒 só chamados do ' + CLI[S.cli] + "</span></div>" +
+      '<div class="tx-tabs">' + tab("vg", "Visão geral") + tab("kb", "Kanban", tks.filter(function (t) { return t.st !== "encer"; }).length) + tab("lista", "Chamados", tks.length) + tab("novo", "+ Novo chamado", null, "novo") + "</div>";
+  }
+  function renderCli() {
+    var v = S.vC === "vg" ? vgCli() : S.vC === "kb" ? kbCli() : S.vC === "lista" ? listaCli() : S.vC === "novo" ? novoCli() : detCli();
+    return '<div class="tx">' + navCli() + '<div class="tx-main">' + (S.off ? '<div class="tx-off">A central da Positivo está fora do ar. Você continua abrindo e respondendo chamados; o que fizer fica na fila e é enviado quando ela voltar.</div>' : "") + tabsCli() + v + "</div></div>";
+  }
+  function liCli(t) { return '<div class="tx-li" data-openc="' + t.id + '"><div><div class="tx-li-t">' + esc(t.t) + '</div><div class="tx-sub">' + t.id + " · " + ST_CLI[t.st] + (t.pend ? " · aguardando envio" : "") + "</div></div><div>" + sevChip(t.sev) + ghost("SLA") + "</div></div>"; }
+  function vgCli() {
+    var tks = cliTickets(), open = tks.filter(function (t) { return t.st !== "resol" && t.st !== "encer"; });
+    var ag = tks.filter(function (t) { return t.st === "aguard"; }), res = tks.filter(function (t) { return t.st === "resol"; });
+    var counts = COL_CLI.map(function (c) { return [c[1], tks.filter(function (t) { return ST_CLI[t.st] === c[1]; }).length, c[0]]; });
+    var mx = Math.max.apply(null, counts.map(function (c) { return c[1]; }).concat([1]));
+    var col = { novo: "gray", atend: "blue", aguard: "amber", resol: "", encer: "gray" };
+    var sevOrd = { P1: 0, P2: 1, P3: 2, P4: 3 };
+    return '<div class="kpis k4"><div class="kpi click" data-vc="lista"><div class="kpi-l">Abertos</div><div class="kpi-v">' + open.length + '</div><div class="kpi-s">' + tks.length + ' no total</div></div>' +
+      '<div class="kpi click" data-vc="kb"><div class="kpi-l">Aguardando você</div><div class="kpi-v amber">' + ag.length + '</div><div class="kpi-s">a Positivo espera sua resposta</div></div>' +
+      '<div class="kpi"><div class="kpi-l">P1 e P2 abertos</div><div class="kpi-v red">' + open.filter(function (t) { return t.sev === "P1" || t.sev === "P2"; }).length + '</div><div class="kpi-s">pela severidade</div></div>' +
+      '<div class="kpi click" data-vc="kb"><div class="kpi-l">Resolvidos para aceitar</div><div class="kpi-v teal">' + res.length + '</div><div class="kpi-s">aceite ou reabra</div></div></div>' +
+      (S.mark ? '<div class="ghost-box" style="margin:-4px 0 12px">⊘ <s>KPIs “SLA estourado · em risco” e “1ª resposta no prazo”</s> · fora do recorte</div>' : "") +
+      '<div class="tx-g2"><div class="tx-box"><h3>Chamados por situação</h3><div class="bars">' + counts.map(function (c) { return '<div class="bar-r"><span>' + c[0] + '</span><div class="bar-t"><div class="bar-f ' + col[c[2]] + '" style="width:' + Math.round(100 * c[1] / mx) + '%"></div></div><span>' + c[1] + "</span></div>"; }).join("") + "</div></div>" +
+      '<div class="tx-box"><h3>Precisam de você</h3>' + (ag.length ? ag.map(liCli).join("") : '<div class="tx-sub">Nada aguardando sua resposta.</div>') +
+      '<h3 style="margin-top:14px">Mais graves em aberto</h3>' + open.filter(function (t) { return t.st !== "aguard"; }).sort(function (x, y) { return sevOrd[x.sev] - sevOrd[y.sev]; }).slice(0, 3).map(liCli).join("") + "</div></div>";
+  }
+  function kbCli() {
+    var tks = cliTickets(), fk = S.fKu;
+    return '<div class="tx-sub" style="margin-bottom:12px">Arraste para responder, aceitar ou reabrir; as outras colunas são da Positivo.</div>' +
+      '<div class="tx-filt"><select class="tx-sel" id="f-ku"><option value="">Responsável: todos</option>' + KUSER[S.cli].map(function (k) { return "<option" + (fk === k ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select></div>" +
+      '<div class="kb">' + COL_CLI.map(function (c) {
+        var items = tks.filter(function (t) { return ST_CLI[t.st] === c[1] && (!fk || t.ku === fk); });
+        var lock = ["novo", "atend"].indexOf(c[0]) > -1;
+        return '<div class="kb-col' + (lock ? " lock" : "") + '" data-colc="' + c[0] + '"><div class="kb-h"><div>' + c[1] + (lock ? " 🔒" : "") + "<small>" + c[2] + "</small></div><span>" + items.length + "</span></div>" +
+          items.map(function (t) { return '<div class="kb-c" draggable="true" data-tk="' + t.id + '"><div class="kb-c-t">' + esc(t.t) + '</div><div class="kb-c-m">' + t.id + " " + sevChip(t.sev) + ghost("SLA") + (t.pend ? ' <span class="tc amber">aguardando envio</span>' : "") + (t.inc ? ' <span class="tc red">incidente</span>' : "") + '</div><div class="kb-c-m">👤 ' + esc(t.ku) + "</div></div>"; }).join("") + "</div>";
+      }).join("") + "</div>";
+  }
+  function listaCli() {
+    var tks = porSev(cliTickets().filter(function (t) { return !S.fSt || ST_CLI[t.st] === S.fSt; }));
+    return '<div class="tx-filt"><input class="tx-inp" style="max-width:240px" placeholder="Buscar por título ou número" id="f-q"><select class="tx-sel" id="f-st"><option value="">Situação: todas</option>' + COL_CLI.map(function (c) { return "<option" + (S.fSt === c[1] ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + '</select><button class="tx-btn" data-vc="novo">+ Novo chamado</button></div>' +
+      '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Número</th><th>Título</th><th>Severidade</th><th>Situação</th><th>Responsável</th><th>Aberto em</th>' + (S.mark ? '<th><span class="ghost">SLA</span></th>' : "") + "</tr></thead><tbody>" +
+      tks.map(function (t) { return '<tr class="click" data-openc="' + t.id + '"><td>' + t.id + '<div class="tx-sub">' + (t.pend ? "não enviado" : t.it) + "</div></td><td>" + esc(t.t) + "</td><td>" + sevChip(t.sev) + "</td><td>" + ST_CLI[t.st] + "</td><td>" + esc(t.ku) + "</td><td>" + t.ab + "</td>" + (S.mark ? '<td><span class="ghost">—</span></td>' : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+  }
+  var draft = [];
+  function novoCli() {
+    return '<div class="tx-sub" style="margin-bottom:12px">Vai para a Positivo, que assume pela severidade.</div>' +
+      '<div class="frm"><label class="full">Título<input class="tx-inp" id="n-t" placeholder="Resumo do problema"></label>' +
+      '<label>Categoria<select class="tx-sel" id="n-cat">' + CATS.map(function (c) { return "<option>" + c + "</option>"; }).join("") + "</select></label>" +
+      '<label>Módulo do SplitHub<select class="tx-sel" id="n-mod">' + MODS.map(function (c) { return "<option>" + c + "</option>"; }).join("") + "</select></label>" +
+      '<label>Severidade<select class="tx-sel" id="n-sev">' + Object.keys(SEV).map(function (k) { return '<option value="' + k + '"' + (k === "P3" ? " selected" : "") + ">" + SEV[k].n + "</option>"; }).join("") + '</select><span class="sev-help" id="n-sevh">' + SEV.P3.d + "</span>" + ghost("1ª resposta 4 h úteis · solução 3 d úteis") + "</label>" +
+      '<label>Responsável no cliente<select class="tx-sel" id="n-ku">' + KUSER[S.cli].map(function (k) { return "<option>" + k + "</option>"; }).join("") + "</select></label>" +
+      '<label class="full">Descrição<textarea class="tx-ta" id="n-d" placeholder="O que aconteceu, quando, em qual tela, o que era esperado"></textarea></label>' +
+      '<div class="full"><label class="drop" for="n-f">📎 Anexar arquivos (até 25 MB cada, 10 por vez · PDF, imagem, XML, CSV, XLSX, TXT, LOG, ZIP)</label><input type="file" id="n-f" multiple hidden><div id="n-fl">' + draft.map(function (f) { return '<div class="att"><span>📄 ' + esc(f.n) + '</span><span class="tx-sub">' + f.s + "</span></div>"; }).join("") + "</div></div>" +
+      '<div class="full"><button class="tx-btn" id="n-ok">Abrir chamado</button> <button class="tx-btn ghost" data-vc="lista">Cancelar</button></div></div>';
+  }
+  function detCli() {
+    var t = find(S.selC); if (!t || t.c !== S.cli) { S.vC = "lista"; return listaCli(); }
+    var acts = t.st === "resol" ? '<button class="tx-btn" id="d-acc">Aceitar a solução</button> <button class="tx-btn ghost" id="d-reab">Reabrir</button>' : "";
+    return '<div class="tx-h"><div><div class="tx-sub"><a href="#" data-vc="lista" style="color:var(--tx-txt2)">← Chamados</a> · ' + t.id + " · " + (t.pend ? "aguardando envio" : t.it) + '</div><h2>' + esc(t.t) + '</h2><div class="kb-c-m">' + sevChip(t.sev) + ' <span class="tc blue">' + ST_CLI[t.st] + "</span>" + ghost("SLA em risco") + (t.inc ? ' <span class="tc red">faz parte de um incidente em tratamento</span>' : "") + "</div></div><div>" + acts + "</div></div>" +
+      '<div class="det"><div><div class="tx-box"><h3>Conversa com a Positivo</h3>' + cliMsgs(t).map(function (x) { return '<div class="msg ' + x.de + '"><div class="msg-h"><span>' + esc(x.au) + (x.de === "pos" ? " · Positivo" : "") + "</span><span>" + x.h + (x.pend ? " · aguardando envio" : "") + '</span></div><div class="msg-b">' + esc(x.tx) + "</div></div>"; }).join("") +
+      (t.st === "encer" ? '<div class="tx-sub">Chamado encerrado. Para continuar, abra um novo chamado ligado a este.</div>' :
+        '<textarea class="tx-ta" id="d-msg" placeholder="Escreva sua resposta"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="tx-btn" id="d-send">Responder</button><label class="tx-btn ghost" for="d-f">📎 Anexar</label><input type="file" id="d-f" multiple hidden></div>') + "</div></div>" +
+      '<div><div class="tx-box"><h3>Dados</h3><dl class="kv"><dt>Categoria</dt><dd>' + t.cat + "</dd><dt>Módulo</dt><dd>" + t.mod + "</dd><dt>Aberto em</dt><dd>" + t.ab + "</dd><dt>Atendente</dt><dd>" + (t.an ? (t.an.indexOf("N3") > -1 ? "Equipe Positivo" : t.an.split(" ·")[0]) : "na fila") + '</dd><dt>Responsável</dt><dd><select class="tx-sel" id="d-ku">' + KUSER[t.c].map(function (k) { return "<option" + (k === t.ku ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select></dd></dl>" + ghostBox("Relógios de 1ª resposta e de solução") + "</div>" +
+      '<div class="tx-box"><h3>Anexos · ' + t.anx.length + "</h3>" + (t.anx.length ? t.anx.map(function (x) { return '<div class="att"><a href="#" onclick="return false">📄 ' + esc(x.n) + '</a><span class="tx-sub">' + x.s + (x.pend ? " · na fila" : "") + "</span></div>"; }).join("") : '<div class="tx-sub">Nenhum anexo.</div>') + "</div></div></div>";
+  }
+
+  /* ── Suporte · ITSM ────────────────────────────────────────────────────── */
+  function navIt() {
+    var it = function (v, l) { return '<button class="it-it' + (S.vI === v || (v === "fila" && S.vI === "det") ? " on" : "") + '" data-vi="' + v + '">' + l + "</button>"; };
+    return '<nav class="it-nav"><div class="it-brand">ITSM Positivo<small>central multiclientes</small></div>' + it("central", "Central") + it("kb", "Kanban") + it("fila", "Fila de chamados") + it("inc", "Incidentes") + it("cli", "Clientes") + "</nav>";
+  }
+  function itHead(t, s) { return '<div class="tx-h"><div><h2>' + t + '</h2><div class="tx-sub">' + s + "</div></div>" + (S.vI !== "det" && S.vI !== "cli" ? '<select class="tx-sel" id="f-cli"><option value="">Cliente: todos</option>' + Object.keys(CLI).map(function (k) { return '<option value="' + k + '"' + (S.fI === k ? " selected" : "") + ">" + CLI[k] + "</option>"; }).join("") + "</select>" : "") + "</div>"; }
+  function renderIt() {
+    var v = S.vI === "central" ? centralIt() : S.vI === "kb" ? kbIt() : S.vI === "fila" ? filaIt() : S.vI === "inc" ? incIt() : S.vI === "cli" ? cliIt() : detIt();
+    return '<div class="it">' + navIt() + '<div class="it-main">' + (S.off ? '<div class="it-down">ITSM Positivo fora do ar (simulação).<br>Os clientes seguem trabalhando no tax-rs; os eventos esperam na fila deles.</div>' : "") + v + "</div></div>";
+  }
+  function centralIt() {
+    var tks = itTickets(), open = tks.filter(function (t) { return t.st !== "resol" && t.st !== "encer"; });
+    var rows = Object.keys(CLI).filter(function (k) { return !S.fI || k === S.fI; }).map(function (k) {
+      var co = S.tk.filter(function (t) { return t.c === k && itsmKnows(t) && t.st !== "resol" && t.st !== "encer"; });
+      return "<tr><td><strong>" + CLI[k] + "</strong></td><td>" + co.length + "</td><td>" + co.filter(function (t) { return t.sev === "P1"; }).length + "</td><td>" + co.filter(function (t) { return !t.an; }).length + "</td><td>" + co.filter(function (t) { return t.st === "aguard"; }).length + '</td><td><span class="tc teal">eventos ok · 09:59</span></td>' + (S.mark ? '<td><span class="ghost">—</span></td>' : "") + "</tr>";
+    }).join("");
+    return itHead("Central", "todos os clientes · 15/12/2026 10:00") +
+      '<div class="kpis k4"><div class="kpi"><div class="kpi-l">Abertos</div><div class="kpi-v">' + open.length + '</div><div class="kpi-s">' + open.filter(function (t) { return !t.an; }).length + ' sem analista</div></div><div class="kpi"><div class="kpi-l">P1 abertos</div><div class="kpi-v red">' + open.filter(function (t) { return t.sev === "P1"; }).length + '</div><div class="kpi-s">1 incidente ativo</div></div><div class="kpi"><div class="kpi-l">Com desenvolvimento</div><div class="kpi-v amber">' + open.filter(function (t) { return t.st === "dev"; }).length + '</div><div class="kpi-s">nível 3</div></div><div class="kpi"><div class="kpi-l">Aguardando cliente</div><div class="kpi-v">' + open.filter(function (t) { return t.st === "aguard"; }).length + '</div><div class="kpi-s">a resposta é do cliente</div></div></div>' +
+      (S.mark ? '<div class="ghost-box" style="margin:-4px 0 12px">⊘ <s>KPI “SLA estourado · em risco” pelo contrato de cada cliente</s> · fora do recorte</div>' : "") +
+      '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Cliente</th><th>Abertos</th><th>P1</th><th>Sem analista</th><th>Aguard. cliente</th><th>Integração</th>' + (S.mark ? '<th><span class="ghost">Estourado · em risco</span></th>' : "") + "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+  function cardIt(t) { return '<div class="kb-c" draggable="true" data-tk="' + t.id + '"><div class="kb-c-t">' + esc(t.t) + '</div><div class="kb-c-m"><span class="tc blue">' + CLI[t.c] + "</span> " + sevChip(t.sev) + ghost("SLA") + '</div><div class="kb-c-m">' + t.it + " · " + (t.an || "sem analista") + "</div></div>"; }
+  function kbIt() {
+    var tks = itTickets();
+    return itHead("Kanban", "arraste para mudar a situação; o cliente vê a versão simplificada (RN-SUP-10)") + '<div class="kb">' + COL_IT.map(function (c) { var it = tks.filter(function (t) { return t.st === c; }); return '<div class="kb-col" data-colc="' + c + '"><div class="kb-h"><div>' + ST_IT[c] + "<small>cliente vê: " + ST_CLI[c] + "</small></div><span>" + it.length + "</span></div>" + it.map(cardIt).join("") + "</div>"; }).join("") + "</div>";
+  }
+  function filaIt() {
+    var tks = porSev(itTickets());
+    return itHead("Fila de chamados", tks.length + " chamados") + '<div class="tx-tw"><table class="tx-t"><thead><tr><th>ITSM</th><th>Cliente</th><th>Título</th><th>Sev.</th><th>Situação</th><th>Analista</th>' + (S.mark ? '<th><span class="ghost">SLA</span></th>' : "") + "</tr></thead><tbody>" +
+      tks.map(function (t) { return '<tr class="click" data-openi="' + t.id + '"><td>' + t.it + '<div class="tx-sub">' + t.id + "</div></td><td>" + CLI[t.c] + "</td><td>" + esc(t.t) + "</td><td>" + sevChip(t.sev) + "</td><td>" + ST_IT[t.st] + "</td><td>" + (t.an || "—") + "</td>" + (S.mark ? '<td><span class="ghost">—</span></td>' : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+  }
+  function incIt() {
+    var l = S.tk.filter(function (t) { return t.inc && itsmKnows(t); });
+    return itHead("Incidentes", "um incidente agrupa chamados de um ou mais clientes") + '<div class="tx-box"><h3>INC-0007 · Tela branca após o login (deploy 15/12 06:50)</h3><div class="kb-c-m"><span class="tc red">P1</span> <span class="tc amber">Com desenvolvimento</span> ' + l.length + " chamado(s)</div>" + l.map(function (t) { return '<div class="tx-li" data-openi="' + t.id + '"><div><div class="tx-li-t">' + t.it + " · " + CLI[t.c] + '</div><div class="tx-sub">' + esc(t.t) + "</div></div>" + sevChip(t.sev) + "</div>"; }).join("") + '<div style="margin-top:10px"><button class="tx-btn" id="inc-res">Resolver o incidente e os chamados ligados</button></div><div class="tx-sub" style="margin-top:6px">Cada cliente vê só o próprio chamado, com o aviso “faz parte de um incidente” (RN-SUP-11).</div></div>';
+  }
+  function cliIt() {
+    return itHead("Clientes", "instâncias do SplitHub ligadas ao ITSM") + '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Cliente</th><th>Instância</th><th>Encerramento automático</th><th>Integração</th><th>Último evento</th>' + (S.mark ? '<th><span class="ghost">Contrato de SLA</span></th>' : "") + "</tr></thead><tbody>" +
+      Object.keys(CLI).map(function (k) { return "<tr><td><strong>" + CLI[k] + "</strong></td><td>tax-rs · tenant " + k + "</td><td>ligado · 5 dias úteis</td><td>eventos assinados nos dois sentidos</td><td><span class=\"tc teal\">15/12 09:59</span></td>" + (S.mark ? '<td><span class="ghost">P1 24×7</span></td>' : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+  }
+  function detIt() {
+    var t = find(S.selI); if (!t) { S.vI = "fila"; return filaIt(); }
+    return '<div class="tx-h"><div><div class="tx-sub"><a href="#" data-vi="fila" style="color:var(--it-txt2)">← Fila</a> · ' + t.it + " · no tax-rs: " + t.id + " · " + CLI[t.c] + "</div><h2>" + esc(t.t) + '</h2><div class="kb-c-m">' + sevChip(t.sev) + ' <span class="tc blue">' + ST_IT[t.st] + "</span>" + ghost("SLA") + (t.inc ? ' <span class="tc red">' + t.inc + "</span>" : "") + "</div></div></div>" +
+      '<div class="det"><div><div class="tx-box"><h3>Conversa</h3>' + t.msgs.filter(function (x) { return !x.pend; }).map(function (x) { return '<div class="msg ' + x.de + '"><div class="msg-h"><span>' + esc(x.au) + (x.de === "int" ? ' · <span class="tc int">nota interna</span>' : x.de === "cli" ? " · " + CLI[t.c] : "") + "</span><span>" + x.h + '</span></div><div class="msg-b">' + esc(x.tx) + "</div></div>"; }).join("") +
+      '<textarea class="tx-ta" id="i-msg" placeholder="Resposta"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="tx-btn" id="i-pub">Responder ao cliente</button><button class="tx-btn ghost" id="i-int">Nota interna</button><button class="tx-btn ghost" id="i-wait">Responder e aguardar cliente</button></div></div></div>' +
+      '<div><div class="tx-box"><h3>Atendimento</h3><dl class="kv"><dt>Situação</dt><dd><select class="tx-sel" id="i-st">' + COL_IT.map(function (c) { return '<option value="' + c + '"' + (c === t.st ? " selected" : "") + ">" + ST_IT[c] + "</option>"; }).join("") + '</select></dd><dt>Analista</dt><dd><select class="tx-sel" id="i-an"><option value="">—</option>' + ANALISTAS.map(function (x) { return "<option" + (x === t.an ? " selected" : "") + ">" + x + "</option>"; }).join("") + '</select></dd><dt>Severidade</dt><dd><select class="tx-sel" id="i-sev">' + Object.keys(SEV).map(function (k) { return "<option" + (k === t.sev ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select></dd><dt>Contato</dt><dd>" + esc(t.ku) + "</dd></dl>" + ghostBox("SLA pelo contrato do cliente") + "</div>" +
+      '<div class="tx-box"><h3>Anexos · ' + t.anx.filter(function (x) { return !x.pend; }).length + "</h3>" + t.anx.filter(function (x) { return !x.pend; }).map(function (x) { return '<div class="att"><a href="#" onclick="return false">📄 ' + esc(x.n) + '</a><span class="tx-sub">' + x.s + " · " + (x.de === "cli" ? "do cliente" : "Positivo") + "</span></div>"; }).join("") + '<label class="tx-btn ghost" for="i-f" style="display:inline-block;margin-top:8px">📎 Anexar</label><input type="file" id="i-f" multiple hidden></div></div></div>';
+  }
+  function fsize(b) { return b > 1048576 ? Math.round(b / 1048576) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+  function takeFiles(inp) {
+    var out = [];
+    Array.prototype.slice.call(inp.files).slice(0, 10).forEach(function (f) { if (f.size > 26214400) toast(f.name + " passa de 25 MB e foi recusado."); else out.push({ n: f.name, s: fsize(f.size) }); });
+    return out;
+  }
+
+  /* ── Eventos ───────────────────────────────────────────────────────────── */
+  function on(sel, ev, fn) { $("pt-app").querySelectorAll(sel).forEach(function (b) { b["on" + ev] = function (e) { fn(b, e); }; }); }
+  function bind() {
+    var root = $("pt-app"), x, o;
+    on("[data-mod]", "click", function (b) { setMod(b.getAttribute("data-mod")); });
+    /* inconsistências */
+    on("[data-vinc]", "click", function (b, e) { e.preventDefault(); S.vInc = b.getAttribute("data-vinc"); render(); });
+    on("[data-open]", "click", function (b) { S.from = S.vInc === "det" ? S.from : S.vInc; S.sel = b.getAttribute("data-open"); S.vInc = "det"; render(); });
+    on("[data-rec]", "click", function (b) { S.rec = b.getAttribute("data-rec"); render(); });
+    on("[data-atl]", "click", function (b) { S.fAtalho = b.getAttribute("data-atl"); render(); });
+    on("[data-atalho]", "click", function (b) { S.fAtalho = b.getAttribute("data-atalho"); S.rec = "todos"; S.vInc = "lista"; render(); });
+    on("[data-fgrp]", "click", function (b) { S.fGrp = b.getAttribute("data-fgrp"); S.rec = "todos"; S.vInc = "kb"; render(); });
+    if ((x = $("f-grp"))) x.onchange = function () { S.fGrp = this.value; render(); };
+    if ((x = $("f-trib"))) x.onchange = function () { S.fTrib = this.value; render(); };
+    if ((x = $("f-fam"))) x.onchange = function () { S.fFam = this.value; render(); };
+    if ((x = $("f-resp"))) x.onchange = function () { S.fResp = this.value; render(); };
+    if ((x = $("f-fila"))) x.onchange = function () { S.fFila = this.checked; render(); };
+    if ((x = $("f-sr"))) x.onchange = function () { S.fSemRegra = this.checked; render(); };
+    if ((x = $("l-csv"))) x.onclick = function () { toast("CSV exportado com as colunas do atendimento (simulação)."); log("listagem exportada em CSV", "ok"); };
+    root.querySelectorAll(".kb-c").forEach(function (c) {
+      c.ondragstart = function (e) { e.dataTransfer.setData("text/plain", c.getAttribute("data-id") || c.getAttribute("data-tk")); c.classList.add("drag"); };
+      c.ondragend = function () { c.classList.remove("drag"); };
+      c.onclick = function () {
+        if (c.getAttribute("data-id")) { S.from = "kb"; S.sel = c.getAttribute("data-id"); S.vInc = "det"; }
+        else if (S.side === "cli") { S.selC = c.getAttribute("data-tk"); S.vC = "det"; } else { S.selI = c.getAttribute("data-tk"); S.vI = "det"; }
+        render();
+      };
+    });
+    root.querySelectorAll(".kb-col").forEach(function (col) {
+      col.ondragover = function (e) { e.preventDefault(); col.classList.add("over"); };
+      col.ondragleave = function () { col.classList.remove("over"); };
+      col.ondrop = function (e) {
+        e.preventDefault(); col.classList.remove("over");
+        var id = e.dataTransfer.getData("text/plain");
+        if (col.getAttribute("data-col")) { var oo = incById(id); if (oo) mover(oo, col.getAttribute("data-col")); }
+        else { var t = find(id); if (!t) return; if (S.side === "cli") moveCli(t, col.getAttribute("data-colc")); else moveIt(t, col.getAttribute("data-colc")); }
+      };
+    });
+    if (S.mod === "inc" && S.vInc === "det" && (o = incById(S.sel))) {
+      on("[data-mv]", "click", function (b) { mover(o, b.getAttribute("data-mv")); });
+      if ((x = $("a-ass"))) x.onclick = function () { assumir(o); };
+      if ((x = $("a-rea"))) x.onclick = function () { reatribuir(o); };
+      if ((x = $("a-tra"))) x.onclick = function () { transferir(o); };
+      if ((x = $("a-dev"))) x.onclick = function () { devolver(o); };
+      if ((x = $("d-doc"))) x.onclick = function (e) { e.preventDefault(); abrirDoc(o); };
+      if ((x = $("a-ree"))) x.onclick = function () { if (!podeOperar(o)) return; o.trail.push(tr(NOW, "Evento reenviado ao ERP", "webhook entregue · HTTP 200")); log(o.id + " · evento reenviado ao ERP · entregue (F-10)", "ok"); toast("Evento reenviado e entregue. Registre o desfecho para fechar."); render(); };
+      if ((x = $("a-evt"))) x.onclick = function () {
+        if (!podeOperar(o)) return;
+        modal("Pedir evento fiscal", "A ocorrência acompanha a solicitação e vai para Aguardando terceiro, com o terceiro preenchido (F-38).", [{ id: "e", l: "Evento ou nota", type: "select", opts: ["Nota de ajuste", "Carta de correção", "Cancelamento", "Evento de crédito presumido"] }, { id: "j", l: "Justificativa", type: "textarea" }], "Pedir", function (v) {
+          o.sol = v.e + " · pedido ao autor"; o.st = "terceiro"; o.ter = famOf(o) === "I" ? orgao(o.trib) || "Receita Federal" : "Fornecedor ou emitente"; o.esp = v.e + " pedido em 15/12"; o.desde = "15/12"; if (!o.resp) o.resp = S.user;
+          o.trail.push(tr(NOW, "Evento pedido", v.e + " · " + v.j)); log(o.id + " · " + v.e + " pedido · Aguardando terceiro", "ok"); render();
+        });
+      };
+      if ((x = $("a-cont"))) x.onclick = function () { o.trail.push(tr(NOW, "Escalada ao contencioso", "glosa enviada ao Crédito")); log(o.id + " · glosa escalada ao contencioso (F-14)", "ok"); toast("Glosa enviada ao contencioso no módulo de Crédito."); render(); };
+      if ((x = $("a-rein"))) x.onclick = function () { o.st = "aberta"; o.reab++; o.desf = ""; o.trail.push(tr(NOW, "Reaberta pela mesma causa", "reaberta " + o.reab + "× · mesmo grupo e responsável")); log(o.id + " · reaberta pela mesma causa (F-08) · " + o.reab + "×", "pend"); render(); };
+    }
+    /* configurações */
+    on("[data-vcfg]", "click", function (b) { S.vCfg = b.getAttribute("data-vcfg"); S.grpEdit = null; render(); });
+    on("[data-edg]", "click", function (b) { S.grpEdit = b.getAttribute("data-edg"); render(); });
+    if ((x = $("g-back"))) x.onclick = function (e) { e.preventDefault(); S.grpEdit = null; render(); };
+    if ((x = $("g-novo"))) x.onclick = function () {
+      modal("Novo grupo de atendimento", "O grupo nasce ativo; os membros vêm da gestão de usuários.", [{ id: "n", l: "Nome" }, { id: "g", l: "Gestor", type: "select", opts: Object.keys(U).filter(function (u) { return U[u].p !== "Leitura"; }).map(function (u) { return [u, U[u].n]; }) }], "Criar", function (v) {
+        var id = "g" + (S.grupos.length + 10); S.grupos.splice(S.grupos.length - 1, 0, { id: id, n: v.n, gestor: v.g, ativo: true, mem: [{ u: v.g, aus: "" }] });
+        log("grupo criado · " + v.n + " · gestor " + U[v.g].n, "ok"); S.grpEdit = id; render();
+      });
+    };
+    if (S.grpEdit) {
+      var g = grp(S.grpEdit);
+      on("[data-aus]", "click", function (b) {
+        var mm = g.mem.filter(function (k) { return k.u === b.getAttribute("data-aus"); })[0];
+        if (mm.aus) { mm.aus = ""; log(U[mm.u].n + " de volta em " + g.n + " · volta a entrar no sorteio", "ok"); render(); return; }
+        modal("Registrar ausência", U[mm.u].n + " sai do sorteio até a data de volta. Os chamados abertos continuam com essa pessoa.", [{ id: "d", l: "Volta em (dd/mm)", val: "22/12" }], "Registrar", function (v) { mm.aus = v.d; log(U[mm.u].n + " ausente até " + v.d + " em " + g.n + " · fora do sorteio; os " + carga(mm.u) + " chamados abertos continuam com essa pessoa", "pend"); render(); });
+      });
+      on("[data-rem]", "click", function (b) {
+        var u = b.getAttribute("data-rem");
+        if (g.mem.length === 1) { toast("O grupo precisa de pelo menos um membro."); return; }
+        g.mem = g.mem.filter(function (k) { return k.u !== u; }); if (g.gestor === u) g.gestor = g.mem[0].u;
+        var n = redistribuir(u, g.id, "saiu do grupo"); toast(U[u].n + " saiu de " + g.n + ". " + n + " chamado(s) redistribuído(s) (F-24)."); render();
+      });
+      if ((x = $("g-addb"))) x.onclick = function () { var u = $("g-add").value; g.mem.push({ u: u, aus: "" }); log(U[u].n + " incluído em " + g.n + " · escopo: " + escopoTxt(u), "ok"); render(); };
+      if ((x = $("g-gestor"))) x.onchange = function () { g.gestor = this.value; log("gestor de " + g.n + ": " + U[g.gestor].n, "ok"); render(); };
+      if ((x = $("g-ativo"))) x.onclick = function () { g.ativo = !g.ativo; log(g.n + (g.ativo ? " ativado · volta a receber pelas regras" : " inativado · as regras dele deixam de valer; o que chegar cai no padrão"), g.ativo ? "ok" : "pend"); render(); };
+    }
+    on("[data-up]", "click", function (b) { var i = +b.getAttribute("data-up"); if (!i) return; var r = S.regras.splice(i, 1)[0]; S.regras.splice(i - 1, 0, r); log("regra " + r.id.toUpperCase() + " sobe para a posição " + i, "ok"); render(); });
+    on("[data-del]", "click", function (b) { var r = S.regras.splice(+b.getAttribute("data-del"), 1)[0]; log("regra " + r.id.toUpperCase() + " excluída · o que ela cobria passa a seguir as outras regras ou o padrão", "pend"); render(); });
+    if ((x = $("r-add"))) x.onclick = function () {
+      var c = $("r-crit").value; if (!c) { toast("Regra sem critério não é salva (RF-GRP)."); return; }
+      var p = c.split(":"), r = { id: "r" + S.rseq++, tipo: p[0] === "tipo" ? p[1] : "", fam: p[0] === "fam" ? p[1] : "", df: $("r-df").value, g: $("r-g").value };
+      S.regras.push(r); S.preCrit = "";
+      log("regra " + r.id.toUpperCase() + " criada · " + descRegra(r) + " → " + grp(r.g).n + " · vale para as próximas detecções", "ok"); render();
+    };
+    if ((x = $("t-tipo"))) x.onchange = function () { S.teste = { tipo: this.value, df: $("t-df").value }; render(); };
+    if ((x = $("t-df"))) x.onchange = function () { S.teste = { tipo: $("t-tipo").value, df: this.value }; render(); };
+    on("[data-cr]", "click", function (b) { S.preCrit = "tipo:" + b.getAttribute("data-cr"); S.vCfg = "regras"; render(); toast("Escolha o grupo e salve a regra."); });
+    /* suporte */
+    on("[data-vc]", "click", function (b, e) { e.preventDefault(); S.vC = b.getAttribute("data-vc"); if (S.vC === "novo") draft = []; render(); });
+    on("[data-vi]", "click", function (b, e) { e.preventDefault(); S.vI = b.getAttribute("data-vi"); render(); });
+    on("[data-openc]", "click", function (b) { S.selC = b.getAttribute("data-openc"); S.vC = "det"; render(); });
+    on("[data-openi]", "click", function (b) { S.selI = b.getAttribute("data-openi"); S.vI = "det"; render(); });
+    if ((x = $("f-ku"))) x.onchange = function () { S.fKu = this.value; render(); };
+    if ((x = $("f-st"))) x.onchange = function () { S.fSt = this.value; render(); };
+    if ((x = $("f-q"))) x.oninput = function () { var q = this.value.toLowerCase(); root.querySelectorAll("tbody tr").forEach(function (r) { r.style.display = r.textContent.toLowerCase().indexOf(q) > -1 ? "" : "none"; }); };
+    if ((x = $("f-cli"))) x.onchange = function () { S.fI = this.value; render(); };
+    if ((x = $("n-sev"))) x.onchange = function () { $("n-sevh").textContent = SEV[this.value].d; };
+    if ((x = $("n-f"))) x.onchange = function () { draft = draft.concat(takeFiles($("n-f"))).slice(0, 10); $("n-fl").innerHTML = draft.map(function (f) { return '<div class="att"><span>📄 ' + esc(f.n) + '</span><span class="tx-sub">' + f.s + "</span></div>"; }).join(""); };
+    if ((x = $("n-ok"))) x.onclick = function () {
+      var tt2 = $("n-t").value.trim(), d = $("n-d").value.trim();
+      if (!tt2 || !d) { toast("Preencha o título e a descrição."); return; }
+      var t = newTicket({ t: tt2, d: d, cat: $("n-cat").value, mod: $("n-mod").value, sev: $("n-sev").value, ku: $("n-ku").value, anx: draft });
+      draft = []; S.selC = t.id; S.vC = "det"; toast(t.id + " aberto." + (t.pend ? " Na fila de envio até a central voltar." : " A Positivo já recebeu.")); render();
+    };
+    var t;
+    if (S.mod === "sup" && S.side === "cli" && S.vC === "det" && (t = find(S.selC))) {
+      if ((x = $("d-send"))) x.onclick = function () { var v = $("d-msg").value.trim(); if (!v) return; t.msgs.push(m("cli", KUSER[S.cli][0], v, NOW, S.off)); if (t.st === "aguard") t.st = "atend"; emitCli(t, "message.added"); render(); };
+      if ((x = $("d-f"))) x.onchange = function () { var fs = takeFiles($("d-f")); fs.forEach(function (f) { t.anx.push(a(f.n, f.s, "cli", S.off)); }); if (fs.length) { emitCli(t, "attachment.added"); toast(fs.length + " anexo(s) adicionado(s)."); } render(); };
+      if ((x = $("d-acc"))) x.onclick = function () { moveCli(t, "encer"); };
+      if ((x = $("d-reab"))) x.onclick = function () { moveCli(t, "atend"); };
+      if ((x = $("d-ku"))) x.onchange = function () { t.ku = this.value; emitCli(t, "assignee.changed"); render(); };
+    }
+    if (S.mod === "sup" && S.side === "itsm" && S.vI === "det" && (t = find(S.selI))) {
+      var reply = function (pub, wait) { var v = $("i-msg").value.trim(); if (!v) { toast("Escreva a resposta."); return; } t.msgs.push(m(pub ? "pos" : "int", t.an || "Paula · N1", v, NOW)); if (pub) { if (!t.an) t.an = "Paula · N1"; if (wait) t.st = "aguard"; else if (t.st === "novo") t.st = "atend"; } emitIt(t, pub ? "message.public" + (wait ? " + status → Aguardando cliente" : "") : "", pub); render(); };
+      $("i-pub").onclick = function () { reply(true, false); };
+      $("i-int").onclick = function () { reply(false, false); };
+      $("i-wait").onclick = function () { reply(true, true); };
+      $("i-st").onchange = function () { moveIt(t, this.value); };
+      $("i-an").onchange = function () { t.an = this.value; log("ITSM · " + t.it + " · analista: " + (t.an || "—") + (t.an.indexOf("N3") > -1 ? " · o cliente vê “Equipe Positivo”" : ""), "ok"); render(); };
+      $("i-sev").onchange = function () { var nv = this.value; modal("Reclassificar a severidade", "O cliente vê a justificativa (RN-SUP-04).", [{ id: "j", l: "Justificativa" , type: "textarea" }], "Reclassificar", function (v) { t.sev = nv; t.msgs.push(m("pos", t.an || "Paula · N1", "Severidade reclassificada para " + t.sev + ": " + v.j, NOW)); emitIt(t, "severity.changed → " + t.sev, true); render(); }); };
+      $("i-f").onchange = function () { var fs = takeFiles($("i-f")); fs.forEach(function (f) { t.anx.push(a(f.n, f.s, "pos")); }); if (fs.length) emitIt(t, "attachment.added (" + fs.length + ")", true); render(); };
+    }
+    if ((x = $("inc-res"))) x.onclick = function () { if (S.off) return; S.tk.forEach(function (k) { if (k.inc && itsmKnows(k)) { k.st = "resol"; k.msgs.push(m("pos", "Diego · N2", "Incidente INC-0007 resolvido: correção publicada às 10:00.", NOW)); emitIt(k, "status.changed → Resolvido (incidente)", true); } }); toast("INC-0007 resolvido; os chamados ligados foram para Resolvido."); render(); };
+  }
+
+  function setMod(v) {
+    S.mod = v;
+    $("pt-mod").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); });
+    fecharModal(); render();
+  }
+  function seg(id, fn) {
+    $(id).querySelectorAll("button").forEach(function (b) { b.onclick = function () { $(id).querySelectorAll("button").forEach(function (o) { o.classList.toggle("on", o === b); }); fn(b.getAttribute("data-v")); }; });
+  }
+  function fillUsers() { $("pt-user").innerHTML = Object.keys(U).map(function (u) { return '<option value="' + u + '"' + (u === S.user ? " selected" : "") + ">" + U[u].n + " · " + U[u].p + "</option>"; }).join(""); }
+
+  reset(); fillUsers();
+  seg("pt-mod", setMod);
+  seg("pt-side", function (v) { S.side = v; fecharModal(); render(); });
+  $("pt-user").onchange = function () { S.user = this.value; S.rec = U[S.user].p === "Administrador" ? "todos" : "meus"; log("ver como " + U[S.user].n + " · " + U[S.user].p, "ok"); render(); };
+  $("pt-cli").onchange = function () { S.cli = this.value; if (S.vC === "det") S.vC = "lista"; log("tax-rs · troca de sessão para " + CLI[S.cli] + " · o painel passa a ler só o tenant " + S.cli, "ok"); render(); };
+  $("pt-off").onchange = function () { S.off = this.checked; if (!S.off) flush(); else log("ITSM fora do ar (simulação)", "err"); render(); };
+  $("pt-mark").onchange = function () { S.mark = this.checked; render(); };
+  $("pt-det").onclick = detectar;
+  $("pt-reset").onclick = function () { var mk = S.mark, md = S.mod, sd = S.side; reset(); S.mark = mk; S.mod = md; S.side = sd; $("pt-off").checked = false; $("pt-cli").value = "alfa"; fillUsers(); fecharModal(); render(); };
+  render();
+})();
+</script>
+</body>
+</html>
