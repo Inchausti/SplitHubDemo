@@ -21,7 +21,7 @@ BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.24'
+VERSAO = u'v2.25'
 DATA = u'09/12/2026'
 BASE_MAPA = u'Mapa de Funcionalidades v2.19'
 
@@ -178,6 +178,7 @@ FAIXAS = {
     21: ['M0','M0','M0','M1','M0','M1','M0','M1','M0','M1','M1','M1','M2','M1','M1','M2','M1','M1','M2','M1'],
     22: ['M1'] * 21,
     23: ['M2', 'M2', 'M2'],   # v2.19: Ferramentas fiscais (D-AT-calc-02)
+    24: ['M0'] * 16 + ['M1', 'M1', 'M2'],   # v2.25: Suporte SplitHub, sem SLA no M0 (D-REC-00)
 }
 
 # ── revisoes de faixa ──────────────────────────────────────────────────────
@@ -322,6 +323,7 @@ NOTA = {
     21: u'<strong>Entrou no app em 29/10/2026</strong> (AV-PC). Seis no M0, pelo critério: a empresa do grupo, a competência, a visão consolidada, o demonstrativo contra o ente, o ciclo recalcular–fechar–reabrir — que era da tela da Apuração e continua contado lá também — e as <strong>divergências com chamado</strong>, porque crédito que o ente não reconhece é crédito que falhou e precisa virar tratável. A guia do saldo, o ERP, o histórico e a auditoria ficam em M1: pagar o próprio saldo é obrigação a partir de 2027, mas a cadeia do crédito fecha sem a guia sair daqui — ela pode sair do portal. Três em M2, que explicam em vez de garantir: a simulação de parcial, os encargos e o <strong>painel executivo</strong>.',
     22: u'<strong>Entrou no app em 09/11/2026</strong> (AV-EF, lote 1, e a parte de configuração e emissão do AV-EV). <strong>Faixa provisória: o módulo inteiro em M1</strong>, até a decisão de escopo. Pelo critério, a cadeia mínima do crédito fecha sem ele: o efeito do evento chega ao crédito pelo reflexo da Receita Federal e do Comitê Gestor, que a conciliação e o PCONT já confrontam, e a divergência e a ausência viram ocorrência da família I. O módulo tira o operador do meio — mostra o que mudou no documento depois da emissão, recebe por arquivo o evento de quem ainda não integrou e pede o evento pelo ERP. A pergunta aberta é se a esteira, o estado por tributo, a confirmação por órgão e a divergência sem valor aplicado sobem ao M0: sobem se o piloto tiver volume de eventos que mude o crédito antes da apropriação. O <strong>lote 2</strong> entrou em 10/11/2026 (AV-E2): cinco funcionalidades aqui — os eventos no documento, a variação não atribuível, a reversão, a fila de órfãos e as solicitações na esteira —, duas em Inconsistências e uma em Integrações, todas em M1 pelo mesmo motivo. O lote 3 (reflexos em crédito e débito) ainda não está no mapa. Em 08/12/2026 (v2.22), pela decisão do roadmap planejado de dezembro, <strong>treze sobem ao M0</strong>: o fluxo na plataforma (a esteira, o estado por tributo, os filtros, o detalhe em quatro fases, a confirmação por órgão e a divergência sem valor aplicado), a configuração, a importação por CSV e os eventos no documento, que o roadmap põe em dezembro, e a emissão (o pedido no detalhe do documento, o ERP por webhook, a nota de ajuste e a transmissão direta à SEFAZ), que ele põe em janeiro. As outras oito seguem em M1. A família I e os alertas de competência, no módulo de Inconsistências, não mudam de faixa nesta versão.',
     23: u'<strong>Módulo novo em 04/12/2026</strong> (D-AT-calc-02), só no tax-rs: as tabelas oficiais (cClassTrib, NCM e NBS), o painel da cClassTrib e o Validador de DF-e, os três em M2. Explicam a classificação e o cálculo em vez de garantir o crédito; a conferência que conta na cadeia é a etapa 1, na Conciliação.',
+    24: u'<strong>Módulo novo no mapa em 17/12/2026.</strong> Os chamados de suporte do SplitHub, no tax-rs e no ITSM (<a href="taxrs-chamados-suporte.html">proposta de Chamados de suporte v2.1</a>), isolados de Inconsistências e de Atendimento. Pelo critério da cadeia do crédito o módulo seria M1: o crédito fecha sem ele. Entra no M0 por decisão do usuário, a D-REC-00 do <a href="prd-recorte-atendimento.html">recorte sem SLA</a>: as dezesseis funcionalidades sem SLA, dos dois lados. O contrato de SLA e os relógios ficam em M1 e os indicadores de SLA em M2, como no atendimento de Inconsistências.',
     19: u'Multiusuário interno é consequência de adoção. A exceção é o painel de acessos externos, que entrou no M0 junto com o acesso do fornecedor — e foi confirmado na revisão de 15/09. A gestão de usuários implementada em 26/10 trouxe o <strong>histórico do usuário</strong> e a <strong>redefinição de senha pelo administrador</strong>, as duas em M1 com o resto do módulo. O <strong>escopo por CNPJ</strong> (D-USR-05) também entra em M1, pelo critério: é multiusuário, e a cadeia do crédito fecha sem ele. O que a autenticação muda no M0 está na D20.',
 }
 
@@ -902,7 +904,7 @@ A(u'<div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">
 DEC = [
     ('ok', u'D-REC-00 · Recorte sem SLA na primeira entrega',
      u'<strong>Decidido em 15/12/2026.</strong> Atendimento, Inconsistências e Suporte Positivo entram, todos sem o SLA. Em Inconsistências, 28 funcionalidades sobem a M0 e tipos, regras e relógio de SLA descem a M1. '
-     u'Ficam em aberto no <a href="prd-recorte-atendimento.html#s11">PRD do recorte</a> as D-REC-01 a 04; a priorização segue a recomendada da D-REC-04 (suspensão e prazo por família fora).'),
+     u'Ficam em aberto no <a href="prd-recorte-atendimento.html#s11">PRD do recorte</a> as D-REC-01 a 04; a priorização segue a recomendada da D-REC-04 (suspensão e prazo por família fora). Em 17/12/2026 (v2.25) o Suporte entra no mapa como módulo próprio: 16 funcionalidades em M0 e as três de SLA fora dele.'),
     ('ok', u'D-AT-cad-09 · Hierarquia CNPJ em M0, com o cadastro pelo próprio cliente',
      u'<strong>Decidido em 07/12/2026.</strong> O M0 exige que o próprio cliente cadastre os seus CNPJs. No Live do tax-rs só a SplitHub cadastra, no painel da plataforma: '
      u'a F-03 de Organização fica Parcial (DEF-13), e o tax-rs constrói o cadastro pelo cliente. A faixa não muda.'),
@@ -1036,6 +1038,10 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v2.25</div><div class="ver-desc">'
+  u'17/12/2026 — Base: <strong>Mapa v2.21, com 417 funcionalidades em 25 módulos</strong>. Entra o módulo <strong>Suporte SplitHub</strong>, os chamados de suporte do tax-rs e do ITSM, com 19 funcionalidades: '
+  u'<strong>16 em M0</strong>, pela D-REC-00 (o Suporte entra sem SLA), e as três de SLA fora do M0 — contrato e relógios em M1, indicadores em M2. '
+  u'Total de <strong>427</strong>; o <strong>M0 sobe de 187 para 203</strong>.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.24</div><div class="ver-desc">'
   u'15/12/2026 — Base: <strong>Mapa v2.20</strong>, o mesmo da v2.23. Pela priorização do roadmap, <strong>Atendimento e Inconsistências entram sem o SLA</strong> '
   u'(<a href="prd-recorte-atendimento.html">PRD do recorte</a>, D-REC-00): <strong>28 funcionalidades de Inconsistências sobem a M0</strong> e <strong>3 de SLA descem a M1</strong> '
