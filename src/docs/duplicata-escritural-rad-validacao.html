@@ -229,7 +229,7 @@ img, svg { max-width: 100%; height: auto; }
   <p class="subtitle">Como o regime da duplicata escritural e o do split payment se cruzam sobre o mesmo Documento Fiscal — o que cada norma resolve, o que nenhuma resolve, e o que o SplitHub precisa controlar por conta própria antes de processar um pagamento via RAD.</p>
 
   <div class="meta-bar">
-    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.2</span></div>
+    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.2.1</span></div>
     <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Dez/2026</span></div>
     <div class="meta-pill"><span class="meta-label">Base legal</span>&nbsp;<span class="meta-val">LC 214/2025 · LC 227/2026 · Dec. 12.955/2026 · Res. CGIBS 6/2026 · Lei 13.775/2018 · Res. BCB 339/2023</span></div>
     <div class="meta-pill" style="margin-left:auto">
@@ -926,6 +926,41 @@ Diferença não coberta pelo título ............  R$  1.800,00</code></div>
       </table>
     </div>
 
+    <h3 style="font-size:14px;font-weight:700;color:var(--txt1);margin:24px 0 8px">Por qual atributo se busca uma duplicata</h3>
+    <p style="font-size:12.5px;color:var(--txt2);margin-bottom:10px">O identificador da duplicata é o <strong>IUD — Identificador Único da Duplicata Escritural</strong>, atribuído pelo escriturador na emissão e válido nos três <span class="nid">Convenção de Duplicatas Escriturais</span>. Como se chega a ele depende de quem consulta:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Quem consulta</th><th>Por qual atributo</th><th>O que volta</th><th>Base</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sacado</strong> — o adquirente, caso do SplitHub</td>
+            <td>CNPJ do sacado</td>
+            <td>Todas as duplicatas emitidas contra ele, inclusive as dos outros dois escrituradores, cada uma com o seu IUD e a NF-e associada</td>
+            <td><span class="nid">Manual CERC Escrituração, 3.4</span></td>
+          </tr>
+          <tr>
+            <td><strong>Financiador</strong></td>
+            <td>Agenda do sacador ou do titular, com autorização explícita (opt-in)</td>
+            <td>Duplicatas em aberto da agenda e efeitos de negociação; o titular só vê as suas</td>
+            <td><span class="nid">Manual CERC Registro, 3.3</span></td>
+          </tr>
+          <tr>
+            <td><strong>Participante, sobre uma duplicata específica</strong></td>
+            <td>IUD</td>
+            <td>A duplicata: atos cambiais, titularidade, ônus, dados para pagamento e situação da liquidação</td>
+            <td><span class="nid">Convenção</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn">
+      <div class="callout-title">A chave da NF-e não é chave de busca</div>
+      <p>O escriturador associa a duplicata à NF-e na emissão e devolve essa associação na resposta <span class="nid">Manual CERC Escrituração, 3.1</span>. O fluxo do SplitHub é: (1) listar as duplicatas pelo CNPJ do cliente, como sacado; (2) cruzar a NF-e associada com a chave do DF para achar as que pertencem àquele documento; (3) guardar o IUD em <code>iudDuplicata</code> e usá-lo nas consultas seguintes.</p>
+      <p><strong>Não confirmado:</strong> a Convenção também menciona uma <em>chave de consulta</em>, cuja formação e uso além do IUD não foram verificados. O formato do IUD e os campos de cada consulta estão nos manuais técnicos dos escrituradores (no caso da CERC, <code>publica.cerc.inf.br/cercdocs</code>), liberados a participantes.</p>
+    </div>
+
     <div class="callout info">
       <div class="callout-title">Como o SplitHub chega ao escriturador</div>
       <p>O sacado tem três caminhos <span class="nid">Manual CERC Escrituração, 3.4</span>: (i) interface direta e autenticada com um escriturador; (ii) um terceiro <strong>homologado</strong> junto a um deles; (iii) uma instituição financeira ou de pagamento, com a anuência do sacado registrada na Base de Controle. O SplitHub não usa a credencial do cliente: ou se homologa como terceiro, ou consulta pelo PSP ou banco do adquirente, ou por um agregador já conectado aos três. A consulta ocorre antes de marcar o DF como "apto para RAD".</p>
@@ -1111,6 +1146,10 @@ Diferença não coberta pelo título ............  R$  1.800,00</code></div>
   <div class="section">
     <div class="sec-hdr"><span class="sec-num">13</span><span class="sec-title">Histórico de versões</span></div>
     <div class="ver-row">
+      <div class="ver-num">v2.2.1</div>
+      <div class="ver-desc"><strong>17/12/2026</strong> — A <strong>seção 10</strong> ganha <strong>Por qual atributo se busca uma duplicata</strong>: o identificador é o IUD; o sacado chega a ele pelo próprio CNPJ, o financiador pela agenda com opt-in e o participante direto pelo IUD. A chave da NF-e não é chave de busca — entra o fluxo listar pelo CNPJ, cruzar com a chave do DF e guardar o IUD. Fica registrado como não confirmado o papel da <em>chave de consulta</em> da Convenção.</div>
+    </div>
+    <div class="ver-row">
       <div class="ver-num">v2.2</div>
       <div class="ver-desc"><strong>17/12/2026</strong> — Escrituradores corrigidos para <strong>B3, CERC e Núclea</strong> (saem CIP, nome antigo da Núclea, e CRA, que não está entre as autorizadas). A seção 03 separa escrituração de registro e diz onde se constituem cessão e ônus. A camada 2 da seção 06 passa a se apoiar no <strong>acesso centralizado do sacado</strong>: um escriturador mostra as duplicatas dos três <span class="nid">Res. BCB 339/2023, art. 7º</span>. A seção 10 registra que não há consulta pela chave da NF-e (a busca é por IUD ou sacado) e os três caminhos de acesso. L-03 deixa explícito que a cessão é pelo valor de face. Entram a lacuna <strong>L-10 · Interoperabilidade incompleta</strong>, a Res. BCB 339/2023 e os Manuais de Ativos da CERC na base normativa, o campo <code>iudDuplicata</code> e os verbetes Escriturador e IUD.</div>
     </div>
@@ -1145,7 +1184,7 @@ Diferença não coberta pelo título ............  R$  1.800,00</code></div>
   <hr>
   <div style="font-size:11px;color:var(--txt3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
     <span>SplitHub · Referência · Pagamento &amp; Crédito</span>
-    <span>v2.2 · Dez/2026 · Base: LC 214/2025, LC 227/2026, Decreto 12.955/2026, Resolução CGIBS 6/2026, Lei 13.775/2018, Resolução BCB 339/2023</span>
+    <span>v2.2.1 · Dez/2026 · Base: LC 214/2025, LC 227/2026, Decreto 12.955/2026, Resolução CGIBS 6/2026, Lei 13.775/2018, Resolução BCB 339/2023</span>
   </div>
 
 </div>
