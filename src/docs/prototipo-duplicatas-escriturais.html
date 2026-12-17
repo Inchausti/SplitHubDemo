@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Protótipo — Módulo de Duplicatas Escriturais · v1.0</title>
+<title>Protótipo — Módulo de Duplicatas Escriturais · v1.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -248,13 +248,13 @@ table.tx-t th.num { text-align: right; }
 <a class="back" href="prds.html#card-duplicata-modulo">← Hub de PRDs</a>
 <div class="eyebrow">Protótipo navegável · proposta</div>
 <h1>Módulo de Duplicatas Escriturais</h1>
-<p class="subtitle">Os dois épicos da <a href="proposta-modulo-duplicatas.html">proposta v1.0</a>: a <strong>varredura</strong> dos DFs importados, com o histórico de cada varredura e o status de cada DF, e a <strong>escrituração</strong> dos DFs de saída do cliente, com a configuração do escriturador contratado.</p>
+<p class="subtitle">Os dois épicos da <a href="proposta-modulo-duplicatas.html">proposta v1.1</a>: a <strong>varredura</strong> dos DFs importados, com o histórico de cada varredura e o status de cada DF, e a <strong>escrituração</strong> dos DFs de saída do cliente, com a configuração do escriturador contratado.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.1</span></span>
   <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">17/12/2026</span></span>
-  <span class="meta-pill"><span class="meta-label">Proposta</span><span class="meta-val"><a href="proposta-modulo-duplicatas.html">Módulo de Duplicatas Escriturais v1.0</a></span></span>
-  <span class="chip warn">Em decisão</span>
+  <span class="meta-pill"><span class="meta-label">Proposta</span><span class="meta-val"><a href="proposta-modulo-duplicatas.html">Módulo de Duplicatas Escriturais v1.1</a></span></span>
+  <span class="chip warn">7 de 8 decididas</span>
 </div>
 
 <div class="pt" id="pt">
@@ -264,6 +264,7 @@ table.tx-t th.num { text-align: right; }
     <label class="pt-ck"><input type="checkbox" id="pt-b3"> B3 fora da grade na próxima varredura</label>
     <label class="pt-ck"><input type="checkbox" id="pt-sem"> Cliente sem escriturador</label>
     <button class="pt-btn" id="pt-ret" type="button">Simular retorno do escriturador</button>
+    <button class="pt-btn" id="pt-imp" type="button">Simular importação de lote</button>
     <button class="pt-btn" id="pt-reset" type="button">Recomeçar</button>
   </div>
   <div class="pt-hint" id="pt-hint"></div>
@@ -295,6 +296,7 @@ function seed() {
   return {
     view: 'var', sub: 'hist', run: null, df: null, dup: null, fil: 'todos', dir: 'todos', esub: 'eleg', sel: {},
     esc: { sel: 'CERC', step: 5, modo: 'cmd' },
+    cfg: { dir: 'A', escr: 'on', ag: true, hora: '06:00', man: true, imp: true, canal: 'splithub', cancel: 'aprov' },
     integ: { CERC: ['Homologado', 'teal'], B3: ['Em homologação', 'amber'], 'Núclea': ['Não iniciada', ''] },
     dfs: [
       { id: 'E1', dir: 'E', mod: 'NF-e', num: '1001', part: 'Fornecedor Beta Ltda.', emis: '02/12', valor: 30000, parc: [['02/01/2027', 10000], ['02/02/2027', 10000], ['02/03/2027', 10000]], esc: 'CERC', tit: 'Fornecedor Beta Ltda.' },
@@ -332,6 +334,8 @@ function cur(id) { var r = runsOf(id); return r.length ? r[r.length - 1].dfst[id
 function lastValid(id) { var r = runsOf(id).filter(function (x) { return x.dfst[id] !== 'nv'; }); return r.length ? r[r.length - 1].dfst[id] : 'nao'; }
 function dupsOf(id) { return S.dups.filter(function (x) { return x.df === id; }); }
 function active(id) { return dupsOf(id).some(function (x) { return x.st !== 'rej' && x.st !== 'can'; }) || dupsOf(id).some(function (x) { return x.st === 'rej'; }); }
+function inScope(d) { return S.cfg.dir === 'A' || S.cfg.dir === d.dir; }
+function canal() { return S.cfg.canal === 'splithub' ? 'SplitHub' : 'agregador'; }
 function ready() { return S.esc.sel && S.esc.step >= 5; }
 function log(t, cls) { S.log.unshift([now(), t, cls || 'ok']); }
 function toast(t) { var e = document.getElementById('pt-toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2600); }
@@ -383,8 +387,8 @@ function nav() {
   var v = S.view;
   return '<nav class="tx-nav"><div class="tx-brand">SplitHub<small>Cliente Alfa S.A. · raiz 11.111.111</small></div>' +
     '<div class="tx-sec">Documentos</div><button class="tx-it off">Documentos fiscais</button><button class="tx-it off">Conciliação</button>' +
-    '<div class="tx-sec">Duplicatas</div>' + it('var', 'Varredura', v === 'var' || v === 'run' || v === 'df') + it('escr', 'Escrituração', v === 'escr' || v === 'dup') +
-    '<div class="tx-sec">Configurações</div>' + it('cfg', 'Escrituradores', v === 'cfg') + '</nav>';
+    '<div class="tx-sec">Duplicatas</div>' + it('var', 'Varredura', v === 'var' || v === 'run' || v === 'df') + (S.cfg.escr === 'on' ? it('escr', 'Escrituração', v === 'escr' || v === 'dup') : '<button class="tx-it off">Escrituração · desligada</button>') +
+    '<div class="tx-sec">Configurações</div>' + it('cfg', 'Escrituradores e parâmetros', v === 'cfg') + '</nav>';
 }
 function render() {
   var h = { var: vVar, run: vRun, df: vDf, escr: vEscr, dup: vDup, cfg: vCfg }[S.view]();
@@ -393,8 +397,8 @@ function render() {
   [].forEach.call(document.querySelectorAll('#pt-view button'), function (b) { b.classList.toggle('on', b.dataset.v === hv); });
   document.getElementById('pt-hint').textContent = {
     var: 'Varredura: o histórico de cada execução e o status de cada DF. Clique numa varredura ou num DF para o detalhe. A VR-0003 pegou a B3 fora da grade: os DFs dela ficaram Não verificados, com o último status à vista.',
-    escr: 'Escrituração: só DFs de saída do cliente. Selecione elegíveis e escriture; depois use “Simular retorno do escriturador” para ver a duplicata andar.',
-    cfg: 'Escrituradores: o cliente contrata um só por CNPJ raiz. Marque “Cliente sem escriturador” para percorrer a contratação do zero.'
+    escr: 'Escrituração: só DFs de saída do cliente, pelo canal escolhido nos parâmetros (SplitHub ou agregador). Selecione elegíveis e escriture; depois use “Simular retorno do escriturador” para ver a duplicata andar.',
+    cfg: 'Parâmetros do cliente (escopo, gatilhos, canal, modo e cancelamento) e o escriturador contratado, um só por CNPJ raiz. Marque “Cliente sem escriturador” para percorrer a contratação do zero.'
   }[hv];
   document.getElementById('pt-log').innerHTML = S.log.map(function (l) { return '<li><span class="' + l[2] + '">' + l[0] + '</span> · ' + l[1] + '</li>'; }).join('') || '<li>Nada ainda.</li>';
 }
@@ -407,11 +411,11 @@ var DFH = '<thead><tr><th>DF</th><th>Direção</th><th>Contraparte</th><th>Emiss
 function vVar() {
   var last = S.runs[S.runs.length - 1];
   var c = {}; Object.keys(VS).forEach(function (k) { c[k] = 0; });
-  S.dfs.forEach(function (d) { c[cur(d.id)]++; });
+  S.dfs.filter(inScope).forEach(function (d) { c[cur(d.id)]++; });
   var k = function (key, lbl, cls) { return '<div class="kpi click" data-fil="' + key + '"><div class="kpi-l">' + lbl + '</div><div class="kpi-v ' + cls + '">' + c[key] + '</div></div>'; };
-  var h = '<div class="tx-h"><div><h2>Varredura de duplicatas</h2><div class="tx-sub">Última: ' + last.id + ' · ' + last.ini + ' · ' + last.gat.toLowerCase() + ' · próxima agendada 18/12 06:00</div></div><button class="tx-btn" data-act="nova">+ Nova varredura</button></div>';
+  var h = '<div class="tx-h"><div><h2>Varredura de duplicatas</h2><div class="tx-sub">Última: ' + last.id + ' · ' + last.ini + ' · ' + last.gat.toLowerCase() + ' · escopo: ' + { A: 'entrada e saída', E: 'só entrada', S: 'só saída' }[S.cfg.dir] + ' · ' + (S.cfg.ag ? 'próxima agendada 18/12 ' + S.cfg.hora : 'sem agendamento') + (S.cfg.imp ? ' · também a cada importação' : '') + '</div></div><button class="tx-btn" data-act="nova"' + (S.cfg.man ? '' : ' disabled title="Varredura manual desligada nos parâmetros"') + '>+ Nova varredura</button></div>';
   h += '<div class="kpis">' + k('esc', 'Escriturados', 'blue') + k('nao', 'Não escriturados', '') + k('ced', 'Cedidos ou com ônus', 'amber') + k('div', 'Divergentes', 'red') + k('nv', 'Não verificados', '') + '</div>';
-  h += '<div class="tx-tabs"><button class="tx-tab' + (S.sub === 'hist' ? ' on' : '') + '" data-sub="hist">Histórico de varreduras <span class="tx-cnt">' + S.runs.length + '</span></button><button class="tx-tab' + (S.sub === 'dfs' ? ' on' : '') + '" data-sub="dfs">DFs <span class="tx-cnt">' + S.dfs.length + '</span></button></div>';
+  h += '<div class="tx-tabs"><button class="tx-tab' + (S.sub === 'hist' ? ' on' : '') + '" data-sub="hist">Histórico de varreduras <span class="tx-cnt">' + S.runs.length + '</span></button><button class="tx-tab' + (S.sub === 'dfs' ? ' on' : '') + '" data-sub="dfs">DFs <span class="tx-cnt">' + S.dfs.filter(inScope).length + '</span></button></div>';
   if (S.sub === 'hist') {
     h += '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Varredura</th><th>Início</th><th>Gatilho</th><th>Escopo</th><th>Fontes</th><th class="num">DFs</th><th class="num">Mudanças</th><th class="num">Órfãs</th></tr></thead><tbody>';
     S.runs.slice().reverse().forEach(function (r) {
@@ -422,8 +426,8 @@ function vVar() {
   } else {
     var pills = [['todos', 'Todos']].concat(Object.keys(VS).map(function (k2) { return [k2, VS[k2][0]]; }));
     h += '<div class="tx-filt"><div class="tx-pills">' + pills.map(function (p) { return '<button class="tx-pill' + (S.fil === p[0] ? ' on' : '') + '" data-fil="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-      '<select class="tx-sel" id="f-dir" aria-label="Direção"><option value="todos">Entrada e saída</option><option value="E"' + (S.dir === 'E' ? ' selected' : '') + '>Entrada</option><option value="S"' + (S.dir === 'S' ? ' selected' : '') + '>Saída</option></select></div>';
-    var rows = S.dfs.filter(function (d) { return (S.fil === 'todos' || cur(d.id) === S.fil) && (S.dir === 'todos' || d.dir === S.dir); });
+      '<select class="tx-sel" id="f-dir" aria-label="Direção"><option value="todos">Todo o escopo</option><option value="E"' + (S.dir === 'E' ? ' selected' : '') + '>Entrada</option><option value="S"' + (S.dir === 'S' ? ' selected' : '') + '>Saída</option></select></div>';
+    var rows = S.dfs.filter(inScope).filter(function (d) { return (S.fil === 'todos' || cur(d.id) === S.fil) && (S.dir === 'todos' || d.dir === S.dir); });
     h += '<div class="tx-tw"><table class="tx-t">' + DFH + '<tbody>' + (rows.map(function (d) { return dfRow(d); }).join('') || '<tr><td colspan="7">Nenhum DF neste filtro.</td></tr>') + '</tbody></table></div>';
   }
   return h;
@@ -468,11 +472,12 @@ function lists() {
   return { eleg: S_.filter(function (d) { return d.parc.length && d.cad; }), pend: S_.filter(function (d) { return !d.parc.length || !d.cad; }) };
 }
 function vEscr() {
+  if (S.cfg.escr !== 'on') return '<div class="tx-h"><h2>Escrituração</h2></div><div class="tx-off">A escrituração está desligada nos parâmetros deste cliente (D-DU-01). <button class="tx-btn sm ghost" data-go="cfg">Ir para os parâmetros</button></div>';
   var l = lists(), ok = ready(), auto = S.esc.modo === 'auto';
   var cnt = function (st) { return S.dups.filter(function (x) { return x.st === st; }).length; };
-  var h = '<div class="tx-h"><div><h2>Escrituração</h2><div class="tx-sub">DFs de saída do Cliente Alfa · escriturador: ' + (S.esc.sel ? S.esc.sel + (ok ? ' · ativo' : ' · em contratação') : 'nenhum') + '</div></div><button class="tx-btn" data-act="escriturar"' + (ok && !auto && Object.keys(S.sel).length ? '' : ' disabled') + '>Escriturar selecionados</button></div>';
+  var h = '<div class="tx-h"><div><h2>Escrituração</h2><div class="tx-sub">DFs de saída do Cliente Alfa · canal: ' + canal() + ' · escriturador: ' + (S.esc.sel ? S.esc.sel + (ok ? ' · ativo' : ' · em contratação') : 'nenhum') + '</div></div><button class="tx-btn" data-act="escriturar"' + (ok && !auto && Object.keys(S.sel).length ? '' : ' disabled') + '>Escriturar selecionados</button></div>';
   if (!ok) h += '<div class="tx-off">O cliente ainda não tem escriturador ativo. A escrituração só libera depois da contratação, da autorização ao SplitHub e da integração. <button class="tx-btn sm ghost" data-go="cfg">Ir para Escrituradores</button></div>';
-  else if (auto) h += '<div class="tx-off">Emissão automática pela ' + S.esc.sel + ': o SplitHub não envia comandos para este cliente (RN-DU-10) e acompanha as duplicatas pela varredura.</div>';
+  else if (auto) h += '<div class="tx-off">Emissão automática pela ' + S.esc.sel + ': o ' + canal() + ' não envia comandos para este cliente (RN-DU-10) e acompanha as duplicatas pela varredura.</div>';
   h += '<div class="kpis"><div class="kpi"><div class="kpi-l">Elegíveis</div><div class="kpi-v teal">' + l.eleg.length + '</div></div><div class="kpi"><div class="kpi-l">Pendências</div><div class="kpi-v amber">' + l.pend.length + '</div></div><div class="kpi"><div class="kpi-l">Enviadas</div><div class="kpi-v blue">' + cnt('env') + '</div></div><div class="kpi"><div class="kpi-l">Rejeitadas</div><div class="kpi-v red">' + cnt('rej') + '</div></div><div class="kpi"><div class="kpi-l">Emitidas com IUD</div><div class="kpi-v">' + S.dups.filter(function (x) { return x.iud; }).length + '</div></div></div>';
   var tab = function (k, t, n) { return '<button class="tx-tab' + (S.esub === k ? ' on' : '') + '" data-esub="' + k + '">' + t + ' <span class="tx-cnt">' + n + '</span></button>'; };
   h += '<div class="tx-tabs">' + tab('eleg', 'Elegíveis', l.eleg.length) + tab('pend', 'Pendências', l.pend.length) + tab('emit', 'Duplicatas emitidas', S.dups.length) + '</div>';
@@ -488,7 +493,7 @@ function vEscr() {
       }).join('') || '<tr><td colspan="5">Nenhuma pendência.</td></tr>') + '</tbody></table></div>';
   } else {
     h += '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Duplicata</th><th>DF</th><th>Comprador</th><th>Vencimento</th><th class="num">Valor</th><th>IUD</th><th>Status</th></tr></thead><tbody>' +
-      S.dups.slice().reverse().map(function (x) { var d = df(x.df); return '<tr class="click" data-dup="' + x.id + '"><td><strong class="mono">' + x.id + '</strong></td><td>' + dfName(d) + '</td><td>' + d.part + '</td><td>' + x.venc + '</td><td class="num">' + fmt(x.v) + '</td><td class="mono">' + (x.iud || '—') + '</td><td>' + tc(DS, x.st) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      S.dups.slice().reverse().map(function (x) { var d = df(x.df); return '<tr class="click" data-dup="' + x.id + '"><td><strong class="mono">' + x.id + '</strong></td><td>' + dfName(d) + '</td><td>' + d.part + '</td><td>' + x.venc + '</td><td class="num">' + fmt(x.v) + '</td><td class="mono">' + (x.iud || '—') + '</td><td>' + tc(DS, x.st) + (x.pendCan ? ' <span class="tc amber">Cancelamento pendente</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
   }
   return h;
 }
@@ -499,7 +504,10 @@ function vDup() {
   var h = '<button class="bk" data-go="escr">← Escrituração</button><div class="tx-h"><div><h2>Duplicata ' + x.id + '</h2><div class="tx-sub">' + dfName(d) + ' · ' + d.part + ' · ' + (S.esc.sel || 'CERC') + '</div></div>' + tc(DS, x.st) + '</div>';
   h += '<div class="tx-g2"><div class="tx-box"><h3>Dados enviados</h3><dl class="kv"><dt>Tipo</dt><dd>Mercantil</dd><dt>Sacador</dt><dd>Cliente Alfa S.A.</dd><dt>Sacado</dt><dd>' + d.part + '</dd><dt>Documento</dt><dd>' + dfName(d) + ' · fatura ' + d.num + '</dd><dt>Nº de ordem</dt><dd>' + x.id + ' · parcela ' + (L.indexOf(x.id.slice(5)) + 1) + '</dd><dt>Valor de face</dt><dd>' + fmt(x.v) + ' (com IBS e CBS)</dd><dt>Vencimento</dt><dd>' + x.venc + '</dd><dt>IUD</dt><dd class="mono">' + (x.iud || '—') + '</dd>' + (x.motivo ? '<dt>Rejeição</dt><dd>' + x.motivo + '</dd>' : '') + '</dl>';
   h += '<div class="acts" style="margin-top:12px">' + (x.st === 'rej' ? '<button class="tx-btn sm" data-act="reenviar">Corrigir e reenviar</button>' : '') +
-    '<button class="tx-btn sm ghost" data-act="cancelar"' + (canCancel ? '' : ' disabled') + '>Cancelar duplicata</button></div>' +
+    (x.pendCan ? '<button class="tx-btn sm" data-act="aprovar">Aprovar cancelamento</button>' : '') +
+    '<button class="tx-btn sm ghost" data-act="cancelar"' + (canCancel ? '' : ' disabled') + '>Cancelar duplicata</button>' +
+    (['env', 'rej', 'can'].indexOf(x.st) < 0 && !x.pendCan ? '<button class="tx-btn sm ghost" data-act="dfcancel">Simular cancelamento do DF</button>' : '') + '</div>' +
+    '<p class="tx-note">Cancelamento do DF: ' + (S.cfg.cancel === 'auto' ? 'cancela a duplicata automaticamente' : 'pede aprovação do cliente') + ' (parâmetro do cliente, D-DU-07).</p>' +
     (x.st === 'neg' ? '<p class="tx-note">Negociada: não pode ser cancelada. Se a venda for cancelada, vira inconsistência (RN-DU-11).</p>' : !canCancel && x.st !== 'can' ? '<p class="tx-note">Cancelamento só depois de escriturada e antes de negociada ou liquidada (MN B3, art. 35).</p>' : '') + '</div>';
   h += '<div class="tx-box"><h3>Trilha</h3><ul class="trail">' + x.trail.slice().reverse().map(function (t) { return '<li><span>' + t[0] + '</span> · ' + t[1] + '</li>'; }).join('') + '</ul></div></div>';
   return h;
@@ -510,11 +518,24 @@ var STEPS = {
   B3: [['Contratação pelo cliente', 'Cadastro como participante no perfil Sacador, com Termo de Adesão', 'Admissão em até 35 dias'], ['Vínculo na Base de Controle', 'A B3 registra o vínculo do CNPJ raiz no Ambiente de Interoperabilidade', ''], ['Autorização do SplitHub', 'Terceiro Habilitado pelo Sacador, com autorização contratual (MN art. 25–26)', 'Aviso ao cliente em 1 dia útil'], ['Integração do SplitHub', 'Ambiente de certificação e roteiro de testes da Convenção', ''], ['Modo de emissão', 'Comando do SplitHub ou emissão automática da B3 (um único prestador)', '']],
   'Núclea': [['Contratação pelo cliente', 'Termo de Adesão e Formulário de Contratação da C3', 'Não publicado'], ['Vínculo na Base de Controle', 'Registro do vínculo do CNPJ raiz', ''], ['Autorização do SplitHub', 'Agente de Escrituração; procedimento não publicado', ''], ['Integração do SplitHub', 'Não iniciada: depende de contato comercial', ''], ['Modo de emissão', 'Comando do SplitHub ou emissão automática', '']]
 };
+function vParams() {
+  var c = S.cfg;
+  var sel = function (k, opts, v) { v = v || c[k]; return '<select class="tx-sel" data-cfg="' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+  var ck = function (k, t) { return '<label class="tx-ck"><input type="checkbox" data-cfg="' + k + '"' + (c[k] ? ' checked' : '') + '> ' + t + '</label>'; };
+  return '<div class="tx-box"><h3>Parâmetros do cliente <span>D-DU-01, 02, 03, 04 e 07</span></h3><div class="frm">' +
+    '<label>Escopo da varredura' + sel('dir', [['A', 'Entrada e saída'], ['E', 'Só entrada'], ['S', 'Só saída']]) + '</label>' +
+    '<label>Escrituração dos DFs de saída' + sel('escr', [['on', 'Ligada'], ['off', 'Desligada']]) + '</label>' +
+    '<div class="full"><span class="sev-help">Gatilhos da varredura</span><div class="tx-filt">' + ck('ag', 'Agendada diária às') + '<input class="tx-inp" data-cfg="hora" value="' + c.hora + '" aria-label="Horário da varredura" style="width:80px">' + ck('man', 'Manual') + ck('imp', 'A cada importação de lote') + '</div></div>' +
+    '<label>Canal da escrituração' + sel('canal', [['splithub', 'SplitHub como terceiro habilitado'], ['agreg', 'Agregador contratado pelo cliente']]) + '</label>' +
+    '<label>Modo de emissão' + sel('modo', [['cmd', 'Comando do canal, DF a DF ou em lote'], ['auto', 'Automática do escriturador']], S.esc.modo) + '</label>' +
+    '<label>Cancelamento do DF de saída' + sel('cancel', [['aprov', 'Pede aprovação do cliente'], ['auto', 'Cancela a duplicata automaticamente']]) + '</label>' +
+    '</div><p class="tx-note">Quem completa dado que falta num DF de saída (D-DU-06) segue em aberto.</p></div>';
+}
 function vCfg() {
-  var h = '<div class="tx-h"><div><h2>Escrituradores</h2><div class="tx-sub">Cliente Alfa S.A. · CNPJ raiz 11.111.111 · um escriturador por raiz (RN-DU-09)</div></div></div><div class="esc-g">';
+  var h = vParams() + '<div class="tx-h" style="margin-top:14px"><div><h2>Escrituradores</h2><div class="tx-sub">Cliente Alfa S.A. · CNPJ raiz 11.111.111 · um escriturador por raiz (RN-DU-09)</div></div></div><div class="esc-g">';
   ['CERC', 'B3', 'Núclea'].forEach(function (e) {
     var mine = S.esc.sel === e, ig = S.integ[e];
-    h += '<div class="tx-box"><h3>' + e + ' <span class="tc ' + ig[1] + '">SplitHub: ' + ig[0] + '</span></h3>';
+    h += '<div class="tx-box"><h3>' + e + (S.cfg.canal === 'splithub' ? ' <span class="tc ' + ig[1] + '">SplitHub: ' + ig[0] + '</span>' : ' <span class="tc">Via agregador</span>') + '</h3>';
     if (!S.esc.sel) h += '<p>Disponível para contratação.</p><button class="tx-btn sm" data-act="contratar" data-e="' + e + '">Contratar esta escrituradora</button>';
     else if (!mine) h += '<div class="lock">O CNPJ raiz já está vinculado à ' + S.esc.sel + '. Mudar exige portabilidade, que leva matriz e filiais juntas.</div><div class="acts" style="margin-top:8px"><button class="tx-btn sm ghost" disabled>Iniciar portabilidade</button></div>';
     else {
@@ -522,7 +543,7 @@ function vCfg() {
       STEPS[e].forEach(function (s, i) {
         var st = i < S.esc.step ? 'done' : i === S.esc.step ? 'cur' : '';
         var blocked = i === 3 && e === 'Núclea';
-        h += '<li class="' + st + '"><span class="n">' + (i < S.esc.step ? '✓' : i + 1) + '</span><div><b>' + s[0] + '</b>' + s[1] + (s[2] ? '<small>' + s[2] + '</small>' : '');
+        h += '<li class="' + st + '"><span class="n">' + (i < S.esc.step ? '✓' : i + 1) + '</span><div><b>' + s[0].replace('SplitHub', canal()) + '</b>' + s[1].replace(/SplitHub/g, canal()) + (s[2] ? '<small>' + s[2] + '</small>' : '');
         if (i === 4 && S.esc.step >= 4) h += '<div class="rad"><label><input type="radio" name="modo" value="cmd"' + (S.esc.modo === 'cmd' ? ' checked' : '') + '> Comando do SplitHub, DF a DF ou em lote</label><label><input type="radio" name="modo" value="auto"' + (S.esc.modo === 'auto' ? ' checked' : '') + '> Emissão automática da ' + e + ' a partir das notas</label></div>';
         if (st === 'cur') h += '<div class="acts"><button class="tx-btn sm" data-act="etapa"' + (blocked ? ' disabled' : '') + '>' + (i === 4 ? 'Ativar' : 'Concluir etapa') + '</button></div>';
         h += '</div></li>';
@@ -559,12 +580,19 @@ app.addEventListener('click', function (e) {
 app.addEventListener('change', function (e) {
   if (e.target.id === 'f-dir') { S.dir = e.target.value; render(); }
   else if (e.target.dataset.sel) { if (e.target.checked) S.sel[e.target.dataset.sel] = 1; else delete S.sel[e.target.dataset.sel]; render(); }
+  else if (e.target.dataset.cfg) {
+    var k = e.target.dataset.cfg, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    if (k === 'modo') S.esc.modo = v; else S.cfg[k] = v;
+    if (k === 'dir') S.dir = 'todos';
+    log('Parâmetro · ' + { dir: 'escopo da varredura', escr: 'escrituração', ag: 'varredura agendada', hora: 'horário da varredura', man: 'varredura manual', imp: 'varredura na importação', canal: 'canal da escrituração', modo: 'modo de emissão', cancel: 'cancelamento do DF' }[k] + ': ' + (typeof v === 'boolean' ? (v ? 'ligado' : 'desligado') : e.target.options ? e.target.options[e.target.selectedIndex].text : v), 'pend');
+    render();
+  }
   else if (e.target.name === 'modo') { S.esc.modo = e.target.value; log('Modo de emissão: ' + (S.esc.modo === 'cmd' ? 'comando do SplitHub' : 'automática do escriturador')); render(); }
 });
 
 function act(a, t) {
   if (a === 'nova') {
-    modal('Nova varredura', '<label>Direção<select class="tx-sel" id="m-dir"><option value="A">Entrada e saída</option><option value="E">Entrada</option><option value="S">Saída</option></select></label><label>Emissão<select class="tx-sel"><option>01/11 a 17/12</option><option>Últimos 90 dias</option></select></label><p class="tx-note">Fontes: relatório do sacado na CERC e na B3 (entrada) e extrato do sacador no escriturador do cliente (saída). A Núclea ainda não está integrada.</p>', 'Varrer agora', function () {
+    modal('Nova varredura', '<label>Direção<select class="tx-sel" id="m-dir">' + [['A', 'Entrada e saída'], ['E', 'Entrada'], ['S', 'Saída']].map(function (o) { return '<option value="' + o[0] + '"' + (S.cfg.dir === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label><label>Emissão<select class="tx-sel"><option>01/11 a 17/12</option><option>Últimos 90 dias</option></select></label><p class="tx-note">Fontes: relatório do sacado na CERC e na B3 (entrada) e extrato do sacador no escriturador do cliente (saída). A Núclea ainda não está integrada.</p>', 'Varrer agora', function () {
       var r = newRun(document.getElementById('m-dir').value, 'Manual'); S.run = r.id; S.view = 'run'; toast(r.id + ' concluída');
     });
   } else if (a === 'escriturar') {
@@ -573,7 +601,7 @@ function act(a, t) {
     modal('Escriturar ' + ids.length + ' DF(s) na ' + S.esc.sel, '<p class="tx-note">Uma duplicata por parcela, pelo valor de face (RN-DU-08). Antes do envio, o SplitHub varre cada DF de novo para não duplicar.</p><div class="tx-tw"><table class="tx-t" style="min-width:0"><thead><tr><th>Duplicata</th><th>Sacado</th><th>Vencimento</th><th class="num">Valor</th></tr></thead><tbody>' + rows + '</tbody></table></div>', 'Enviar ao escriturador', function () {
       ids.forEach(function (id) {
         var d = df(id), t0 = now();
-        d.parc.forEach(function (p, j) { S.dups.push({ id: d.num + '-' + L[j], df: id, v: p[1], venc: p[0], st: 'env', rej: d.rejeita, trail: [[t0, 'Checagem de unicidade: Não escriturado'], [t0, 'Enviada à ' + S.esc.sel + ' pelo SplitHub']] }); });
+        d.parc.forEach(function (p, j) { S.dups.push({ id: d.num + '-' + L[j], df: id, v: p[1], venc: p[0], st: 'env', rej: d.rejeita, trail: [[t0, 'Checagem de unicidade: Não escriturado'], [t0, 'Enviada à ' + S.esc.sel + ' pelo ' + canal()]] }); });
         log(dfName(d) + ' · ' + d.parc.length + ' duplicata(s) enviada(s) à ' + S.esc.sel, 'pend');
       });
       S.sel = {}; S.esub = 'emit'; toast('Enviado. Use “Simular retorno do escriturador”.');
@@ -593,6 +621,14 @@ function act(a, t) {
     modal('Cancelar ' + y.id, '<label>Motivo<select class="tx-sel"><option>Venda cancelada · evento de cancelamento do DF</option><option>Erro operacional</option></select></label><p class="tx-note">Só é possível porque a duplicata não foi negociada nem liquidada.</p>', 'Pedir cancelamento', function () {
       y.st = 'can'; y.trail.push([now(), 'Cancelamento pedido e confirmado pelo escriturador']); log(y.id + ' cancelada', 'err');
     });
+  } else if (a === 'dfcancel') {
+    var w = S.dups.filter(function (z) { return z.id === S.dup; })[0], t1 = now();
+    if (w.st === 'neg' || w.st === 'liq') { w.trail.push([t1, 'Evento de cancelamento do DF recebido · duplicata ' + DS[w.st][0].toLowerCase() + ': não cancela, inconsistência aberta (RN-DU-11)']); log(w.id + ' · DF cancelado com duplicata ' + DS[w.st][0].toLowerCase() + ' · inconsistência', 'err'); }
+    else if (S.cfg.cancel === 'auto') { w.st = 'can'; w.trail.push([t1, 'Evento de cancelamento do DF recebido · cancelamento pedido automaticamente e confirmado']); log(w.id + ' cancelada pelo evento do DF', 'err'); }
+    else { w.pendCan = true; w.trail.push([t1, 'Evento de cancelamento do DF recebido · aguardando aprovação do cliente']); log(w.id + ' · cancelamento aguardando aprovação', 'pend'); }
+    render();
+  } else if (a === 'aprovar') {
+    var u = S.dups.filter(function (z) { return z.id === S.dup; })[0]; u.pendCan = false; u.st = 'can'; u.trail.push([now(), 'Cancelamento aprovado pelo cliente e confirmado pelo escriturador']); log(u.id + ' cancelada com aprovação', 'err'); render();
   } else if (a === 'contratar') { S.esc = { sel: t.dataset.e, step: 0, modo: 'cmd' }; log('Contratação iniciada com a ' + t.dataset.e, 'pend'); render(); }
   else if (a === 'etapa') {
     var s = STEPS[S.esc.sel][S.esc.step]; S.esc.step++;
@@ -615,6 +651,10 @@ document.getElementById('pt-ret').addEventListener('click', function () {
     else if (x.st === 'apr') { x.st = 'ace'; x.trail.push([t0, 'Aceita pelo comprador']); log(x.id + ' aceita'); n++; }
   });
   toast(n ? n + ' duplicata(s) avançaram' : 'Nada em andamento'); render();
+});
+document.getElementById('pt-imp').addEventListener('click', function () {
+  if (!S.cfg.imp) { toast('Varredura na importação desligada nos parâmetros'); log('Lote importado · sem varredura (gatilho desligado)', 'pend'); render(); return; }
+  var r = newRun(S.cfg.dir, 'Importação'); toast(r.id + ' disparada pela importação'); S.run = r.id; S.view = 'run'; render();
 });
 document.getElementById('pt-reset').addEventListener('click', function () { S = seed(); document.getElementById('pt-b3').checked = false; document.getElementById('pt-sem').checked = false; mdl.innerHTML = ''; render(); });
 
