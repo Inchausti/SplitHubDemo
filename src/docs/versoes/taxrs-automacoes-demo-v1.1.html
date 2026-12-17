@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automações no Demo do tax-rs · v1.1</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --app-bar:#3FBFA0; --app-bar-txt:#0B3B33; --on-accent:#FFFFFF;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030;
+  --app-bar:#137A68; --app-bar-txt:#E4F7F2; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030;
+  --app-bar:#137A68; --app-bar-txt:#E4F7F2; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+h3 { font-size: 14.5px; font-weight: 700; margin: 22px 0 8px; color: var(--txt1); }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain, ol.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li, ol.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong, ol.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout.ok { border-color: var(--teal); background: var(--teal-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 220px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.red { background: var(--red-d); color: var(--red); }
+.chip.teal { background: var(--teal-d); color: var(--teal); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+@media (max-width: 860px) { .tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .duas, .tres { grid-template-columns: minmax(0, 1fr); } }
+.pc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.pc.hoje { border-color: var(--amber); }
+.pc.novo { border-color: var(--teal); }
+.pc .pct { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); margin-bottom: 4px; }
+.pc ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--txt2); }
+.pc li { margin: 3px 0; }
+.dica { font-size: 12.5px; color: var(--txt3); margin: 6px 0 10px; }
+
+/* escolha da tela */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+.seg button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 8px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--txt1); border-color: var(--txt1); color: var(--bg); }
+
+/* ══ moldura do protótipo, no visual do tax-rs ══ */
+.fr { container-type: inline-size; border: 1px solid var(--brd); border-radius: 10px; background: var(--sur2); overflow: hidden; min-width: 0; }
+.ap-bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--app-bar); color: var(--app-bar-txt); font-size: 12px; font-weight: 600; min-width: 0; }
+.ap-bar .lg { font-weight: 800; font-size: 15px; }
+.ap-bar .ge { margin: 0 auto; background: var(--sur); color: var(--txt1); border-radius: 20px; padding: 2px 12px; font-size: 11.5px; white-space: nowrap; }
+.ap-bar .us { font-size: 11px; white-space: nowrap; }
+@container (max-width: 520px) { .ap-bar .us { display: none; } }
+.ap { padding: 14px; min-width: 0; }
+.ap-crumb { font-size: 11.5px; color: var(--txt3); margin-bottom: 6px; }
+.ap-crumb b { color: var(--txt1); }
+.ap-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; min-width: 0; }
+.ap-h .t { font-size: 16px; font-weight: 700; color: var(--txt1); }
+.ap-h .s { font-size: 12px; color: var(--txt3); }
+.ap-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--brd); margin-bottom: 12px; }
+.ap-tabs span { font-size: 12px; font-weight: 600; padding: 6px 12px; color: var(--txt3); border-bottom: 2px solid transparent; }
+.ap-tabs span.on { color: var(--teal); border-color: var(--teal); }
+.btn { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); cursor: pointer; white-space: nowrap; }
+.btn.pri { background: var(--teal); border-color: var(--teal); color: var(--on-accent); }
+.btn.sm { font-size: 11px; padding: 3px 9px; }
+.btn.dng { color: var(--red); border-color: var(--red-d); }
+.bts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crd { background: var(--sur); border: 1px solid var(--brd); border-radius: 9px; padding: 12px 14px; min-width: 0; }
+.crd + .crd { margin-top: 10px; }
+.crd-t { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--txt1); margin-bottom: 8px; }
+.crd-t small { font-weight: 500; color: var(--txt3); font-size: 11px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+@container (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 9px; padding: 10px 12px; min-width: 0; }
+.kpi .k { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.kpi .v { font-size: 20px; font-weight: 800; color: var(--txt1); line-height: 1.3; }
+.kpi .v.red { color: var(--red); } .kpi .v.amb { color: var(--amber); } .kpi .v.teal { color: var(--teal); }
+.kpi .n { font-size: 11px; color: var(--txt3); }
+.g2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container (min-width: 760px) { .g2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .g2.eq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.g3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container (min-width: 760px) { .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lst { display: flex; flex-direction: column; }
+.li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed var(--brd); min-width: 0; }
+.li:last-child { border-bottom: 0; }
+.li .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--txt3); margin-top: 6px; flex-shrink: 0; }
+.li .pt.ok { background: var(--green); } .li .pt.red { background: var(--red); } .li .pt.amb { background: var(--amber); } .li .pt.teal { background: var(--teal); } .li .pt.blue { background: var(--blue); }
+.li .c { min-width: 0; flex: 1 1 auto; }
+.li .c b { display: block; font-size: 12.5px; color: var(--txt1); font-weight: 600; overflow-wrap: anywhere; }
+.li .c span { font-size: 11.5px; color: var(--txt3); overflow-wrap: anywhere; }
+.li .r { flex-shrink: 0; font-size: 11.5px; color: var(--txt2); text-align: right; }
+.tb { overflow-x: auto; border: 1px solid var(--brd); border-radius: 8px; }
+.tb table { font-size: 12px; }
+.tb th { font-size: 10px; padding: 7px 10px; }
+.tb td { padding: 7px 10px; white-space: nowrap; }
+.frm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container (min-width: 620px) { .frm.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fld { min-width: 0; }
+.fld label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 3px; }
+.fld .in, .fld select { width: 100%; min-width: 0; font: inherit; font-size: 12.5px; padding: 6px 9px; border: 1px solid var(--brd); border-radius: 7px; background: var(--sur); color: var(--txt1); }
+.fld .in { min-height: 32px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.fld .hint { font-size: 11px; color: var(--txt3); margin-top: 3px; }
+.tag { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; padding: 1px 8px; border-radius: 20px; background: var(--sur2); border: 1px solid var(--brd); color: var(--txt2); }
+.tag.teal { background: var(--teal-d); border-color: transparent; color: var(--teal); }
+.tag.amb { background: var(--amber-d); border-color: transparent; color: var(--amber); }
+.tag.red { background: var(--red-d); border-color: transparent; color: var(--red); }
+.tag.blue { background: var(--blue-d); border-color: transparent; color: var(--blue); }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.steps span { font-size: 11.5px; font-weight: 600; color: var(--txt3); padding: 3px 10px; border-radius: 20px; border: 1px solid var(--brd); background: var(--sur); }
+.steps span.on { color: var(--on-accent); background: var(--teal); border-color: var(--teal); }
+.steps span.ok { color: var(--teal); border-color: var(--teal); }
+.prev { border: 1px dashed var(--brd); border-radius: 8px; padding: 10px 12px; background: var(--sur2); font-size: 12px; color: var(--txt2); min-width: 0; overflow-wrap: anywhere; }
+.prev .ph { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 6px; }
+.prev b { color: var(--txt1); }
+.mail { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--txt2); }
+.mail .mh { font-size: 11px; color: var(--txt3); border-bottom: 1px solid var(--brd); padding-bottom: 6px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.mail .mh b { color: var(--txt1); }
+.selo { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: var(--gray-d); color: var(--gray); text-transform: uppercase; letter-spacing: .04em; }
+/* linha do tempo da régua */
+.rl { position: relative; padding: 26px 4px 8px; overflow-x: auto; }
+.rl-track { position: relative; height: 4px; background: var(--brd); border-radius: 2px; min-width: 560px; margin: 0 10px; }
+.rl-zero { position: absolute; top: -18px; bottom: -18px; width: 2px; background: var(--red); }
+.rl-zero::after { content: "vencimento"; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: var(--red); white-space: nowrap; }
+.rl-st { position: absolute; top: -9px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; }
+.rl-st i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--sur); background: var(--amber); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 10px; color: var(--on-accent); font-weight: 800; }
+.rl-st.pos i { background: var(--blue); } .rl-st.rad i { background: var(--red); }
+.rl-st b { font-size: 11px; color: var(--txt1); font-family: var(--ff-mono); }
+.rl-st span { font-size: 10.5px; color: var(--txt3); text-align: center; line-height: 1.3; }
+.rl-pad { height: 66px; min-width: 560px; }
+/* simulação */
+.sim { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.sim input[type=range] { flex: 1 1 220px; min-width: 0; accent-color: var(--teal); }
+.sim .d { font-family: var(--ff-mono); font-size: 13px; font-weight: 700; color: var(--txt1); white-space: nowrap; }
+.bar { height: 6px; border-radius: 3px; background: var(--sur2); overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--teal); }
+.bar i.amb { background: var(--amber); } .bar i.red { background: var(--red); }
+.vazio { font-size: 12px; color: var(--txt3); padding: 10px 0; }
+.tela[hidden] { display: none; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível — endpoint, chave,
+   JSON, ID — quebra dentro do próprio bloco em vez de empurrar a
+   página. Bloco largo rola dentro do seu container, nunca no body. */
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { overflow-wrap: normal; }
+ul.plain li, ul.plain li > *, ol.plain li { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+.table-wrap, .tb, .rl { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .doc, .section { overflow-wrap: anywhere; }
+  .ap { padding: 10px; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="../prds.html#sec-taxrs">← Hub de PRDs · 09 tax-rs</a>
+<div class="eyebrow">Proposta · tax-rs Demo · Configurações → Automações</div>
+<h1>Automações no Demo: de três cartões a um módulo que mostra o trabalho acontecendo</h1>
+<p class="subtitle">Hoje o Demo do tax-rs mostra as automações como configuração estática: os números são de semeadura, nada se move quando o usuário mexe. Esta proposta redesenha a página de entrada e os três submódulos (Relatórios agendados, Chamados no ITSM do cliente e Régua de cobrança) para que cada um calcule o que faria a partir da base do Demo, mostre o resultado e conte como se usa.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.1</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">17/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Ambiente</span><span class="meta-val">tax-rs · só modo Demo (frontend)</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">main do tax-rs em 7dcf8e2b · PRD de Automações v1.4.1</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 12</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip ok">Proposta · aprovada</span></span>
+</div>
+
+<div class="callout ok">
+  <div class="ct">12 de 12 decisões tomadas em 17/12/2026 · protótipo clicável</div>
+  <p>As telas desta proposta estão montadas e funcionando em <a href="../taxrs-automacoes-prototipo.html"><strong>taxrs-automacoes-prototipo.html</strong></a>: relógio do Demo, caixa de saída, assistentes de relatório, de conexão e da régua, simulação por data, fila de RAD, auditoria e o perfil Fiscal só leitura. O botão <strong>Roteiro</strong>, no canto da tela, conduz uma apresentação em dez passos. Duas decisões mudaram o que estava proposto: o tipo da régua passa a ser configurável (D-AU-05) e o status do chamado no ITSM passa a mover a inconsistência (D-AU-08). As duas já estão no protótipo.</p>
+</div>
+
+<nav class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
+  <li><a href="#s1"><span class="toc-num">01</span>Por que o módulo parece simples</a></li>
+  <li><a href="#s2"><span class="toc-num">02</span>O que existe hoje no Demo</a></li>
+  <li><a href="#s3"><span class="toc-num">03</span>Princípios da proposta</a></li>
+  <li><a href="#s4"><span class="toc-num">04</span>Visão geral das Automações (página nova)</a></li>
+  <li><a href="#s5"><span class="toc-num">05</span>Relatórios agendados</a></li>
+  <li><a href="#s6"><span class="toc-num">06</span>Chamados no ITSM do cliente</a></li>
+  <li><a href="#s7"><span class="toc-num">07</span>Régua de cobrança</a></li>
+  <li><a href="#s8"><span class="toc-num">08</span>Uma jornada ponta a ponta</a></li>
+  <li><a href="#s9"><span class="toc-num">09</span>Funcionalidades e regras</a></li>
+  <li><a href="#s10"><span class="toc-num">10</span>Plano de construção no Demo</a></li>
+  <li><a href="#s11"><span class="toc-num">11</span>Decisões</a></li>
+  <li><a href="#s12"><span class="toc-num">12</span>Histórico de versões</a></li>
+</ul></nav>
+
+<!-- ═══════════════ 01 ═══════════════ -->
+<div class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Por que o módulo parece simples</span></div>
+  <p>A tela de Automações do Demo foi portada do protótipo antigo (fase 6d do tax-rs) e desde então só recebeu o visual novo. Os outros módulos andaram muito: Atendimento com grupos, conciliação pela apropriação de cada ente, contratos RAD, portal do fornecedor, eventos fiscais, ressarcimento, PCONT. As automações não acompanharam, e isso aparece de quatro jeitos:</p>
+  <ul class="plain">
+    <li><strong>Nada é calculado.</strong> “Próximo envio”, “53 disparos”, “6 em cobrança”, “valor em risco R$ 135.350” vêm da semeadura. Mudar a recorrência de um relatório não muda a data, e criar uma régua não muda nenhum número (DEF-02 e DEF-03 do PRD).</li>
+    <li><strong>Nada se liga à base do Demo.</strong> A régua cobra registros fiscais que não existem na base semeada do Demo; o ITSM lista eventos de inconsistência que não são as inconsistências do quadro.</li>
+    <li><strong>A configuração é rasa.</strong> O relatório é um nome, um módulo, um e-mail e um campo de texto livre para “dia/hora”. Não há filtro, prévia, envio de teste ou histórico. A régua não tem segmentação nem simulação.</li>
+    <li><strong>Não se vê o uso.</strong> Quem abre o Demo numa apresentação não consegue mostrar “o que acontece amanhã de manhã” nem “o que o fornecedor recebe”.</li>
+  </ul>
+  <div class="callout">
+    <div class="ct">O que a proposta faz</div>
+    <p>Dá ao Demo um <strong>motor simulado</strong>, rodando no navegador sobre a base do Demo e com um relógio próprio. Cada submódulo passa a calcular o que faria, mostrar a saída (e-mail, chamado, aviso no portal) numa <strong>caixa de saída simulada</strong> e registrar execução e auditoria. Nada sai do navegador e o Live não muda: no Live, <code>/configuracoes/automacoes</code> continua “Em breve”.</p>
+  </div>
+</div>
+
+<!-- ═══════════════ 02 ═══════════════ -->
+<div class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">O que existe hoje no Demo</span></div>
+  <p>Lido na main do tax-rs (<code>7dcf8e2b</code>) e conferido no navegador: <code>pages/configuracoes/AutomacoesPage.tsx</code>, <code>components/admin/AutomacoesModais.tsx</code>, <code>lib/domain/engine/automacoes.ts</code> e <code>automacoes-seed.ts</code>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Submódulo</th><th>O que a tela mostra</th><th>O que falta</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Entrada</strong></td><td class="wrap">Três cartões com três números semeados cada e um selo (“3 de 4 ativos”, “Online · 142ms”, “2 de 2 réguas ativas”).</td><td class="wrap">Nenhuma visão do que vai acontecer, do que falhou ou do que foi enviado. Nenhum histórico comum.</td></tr>
+      <tr><td><strong>Relatórios agendados</strong></td><td class="wrap">Quatro cartões (REL-001 a 004) com módulo, destinatários, “1 · 08:00” em texto, formato, liga/desliga, editar e excluir. Modal com sete campos.</td><td class="wrap">Catálogo de relatórios, filtros (empresa, tributo, período, status), recorrência estruturada com dia útil, prévia, envio de teste, histórico de execuções, regra de quem pode receber.</td></tr>
+      <tr><td><strong>Integração ITSM</strong></td><td class="wrap">Conexão ServiceNow fixa, oito eventos com liga/desliga (quatro do ressarcimento), template de título, prioridade, categoria e quatro linhas de histórico.</td><td class="wrap">Gatilhos dos módulos atuais (famílias de inconsistência, CFIN, eventos fiscais, ingestão), filtros e agrupamento, prévia do chamado, reenvio de falha, retorno do status do chamado. Confusão de nome com o Suporte SplitHub, que também fala em ITSM.</td></tr>
+      <tr><td><strong>Régua de cobrança</strong></td><td class="wrap">Dashboard semeado (gráfico semanal, funil, performance, em cobrança, valor em risco) e duas réguas (COB-001 e 002) com etapas, disparos e auditoria. Assistente em dois passos.</td><td class="wrap">Ligação com o crédito não apropriado da base, parada automática na apropriação de cada ente, segmentação, mensagem agrupada por fornecedor, simulação, aviso no portal do fornecedor, ação de RAD com aprovação. Canal WhatsApp sem nada por trás (DEF-07).</td></tr>
+    </tbody>
+  </table></div>
+  <p>Dos defeitos do PRD, a proposta resolve no Demo o <strong>DEF-02</strong> (datas calculadas), o <strong>DEF-03</strong> (auditoria alimentada), o <strong>DEF-06</strong> (configuração que sobrevive ao recarregar) e o <strong>DEF-07</strong> (WhatsApp como “Em breve”). O <strong>DEF-01</strong> (não há motor de execução) continua valendo para o envio real, que é do backend; no Demo ele vira simulação declarada.</p>
+</div>
+
+<!-- ═══════════════ 03 ═══════════════ -->
+<div class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Princípios da proposta</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Princípio</th><th>Consequência na tela</th></tr></thead>
+    <tbody>
+      <tr><td class="id">RN-AU-01</td><td class="wrap"><strong>Automação avisa; não decide.</strong> Mantém a RN-AUT-01 do PRD.</td><td class="wrap">Nenhuma etapa altera DF, método de pagamento ou valor. A ação de RAD na régua só <em>sugere</em> e cai numa fila de aprovação (D-AU-06).</td></tr>
+      <tr><td class="id">RN-AU-02</td><td class="wrap"><strong>Tudo é calculado da base do Demo.</strong> Nenhum número de painel vem da semeadura.</td><td class="wrap">Indicadores, próximas execuções, quem está em cobrança e valor em risco saem dos DFs, RFs, inconsistências e fornecedores do Demo.</td></tr>
+      <tr><td class="id">RN-AU-03</td><td class="wrap"><strong>O Demo tem um relógio.</strong> “Hoje” no Demo pode avançar dia a dia.</td><td class="wrap">Botões <em>Avançar um dia</em> e <em>Executar agora</em>. O motor roda o que estiver vencido naquele dia e grava a execução.</td></tr>
+      <tr><td class="id">RN-AU-04</td><td class="wrap"><strong>Cobrança para pela apropriação de cada ente.</strong> A CBS para quando a Receita Federal registra a apropriação; o IBS, quando o Comitê Gestor registra.</td><td class="wrap">Um DF com a CBS apropriada e o IBS não continua na régua só pelo IBS, e a mensagem diz isso.</td></tr>
+      <tr><td class="id">RN-AU-05</td><td class="wrap"><strong>Toda saída é visível.</strong> E-mail, chamado, aviso no portal e notificação interna aparecem na caixa de saída simulada.</td><td class="wrap">Quem apresenta o Demo mostra exatamente o que seria enviado, com as variáveis preenchidas.</td></tr>
+      <tr><td class="id">RN-AU-06</td><td class="wrap"><strong>Toda mudança é auditada.</strong> Criar, editar, ligar, desligar e excluir geram entrada com autor, data, antes e depois.</td><td class="wrap">Aba Auditoria em cada submódulo, alimentada pelo uso (resolve o DEF-03).</td></tr>
+      <tr><td class="id">RN-AU-07</td><td class="wrap"><strong>Perfil manda.</strong> Só o Administrador cria e edita automações; os outros perfis veem.</td><td class="wrap">Relatório só vai para quem pode ver o módulo; e-mail de fora da organização pede confirmação do Administrador (D-AU-10).</td></tr>
+      <tr><td class="id">RN-AU-08</td><td class="wrap"><strong>Isolado do Suporte SplitHub.</strong> Os chamados daqui vão para o ITSM <em>do cliente</em>; o Suporte SplitHub fala com a central da Positivo e não conversa com este módulo.</td><td class="wrap">O submódulo passa a se chamar “Chamados no ITSM do cliente” (D-AU-11).</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ 04 ═══════════════ -->
+<div class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Visão geral das Automações (página nova)</span></div>
+  <div class="duas">
+    <div class="pc hoje"><div class="pct">Hoje</div><ul><li>Três cartões com números fixos.</li><li>Para saber o que vai acontecer é preciso abrir cada submódulo.</li><li>Falha de envio só aparece dentro do histórico do ITSM.</li></ul></div>
+    <div class="pc novo"><div class="pct">Proposto</div><ul><li>Painel com o que roda nos próximos sete dias, o que falhou e o que saiu.</li><li>Relógio do Demo e caixa de saída simulada num lugar só.</li><li>Os três submódulos continuam como cartões, agora com números calculados.</li></ul></div>
+  </div>
+
+  <div class="seg" data-grupo="vg">
+    <button aria-pressed="true" data-tela="vg-painel">Painel</button>
+    <button aria-pressed="false" data-tela="vg-saida">Caixa de saída simulada</button>
+    <button aria-pressed="false" data-tela="vg-exec">Execuções</button>
+  </div>
+  <div class="fr">
+    <div class="ap-bar"><span class="lg">S</span><span class="ge">Grupo Econômico ▾</span><span class="us">José da Silva · Administrador</span></div>
+    <div class="ap">
+      <div class="ap-crumb">Configurações › <b>Automações</b></div>
+      <div class="ap-h">
+        <div><div class="t">Automações</div><div class="s">O que acontece sem ninguém lembrar. Demo: o envio é simulado e nada sai do navegador.</div></div>
+        <div class="bts"><span class="tag blue">Hoje no Demo: 17/12/2026</span><button class="btn sm">Avançar um dia</button><button class="btn sm pri">Executar agora</button></div>
+      </div>
+
+      <div class="tela" data-grupo="vg" data-id="vg-painel">
+        <div class="kpis">
+          <div class="kpi"><div class="k">Automações ativas</div><div class="v teal">9</div><div class="n">3 relatórios · 4 gatilhos · 2 réguas</div></div>
+          <div class="kpi"><div class="k">Próximos 7 dias</div><div class="v">14</div><div class="n">execuções previstas</div></div>
+          <div class="kpi"><div class="k">Falhas a tratar</div><div class="v red">2</div><div class="n">1 chamado · 1 e-mail devolvido</div></div>
+          <div class="kpi"><div class="k">Crédito em cobrança</div><div class="v amb">R$ 40.000</div><div class="n">5 fornecedores · não apropriado</div></div>
+        </div>
+        <div class="g2">
+          <div class="crd">
+            <div class="crd-t">Agenda dos próximos dias <small>calculada da recorrência e das réguas</small></div>
+            <div class="lst">
+              <div class="li"><i class="pt teal"></i><div class="c"><b>Créditos IBS e CBS · posição do mês</b><span>Relatório · 2º dia útil · 08:00 · 2 destinatários</span></div><div class="r">05/01/2027</div></div>
+              <div class="li"><i class="pt amb"></i><div class="c"><b>Pré-vencimento · 3 fornecedores</b><span>Régua COB-001 · etapa D-10 · e-mail</span></div><div class="r">21/12/2026</div></div>
+              <div class="li"><i class="pt blue"></i><div class="c"><b>Inconsistências abertas · semanal</b><span>Relatório · segunda · 07:00</span></div><div class="r">21/12/2026</div></div>
+              <div class="li"><i class="pt red"></i><div class="c"><b>Pós-vencimento · Transcarro S.A.</b><span>Régua COB-002 · etapa D+10 · chamado no ITSM</span></div><div class="r">22/12/2026</div></div>
+            </div>
+          </div>
+          <div class="crd">
+            <div class="crd-t">Falhas a tratar <small>sem tratamento ficam aqui</small></div>
+            <div class="lst">
+              <div class="li"><i class="pt red"></i><div class="c"><b>Chamado recusado: 422</b><span>INC-0240 · campo categoria inválido no ITSM</span></div><div class="r"><button class="btn sm">Reenviar</button></div></div>
+              <div class="li"><i class="pt red"></i><div class="c"><b>E-mail devolvido</b><span>Celupar S.A. · contato inválido no cadastro</span></div><div class="r"><button class="btn sm">Corrigir contato</button></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="g3" style="margin-top:10px">
+          <div class="crd"><div class="crd-t">📧 Relatórios agendados <small>›</small></div><div class="s" style="font-size:12px;color:var(--txt3)">3 ativos de 4 · próximo em 21/12 · último envio sem falha</div></div>
+          <div class="crd"><div class="crd-t">🔗 Chamados no ITSM do cliente <small>›</small></div><div class="s" style="font-size:12px;color:var(--txt3)">Conectado · 4 gatilhos · 12 chamados no mês · 1 falha</div></div>
+          <div class="crd"><div class="crd-t">🔔 Régua de cobrança <small>›</small></div><div class="s" style="font-size:12px;color:var(--txt3)">2 réguas · 5 fornecedores · R$ 40.000 em cobrança</div></div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="vg" data-id="vg-saida" hidden>
+        <div class="g2">
+          <div class="crd">
+            <div class="crd-t">Saídas de hoje <small>8 itens · nada sai do navegador</small></div>
+            <div class="lst">
+              <div class="li"><i class="pt amb"></i><div class="c"><b>✉️ Para: financeiro@sulpar.com.br</b><span>Régua COB-001 · D-10 · 2 DFs · R$ 11.000</span></div><div class="r">08:00</div></div>
+              <div class="li"><i class="pt teal"></i><div class="c"><b>🏪 Aviso no portal do fornecedor</b><span>Petral Distribuidora · 1 DF · R$ 5.500</span></div><div class="r">08:00</div></div>
+              <div class="li"><i class="pt red"></i><div class="c"><b>🔗 Chamado no ServiceNow</b><span>Transcarro S.A. · D+10 · prioridade 2</span></div><div class="r">08:01</div></div>
+              <div class="li"><i class="pt blue"></i><div class="c"><b>🔔 Notificação interna</b><span>Grupo Fiscal · 3 DFs vencem amanhã sem apropriação</span></div><div class="r">08:02</div></div>
+            </div>
+          </div>
+          <div class="mail">
+            <div class="mh"><b>De:</b> SplitHub em nome de Grupo Econômico · <b>Para:</b> financeiro@sulpar.com.br<br><b>Assunto:</b> [Ação necessária] 2 documentos com tributo a recolher até 31/12/2026</div>
+            <p>Prezado(a) Ana Souza,</p>
+            <p>Os documentos abaixo ainda não têm o recolhimento registrado pelo ente. Sem ele, não conseguimos apropriar o crédito.</p>
+            <div class="tb"><table><thead><tr><th>DF</th><th>Tributo</th><th>Valor</th><th>Vence</th></tr></thead><tbody>
+              <tr><td>NF-e 1.000</td><td>CBS</td><td>R$ 10.000</td><td>31/12/2026</td></tr>
+              <tr><td>NF-e 1.000</td><td>IBS</td><td>R$ 1.000</td><td>31/12/2026</td></tr>
+            </tbody></table></div>
+            <p style="margin-top:8px">Se já recolheu, envie o comprovante pelo portal do fornecedor.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="vg" data-id="vg-exec" hidden>
+        <div class="bts" style="margin-bottom:10px"><span class="tag">Submódulo: todos ▾</span><span class="tag">Situação: todas ▾</span><span class="tag">Período: últimos 30 dias ▾</span></div>
+        <div class="tb"><table>
+          <thead><tr><th>Quando</th><th>Automação</th><th>Submódulo</th><th>Saídas</th><th>Situação</th><th>Tempo</th></tr></thead>
+          <tbody>
+            <tr><td>17/12 08:02</td><td>COB-001 · D-1</td><td>Régua</td><td>1 notificação</td><td><span class="chip ok">Executada</span></td><td>40 ms</td></tr>
+            <tr><td>17/12 08:01</td><td>COB-002 · D+10</td><td>Régua</td><td>1 chamado</td><td><span class="chip ok">Executada</span></td><td>120 ms</td></tr>
+            <tr><td>16/12 14:20</td><td>Nova inconsistência · família C</td><td>ITSM</td><td>0 de 1</td><td><span class="chip red">Falhou · 422</span></td><td>300 ms</td></tr>
+            <tr><td>15/12 07:00</td><td>REL-002 · Inconsistências abertas</td><td>Relatórios</td><td>1 arquivo · 40 linhas</td><td><span class="chip ok">Executada</span></td><td>200 ms</td></tr>
+          </tbody>
+        </table></div>
+        <p class="dica" style="margin-top:8px">Cada execução corresponderia a um evento <code>automation.executed</code> ou <code>automation.failed</code> do barramento <span class="selo">Em breve no barramento</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="dica">No protótipo clicável: <a href="../taxrs-automacoes-prototipo.html#/">Visão geral</a>.</p>
+  <h3>Como se usa</h3>
+  <ol class="plain">
+    <li>Abrir <strong>Configurações › Automações</strong>. O painel diz o que vai rodar e o que falhou.</li>
+    <li>Numa apresentação: clicar <strong>Executar agora</strong> e abrir a <strong>Caixa de saída simulada</strong> para mostrar o e-mail que o fornecedor recebe e o chamado que chega no ITSM.</li>
+    <li>Clicar <strong>Avançar um dia</strong> para mostrar a régua andando: o fornecedor que recolheu sai da lista, quem não recolheu passa para a etapa seguinte.</li>
+    <li>Tratar a falha no próprio painel (reenviar ou corrigir o contato); a ação fica na execução e na auditoria.</li>
+    <li>Para voltar ao exemplo inicial: <strong>Restaurar exemplo</strong>, no menu do painel (D-AU-12).</li>
+  </ol>
+</div>
+
+<!-- ═══════════════ 05 ═══════════════ -->
+<div class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Relatórios agendados</span></div>
+  <div class="duas">
+    <div class="pc hoje"><div class="pct">Hoje</div><ul><li>Um relatório = módulo + destinatários + texto livre de dia/hora + formato.</li><li>Sem filtro: “Créditos” manda o módulo inteiro, de todas as empresas.</li><li>Próximo envio fixo, sem histórico, sem prévia.</li></ul></div>
+    <div class="pc novo"><div class="pct">Proposto</div><ul><li>Catálogo de modelos por módulo, com filtros de empresa, tributo, período e situação.</li><li>Recorrência estruturada (dia útil, dia do mês, dia da semana) e calendário de feriados nacionais.</li><li>Prévia com os dados do Demo, envio de teste para si, histórico de cada execução com o arquivo gerado.</li><li>Envio condicional: só envia se houver linhas, ou se um limite for passado.</li></ul></div>
+  </div>
+
+  <h3>Catálogo de modelos</h3>
+  <p>O relatório deixa de ser “o módulo” e passa a ser um modelo com pergunta clara. Todos existem como tela no Demo; o relatório é a mesma consulta, agendada.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Módulo</th><th>Modelo</th><th>Pergunta que responde</th><th>Filtros</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Crédito</strong></td><td>Posição do crédito no mês</td><td class="wrap">Quanto apropriei, quanto falta e quanto vence?</td><td class="wrap">Empresa, tributo (CBS, IBS), status</td></tr>
+      <tr><td><strong>Crédito</strong></td><td>Vence sem apropriação</td><td class="wrap">Que DFs vencem nos próximos N dias sem apropriação?</td><td class="wrap">Empresa, tributo, N dias, valor mínimo</td></tr>
+      <tr><td><strong>Conciliação</strong></td><td>Parados na jornada</td><td class="wrap">Onde cada DF parou (cálculo, apuração, pagamento, apropriação)?</td><td class="wrap">Empresa, “Parado em”</td></tr>
+      <tr><td><strong>Inconsistências</strong></td><td>Abertas por família e grupo</td><td class="wrap">O que está aberto, com quem e há quanto tempo?</td><td class="wrap">Família A–I, grupo, situação</td></tr>
+      <tr><td><strong>Pagamentos e RAD</strong></td><td>Comprovantes pendentes</td><td class="wrap">Que apropriações RAD estão sem comprovante, e vice-versa?</td><td class="wrap">Empresa, contrato RAD</td></tr>
+      <tr><td><strong>Ressarcimento</strong></td><td>Prazos e recebimentos</td><td class="wrap">Quais prazos de intenção, pedido e análise vencem?</td><td class="wrap">Tributo, fase</td></tr>
+      <tr><td><strong>PCONT</strong></td><td>Painel executivo</td><td class="wrap">Visão do grupo para a diretoria.</td><td class="wrap">Empresa do grupo, período</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="seg" data-grupo="rel">
+    <button aria-pressed="true" data-tela="rel-lista">Lista</button>
+    <button aria-pressed="false" data-tela="rel-novo">Novo relatório (3 passos)</button>
+    <button aria-pressed="false" data-tela="rel-hist">Histórico do relatório</button>
+  </div>
+  <div class="fr">
+    <div class="ap-bar"><span class="lg">S</span><span class="ge">Grupo Econômico ▾</span><span class="us">José da Silva · Administrador</span></div>
+    <div class="ap">
+      <div class="ap-crumb">Configurações › Automações › <b>Relatórios agendados</b></div>
+
+      <div class="tela" data-grupo="rel" data-id="rel-lista">
+        <div class="ap-h"><div><div class="t">Relatórios agendados</div><div class="s">4 relatórios · 3 ativos · próximo envio em 21/12/2026</div></div><button class="btn pri">+ Novo relatório</button></div>
+        <div class="ap-tabs"><span class="on">Relatórios</span><span>Execuções</span><span>Auditoria</span></div>
+        <div class="tb"><table>
+          <thead><tr><th>Relatório</th><th>Modelo</th><th>Recorrência</th><th>Próximo</th><th>Último</th><th>Para</th><th>Ativo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Créditos IBS e CBS · posição do mês</strong></td><td>Crédito · posição</td><td>2º dia útil · 08:00</td><td>05/01/2027</td><td><span class="chip ok">01/12 · entregue</span></td><td>2 usuários</td><td>●</td></tr>
+            <tr><td><strong>Inconsistências abertas</strong></td><td>Inconsistências · por família</td><td>Segunda · 07:00</td><td>21/12/2026</td><td><span class="chip ok">15/12 · entregue</span></td><td>Grupo Fiscal</td><td>●</td></tr>
+            <tr><td><strong>Vence sem apropriação em 10 dias</strong></td><td>Crédito · vence</td><td>Diária · 07:30 · só se houver linhas</td><td>18/12/2026</td><td><span class="chip gray">17/12 · sem linhas, não enviado</span></td><td>Tesouraria</td><td>●</td></tr>
+            <tr><td><strong>Ressarcimento · prazos</strong></td><td>Ressarcimento</td><td>1º dia útil · 08:30</td><td>—</td><td><span class="chip gray">desligado</span></td><td>2 usuários</td><td>○</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="tela" data-grupo="rel" data-id="rel-novo" hidden>
+        <div class="ap-h"><div><div class="t">Novo relatório</div><div class="s">Escolha o modelo, filtre e agende.</div></div></div>
+        <div class="steps"><span class="ok">1 · Modelo e filtros</span><span class="on">2 · Quando e para quem</span><span>3 · Revisar e ativar</span></div>
+        <div class="g2">
+          <div class="crd">
+            <div class="frm c2">
+              <div class="fld"><label>Modelo</label><select id="rel-modelo"><option value="vence">Crédito · vence sem apropriação</option><option value="posicao">Crédito · posição do mês</option><option value="inc">Inconsistências · abertas por família</option></select></div>
+              <div class="fld"><label>Empresas</label><div class="in"><span class="tag teal">Matriz</span><span class="tag teal">Filial SP</span></div></div>
+              <div class="fld"><label>Recorrência</label><select id="rel-rec"><option value="du2">Mensal · 2º dia útil</option><option value="d1">Mensal · dia 1</option><option value="seg">Semanal · segunda</option><option value="diaria">Diária · dias úteis</option></select><div class="hint">Calendário de feriados nacionais do tax-rs.</div></div>
+              <div class="fld"><label>Hora</label><select><option>08:00</option><option>07:00</option></select></div>
+              <div class="fld"><label>Para (usuários e grupos)</label><div class="in"><span class="tag">Grupo Fiscal</span><span class="tag">Maria Lima · Tesouraria</span></div><div class="hint">Só aparece quem tem acesso ao módulo do relatório.</div></div>
+              <div class="fld"><label>E-mail de fora</label><div class="in"><span class="tag amb">auditoria@externa.com.br · pede confirmação</span></div></div>
+              <div class="fld"><label>Formato</label><select><option>Link para baixar (vale 7 dias)</option><option>Anexo PDF</option><option>Anexo Excel</option><option>Anexo CSV</option></select></div>
+              <div class="fld"><label>Enviar quando</label><select><option>Sempre</option><option selected>Só se houver linhas</option><option>Só se o total passar de R$ 100.000</option></select></div>
+            </div>
+          </div>
+          <div class="prev">
+            <div class="ph">Próximos envios</div>
+            <div id="rel-datas" style="margin-bottom:10px"></div>
+            <div class="ph">Prévia com os dados do Demo</div>
+            <div id="rel-prev"></div>
+            <div class="bts" style="margin-top:10px"><button class="btn sm">Enviar teste para mim</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="rel" data-id="rel-hist" hidden>
+        <div class="ap-h"><div><div class="t">Créditos IBS e CBS · posição do mês</div><div class="s">REL-001 · 2º dia útil · 08:00 · criado por José da Silva</div></div><div class="bts"><button class="btn sm">Editar</button><button class="btn sm">Executar agora</button></div></div>
+        <div class="ap-tabs"><span class="on">Execuções</span><span>Auditoria</span></div>
+        <div class="tb"><table>
+          <thead><tr><th>Execução</th><th>Linhas</th><th>Total</th><th>Para</th><th>Situação</th><th>Arquivo</th></tr></thead>
+          <tbody>
+            <tr><td>02/12/2026 08:00</td><td>120</td><td>R$ 500.000</td><td>2</td><td><span class="chip ok">Entregue</span></td><td><button class="btn sm">Baixar CSV</button></td></tr>
+            <tr><td>04/11/2026 08:00</td><td>100</td><td>R$ 400.000</td><td>2</td><td><span class="chip ok">Entregue</span></td><td><button class="btn sm">Baixar CSV</button></td></tr>
+            <tr><td>02/10/2026 08:00</td><td>80</td><td>R$ 300.000</td><td>3</td><td><span class="chip red">1 devolvido</span></td><td><button class="btn sm">Baixar CSV</button></td></tr>
+          </tbody>
+        </table></div>
+        <p class="dica" style="margin-top:8px">No Demo o arquivo é gerado na hora, com os dados da base, do mesmo jeito que o CSV do Débito.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="dica">No protótipo clicável: <a href="../taxrs-automacoes-prototipo.html#/relatorios">Relatórios agendados</a>.</p>
+  <h3>Como se usa</h3>
+  <ol class="plain">
+    <li><strong>+ Novo relatório</strong> → escolher o modelo “Crédito · vence sem apropriação” e as empresas. A prévia mostra as linhas que sairiam hoje.</li>
+    <li>Escolher “Diária · dias úteis · 07:30” e <strong>Só se houver linhas</strong>: a tesouraria só recebe e-mail quando há o que fazer.</li>
+    <li>Adicionar o grupo Tesouraria. Um e-mail de fora da organização entra como pendente até o Administrador confirmar.</li>
+    <li><strong>Enviar teste para mim</strong>: o e-mail aparece na caixa de saída simulada com o link do arquivo.</li>
+    <li>Revisar e ativar. A partir daí, <strong>Executar agora</strong> ou <strong>Avançar um dia</strong> gera execuções no histórico, cada uma com o arquivo para baixar.</li>
+  </ol>
+</div>
+
+<!-- ═══════════════ 06 ═══════════════ -->
+<div class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Chamados no ITSM do cliente</span></div>
+  <div class="callout warn"><div class="ct">Não é o Suporte SplitHub</div><p>Aqui o SplitHub abre chamado no sistema de chamados <strong>do cliente</strong> (ServiceNow, Jira Service Management, Zendesk ou outro) para o time dele tratar um problema fiscal. O <a href="../taxrs-chamados-suporte.html">Suporte SplitHub</a> é o canal do cliente com a Positivo e continua isolado (RN-AU-08).</p></div>
+  <div class="duas">
+    <div class="pc hoje"><div class="pct">Hoje</div><ul><li>Oito eventos fixos, quatro deles de ressarcimento.</li><li>Um chamado por evento, sem filtro: uma importação com 300 recusas abriria 300 chamados.</li><li>Template só de título; sem prévia; histórico semeado sem reenvio.</li></ul></div>
+    <div class="pc novo"><div class="pct">Proposto</div><ul><li>Conexão em assistente com teste simulado.</li><li>Catálogo de gatilhos dos módulos atuais, com filtro (empresa, família, valor mínimo) e agrupamento (um por ocorrência, um por fornecedor, resumo diário).</li><li>Prévia do chamado com um caso real do Demo; prioridade e grupo de atribuição por regra.</li><li>Histórico com reenvio e retorno do status do chamado para a inconsistência, como nota.</li></ul></div>
+  </div>
+
+  <h3>Catálogo de gatilhos</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Origem</th><th>Gatilho</th><th>Agrupamento sugerido</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Inconsistências</strong></td><td class="wrap">Nova inconsistência (por família A–I) · passou a “aguardando terceiro” · reaberta</td><td>Um por ocorrência</td></tr>
+      <tr><td><strong>Crédito</strong></td><td class="wrap">DF vence em N dias sem apropriação · crédito vencido sem apropriação</td><td>Um por fornecedor</td></tr>
+      <tr><td><strong>Conciliação (CFIN)</strong></td><td class="wrap">Comprovante sem apropriação em D+3 · apropriação RAD sem comprovante em D+2</td><td>Um por ocorrência</td></tr>
+      <tr><td><strong>Eventos fiscais</strong></td><td class="wrap">Divergência na confirmação do ente</td><td>Um por ocorrência</td></tr>
+      <tr><td><strong>Ingestão</strong></td><td class="wrap">Lote importado com recusas</td><td>Um por lote</td></tr>
+      <tr><td><strong>Ressarcimento</strong></td><td class="wrap">Os quatro prazos de hoje (intenção, pedido, fim da análise, pagamento por silêncio)</td><td>Um por ocorrência</td></tr>
+      <tr><td><strong>Régua de cobrança</strong></td><td class="wrap">Etapa da régua do tipo “chamado” (seção 07)</td><td>Um por fornecedor</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="seg" data-grupo="itsm">
+    <button aria-pressed="true" data-tela="itsm-gat">Gatilhos</button>
+    <button aria-pressed="false" data-tela="itsm-prev">Modelo e prévia do chamado</button>
+    <button aria-pressed="false" data-tela="itsm-con">Conexão</button>
+    <button aria-pressed="false" data-tela="itsm-hist">Histórico</button>
+  </div>
+  <div class="fr">
+    <div class="ap-bar"><span class="lg">S</span><span class="ge">Grupo Econômico ▾</span><span class="us">José da Silva · Administrador</span></div>
+    <div class="ap">
+      <div class="ap-crumb">Configurações › Automações › <b>Chamados no ITSM do cliente</b></div>
+      <div class="ap-h"><div><div class="t">Chamados no ITSM do cliente</div><div class="s">ServiceNow · conectado · 12 chamados no mês · 1 falha</div></div><div class="bts"><span class="tag teal">● Conectado</span><button class="btn sm">+ Novo gatilho</button></div></div>
+
+      <div class="tela" data-grupo="itsm" data-id="itsm-gat">
+        <div class="lst">
+          <div class="crd"><div class="crd-t">Nova inconsistência · famílias C e D <span class="tag teal">Ativo</span></div><div class="bts"><span class="tag">Empresas: todas</span><span class="tag">Valor ≥ R$ 10.000</span><span class="tag">Um por ocorrência</span><span class="tag">Prioridade pela família</span></div><div class="dica">Último: 16/12 14:20 · 8 chamados no mês · 1 falha</div></div>
+          <div class="crd"><div class="crd-t">Crédito vence em 5 dias sem apropriação <span class="tag teal">Ativo</span></div><div class="bts"><span class="tag">Matriz, Filial SP</span><span class="tag">Valor ≥ R$ 50.000</span><span class="tag">Um por fornecedor</span><span class="tag">Grupo: Fiscal</span></div><div class="dica">Último: 12/12 08:00 · 3 chamados no mês</div></div>
+          <div class="crd"><div class="crd-t">Comprovante sem apropriação em D+3 <span class="tag teal">Ativo</span></div><div class="bts"><span class="tag">Contratos RAD</span><span class="tag">Um por ocorrência</span><span class="tag">Grupo: Tesouraria</span></div><div class="dica">Último: 10/12 09:00 · 1 chamado no mês</div></div>
+          <div class="crd"><div class="crd-t">Lote importado com recusas <span class="tag">Desligado</span></div><div class="bts"><span class="tag">Um por lote</span><span class="tag">Resumo diário</span></div></div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="itsm" data-id="itsm-prev" hidden>
+        <div class="g2 eq">
+          <div class="crd">
+            <div class="frm">
+              <div class="fld"><label>Gatilho da prévia</label><select id="itsm-gat"><option value="inc">Nova inconsistência · família C</option><option value="cred">Crédito vence em 5 dias</option><option value="cfin">Comprovante sem apropriação D+3</option></select></div>
+              <div class="fld"><label>Título</label><div class="in"><code>[SplitHub] {{tipo}} · {{fornecedor}} · {{valor}}</code></div></div>
+              <div class="fld"><label>Prioridade</label><div class="in"><span class="tag">Família C, D → 2 Alta</span><span class="tag">Valor ≥ R$ 100.000 → 1 Crítica</span></div></div>
+              <div class="fld"><label>Grupo de atribuição</label><div class="in"><span class="tag">Inconsistência → Fiscal</span><span class="tag">CFIN → Tesouraria</span></div></div>
+              <div class="fld"><label>Ao mudar o status do chamado</label><select><option>Atualizar a inconsistência (em andamento → em análise; fechado → conferir e resolver)</option><option>Só registrar nota</option></select></div>
+            </div>
+          </div>
+          <div class="prev"><div class="ph">Como o chamado chega no ServiceNow</div><div id="itsm-out"></div></div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="itsm" data-id="itsm-con" hidden>
+        <div class="steps"><span class="ok">1 · Sistema</span><span class="ok">2 · Autenticação</span><span class="on">3 · Testar</span><span>4 · Campos</span></div>
+        <div class="g2 eq">
+          <div class="crd"><div class="frm">
+            <div class="fld"><label>Sistema</label><select><option>ServiceNow</option><option>Jira Service Management</option><option>Zendesk</option><option>Outro (REST)</option></select></div>
+            <div class="fld"><label>Endereço da API</label><div class="in"><code>https://cliente.service-now.com/api/now/table/incident</code></div></div>
+            <div class="fld"><label>Autenticação</label><select><option>Token (Bearer)</option><option>Usuário e senha</option><option>Chave no cabeçalho</option></select></div>
+            <div class="fld"><label>Credencial</label><div class="in">•••••••••••• <span class="tag">guardada no cofre</span></div></div>
+          </div></div>
+          <div class="prev"><div class="ph">Teste de conexão (simulado no Demo)</div>
+            <div class="lst">
+              <div class="li"><i class="pt ok"></i><div class="c"><b>Endereço responde</b><span>200 · 140 ms</span></div></div>
+              <div class="li"><i class="pt ok"></i><div class="c"><b>Credencial aceita</b><span>usuário de integração</span></div></div>
+              <div class="li"><i class="pt amb"></i><div class="c"><b>Categoria “Tributário IBS/CBS” não encontrada</b><span>Escolha uma categoria existente no passo 4</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="itsm" data-id="itsm-hist" hidden>
+        <div class="bts" style="margin-bottom:10px"><span class="tag">Gatilho: todos ▾</span><span class="tag red">Só falhas</span></div>
+        <div class="tb"><table>
+          <thead><tr><th>Quando</th><th>Gatilho</th><th>Origem</th><th>Resposta</th><th>Chamado</th><th>Status no ITSM</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>16/12 14:20</td><td>Nova inconsistência</td><td>INC-0240</td><td><span class="chip red">422</span></td><td>—</td><td>—</td><td><button class="btn sm">Reenviar</button></td></tr>
+            <tr><td>12/12 08:00</td><td>Vence em 5 dias</td><td>Transcarro S.A. · 3 DFs</td><td><span class="chip ok">201</span></td><td>INC0042000</td><td><span class="chip info">Em andamento</span></td><td><button class="btn sm">Ver</button></td></tr>
+            <tr><td>10/12 09:00</td><td>Comprovante D+3</td><td>INC-0230</td><td><span class="chip ok">201</span></td><td>INC0041900</td><td><span class="chip ok">Resolvido</span></td><td><button class="btn sm">Ver</button></td></tr>
+          </tbody>
+        </table></div>
+        <p class="dica" style="margin-top:8px">O conteúdo enviado (payload) só aparece para o Administrador, como no app.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="dica">No protótipo clicável: <a href="../taxrs-automacoes-prototipo.html#/itsm">Chamados no ITSM do cliente</a>.</p>
+  <h3>Como se usa</h3>
+  <ol class="plain">
+    <li>Na primeira vez, <strong>Conexão</strong>: escolher o sistema, informar endereço e credencial e testar. No Demo o teste é simulado e aponta o que falta mapear.</li>
+    <li><strong>+ Novo gatilho</strong>: escolher a origem (por exemplo, “Nova inconsistência”), filtrar as famílias C e D e valor a partir de R$ 10.000, e escolher <strong>um por ocorrência</strong>.</li>
+    <li>Em <strong>Modelo e prévia</strong>, ver o chamado montado com uma inconsistência real do quadro do Demo antes de ligar.</li>
+    <li>Quando um chamado falhar, o painel e o histórico mostram o código; <strong>Reenviar</strong> tenta de novo e registra a tentativa.</li>
+    <li>O status do chamado no ITSM move a inconsistência: em andamento leva a <em>em análise</em>; fechado a deixa pronta para resolver, e o responsável confere o desfecho (RN-AU-16).</li>
+  </ol>
+</div>
+
+<!-- ═══════════════ 07 ═══════════════ -->
+<div class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Régua de cobrança</span></div>
+  <p>É o submódulo que mais mexe no KPI do produto: <strong>garantir a apropriação do crédito</strong>. O crédito só é apropriado quando o ente registra o recolhimento; se o fornecedor não recolhe e ninguém o lembra, o crédito fica parado. A régua passa a olhar exatamente isso: <strong>RF de entrada sem apropriação</strong>, contado a partir do vencimento (último dia do mês seguinte à emissão do DF).</p>
+  <div class="duas">
+    <div class="pc hoje"><div class="pct">Hoje</div><ul><li>Régua sobre “RF a vencer”, sem ligação com a apropriação.</li><li>Um e-mail por registro; um fornecedor com dez DFs recebe dez e-mails.</li><li>Etapas só de e-mail, ITSM e WhatsApp (sem integração).</li><li>Dashboard semeado; nenhuma simulação.</li></ul></div>
+    <div class="pc novo"><div class="pct">Proposto</div><ul><li>Entra quem tem RF sem apropriação; sai sozinho quando o ente apropria, tributo a tributo (RN-AU-04).</li><li>Uma mensagem por fornecedor por dia, listando os DFs (D-AU-04).</li><li>Tipo da régua configurável: antes e depois do vencimento, só antes ou só depois (D-AU-05).</li><li>Etapas: e-mail ao fornecedor, aviso no portal do fornecedor, notificação interna, chamado no ITSM, abrir inconsistência e sugerir RAD com aprovação.</li><li>Segmentação, simulação por data e acompanhamento por fornecedor.</li></ul></div>
+  </div>
+
+  <h3>Tipos de etapa</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Etapa</th><th>O que faz no Demo</th><th>Para quem</th></tr></thead>
+    <tbody>
+      <tr><td><strong>✉️ E-mail ao fornecedor</strong></td><td class="wrap">Mensagem com os DFs em aberto daquele fornecedor, valores por tributo e link do portal.</td><td>Contato de cobrança do cadastro do fornecedor</td></tr>
+      <tr><td><strong>🏪 Aviso no portal do fornecedor</strong></td><td class="wrap">Faixa no Painel do portal do fornecedor com os DFs e o botão de enviar comprovante.</td><td>Usuários do fornecedor no portal</td></tr>
+      <tr><td><strong>🔔 Notificação interna</strong></td><td class="wrap">Notificação no sino do tax-rs.</td><td>Grupo do Atendimento ou perfil escolhido</td></tr>
+      <tr><td><strong>🔗 Chamado no ITSM</strong></td><td class="wrap">Usa a conexão da seção 06, agrupado por fornecedor.</td><td>Grupo de atribuição do ITSM do cliente</td></tr>
+      <tr><td><strong>⚠️ Abrir inconsistência</strong></td><td class="wrap">Cria a ocorrência de crédito vencido sem apropriação no quadro, que segue o fluxo do Atendimento.</td><td>Grupo responsável pela família</td></tr>
+      <tr><td><strong>🧾 Sugerir RAD</strong></td><td class="wrap">Coloca o DF numa fila de aprovação; quem aprova segue para a Execução RAD. Nunca converte sozinho.</td><td>Administrador ou Tesouraria</td></tr>
+      <tr><td><strong>💬 WhatsApp</strong></td><td class="wrap">Aparece desligado, com o selo “Em breve”.</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="seg" data-grupo="cob">
+    <button aria-pressed="true" data-tela="cob-edit">Editor da régua</button>
+    <button aria-pressed="false" data-tela="cob-sim">Simular por data</button>
+    <button aria-pressed="false" data-tela="cob-acomp">Em cobrança</button>
+    <button aria-pressed="false" data-tela="cob-forn">Detalhe do fornecedor</button>
+    <button aria-pressed="false" data-tela="cob-rad">Fila de RAD sugerido</button>
+  </div>
+  <div class="fr">
+    <div class="ap-bar"><span class="lg">S</span><span class="ge">Grupo Econômico ▾</span><span class="us">José da Silva · Administrador</span></div>
+    <div class="ap">
+      <div class="ap-crumb">Configurações › Automações › <b>Régua de cobrança</b></div>
+      <div class="ap-h"><div><div class="t">Régua de cobrança</div><div class="s">Cobra o fornecedor enquanto o crédito não é apropriado.</div></div><div class="bts"><button class="btn sm">+ Nova régua</button></div></div>
+      <div class="ap-tabs"><span class="on">Acompanhamento</span><span>Réguas</span><span>Auditoria</span></div>
+
+      <div class="tela" data-grupo="cob" data-id="cob-edit">
+        <div class="steps"><span class="ok">1 · Quem entra</span><span class="on">2 · Etapas</span><span>3 · Mensagens</span><span>4 · Simular e ativar</span></div>
+        <div class="crd">
+          <div class="crd-t">Régua padrão de apropriação <small>COB-001 · tipo: antes e depois do vencimento</small></div>
+          <div class="rl"><div class="rl-pad"><div class="rl-track" id="rl-track"></div></div></div>
+          <div class="bts"><span class="tag">Entra: RF de entrada sem apropriação</span><span class="tag">Valor ≥ R$ 1.000</span><span class="tag">Fora: fornecedores com contrato RAD</span><span class="tag">Máx. 1 mensagem por fornecedor por dia</span><span class="tag teal">Para sozinha na apropriação de cada ente</span></div>
+        </div>
+        <div class="crd">
+          <div class="crd-t">Etapa D+15 · Sugerir RAD <small>só depois do vencimento</small></div>
+          <div class="frm c2">
+            <div class="fld"><label>Condição</label><select><option>Se ainda sem apropriação</option><option>Sempre</option></select></div>
+            <div class="fld"><label>Aprovação</label><select><option>Obrigatória · Tesouraria</option></select></div>
+            <div class="fld"><label>Teto por documento</label><div class="in">R$ 100.000</div></div>
+            <div class="fld"><label>Teto por dia</label><div class="in">R$ 500.000</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="cob" data-id="cob-sim" hidden>
+        <div class="crd">
+          <div class="sim"><span style="font-size:12px;color:var(--txt3)">Dia simulado</span><input type="range" id="sim-dia" min="0" max="30" value="0" aria-label="Dia simulado"><span class="d" id="sim-data"></span></div>
+          <div class="kpis" id="sim-kpis"></div>
+          <div class="g2">
+            <div><div class="crd-t">O que sai neste dia <small>uma linha por fornecedor</small></div><div class="lst" id="sim-out"></div></div>
+            <div><div class="crd-t">Quem saiu da régua <small>apropriado pelo ente</small></div><div class="lst" id="sim-saiu"></div></div>
+          </div>
+        </div>
+        <p class="dica">Arraste o dia. O cálculo usa seis DFs de exemplo, com vencimento em 31/12/2026 ou 31/01/2027 e a data em que cada ente apropriou (quando apropriou). Mesmo motor que o Demo usaria sobre a base inteira.</p>
+      </div>
+
+      <div class="tela" data-grupo="cob" data-id="cob-acomp" hidden>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Em cobrança</div><div class="v amb">R$ 40.000</div><div class="n">5 fornecedores · 8 RFs</div></div>
+          <div class="kpi"><div class="k">Recuperado no mês</div><div class="v teal">R$ 60.000</div><div class="n">apropriado depois da cobrança</div></div>
+          <div class="kpi"><div class="k">Sem contato válido</div><div class="v red">1</div><div class="n">e-mail devolvido</div></div>
+          <div class="kpi"><div class="k">RAD aguardando aprovação</div><div class="v">1</div><div class="n">R$ 10.000</div></div>
+        </div>
+        <div class="tb"><table>
+          <thead><tr><th>Fornecedor</th><th>DFs</th><th>CBS em aberto</th><th>IBS em aberto</th><th>Etapa</th><th>Último contato</th><th>Situação</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Transcarro S.A.</strong></td><td>2</td><td>R$ 10.000</td><td>R$ 1.000</td><td>D+15 · RAD sugerido</td><td>Chamado INC0042000</td><td><span class="chip red">Vencido</span></td></tr>
+            <tr><td><strong>Sulpar Implementos</strong></td><td>2</td><td>R$ 10.000</td><td>R$ 1.000</td><td>D-10 · e-mail</td><td>E-mail aberto</td><td><span class="chip warn">A vencer</span></td></tr>
+            <tr><td><strong>Ferroplex Mineração</strong></td><td>1</td><td>—</td><td>R$ 2.000</td><td>D+3 · inconsistência</td><td>Portal: comprovante enviado</td><td><span class="chip info">Aguardando o ente</span></td></tr>
+            <tr><td><strong>Petral Distribuidora</strong></td><td>1</td><td>R$ 5.000</td><td>R$ 500</td><td>D-1 · portal</td><td>Aviso visto no portal</td><td><span class="chip warn">A vencer</span></td></tr>
+            <tr><td><strong>Celupar S.A.</strong></td><td>2</td><td>R$ 9.000</td><td>R$ 500</td><td>D-10 · e-mail</td><td>E-mail devolvido</td><td><span class="chip red">Sem contato</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="tela" data-grupo="cob" data-id="cob-forn" hidden>
+        <div class="g2">
+          <div class="crd">
+            <div class="crd-t">Ferroplex Mineração <small>CNPJ 00.000.000/0001-00 · contato: fiscal@ferroplex.com.br</small></div>
+            <div class="lst">
+              <div class="li"><i class="pt amb"></i><div class="c"><b>D-10 · e-mail enviado</b><span>NF-e 2.000 · CBS R$ 20.000 · IBS R$ 2.000</span></div><div class="r">21/12/2026</div></div>
+              <div class="li"><i class="pt teal"></i><div class="c"><b>Receita Federal apropriou a CBS</b><span>CBS sai da régua; IBS continua</span></div><div class="r">28/12/2026</div></div>
+              <div class="li"><i class="pt amb"></i><div class="c"><b>D-1 · aviso no portal</b><span>Só o IBS · R$ 2.000</span></div><div class="r">30/12/2026</div></div>
+              <div class="li"><i class="pt blue"></i><div class="c"><b>Fornecedor enviou comprovante pelo portal</b><span>IBS · R$ 2.000 · aguardando o Comitê Gestor</span></div><div class="r">02/01/2027</div></div>
+              <div class="li"><i class="pt red"></i><div class="c"><b>D+3 · inconsistência aberta</b><span>INC-0250 · crédito vencido sem apropriação · grupo Fiscal</span></div><div class="r">03/01/2027</div></div>
+            </div>
+          </div>
+          <div class="crd">
+            <div class="crd-t">Ações</div>
+            <div class="lst">
+              <div class="li"><div class="c"><b>Pausar a cobrança deste fornecedor</b><span>Pede motivo; fica na auditoria</span></div><div class="r"><button class="btn sm">Pausar</button></div></div>
+              <div class="li"><div class="c"><b>Corrigir contato de cobrança</b><span>Abre o cadastro do fornecedor</span></div><div class="r"><button class="btn sm">Abrir</button></div></div>
+              <div class="li"><div class="c"><b>Enviar a próxima etapa agora</b><span>Respeita o limite de uma por dia</span></div><div class="r"><button class="btn sm">Enviar</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tela" data-grupo="cob" data-id="cob-rad" hidden>
+        <div class="callout warn" style="margin-top:0"><p>A régua não muda método de pagamento. Ela sugere; a pessoa aprova e o DF segue para a <strong>Execução RAD</strong>, onde o recolhimento pelo adquirente é feito como hoje.</p></div>
+        <div class="tb"><table>
+          <thead><tr><th>DF</th><th>Fornecedor</th><th>Tributo</th><th>Valor</th><th>Vencido há</th><th>Sugerido por</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>NF-e 3.000</td><td>Transcarro S.A.</td><td>CBS</td><td>R$ 10.000</td><td>15 dias</td><td>COB-001 · D+15</td><td><div class="bts"><button class="btn sm pri">Aprovar</button><button class="btn sm dng">Recusar</button></div></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="dica">No protótipo clicável: <a href="../taxrs-automacoes-prototipo.html#/regua">Régua de cobrança</a>.</p>
+  <h3>Como se usa</h3>
+  <ol class="plain">
+    <li><strong>+ Nova régua</strong> → <em>Quem entra</em>: RF de entrada sem apropriação, valor a partir de R$ 1.000, empresas escolhidas, fora os fornecedores com contrato RAD (o adquirente já recolhe).</li>
+    <li><em>Etapas</em>: clicar na linha do tempo para pôr cada etapa (D-10 e-mail, D-1 portal e notificação interna, D+3 inconsistência, D+10 chamado, D+15 sugerir RAD).</li>
+    <li><em>Mensagens</em>: editar o texto com as variáveis e ver a prévia com um fornecedor real da base. Alterar o texto da mensagem pede aprovação de outro Administrador, porque sai em nome da organização (RN-AUT-08).</li>
+    <li><em>Simular e ativar</em>: arrastar o dia e ver quem receberia o quê; ativar.</li>
+    <li>No <strong>Acompanhamento</strong>, abrir o fornecedor para ver a linha do tempo dos contatos, pausar com motivo, corrigir o contato devolvido ou aprovar o RAD sugerido.</li>
+  </ol>
+</div>
+
+<!-- ═══════════════ 08 ═══════════════ -->
+<div class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Uma jornada ponta a ponta</span></div>
+  <p>Exemplo para apresentar o Demo em cinco minutos, com valores redondos. A NF-e 2.000 da Ferroplex Mineração, emitida em novembro de 2026, tem CBS de R$ 20.000 e IBS de R$ 2.000 e vence em 31/12/2026.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dia no Demo</th><th>O que acontece</th><th>Onde se vê</th></tr></thead>
+    <tbody>
+      <tr><td>21/12</td><td class="wrap">Etapa D-10: e-mail para a Ferroplex com CBS R$ 20.000 e IBS R$ 2.000.</td><td>Caixa de saída simulada</td></tr>
+      <tr><td>28/12</td><td class="wrap">A Receita Federal apropria a CBS. A CBS sai da régua; o IBS continua.</td><td>Régua › Detalhe do fornecedor</td></tr>
+      <tr><td>30/12</td><td class="wrap">Etapa D-1: aviso no portal do fornecedor, só com o IBS de R$ 2.000, e notificação ao grupo Fiscal.</td><td>Portal do fornecedor · sino do tax-rs</td></tr>
+      <tr><td>02/01</td><td class="wrap">A Ferroplex envia o comprovante pelo portal. A régua segue esperando o Comitê Gestor.</td><td>Detalhe do fornecedor</td></tr>
+      <tr><td>03/01</td><td class="wrap">Etapa D+3: abre a inconsistência de crédito vencido sem apropriação; o gatilho do ITSM abre o chamado no ServiceNow.</td><td>Inconsistências · Chamados no ITSM</td></tr>
+      <tr><td>05/01</td><td class="wrap">Relatório “Posição do mês” sai no 2º dia útil e mostra o IBS de R$ 2.000 vencido.</td><td>Relatórios › Execuções</td></tr>
+      <tr><td>06/01</td><td class="wrap">O Comitê Gestor apropria o IBS. A Ferroplex sai da régua; o chamado recebe a nota.</td><td>Régua › Quem saiu · Histórico do ITSM</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ 09 ═══════════════ -->
+<div class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Funcionalidades e regras</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Funcionalidade</th><th>Submódulo</th><th>Origem</th></tr></thead>
+    <tbody>
+      <tr><td class="id">F-AU-01</td><td class="wrap">Painel da visão geral com agenda de 7 dias, falhas a tratar e números calculados</td><td>Visão geral</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-02</td><td class="wrap">Relógio do Demo: avançar um dia e executar agora</td><td>Visão geral</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-03</td><td class="wrap">Caixa de saída simulada (e-mail, chamado, aviso no portal, notificação)</td><td>Visão geral</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-04</td><td class="wrap">Histórico unificado de execuções, com filtros</td><td>Visão geral</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-05</td><td class="wrap">Configuração guardada no navegador e “Restaurar exemplo”</td><td>Todos</td><td><span class="chip info">Corrige DEF-06</span></td></tr>
+      <tr><td class="id">F-AU-06</td><td class="wrap">Auditoria alimentada pelo uso, com antes e depois</td><td>Todos</td><td><span class="chip info">Corrige DEF-03</span></td></tr>
+      <tr><td class="id">F-AU-07</td><td class="wrap">Catálogo de modelos de relatório com filtros</td><td>Relatórios</td><td><span class="chip warn">Evolui F-01</span></td></tr>
+      <tr><td class="id">F-AU-08</td><td class="wrap">Recorrência estruturada com dia útil e feriados; próximo envio calculado</td><td>Relatórios</td><td><span class="chip info">Corrige DEF-02</span></td></tr>
+      <tr><td class="id">F-AU-09</td><td class="wrap">Destinatários por usuário e grupo, respeitando o perfil; e-mail externo com confirmação</td><td>Relatórios</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-10</td><td class="wrap">Prévia, envio de teste e envio condicional</td><td>Relatórios</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-11</td><td class="wrap">Execuções do relatório com arquivo para baixar</td><td>Relatórios</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-12</td><td class="wrap">Conexão em assistente com teste simulado</td><td>ITSM</td><td><span class="chip warn">Evolui F-03</span></td></tr>
+      <tr><td class="id">F-AU-13</td><td class="wrap">Catálogo de gatilhos dos módulos atuais com filtro e agrupamento</td><td>ITSM</td><td><span class="chip warn">Evolui F-04</span></td></tr>
+      <tr><td class="id">F-AU-14</td><td class="wrap">Prévia do chamado; prioridade e grupo por regra</td><td>ITSM</td><td><span class="chip warn">Evolui F-05</span></td></tr>
+      <tr><td class="id">F-AU-15</td><td class="wrap">Histórico com reenvio e status do chamado movendo a inconsistência (RN-AU-16)</td><td>ITSM</td><td><span class="chip warn">Evolui F-06</span></td></tr>
+      <tr><td class="id">F-AU-16</td><td class="wrap">Régua pelo RF sem apropriação, parando na apropriação de cada ente</td><td>Régua</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-17</td><td class="wrap">Segmentação de quem entra (empresa, valor, contrato RAD, fornecedor)</td><td>Régua</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-18</td><td class="wrap">Editor em linha do tempo com seis tipos de etapa; WhatsApp “Em breve”</td><td>Régua</td><td><span class="chip warn">Evolui F-07, F-08 · corrige DEF-07</span></td></tr>
+      <tr><td class="id">F-AU-19</td><td class="wrap">Mensagem agrupada por fornecedor, com prévia e aprovação do texto</td><td>Régua</td><td><span class="chip warn">Evolui F-09</span></td></tr>
+      <tr><td class="id">F-AU-20</td><td class="wrap">Simulação por data</td><td>Régua</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-21</td><td class="wrap">Acompanhamento e detalhe do fornecedor (pausar, corrigir contato, enviar agora)</td><td>Régua</td><td><span class="chip warn">Evolui F-11</span></td></tr>
+      <tr><td class="id">F-AU-22</td><td class="wrap">Aviso no portal do fornecedor com envio de comprovante</td><td>Régua · Portal</td><td><span class="chip teal">Nova</span></td></tr>
+      <tr><td class="id">F-AU-23</td><td class="wrap">Fila de RAD sugerido com aprovação e tetos</td><td>Régua</td><td><span class="chip warn">Proposta da seção 13 do PRD</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Regras da régua</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Regra</th></tr></thead>
+    <tbody>
+      <tr><td class="id">RN-AU-09</td><td class="wrap">Só RF de entrada entra na régua; RF de saída nunca.</td></tr>
+      <tr><td class="id">RN-AU-10</td><td class="wrap">RF com crédito apropriado, utilizado ou glosado sai da régua no mesmo dia.</td></tr>
+      <tr><td class="id">RN-AU-11</td><td class="wrap">No máximo uma mensagem por fornecedor por dia, somando todas as réguas; a etapa mais avançada vence.</td></tr>
+      <tr><td class="id">RN-AU-12</td><td class="wrap">Comprovante enviado pelo portal não tira o RF da régua; só a apropriação do ente tira. A régua passa a dizer “aguardando o ente”.</td></tr>
+      <tr><td class="id">RN-AU-13</td><td class="wrap">Sugerir RAD só depois do vencimento, sempre com aprovação, com teto por documento e por dia.</td></tr>
+      <tr><td class="id">RN-AU-14</td><td class="wrap">E-mail devolvido pausa as etapas de e-mail daquele fornecedor e aparece em “Falhas a tratar”.</td></tr>
+      <tr><td class="id">RN-AU-15</td><td class="wrap">Cada régua tem um tipo: antes e depois do vencimento, só antes ou só depois. Etapa fora do tipo não salva; a escalada é uma etapa, não outra régua (D-AU-05).</td></tr>
+      <tr><td class="id">RN-AU-16</td><td class="wrap">Status do chamado no ITSM do cliente move a inconsistência: “em andamento” leva <code>aberta</code> a <code>em_analise</code>; “fechado” deixa a inconsistência pronta para resolver, com o desfecho sugerido, e o responsável confere. Fechar o chamado não resolve sozinho, porque <code>resolvida</code> exige a causa eliminada (D-AU-08).</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ 10 ═══════════════ -->
+<div class="section" id="s10">
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Plano de construção no Demo</span></div>
+  <p>Só o frontend, só o modo Demo, atrás da flag <code>automacoes</code> (pacote DM-AU, <code>soDemo</code>, nasce em avaliação: ligada no localhost, desligada no tax-rs publicado). O Live continua com “Em breve” e a suíte do Live roda sem alteração a cada etapa. Como nas outras frentes do Demo, o plano mostra só esforço, sem data: o Demo anda depois do backend.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Etapa</th><th>Entrega</th><th>Funcionalidades</th><th>Esforço</th></tr></thead>
+    <tbody>
+      <tr><td class="id">AU-0</td><td class="wrap">Base: flag, relógio do Demo, motor simulado no navegador, persistência e auditoria. Indicadores passam a ser calculados.</td><td>F-AU-02, 05, 06</td><td>4 dias</td></tr>
+      <tr><td class="id">AU-1</td><td class="wrap">Visão geral: painel, agenda, falhas, caixa de saída e execuções.</td><td>F-AU-01, 03, 04</td><td>3 dias</td></tr>
+      <tr><td class="id">AU-2</td><td class="wrap">Relatórios: catálogo, filtros, recorrência, destinatários, prévia, teste, execuções com arquivo.</td><td>F-AU-07 a 11</td><td>5 dias</td></tr>
+      <tr><td class="id">AU-3</td><td class="wrap">Chamados no ITSM: assistente, gatilhos, prévia, histórico com reenvio e status do chamado na inconsistência.</td><td>F-AU-12 a 15</td><td>5 dias</td></tr>
+      <tr><td class="id">AU-4</td><td class="wrap">Régua: quem entra, editor, mensagens, simulação.</td><td>F-AU-16 a 20</td><td>7 dias</td></tr>
+      <tr><td class="id">AU-5</td><td class="wrap">Régua: acompanhamento, detalhe do fornecedor, aviso no portal, fila de RAD; E2E e revisão visual em 375, 768 e 1440.</td><td>F-AU-21 a 23</td><td>6 dias</td></tr>
+      <tr><td></td><td><strong>Total</strong></td><td>23 funcionalidades</td><td><strong>30 dias</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p>Arquivos que mudam: <code>AutomacoesPage.tsx</code> (que hoje tem 2.078 linhas e passa a ser dividido por submódulo), <code>AutomacoesModais.tsx</code>, <code>automacoes.ts</code> e <code>automacoes-seed.ts</code>, mais o painel do portal do fornecedor e o card da inconsistência (só no modo Demo). O registro de paridade (<code>PARIDADE-PROTOTIPO.md</code>) ganha a seção desta frente, como exceção à cadência: o Demo fica à frente do app.</p>
+  <p>Depois da construção: PRD de Automações em versão nova, mapa de funcionalidades e priorização (as 23 funcionalidades precisam de faixa).</p>
+</div>
+
+<!-- ═══════════════ 11 ═══════════════ -->
+<div class="section" id="s11">
+  <div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Decisões</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Pergunta</th><th>Decisão</th><th>Situação</th></tr></thead>
+    <tbody>
+      <tr><td class="id">D-AU-01</td><td class="wrap">Escopo: só o modo Demo, com flag própria <code>automacoes</code>?</td><td class="wrap">Sim. Live intacto, “Em breve” mantido.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-02</td><td class="wrap">Motor simulado com relógio do Demo, ou manter os números semeados?</td><td class="wrap">Motor simulado: é o que faz o módulo deixar de parecer simples.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-03</td><td class="wrap">A régua passa a olhar o RF sem apropriação e para pela apropriação de cada ente?</td><td class="wrap">Sim, tributo a tributo (RN-AU-04).</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-04</td><td class="wrap">Uma mensagem por fornecedor por dia, ou uma por RF?</td><td class="wrap">Por fornecedor, listando os DFs.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-05</td><td class="wrap">Pré e pós-vencimento numa régua só, ou duas réguas com escalada (como hoje)?</td><td class="wrap">Configurável: cada régua escolhe o tipo, antes e depois do vencimento, só antes ou só depois. A escalada vira uma etapa (RN-AU-15).</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-06</td><td class="wrap">Incluir a etapa “Sugerir RAD” (resolve a proposta da seção 13 do PRD)?</td><td class="wrap">Sim, com aprovação obrigatória, só depois do vencimento, teto por documento e por dia.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-07</td><td class="wrap">Aviso no portal do fornecedor como etapa?</td><td class="wrap">Sim, com envio de comprovante pelo próprio aviso.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-08</td><td class="wrap">O status do chamado no ITSM volta para a inconsistência?</td><td class="wrap">Volta e move o status: em andamento leva a <code>em_analise</code>; fechado deixa a inconsistência pronta para resolver e o responsável confere o desfecho (RN-AU-16).</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-09</td><td class="wrap">Relatório vai como anexo ou como link?</td><td class="wrap">Link para baixar, válido por 7 dias; anexo como opção.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-10</td><td class="wrap">Destinatário de relatório precisa ter acesso ao módulo? E-mail externo?</td><td class="wrap">Usuários só com acesso ao módulo; e-mail externo com confirmação do Administrador.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-11</td><td class="wrap">Renomear “Integração ITSM” para “Chamados no ITSM do cliente”?</td><td class="wrap">Sim, para não confundir com o Suporte SplitHub.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-12</td><td class="wrap">Guardar a configuração no navegador, com “Restaurar exemplo”?</td><td class="wrap">Sim, por cliente do Demo.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ 12 ═══════════════ -->
+<div class="section" id="s12">
+  <div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Histórico de versões</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Versão</th><th>Data</th><th>O que mudou</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1.1</td><td>17/12/2026</td><td class="wrap">12 de 12 decisões tomadas. Dez seguem a recomendação. D-AU-05: tipo da régua configurável (antes e depois, só antes, só depois), com RN-AU-15. D-AU-08: status do chamado move a inconsistência, sem resolver sozinho, com RN-AU-16. Protótipo atualizado com as duas. v1.0.1 em <a href="taxrs-automacoes-demo-v1.0.1.html">versoes/</a>.</td></tr>
+      <tr><td class="id">1.0.1</td><td>17/12/2026</td><td class="wrap">Protótipo clicável em <a href="../taxrs-automacoes-prototipo.html">taxrs-automacoes-prototipo.html</a>, com o motor simulado funcionando sobre sete DFs de exemplo, e links para ele em cada submódulo. Conteúdo da proposta sem mudança. v1.0 em <a href="taxrs-automacoes-demo-v1.0.html">versoes/</a>.</td></tr>
+      <tr><td class="id">1.0</td><td>17/12/2026</td><td class="wrap">Primeira versão. Diagnóstico do módulo no Demo (main 7dcf8e2b), página nova de visão geral e proposta para os três submódulos com protótipo clicável, uso passo a passo, 23 funcionalidades, regras RN-AU-01 a 14, plano AU-0 a AU-5 (30 dias de esforço) e 12 decisões abertas.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="foot">SplitHub · Proposta de Automações no Demo do tax-rs · v1.1 · 17/12/2026</div>
+</div>
+
+<script>
+(function () {
+  // troca de tela por grupo
+  document.querySelectorAll('.seg[data-grupo]').forEach(function (seg) {
+    var g = seg.getAttribute('data-grupo');
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-tela]');
+      if (!b) return;
+      seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.tela[data-grupo="' + g + '"]').forEach(function (t) { t.hidden = t.getAttribute('data-id') !== b.getAttribute('data-tela'); });
+    });
+  });
+
+  function brl(n) { return 'R$ ' + n.toLocaleString('pt-BR'); }
+  function dt(d) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
+  var FERIADOS = ['2026-12-25', '2027-01-01', '2027-04-02', '2027-04-21', '2027-05-01'];
+  function util(d) { var iso = d.toISOString().slice(0, 10); return d.getDay() !== 0 && d.getDay() !== 6 && FERIADOS.indexOf(iso) < 0; }
+  var HOJE = new Date(Date.UTC(2026, 11, 17));
+
+  // relatórios: próximos envios e prévia
+  var PREV = {
+    vence: '<div class="tb"><table><thead><tr><th>Fornecedor</th><th>DF</th><th>Tributo</th><th>Valor</th><th>Vence</th></tr></thead><tbody><tr><td>Sulpar</td><td>NF-e 1.000</td><td>CBS</td><td>R$ 10.000</td><td>31/12</td></tr><tr><td>Petral</td><td>NF-e 4.000</td><td>CBS</td><td>R$ 5.000</td><td>31/12</td></tr><tr><td>Celupar</td><td>NF-e 5.000</td><td>IBS</td><td>R$ 500</td><td>31/12</td></tr></tbody></table></div><div class="dica">3 linhas · R$ 15.500 · seria enviado</div>',
+    posicao: '<div class="tb"><table><thead><tr><th>Tributo</th><th>Apropriado</th><th>A apropriar</th><th>Vencido</th></tr></thead><tbody><tr><td>CBS</td><td>R$ 400.000</td><td>R$ 50.000</td><td>R$ 10.000</td></tr><tr><td>IBS</td><td>R$ 40.000</td><td>R$ 5.000</td><td>R$ 1.000</td></tr></tbody></table></div><div class="dica">Matriz e Filial SP · dezembro de 2026</div>',
+    inc: '<div class="tb"><table><thead><tr><th>Família</th><th>Abertas</th><th>Aguardando terceiro</th><th>Grupo</th></tr></thead><tbody><tr><td>C · cálculo</td><td>10</td><td>2</td><td>Fiscal</td></tr><tr><td>D · pagamento</td><td>5</td><td>1</td><td>Tesouraria</td></tr><tr><td>I · eventos</td><td>2</td><td>0</td><td>Fiscal</td></tr></tbody></table></div><div class="dica">17 abertas</div>'
+  };
+  function proximos(rec) {
+    var out = [], d = new Date(HOJE.getTime());
+    d.setUTCDate(d.getUTCDate() + 1);
+    var guard = 0;
+    while (out.length < 3 && guard++ < 200) {
+      var ok = false;
+      if (rec === 'diaria') ok = util(d);
+      else if (rec === 'seg') ok = d.getUTCDay() === 1 && util(d);
+      else if (rec === 'd1') ok = d.getUTCDate() === 1;
+      else if (rec === 'du2') {
+        if (util(d)) { var c = 0, x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); while (x <= d) { if (util(x)) c++; x.setUTCDate(x.getUTCDate() + 1); } ok = c === 2; }
+      }
+      if (ok) out.push(dt(new Date(d.getTime() + 12 * 3600e3)));
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+    return out;
+  }
+  var selM = document.getElementById('rel-modelo'), selR = document.getElementById('rel-rec');
+  function relRender() {
+    document.getElementById('rel-prev').innerHTML = PREV[selM.value];
+    document.getElementById('rel-datas').innerHTML = proximos(selR.value).map(function (s) { return '<span class="tag teal" style="margin:0 4px 4px 0">' + s + '</span>'; }).join('');
+  }
+  selM.addEventListener('change', relRender); selR.addEventListener('change', relRender); relRender();
+
+  // ITSM: prévia do chamado
+  var TK = {
+    inc: { t: '[SplitHub] Alíquota divergente · Eletropar Ind. · R$ 12.000', p: '2 · Alta (família C)', g: 'Fiscal', d: 'INC-0240 · NF-e 6.000 · CBS calculada R$ 12.000, destacada R$ 10.000. Abrir no SplitHub: /inconsistencias/INC-0240' },
+    cred: { t: '[SplitHub] Crédito vence em 5 dias sem apropriação · Transcarro S.A. · R$ 55.000', p: '2 · Alta', g: 'Fiscal', d: '3 DFs · CBS R$ 50.000 · IBS R$ 5.000 · vencimento 31/12/2026' },
+    cfin: { t: '[SplitHub] Comprovante sem apropriação (D+3) · Sulpar Implementos · R$ 10.000', p: '3 · Média', g: 'Tesouraria', d: 'Contrato RAD CT-0003 · comprovante de 10/12 sem apropriação da Receita Federal' }
+  };
+  var selG = document.getElementById('itsm-gat');
+  function itsmRender() {
+    var k = TK[selG.value];
+    document.getElementById('itsm-out').innerHTML = '<div class="mail"><div class="mh"><b>Short description:</b> ' + k.t + '</div><p><b>Priority:</b> ' + k.p + '<br><b>Assignment group:</b> ' + k.g + '<br><b>Category:</b> Tributário</p><p style="margin:0">' + k.d + '</p></div>';
+  }
+  selG.addEventListener('change', itsmRender); itsmRender();
+
+  // régua: linha do tempo
+  var ETAPAS = [
+    { d: -10, l: 'E-mail', c: '' }, { d: -1, l: 'Portal + interna', c: '' }, { d: 3, l: 'Inconsistência', c: 'pos' },
+    { d: 10, l: 'Chamado ITSM', c: 'pos' }, { d: 15, l: 'Sugerir RAD', c: 'rad' }
+  ];
+  var MIN = -12, MAX = 17, track = document.getElementById('rl-track');
+  function pos(v) { return ((v - MIN) / (MAX - MIN) * 100) + '%'; }
+  var z = document.createElement('div'); z.className = 'rl-zero'; z.style.left = pos(0); track.appendChild(z);
+  ETAPAS.forEach(function (e, i) {
+    var s = document.createElement('div'); s.className = 'rl-st ' + e.c; s.style.left = pos(e.d);
+    s.innerHTML = '<i>' + (i + 1) + '</i><b>D' + (e.d > 0 ? '+' : e.d < 0 ? '' : '+') + e.d + '</b><span>' + e.l + '</span>';
+    track.appendChild(s);
+  });
+
+  // régua: simulação por data
+  var V1 = Date.UTC(2026, 11, 31), V2 = Date.UTC(2027, 0, 31), DIA = 86400e3, BASE = Date.UTC(2026, 11, 21);
+  function D(y, m, d) { return Date.UTC(y, m, d); }
+  var DFS = [
+    { f: 'Sulpar Implementos', df: 'NF-e 1.000', v: V1, cbs: 10000, ibs: 1000, aCbs: null, aIbs: null, rad: false },
+    { f: 'Ferroplex Mineração', df: 'NF-e 2.000', v: V1, cbs: 20000, ibs: 2000, aCbs: D(2026, 11, 28), aIbs: D(2027, 0, 6), rad: false },
+    { f: 'Transcarro S.A.', df: 'NF-e 3.000', v: V1, cbs: 10000, ibs: 1000, aCbs: null, aIbs: null, rad: false },
+    { f: 'Petral Distribuidora', df: 'NF-e 4.000', v: V1, cbs: 5000, ibs: 500, aCbs: D(2026, 11, 30), aIbs: D(2026, 11, 30), rad: false },
+    { f: 'Celupar S.A.', df: 'NF-e 5.000', v: V2, cbs: 9000, ibs: 500, aCbs: null, aIbs: D(2027, 0, 15), rad: false },
+    { f: 'Eletropar Ind.', df: 'NF-e 6.000', v: V2, cbs: 12000, ibs: 1000, aCbs: null, aIbs: null, rad: false }
+  ];
+  var range = document.getElementById('sim-dia');
+  function simRender() {
+    var hoje = BASE + Number(range.value) * DIA;
+    document.getElementById('sim-data').textContent = dt(new Date(hoje + 12 * 3600e3));
+    var porForn = {}, saiu = [], emAberto = 0, forns = {};
+    DFS.forEach(function (x) {
+      var abertos = [];
+      if (!(x.aCbs && x.aCbs <= hoje)) abertos.push(['CBS', x.cbs]); else if (x.aCbs > hoje - DIA) saiu.push(x.f + ' · CBS de ' + x.df + ' apropriada pela Receita Federal');
+      if (!(x.aIbs && x.aIbs <= hoje)) abertos.push(['IBS', x.ibs]); else if (x.aIbs > hoje - DIA) saiu.push(x.f + ' · IBS de ' + x.df + ' apropriado pelo Comitê Gestor');
+      if (!abertos.length) return;
+      var diff = Math.round((hoje - x.v) / DIA);
+      if (diff >= -10) { abertos.forEach(function (a) { emAberto += a[1]; }); forns[x.f] = 1; }
+      ETAPAS.forEach(function (e) {
+        if (e.d === diff) {
+          var k = x.f; porForn[k] = porForn[k] || { e: e, itens: [] };
+          abertos.forEach(function (a) { porForn[k].itens.push(x.df + ' ' + a[0] + ' ' + brl(a[1])); });
+        }
+      });
+    });
+    var out = Object.keys(porForn).map(function (f) {
+      var p = porForn[f], cls = p.e.c === 'rad' ? 'red' : p.e.c === 'pos' ? 'blue' : 'amb';
+      return '<div class="li"><i class="pt ' + cls + '"></i><div class="c"><b>' + f + '</b><span>' + p.itens.join(' · ') + '</span></div><div class="r">D' + (p.e.d > 0 ? '+' : '') + p.e.d + ' · ' + p.e.l + '</div></div>';
+    }).join('');
+    document.getElementById('sim-out').innerHTML = out || '<div class="vazio">Nenhuma etapa cai neste dia.</div>';
+    document.getElementById('sim-saiu').innerHTML = saiu.length ? saiu.map(function (s) { return '<div class="li"><i class="pt teal"></i><div class="c"><b>' + s + '</b></div></div>'; }).join('') : '<div class="vazio">Ninguém saiu neste dia.</div>';
+    document.getElementById('sim-kpis').innerHTML =
+      '<div class="kpi"><div class="k">Saídas no dia</div><div class="v">' + Object.keys(porForn).length + '</div><div class="n">uma por fornecedor</div></div>' +
+      '<div class="kpi"><div class="k">Em cobrança</div><div class="v amb">' + brl(emAberto) + '</div><div class="n">' + Object.keys(forns).length + ' fornecedores</div></div>' +
+      '<div class="kpi"><div class="k">Saíram no dia</div><div class="v teal">' + saiu.length + '</div><div class="n">apropriação do ente</div></div>' +
+      '<div class="kpi"><div class="k">Régua</div><div class="v" style="font-size:14px">COB-001</div><div class="n">5 etapas</div></div>';
+  }
+  range.addEventListener('input', simRender); simRender();
+})();
+</script>
+</body>
+</html>
