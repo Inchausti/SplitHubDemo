@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protótipo — Módulo de Duplicatas Escriturais · v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace;
+  /* protótipo: valores de hoje do tax-rs (frontend/styles/tokens.css), os mesmos do protótipo de Chamados de suporte */
+  --tx-bg:#1a1817; --tx-sidebar:#2c2a29; --tx-card:#232120; --tx-card2:#2c2a29; --tx-border:#3a3836; --tx-txt1:#f2f0ef; --tx-txt2:#a7a8aa; --tx-txt3:#7a7c7f;
+  --tx-teal:#1d9e75; --tx-teal-d:rgba(29,158,117,.16); --tx-btn:#0b7a6e; --tx-btn-h:#086058; --tx-amber:#ba7517; --tx-amber-d:rgba(186,117,23,.18);
+  --tx-red:#e0525c; --tx-red-d:rgba(224,82,92,.16); --tx-blue:#4d8fd6; --tx-blue-d:rgba(77,143,214,.16); --tx-gray-d:rgba(167,168,170,.14);
+  --tx-purple:#a184e0; --tx-purple-d:rgba(161,132,224,.16); --tx-overlay:rgba(10,9,9,.72);
+  /* protótipo: ITSM Positivo (claro, para distinguir as duas aplicações) */
+  --it-bg:#F4F6F9; --it-nav:#12263F; --it-nav-txt:#C9D3E0; --it-nav-on:#FFFFFF; --it-card:#FFFFFF; --it-brd:#DCE2EA; --it-txt1:#14202E; --it-txt2:#526173; --it-txt3:#8794A5;
+  --it-pri:#1F5FBF; --it-pri-d:rgba(31,95,191,.1); --it-ok:#1A7940; --it-ok-d:rgba(26,121,64,.1); --it-warn:#A86B0C; --it-warn-d:rgba(168,107,12,.12); --it-err:#C2303E; --it-err-d:rgba(194,48,62,.1); --it-int:#6E4BB8; --it-int-d:rgba(110,75,184,.1);
+  --it-nav-h:rgba(255,255,255,.06); --it-nav-sel:rgba(255,255,255,.12); --it-overlay:rgba(20,32,46,.82);
+  --shadow: 0 1px 2px rgba(0,0,0,.06); --shadow-lg: 0 6px 20px rgba(0,0,0,.25); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1280px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 20px; max-width: 900px; }
+.subtitle a, p a { color: var(--blue); font-weight: 600; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 16px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong, li strong { color: var(--txt1); }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; }
+.callout { border-radius: 8px; padding: 12px 16px; margin: 12px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout p:last-child { margin-bottom: 0; }
+.callout ul { margin: 4px 0 0 18px; } .callout li { font-size: 12.5px; color: var(--txt2); }
+.chip { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--gray-d); color: var(--gray); white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); } .chip.info { background: var(--blue-d); color: var(--blue); }
+
+/* ============ moldura do protótipo ============ */
+.pt { border: 1px solid var(--brd); border-radius: 12px; overflow: hidden; background: var(--sur); margin: 14px 0; }
+.pt-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--brd); background: var(--sur2); }
+.pt-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); }
+.seg { display: inline-flex; border: 1px solid var(--brd); border-radius: 8px; overflow: hidden; background: var(--sur); }
+.seg button { border: 0; background: transparent; color: var(--txt2); font: 600 12px 'Inter', sans-serif; padding: 7px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--brd); }
+.seg button.on { background: var(--teal); color: var(--sur); }
+.pt-ck { font-size: 12px; color: var(--txt2); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.pt-grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pt-sel { background: var(--sur); border: 1px solid var(--brd); color: var(--txt1); border-radius: 6px; font: 12.5px 'Inter', sans-serif; padding: 6px 8px; }
+.pt-btn { border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); font: 600 12px 'Inter', sans-serif; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+.pt-btn:hover { color: var(--txt1); border-color: var(--teal); }
+.pt-hint { padding: 9px 14px; font-size: 12px; color: var(--txt2); background: var(--blue-d); border-bottom: 1px solid var(--brd); }
+.pt-stage { position: relative; }
+.pt-sync { border-top: 1px solid var(--brd); background: var(--sur2); padding: 10px 14px; }
+.pt-sync-h { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.pt-sync ol { list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 150px; overflow-y: auto; }
+.pt-sync li { font-size: 11.5px; color: var(--txt2); font-family: var(--ff-mono); }
+.pt-sync li .ok { color: var(--green); } .pt-sync li .pend { color: var(--amber); } .pt-sync li .err { color: var(--red); }
+.toast { position: absolute; right: 14px; bottom: 14px; background: var(--txt1); color: var(--bg); font-size: 12px; padding: 9px 14px; border-radius: 8px; max-width: 380px; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 9; }
+.toast.on { opacity: 1; transform: none; }
+
+/* ============ app tax-rs ============ */
+.tx { background: var(--tx-bg); color: var(--tx-txt1); display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 620px; font-size: 13px; }
+.tx-nav { background: var(--tx-sidebar); border-right: 1px solid var(--tx-border); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.tx-brand { font-weight: 800; font-size: 14px; padding: 2px 8px 10px; color: var(--tx-txt1); }
+.tx-brand small { display: block; font-size: 10.5px; font-weight: 500; color: var(--tx-txt2); }
+.tx-sec { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--tx-txt3); padding: 10px 8px 4px; }
+.tx-it { border: 0; background: transparent; color: var(--tx-txt2); text-align: left; font: 500 12.5px 'Inter', sans-serif; padding: 7px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+.tx-it:hover { background: var(--tx-card); color: var(--tx-txt1); }
+.tx-it.on { background: var(--tx-teal-d); color: var(--tx-teal); font-weight: 700; }
+.tx-it.off { opacity: .45; cursor: default; }
+.tx-it.off:hover { background: transparent; color: var(--tx-txt2); }
+.tx-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--tx-border); margin-bottom: 16px; overflow-x: auto; }
+.tx-tab { border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--tx-txt2); font: 600 12.5px 'Inter', sans-serif; padding: 9px 14px; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; margin-bottom: -1px; }
+.tx-tab:hover { color: var(--tx-txt1); }
+.tx-tab.on { color: var(--tx-teal); border-bottom-color: var(--tx-teal); }
+.tx-tab.novo { margin-left: auto; color: var(--tx-teal); }
+.tx-cnt { font-size: 10.5px; background: var(--tx-card); color: var(--tx-txt2); border-radius: 9px; padding: 0 6px; }
+.tx-main { padding: 18px 20px; min-width: 0; }
+.tx-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.tx-h h2 { font-size: 18px; font-weight: 700; }
+.tx-sub { font-size: 12px; color: var(--tx-txt2); }
+.tx-iso { font-size: 11px; color: var(--tx-txt2); background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 6px; padding: 4px 8px; }
+.tx-btn { border: 0; background: var(--tx-btn); color: var(--tx-txt1); font: 600 12.5px 'Inter', sans-serif; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.tx-btn:hover { background: var(--tx-btn-h); }
+.tx-btn.ghost { background: transparent; border: 1px solid var(--tx-border); color: var(--tx-txt2); }
+.tx-btn.ghost:hover { color: var(--tx-txt1); background: var(--tx-card); }
+.tx-btn.sm { padding: 5px 10px; font-size: 11.5px; }
+.tx-btn:disabled { opacity: .4; cursor: not-allowed; }
+.tx-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.tx-pill { border: 1px solid var(--tx-border); background: transparent; color: var(--tx-txt2); font: 600 11.5px 'Inter', sans-serif; padding: 5px 10px; border-radius: 14px; cursor: pointer; }
+.tx-pill.on { background: var(--tx-teal); border-color: var(--tx-teal); color: var(--tx-txt1); }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi { background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 8px; padding: 12px 14px; cursor: default; min-width: 0; }
+.kpi.click { cursor: pointer; } .kpi.click:hover { border-color: var(--tx-teal); }
+.kpi-l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx-txt2); }
+.kpi-v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+.kpi-s { font-size: 11px; color: var(--tx-txt2); }
+.kpi-v.red { color: var(--tx-red); } .kpi-v.amber { color: var(--tx-amber); } .kpi-v.teal { color: var(--tx-teal); } .kpi-v.blue { color: var(--tx-blue); }
+.tx-g2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.tx-box { background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.tx-box + .tx-box { margin-top: 12px; }
+.tx-box h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--tx-txt2); margin: 0 0 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tx-box p { color: var(--tx-txt2); font-size: 12.5px; margin-bottom: 6px; }
+.tx-box p strong { color: var(--tx-txt1); }
+.bars { display: flex; flex-direction: column; gap: 7px; }
+.bar-r { display: grid; grid-template-columns: 170px minmax(0, 1fr) 28px; gap: 8px; align-items: center; font-size: 12px; color: var(--tx-txt2); }
+.bar-t { height: 9px; background: var(--tx-bg); border-radius: 5px; overflow: hidden; }
+.bar-f { height: 100%; background: var(--tx-teal); border-radius: 5px; }
+.bar-f.amber { background: var(--tx-amber); } .bar-f.red { background: var(--tx-red); } .bar-f.blue { background: var(--tx-blue); } .bar-f.gray { background: var(--tx-txt3); }
+.tx-li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--tx-border); cursor: pointer; font-size: 12.5px; }
+.tx-li:last-child { border-bottom: 0; }
+.tx-li:hover .tx-li-t { color: var(--tx-teal); }
+.tx-li-t { font-weight: 600; }
+.tx-filt { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+.tx-filt-box { background: var(--tx-card); border: 1px solid var(--tx-border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tx-sel, .tx-inp, .tx-ta { background: var(--tx-card); border: 1px solid var(--tx-border); color: var(--tx-txt1); border-radius: 6px; font: 12.5px 'Inter', sans-serif; padding: 7px 9px; max-width: 100%; }
+.tx-filt-box .tx-sel { background: var(--tx-bg); }
+.tx-ta { width: 100%; min-height: 70px; resize: vertical; }
+.tx-inp { width: 100%; }
+.tx-ck { font-size: 12px; color: var(--tx-txt2); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.kb { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.kb-col { background: var(--tx-card); border: 1px solid var(--tx-border); border-top: 3px solid var(--tx-txt3); border-radius: 8px; padding: 8px; min-height: 320px; display: flex; flex-direction: column; gap: 8px; }
+.kb-col.c-aberta { border-top-color: var(--tx-red); } .kb-col.c-analise { border-top-color: var(--tx-amber); } .kb-col.c-terceiro { border-top-color: var(--tx-blue); } .kb-col.c-resolvida { border-top-color: var(--tx-teal); } .kb-col.c-glosada { border-top-color: var(--tx-purple); }
+.kb-col.over { border-color: var(--tx-teal); background: var(--tx-teal-d); }
+.kb-col.lock { opacity: .85; }
+.kb-h { display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx-txt2); padding: 2px 4px; }
+.kb-h small { text-transform: none; letter-spacing: 0; color: var(--tx-txt3); display: block; font-size: 10px; }
+.kb-c { background: var(--tx-card2); border: 1px solid var(--tx-border); border-radius: 7px; padding: 9px; cursor: grab; display: flex; flex-direction: column; gap: 5px; }
+.kb-c:hover { border-color: var(--tx-teal); }
+.kb-c.drag { opacity: .4; }
+.kb-c-t { font-weight: 600; font-size: 12.5px; line-height: 1.35; }
+.kb-c-m { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--tx-txt2); }
+.kb-c-id { font-family: var(--ff-mono); font-size: 10.5px; color: var(--tx-purple); }
+.kb-c-v { font-weight: 700; font-size: 13px; }
+.kb-c-f { display: flex; justify-content: space-between; gap: 6px; align-items: center; border-top: 1px solid var(--tx-border); padding-top: 6px; font-size: 11px; color: var(--tx-txt2); flex-wrap: wrap; }
+.av { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--tx-teal); color: var(--tx-txt1); font-size: 10px; font-weight: 700; align-items: center; justify-content: center; }
+.av.fila { background: var(--tx-gray-d); color: var(--tx-txt2); }
+.tc { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: var(--tx-gray-d); color: var(--tx-txt2); white-space: nowrap; }
+.tc.teal { background: var(--tx-teal-d); color: var(--tx-teal); } .tc.amber { background: var(--tx-amber-d); color: var(--tx-amber); }
+.tc.red { background: var(--tx-red-d); color: var(--tx-red); } .tc.blue { background: var(--tx-blue-d); color: var(--tx-blue); } .tc.purple { background: var(--tx-purple-d); color: var(--tx-purple); }
+.tc.fam { font-family: var(--ff-mono); }
+.ghost { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 9px; border: 1px dashed var(--tx-red); color: var(--tx-red); text-decoration: line-through; white-space: nowrap; }
+.ghost-box { border: 1px dashed var(--tx-red); border-radius: 8px; padding: 9px 12px; color: var(--tx-red); font-size: 11.5px; margin-top: 12px; }
+.ghost-box s { opacity: .85; }
+.tx-tw { overflow-x: auto; border: 1px solid var(--tx-border); border-radius: 8px; }
+table.tx-t { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12.5px; }
+table.tx-t th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--tx-txt2); background: var(--tx-card); padding: 8px 10px; border-bottom: 1px solid var(--tx-border); white-space: nowrap; }
+table.tx-t td { padding: 8px 10px; border-bottom: 1px solid var(--tx-border); vertical-align: top; }
+table.tx-t tbody tr.click { cursor: pointer; } table.tx-t tbody tr.click:hover td { background: var(--tx-card); }
+table.tx-t td.num { text-align: right; white-space: nowrap; }
+table.tx-t th.num { text-align: right; }
+.det { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+.trail { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.trail li { font-size: 12px; color: var(--tx-txt2); border-left: 2px solid var(--tx-border); padding-left: 9px; }
+.trail li strong { color: var(--tx-txt1); }
+.trail li span { color: var(--tx-txt3); font-family: var(--ff-mono); font-size: 11px; }
+.memo { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.memo td { padding: 4px 6px; border-bottom: 1px solid var(--tx-border); color: var(--tx-txt2); }
+.memo td.num { text-align: right; color: var(--tx-txt1); font-family: var(--ff-mono); }
+.memo tr.tot td { color: var(--tx-txt1); font-weight: 700; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.msg { border: 1px solid var(--tx-border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; background: var(--tx-card2); }
+.msg.pos { border-left: 3px solid var(--tx-blue); }
+.msg.cli { border-left: 3px solid var(--tx-teal); }
+.msg-h { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--tx-txt2); margin-bottom: 3px; flex-wrap: wrap; }
+.msg-b { font-size: 12.5px; line-height: 1.5; }
+.att { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--tx-border); }
+.att:last-child { border-bottom: 0; }
+.att a { color: var(--tx-teal); text-decoration: none; }
+.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 5px 8px; font-size: 12px; }
+.kv dt { color: var(--tx-txt2); } .kv dd { color: var(--tx-txt1); min-width: 0; overflow-wrap: anywhere; }
+.frm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; }
+.frm .full { grid-column: 1 / -1; }
+.frm label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--tx-txt2); }
+.sev-help { font-size: 11px; color: var(--tx-txt3); }
+.drop { border: 1px dashed var(--tx-border); border-radius: 8px; padding: 14px; text-align: center; color: var(--tx-txt2); font-size: 12px; cursor: pointer; }
+.drop:hover { border-color: var(--tx-teal); color: var(--tx-txt1); }
+.tx-off { background: var(--tx-amber-d); color: var(--tx-amber); border: 1px solid var(--tx-amber); border-radius: 8px; padding: 9px 12px; font-size: 12px; margin-bottom: 12px; }
+.tx-note { font-size: 11.5px; color: var(--tx-txt3); margin-top: 8px; }
+.mtx td.m-g { color: var(--tx-txt1); } .mtx td.m-p { color: var(--tx-txt3); font-style: italic; }
+.mem { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px 10px; align-items: center; font-size: 12px; padding: 7px 0; border-bottom: 1px solid var(--tx-border); }
+.mem:last-child { border-bottom: 0; }
+.ok-t { color: var(--tx-teal); } .no-t { color: var(--tx-red); }
+
+/* modal */
+.mdl-bg { position: absolute; inset: 0; background: var(--tx-overlay); display: flex; align-items: flex-start; justify-content: center; padding: 40px 14px; z-index: 8; }
+.mdl { background: var(--tx-card); color: var(--tx-txt1); border: 1px solid var(--tx-border); border-radius: 10px; width: 100%; max-width: 480px; padding: 16px 18px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; }
+.mdl h4 { font-size: 15px; font-weight: 700; }
+.mdl label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--tx-txt2); }
+.mdl .tx-sel, .mdl .tx-inp, .mdl .tx-ta { background: var(--tx-bg); width: 100%; }
+.mdl-a { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 1100px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .det { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .tx-g2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .tx, .it { grid-template-columns: minmax(0, 1fr); }
+  .tx-nav, .it-nav { flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 8px; }
+  .tx-sec { display: none; }
+  .tx-brand, .it-brand { width: 100%; padding-bottom: 4px; }
+  .frm { grid-template-columns: minmax(0, 1fr); }
+  .kpis, .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .tx-main, .it-main { padding: 14px 12px; }
+  .bar-r { grid-template-columns: 110px minmax(0, 1fr) 24px; }
+  .mem { grid-template-columns: minmax(0, 1fr) auto; }
+  h1 { font-size: 22px; }
+}
+/* módulo de duplicatas */
+.esc-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stp { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+.stp li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 12px; color: var(--tx-txt2); }
+.stp .n { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; background: var(--tx-gray-d); color: var(--tx-txt2); }
+.stp li.done .n { background: var(--tx-teal-d); color: var(--tx-teal); }
+.stp li.cur .n { background: var(--tx-btn); color: var(--tx-txt1); }
+.stp b { color: var(--tx-txt1); display: block; font-size: 12.5px; }
+.stp small { display: block; color: var(--tx-txt3); font-size: 11px; }
+.stp .acts { margin-top: 6px; }
+.lock { font-size: 12px; color: var(--tx-txt3); border: 1px dashed var(--tx-border); border-radius: 8px; padding: 9px 11px; margin-top: 10px; }
+.bk { border: 0; background: transparent; color: var(--tx-teal); font: 600 12px 'Inter', sans-serif; cursor: pointer; padding: 0; margin-bottom: 10px; }
+.mono { font-family: var(--ff-mono); font-size: 11.5px; }
+.prev { color: var(--tx-txt3); }
+.rad { margin: 4px 0 0 16px; }
+.rad label { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: var(--tx-txt2); cursor: pointer; margin-bottom: 4px; }
+@media (max-width: 1000px) { .esc-g { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="prds.html#card-duplicata-modulo">← Hub de PRDs</a>
+<div class="eyebrow">Protótipo navegável · proposta</div>
+<h1>Módulo de Duplicatas Escriturais</h1>
+<p class="subtitle">Os dois épicos da <a href="proposta-modulo-duplicatas.html">proposta v1.0</a>: a <strong>varredura</strong> dos DFs importados, com o histórico de cada varredura e o status de cada DF, e a <strong>escrituração</strong> dos DFs de saída do cliente, com a configuração do escriturador contratado.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">17/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Proposta</span><span class="meta-val"><a href="proposta-modulo-duplicatas.html">Módulo de Duplicatas Escriturais v1.0</a></span></span>
+  <span class="chip warn">Em decisão</span>
+</div>
+
+<div class="pt" id="pt">
+  <div class="pt-bar">
+    <div class="pt-grp"><span class="pt-lbl">Tela</span>
+      <div class="seg" id="pt-view"><button data-v="var" class="on">Varredura</button><button data-v="escr">Escrituração</button><button data-v="cfg">Escrituradores</button></div></div>
+    <label class="pt-ck"><input type="checkbox" id="pt-b3"> B3 fora da grade na próxima varredura</label>
+    <label class="pt-ck"><input type="checkbox" id="pt-sem"> Cliente sem escriturador</label>
+    <button class="pt-btn" id="pt-ret" type="button">Simular retorno do escriturador</button>
+    <button class="pt-btn" id="pt-reset" type="button">Recomeçar</button>
+  </div>
+  <div class="pt-hint" id="pt-hint"></div>
+  <div class="pt-stage"><div id="pt-app"></div><div id="pt-mdl"></div><div class="toast" id="pt-toast" role="status" aria-live="polite"></div></div>
+  <div class="pt-sync">
+    <div class="pt-sync-h"><span class="pt-lbl">Registro do protótipo</span></div>
+    <ol id="pt-log"></ol>
+  </div>
+</div>
+<p>Dados fictícios, com valores redondos; IUDs inventados. O relógio está parado em 17/12/2026 e o estado vive em memória: <em>Recomeçar</em> volta ao início.</p>
+</div>
+
+<script>
+(function () {
+'use strict';
+var fmt = function (v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+var VS = { nao: ['Não escriturado', ''], esc: ['Escriturado', 'blue'], ced: ['Cedido ou com ônus', 'amber'], liq: ['Liquidado', 'teal'], can: ['Cancelado', ''], div: ['Divergente', 'red'], nv: ['Não verificado', 'purple'] };
+var DS = { env: ['Enviada', 'blue'], rej: ['Rejeitada', 'red'], esc: ['Escriturada', 'blue'], apr: ['Apresentada', 'blue'], ace: ['Aceita', 'teal'], rec: ['Recusada', 'amber'], neg: ['Negociada', 'amber'], liq: ['Liquidada', 'teal'], can: ['Cancelada', ''] };
+var tc = function (m, k) { return '<span class="tc ' + m[k][1] + '">' + m[k][0] + '</span>'; };
+var L = 'ABCDEFGH';
+var clock = 5;
+function now() { clock += 3; var h = 10 + Math.floor(clock / 60), m = clock % 60; return '17/12 ' + h + ':' + (m < 10 ? '0' : '') + m; }
+
+var S;
+function base(o) { return Object.assign({ E1: 'esc', E2: 'esc', E3: 'nao', E4: 'esc', E5: 'div', E6: 'esc', E7: 'nao', S1: 'nao', S2: 'nao', S3: 'nao', S4: 'nao', S5: 'nao', S6: 'esc' }, o || {}); }
+var OK3 = function (b3) { return [['CERC · relatório do sacado', 'ok', 4], ['B3 · relatório do sacado', b3 || 'ok', b3 ? 0 : 2], ['CERC · extrato do sacador', 'ok', 2], ['Núclea', 'Não integrada', 0]]; };
+function seed() {
+  clock = 5;
+  return {
+    view: 'var', sub: 'hist', run: null, df: null, dup: null, fil: 'todos', dir: 'todos', esub: 'eleg', sel: {},
+    esc: { sel: 'CERC', step: 5, modo: 'cmd' },
+    integ: { CERC: ['Homologado', 'teal'], B3: ['Em homologação', 'amber'], 'Núclea': ['Não iniciada', ''] },
+    dfs: [
+      { id: 'E1', dir: 'E', mod: 'NF-e', num: '1001', part: 'Fornecedor Beta Ltda.', emis: '02/12', valor: 30000, parc: [['02/01/2027', 10000], ['02/02/2027', 10000], ['02/03/2027', 10000]], esc: 'CERC', tit: 'Fornecedor Beta Ltda.' },
+      { id: 'E2', dir: 'E', mod: 'NF-e', num: '1002', part: 'Fornecedor Gama S.A.', emis: '03/12', valor: 20000, parc: [['03/01/2027', 20000]], esc: 'B3', tit: 'Banco Delta S.A.', onus: 'Cessão registrada em 16/12' },
+      { id: 'E3', dir: 'E', mod: 'NF-e', num: '1003', part: 'Fornecedor Beta Ltda.', emis: '05/12', valor: 10000, parc: [['05/01/2027', 10000]], esc: 'CERC', tit: 'Fornecedor Beta Ltda.' },
+      { id: 'E4', dir: 'E', mod: 'CT-e', num: '2001', part: 'Transportadora Ômega Ltda.', emis: '20/11', valor: 5000, parc: [['10/12/2026', 5000]], esc: 'CERC', tit: 'Transportadora Ômega Ltda.' },
+      { id: 'E5', dir: 'E', mod: 'NF-e', num: '1004', part: 'Fornecedor Épsilon Ltda.', emis: '08/12', valor: 40000, parc: [['08/01/2027', 20000], ['08/02/2027', 15000]], esc: 'CERC', tit: 'Fornecedor Épsilon Ltda.', div: 'Soma das parcelas R$ 35.000,00 × valor do DF R$ 40.000,00' },
+      { id: 'E6', dir: 'E', mod: 'NFS-e', num: '3001', part: 'Serviços Zeta Ltda.', emis: '09/12', valor: 8000, parc: [['09/01/2027', 8000]], esc: 'B3', tit: 'Serviços Zeta Ltda.' },
+      { id: 'E7', dir: 'E', mod: 'NF-e', num: '1005', part: 'Fornecedor Gama S.A.', emis: '12/12', valor: 15000, parc: [['12/01/2027', 15000]] },
+      { id: 'S1', dir: 'S', mod: 'NF-e', num: '5001', part: 'Comprador Kappa S.A.', emis: '10/12', valor: 50000, parc: [['15/01/2027', 25000], ['15/02/2027', 25000]], cad: true },
+      { id: 'S2', dir: 'S', mod: 'NF-e', num: '5002', part: 'Comprador Lambda Ltda.', emis: '11/12', valor: 20000, parc: [['20/01/2027', 20000]], cad: true, rejeita: true },
+      { id: 'S3', dir: 'S', mod: 'NF-e', num: '5003', part: 'Comprador Mi Ltda.', emis: '12/12', valor: 12000, parc: [], cad: true },
+      { id: 'S4', dir: 'S', mod: 'NF-e', num: '5004', part: 'Comprador Kappa S.A.', emis: '01/12', valor: 30000, parc: [['05/01/2027', 30000]], cad: true, esc: 'CERC' },
+      { id: 'S5', dir: 'S', mod: 'NF-e', num: '5005', part: 'Comprador Nu Ltda.', emis: '13/12', valor: 25000, parc: [['13/01/2027', 25000]], cad: false },
+      { id: 'S6', dir: 'S', mod: 'NF-e', num: '5006', part: 'Comprador Lambda Ltda.', emis: '25/11', valor: 10000, parc: [['25/12/2026', 10000]], cad: true, esc: 'CERC', tit: 'Fundo Sigma FIDC', onus: 'Cessão registrada em 16/12' }
+    ],
+    runs: [
+      { id: 'VR-0001', ini: '15/12 14:20', fim: '15/12 14:24', gat: 'Manual', por: 'Ana Souza', dir: 'Entrada e saída', per: '01/11 a 15/12', fontes: OK3(), dfst: base(), orf: [] },
+      { id: 'VR-0002', ini: '16/12 06:00', fim: '16/12 06:03', gat: 'Agendada', por: 'Sistema', dir: 'Entrada e saída', per: '01/11 a 16/12', fontes: OK3(), dfst: base({ E2: 'ced', E4: 'liq', S4: 'esc', S6: 'ced' }), orf: [['IUD-7788-A', 'CERC', 'Fornecedor Sigma Ltda.', 6000, 'NF-e 7788 não importada no SplitHub']] },
+      { id: 'VR-0003', ini: '17/12 06:00', fim: '17/12 06:02', gat: 'Agendada', por: 'Sistema', dir: 'Entrada e saída', per: '01/11 a 17/12', fontes: OK3('Fora da grade'), dfst: base({ E2: 'nv', E4: 'liq', E6: 'nv', S4: 'esc', S6: 'ced' }), orf: [['IUD-7788-A', 'CERC', 'Fornecedor Sigma Ltda.', 6000, 'NF-e 7788 não importada no SplitHub']] }
+    ],
+    dups: [
+      { id: '5004-A', df: 'S4', v: 30000, venc: '05/01/2027', st: 'apr', iud: 'IUD-5004-A', trail: [['15/12 15:10', 'Checagem de unicidade: Não escriturado'], ['15/12 15:10', 'Enviada à CERC pelo SplitHub'], ['15/12 15:40', 'Escriturada · IUD gerado e registrada no mesmo dia'], ['16/12 09:00', 'Apresentada ao comprador · recusa até 26/12, aceite até 31/12']] },
+      { id: '5006-A', df: 'S6', v: 10000, venc: '25/12/2026', st: 'neg', iud: 'IUD-5006-A', trail: [['26/11 10:00', 'Enviada à CERC pelo SplitHub'], ['26/11 10:30', 'Escriturada'], ['27/11 09:00', 'Apresentada ao comprador'], ['05/12 09:00', 'Aceita pelo comprador'], ['16/12 11:00', 'Negociada · cessão ao Fundo Sigma FIDC']] }
+    ],
+    log: []
+  };
+}
+
+/* ── helpers ─────────────────────────────────────────────── */
+function df(id) { return S.dfs.filter(function (d) { return d.id === id; })[0]; }
+function dfName(d) { return d.mod + ' ' + d.num; }
+function runsOf(id) { return S.runs.filter(function (r) { return r.dfst[id]; }); }
+function cur(id) { var r = runsOf(id); return r.length ? r[r.length - 1].dfst[id] : 'nao'; }
+function lastValid(id) { var r = runsOf(id).filter(function (x) { return x.dfst[id] !== 'nv'; }); return r.length ? r[r.length - 1].dfst[id] : 'nao'; }
+function dupsOf(id) { return S.dups.filter(function (x) { return x.df === id; }); }
+function active(id) { return dupsOf(id).some(function (x) { return x.st !== 'rej' && x.st !== 'can'; }) || dupsOf(id).some(function (x) { return x.st === 'rej'; }); }
+function ready() { return S.esc.sel && S.esc.step >= 5; }
+function log(t, cls) { S.log.unshift([now(), t, cls || 'ok']); }
+function toast(t) { var e = document.getElementById('pt-toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2600); }
+function stCell(id) { var s = cur(id); return s === 'nv' ? tc(VS, 'nv') + ' <span class="prev">último: ' + VS[lastValid(id)][0] + '</span>' : tc(VS, s); }
+function diff(r, i) {
+  var p = S.runs[i - 1], out = [];
+  if (!p) return out;
+  Object.keys(r.dfst).forEach(function (k) { if (p.dfst[k] && p.dfst[k] !== r.dfst[k]) out.push([k, p.dfst[k], r.dfst[k]]); });
+  return out;
+}
+function counts(r) { var c = {}; Object.keys(VS).forEach(function (k) { c[k] = 0; }); Object.keys(r.dfst).forEach(function (k) { c[r.dfst[k]]++; }); return c; }
+
+/* ── nova varredura ──────────────────────────────────────── */
+function newRun(dir, gat) {
+  var b3off = document.getElementById('pt-b3').checked;
+  var id = 'VR-' + String(S.runs.length + 1).padStart(4, '0');
+  var dfst = {};
+  S.dfs.forEach(function (d) {
+    if (dir === 'E' && d.dir !== 'E') return;
+    if (dir === 'S' && d.dir !== 'S') return;
+    var st;
+    if (d.dir === 'E') {
+      st = lastValid(d.id);
+      if (d.id === 'E3' && st === 'nao') st = 'esc';
+      if (b3off && d.esc === 'B3') st = 'nv';
+    } else {
+      var ds = dupsOf(d.id).map(function (x) { return x.st; });
+      st = ds.indexOf('neg') >= 0 ? 'ced' : ds.indexOf('liq') >= 0 ? 'liq' : ds.some(function (s) { return ['esc', 'apr', 'ace', 'rec'].indexOf(s) >= 0; }) ? 'esc' : ds.indexOf('can') >= 0 ? 'can' : 'nao';
+      if (st !== 'nao' && !d.esc) d.esc = S.esc.sel || 'CERC';
+    }
+    dfst[d.id] = st;
+  });
+  var t = now();
+  var fontes = [];
+  if (dir !== 'S') { fontes.push(['CERC · relatório do sacado', 'ok', 5]); fontes.push(['B3 · relatório do sacado', b3off ? 'Fora da grade' : 'ok', b3off ? 0 : 2]); }
+  if (dir !== 'E') fontes.push([(S.esc.sel || 'CERC') + ' · extrato do sacador', S.esc.sel ? 'ok' : 'Sem escriturador', S.esc.sel ? dupsOf('S4').length + 1 : 0]);
+  fontes.push(['Núclea', 'Não integrada', 0]);
+  var r = { id: id, ini: t, fim: t, gat: gat, por: gat === 'Manual' ? 'Ana Souza' : 'Sistema', dir: dir === 'E' ? 'Entrada' : dir === 'S' ? 'Saída' : 'Entrada e saída', per: '01/11 a 17/12', fontes: fontes, dfst: dfst, orf: dir === 'S' ? [] : [['IUD-7788-A', 'CERC', 'Fornecedor Sigma Ltda.', 6000, 'NF-e 7788 não importada no SplitHub']] };
+  S.runs.push(r);
+  var ch = diff(r, S.runs.length - 1).length;
+  log(id + ' concluída · ' + Object.keys(dfst).length + ' DFs · ' + ch + ' mudança(s)' + (b3off ? ' · B3 fora da grade' : ''), b3off ? 'pend' : 'ok');
+  return r;
+}
+
+/* ── render ──────────────────────────────────────────────── */
+var app = document.getElementById('pt-app'), mdl = document.getElementById('pt-mdl');
+function nav() {
+  var it = function (v, t, on) { return '<button class="tx-it' + (on ? ' on' : '') + '" data-go="' + v + '">' + t + '</button>'; };
+  var v = S.view;
+  return '<nav class="tx-nav"><div class="tx-brand">SplitHub<small>Cliente Alfa S.A. · raiz 11.111.111</small></div>' +
+    '<div class="tx-sec">Documentos</div><button class="tx-it off">Documentos fiscais</button><button class="tx-it off">Conciliação</button>' +
+    '<div class="tx-sec">Duplicatas</div>' + it('var', 'Varredura', v === 'var' || v === 'run' || v === 'df') + it('escr', 'Escrituração', v === 'escr' || v === 'dup') +
+    '<div class="tx-sec">Configurações</div>' + it('cfg', 'Escrituradores', v === 'cfg') + '</nav>';
+}
+function render() {
+  var h = { var: vVar, run: vRun, df: vDf, escr: vEscr, dup: vDup, cfg: vCfg }[S.view]();
+  app.innerHTML = '<div class="tx">' + nav() + '<main class="tx-main">' + h + '</main></div>';
+  var hv = S.view === 'run' || S.view === 'df' ? 'var' : S.view === 'dup' ? 'escr' : S.view;
+  [].forEach.call(document.querySelectorAll('#pt-view button'), function (b) { b.classList.toggle('on', b.dataset.v === hv); });
+  document.getElementById('pt-hint').textContent = {
+    var: 'Varredura: o histórico de cada execução e o status de cada DF. Clique numa varredura ou num DF para o detalhe. A VR-0003 pegou a B3 fora da grade: os DFs dela ficaram Não verificados, com o último status à vista.',
+    escr: 'Escrituração: só DFs de saída do cliente. Selecione elegíveis e escriture; depois use “Simular retorno do escriturador” para ver a duplicata andar.',
+    cfg: 'Escrituradores: o cliente contrata um só por CNPJ raiz. Marque “Cliente sem escriturador” para percorrer a contratação do zero.'
+  }[hv];
+  document.getElementById('pt-log').innerHTML = S.log.map(function (l) { return '<li><span class="' + l[2] + '">' + l[0] + '</span> · ' + l[1] + '</li>'; }).join('') || '<li>Nada ainda.</li>';
+}
+
+function dfRow(d, st) {
+  return '<tr class="click" data-df="' + d.id + '"><td><strong>' + dfName(d) + '</strong></td><td>' + (d.dir === 'E' ? 'Entrada' : 'Saída') + '</td><td>' + d.part + '</td><td>' + d.emis + '</td><td class="num">' + fmt(d.valor) + '</td><td>' + (d.esc || '—') + '</td><td>' + (st ? tc(VS, st) : stCell(d.id)) + '</td></tr>';
+}
+var DFH = '<thead><tr><th>DF</th><th>Direção</th><th>Contraparte</th><th>Emissão</th><th class="num">Valor</th><th>Escriturador</th><th>Status</th></tr></thead>';
+
+function vVar() {
+  var last = S.runs[S.runs.length - 1];
+  var c = {}; Object.keys(VS).forEach(function (k) { c[k] = 0; });
+  S.dfs.forEach(function (d) { c[cur(d.id)]++; });
+  var k = function (key, lbl, cls) { return '<div class="kpi click" data-fil="' + key + '"><div class="kpi-l">' + lbl + '</div><div class="kpi-v ' + cls + '">' + c[key] + '</div></div>'; };
+  var h = '<div class="tx-h"><div><h2>Varredura de duplicatas</h2><div class="tx-sub">Última: ' + last.id + ' · ' + last.ini + ' · ' + last.gat.toLowerCase() + ' · próxima agendada 18/12 06:00</div></div><button class="tx-btn" data-act="nova">+ Nova varredura</button></div>';
+  h += '<div class="kpis">' + k('esc', 'Escriturados', 'blue') + k('nao', 'Não escriturados', '') + k('ced', 'Cedidos ou com ônus', 'amber') + k('div', 'Divergentes', 'red') + k('nv', 'Não verificados', '') + '</div>';
+  h += '<div class="tx-tabs"><button class="tx-tab' + (S.sub === 'hist' ? ' on' : '') + '" data-sub="hist">Histórico de varreduras <span class="tx-cnt">' + S.runs.length + '</span></button><button class="tx-tab' + (S.sub === 'dfs' ? ' on' : '') + '" data-sub="dfs">DFs <span class="tx-cnt">' + S.dfs.length + '</span></button></div>';
+  if (S.sub === 'hist') {
+    h += '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Varredura</th><th>Início</th><th>Gatilho</th><th>Escopo</th><th>Fontes</th><th class="num">DFs</th><th class="num">Mudanças</th><th class="num">Órfãs</th></tr></thead><tbody>';
+    S.runs.slice().reverse().forEach(function (r) {
+      var i = S.runs.indexOf(r), ok = r.fontes.filter(function (f) { return f[1] === 'ok'; }).length, tot = r.fontes.filter(function (f) { return f[1] !== 'Não integrada'; }).length;
+      h += '<tr class="click" data-run="' + r.id + '"><td><strong class="mono">' + r.id + '</strong></td><td>' + r.ini + '</td><td>' + r.gat + '</td><td>' + r.dir + '</td><td>' + (ok === tot ? '<span class="tc teal">' + ok + ' de ' + tot + '</span>' : '<span class="tc amber">' + ok + ' de ' + tot + '</span>') + '</td><td class="num">' + Object.keys(r.dfst).length + '</td><td class="num">' + diff(r, i).length + '</td><td class="num">' + r.orf.length + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  } else {
+    var pills = [['todos', 'Todos']].concat(Object.keys(VS).map(function (k2) { return [k2, VS[k2][0]]; }));
+    h += '<div class="tx-filt"><div class="tx-pills">' + pills.map(function (p) { return '<button class="tx-pill' + (S.fil === p[0] ? ' on' : '') + '" data-fil="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+      '<select class="tx-sel" id="f-dir" aria-label="Direção"><option value="todos">Entrada e saída</option><option value="E"' + (S.dir === 'E' ? ' selected' : '') + '>Entrada</option><option value="S"' + (S.dir === 'S' ? ' selected' : '') + '>Saída</option></select></div>';
+    var rows = S.dfs.filter(function (d) { return (S.fil === 'todos' || cur(d.id) === S.fil) && (S.dir === 'todos' || d.dir === S.dir); });
+    h += '<div class="tx-tw"><table class="tx-t">' + DFH + '<tbody>' + (rows.map(function (d) { return dfRow(d); }).join('') || '<tr><td colspan="7">Nenhum DF neste filtro.</td></tr>') + '</tbody></table></div>';
+  }
+  return h;
+}
+
+function vRun() {
+  var i = S.runs.map(function (r) { return r.id; }).indexOf(S.run), r = S.runs[i], ch = diff(r, i), c = counts(r), tot = Object.keys(r.dfst).length;
+  var h = '<button class="bk" data-go="var">← Histórico de varreduras</button><div class="tx-h"><div><h2>' + r.id + '</h2><div class="tx-sub">' + r.gat + ' · ' + r.por + ' · ' + r.ini + ' a ' + r.fim.slice(6) + '</div></div><span class="tx-iso">Registro imutável (RN-DU-03)</span></div>';
+  h += '<div class="tx-g2"><div class="tx-box"><h3>Escopo e fontes</h3><dl class="kv"><dt>Direção</dt><dd>' + r.dir + '</dd><dt>Emissão</dt><dd>' + r.per + '</dd><dt>CNPJs</dt><dd>Raiz 11.111.111 · 3 estabelecimentos</dd></dl>' +
+    '<div class="tx-tw" style="margin-top:10px"><table class="tx-t" style="min-width:0"><thead><tr><th>Fonte</th><th>Resultado</th><th class="num">Duplicatas</th></tr></thead><tbody>' +
+    r.fontes.map(function (f) { return '<tr><td>' + f[0] + '</td><td>' + (f[1] === 'ok' ? '<span class="tc teal">ok</span>' : f[1] === 'Não integrada' ? '<span class="tc">Não integrada</span>' : '<span class="tc amber">' + f[1] + '</span>') + '</td><td class="num">' + f[2] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p class="tx-note">Enquanto a visão consolidada do sacado não for comprovada, cada DF é conferido no escriturador onde a duplicata está.</p></div>';
+  h += '<div class="tx-box"><h3>Resultado · ' + tot + ' DFs</h3><div class="bars">' + Object.keys(VS).filter(function (k) { return c[k]; }).map(function (k) {
+    var col = { esc: 'blue', ced: 'amber', liq: '', div: 'red', nv: 'gray', nao: 'gray', can: 'gray' }[k];
+    return '<div class="bar-r"><span>' + VS[k][0] + '</span><div class="bar-t"><div class="bar-f ' + col + '" style="width:' + Math.round(c[k] / tot * 100) + '%"></div></div><span>' + c[k] + '</span></div>'; }).join('') + '</div></div></div>';
+  h += '<div class="tx-box"><h3>Mudanças desde a varredura anterior <span>' + ch.length + '</span></h3>' + (ch.length ? ch.map(function (x) { var d = df(x[0]); return '<div class="tx-li" data-df="' + d.id + '"><span class="tx-li-t">' + dfName(d) + ' · ' + d.part + '</span><span>' + tc(VS, x[1]) + ' → ' + tc(VS, x[2]) + '</span></div>'; }).join('') : '<p>' + (i ? 'Nenhum DF mudou de status.' : 'Primeira varredura: não há anterior.') + '</p>') + '</div>';
+  h += '<div class="tx-box"><h3>Órfãs · duplicatas sem DF no SplitHub <span>' + r.orf.length + '</span></h3>' + (r.orf.length ? r.orf.map(function (o) { return '<div class="tx-li"><span><span class="tx-li-t mono">' + o[0] + '</span> · ' + o[1] + ' · ' + o[2] + '</span><span>' + fmt(o[3]) + ' · ' + o[4] + '</span></div>'; }).join('') : '<p>Nenhuma.</p>') + '</div>';
+  h += '<div class="tx-box"><h3>DFs desta varredura</h3><div class="tx-tw"><table class="tx-t">' + DFH + '<tbody>' + Object.keys(r.dfst).map(function (k) { return dfRow(df(k), r.dfst[k]); }).join('') + '</tbody></table></div></div>';
+  return h;
+}
+
+function efeito(d) {
+  var s = cur(d.id), lv = lastValid(d.id);
+  if (s === 'nv') return 'Fonte falhou na última varredura. Vale o último status válido, <strong>' + VS[lv][0] + '</strong>, marcado como desatualizado (RN-DU-04).' + (d.dir === 'E' && lv === 'ced' ? ' O bloqueio do RAD continua.' : '');
+  if (d.dir === 'E') return { nao: 'Pagamento ao fornecedor segue normal.', esc: 'Titular ainda é o fornecedor; nada bloqueia.', ced: '<strong>RAD ao fornecedor bloqueado</strong> até a confirmação do titular (RN-DU-05). Pagamento devido a ' + d.tit + '.', liq: 'Confrontar com o pagamento conciliado.', can: 'Volta a valer o pagamento ao emitente.', div: '<strong>Inconsistência aberta</strong>: ' + d.div + ' (RN-DU-06).' }[s];
+  if (s === 'nao') return active(d.id) ? 'Duplicata em andamento na Escrituração.' : !d.parc.length ? 'Pendência: DF sem vencimento.' : !d.cad ? 'Pendência: comprador sem cadastro em escriturador.' : 'Elegível para escriturar.';
+  return { esc: 'Duplicata emitida; acompanhe na Escrituração.', ced: 'Duplicata negociada pelo cliente (' + d.onus + '). Só informa.', liq: 'Duplicata liquidada.', can: 'Duplicata cancelada.' }[s] || '';
+}
+function vDf() {
+  var d = df(S.df), s = cur(d.id), show = s === 'nv' ? lastValid(d.id) : s;
+  var hasDup = show !== 'nao' && show !== 'div' ? true : show === 'div';
+  var h = '<button class="bk" data-go="var">← Varredura</button><div class="tx-h"><div><h2>' + dfName(d) + ' · ' + d.part + '</h2><div class="tx-sub">' + (d.dir === 'E' ? 'Entrada · cliente é o sacado' : 'Saída · cliente é o sacador') + ' · emissão ' + d.emis + ' · ' + fmt(d.valor) + '</div></div>' + stCell(d.id) + '</div>';
+  h += '<div class="tx-g2"><div class="tx-box"><h3>Situação na duplicata</h3><dl class="kv"><dt>Escriturador</dt><dd>' + (hasDup ? d.esc : '—') + '</dd><dt>Titular hoje</dt><dd>' + (hasDup ? d.tit || (d.dir === 'S' ? 'Cliente Alfa S.A.' : d.part) : '—') + '</dd><dt>Ônus</dt><dd>' + (hasDup && d.onus && show === 'ced' ? d.onus : 'Nenhum') + '</dd><dt>Efeito</dt><dd>' + efeito(d) + '</dd></dl>';
+  if (hasDup && d.parc.length) h += '<div class="tx-tw" style="margin-top:10px"><table class="tx-t" style="min-width:0"><thead><tr><th>IUD</th><th>Vencimento</th><th class="num">Valor</th></tr></thead><tbody>' + d.parc.map(function (p, j) { return '<tr><td class="mono">IUD-' + d.num + '-' + L[j] + '</td><td>' + p[0] + '</td><td class="num">' + fmt(p[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  if (d.dir === 'S' && dupsOf(d.id).length) h += '<p class="tx-note">Duplicatas emitidas pelo SplitHub: ' + dupsOf(d.id).map(function (x) { return '<a href="#" data-dup="' + x.id + '" style="color:var(--tx-teal)">' + x.id + '</a>'; }).join(', ') + '</p>';
+  h += '</div><div class="tx-box"><h3>Linha do tempo das varreduras</h3><ul class="trail">' + runsOf(d.id).slice().reverse().map(function (r) { return '<li><span>' + r.ini + '</span> · <strong>' + r.id + '</strong> · ' + VS[r.dfst[d.id]][0] + '</li>'; }).join('') + '</ul></div></div>';
+  return h;
+}
+
+function lists() {
+  var S_ = S.dfs.filter(function (d) { return d.dir === 'S' && cur(d.id) === 'nao' && !active(d.id); });
+  return { eleg: S_.filter(function (d) { return d.parc.length && d.cad; }), pend: S_.filter(function (d) { return !d.parc.length || !d.cad; }) };
+}
+function vEscr() {
+  var l = lists(), ok = ready(), auto = S.esc.modo === 'auto';
+  var cnt = function (st) { return S.dups.filter(function (x) { return x.st === st; }).length; };
+  var h = '<div class="tx-h"><div><h2>Escrituração</h2><div class="tx-sub">DFs de saída do Cliente Alfa · escriturador: ' + (S.esc.sel ? S.esc.sel + (ok ? ' · ativo' : ' · em contratação') : 'nenhum') + '</div></div><button class="tx-btn" data-act="escriturar"' + (ok && !auto && Object.keys(S.sel).length ? '' : ' disabled') + '>Escriturar selecionados</button></div>';
+  if (!ok) h += '<div class="tx-off">O cliente ainda não tem escriturador ativo. A escrituração só libera depois da contratação, da autorização ao SplitHub e da integração. <button class="tx-btn sm ghost" data-go="cfg">Ir para Escrituradores</button></div>';
+  else if (auto) h += '<div class="tx-off">Emissão automática pela ' + S.esc.sel + ': o SplitHub não envia comandos para este cliente (RN-DU-10) e acompanha as duplicatas pela varredura.</div>';
+  h += '<div class="kpis"><div class="kpi"><div class="kpi-l">Elegíveis</div><div class="kpi-v teal">' + l.eleg.length + '</div></div><div class="kpi"><div class="kpi-l">Pendências</div><div class="kpi-v amber">' + l.pend.length + '</div></div><div class="kpi"><div class="kpi-l">Enviadas</div><div class="kpi-v blue">' + cnt('env') + '</div></div><div class="kpi"><div class="kpi-l">Rejeitadas</div><div class="kpi-v red">' + cnt('rej') + '</div></div><div class="kpi"><div class="kpi-l">Emitidas com IUD</div><div class="kpi-v">' + S.dups.filter(function (x) { return x.iud; }).length + '</div></div></div>';
+  var tab = function (k, t, n) { return '<button class="tx-tab' + (S.esub === k ? ' on' : '') + '" data-esub="' + k + '">' + t + ' <span class="tx-cnt">' + n + '</span></button>'; };
+  h += '<div class="tx-tabs">' + tab('eleg', 'Elegíveis', l.eleg.length) + tab('pend', 'Pendências', l.pend.length) + tab('emit', 'Duplicatas emitidas', S.dups.length) + '</div>';
+  if (S.esub === 'eleg') {
+    h += '<div class="tx-tw"><table class="tx-t"><thead><tr><th></th><th>DF</th><th>Comprador</th><th>Emissão</th><th class="num">Valor</th><th class="num">Parcelas</th><th>Varredura</th></tr></thead><tbody>' +
+      (l.eleg.map(function (d) { return '<tr><td><input type="checkbox" data-sel="' + d.id + '"' + (S.sel[d.id] ? ' checked' : '') + (ok && !auto ? '' : ' disabled') + ' aria-label="Selecionar ' + dfName(d) + '"></td><td><strong>' + dfName(d) + '</strong></td><td>' + d.part + '</td><td>' + d.emis + '</td><td class="num">' + fmt(d.valor) + '</td><td class="num">' + d.parc.length + '</td><td>' + tc(VS, 'nao') + '</td></tr>'; }).join('') || '<tr><td colspan="7">Nenhum DF elegível agora.</td></tr>') + '</tbody></table></div>' +
+      '<p class="tx-note">Elegível: DF de saída autorizado, não cancelado, Não escriturado na última varredura, com parcelas e comprador cadastrado em algum escriturador (RN-DU-07, RN-DU-12).</p>';
+  } else if (S.esub === 'pend') {
+    h += '<div class="tx-tw"><table class="tx-t"><thead><tr><th>DF</th><th>Comprador</th><th class="num">Valor</th><th>Pendência</th><th>Ação</th></tr></thead><tbody>' +
+      (l.pend.map(function (d) {
+        return !d.parc.length ? '<tr><td><strong>' + dfName(d) + '</strong></td><td>' + d.part + '</td><td class="num">' + fmt(d.valor) + '</td><td>DF sem grupo de cobrança: falta o vencimento</td><td><button class="tx-btn sm" data-act="venc" data-id="' + d.id + '">Informar vencimento</button></td></tr>'
+          : '<tr><td><strong>' + dfName(d) + '</strong></td><td>' + d.part + '</td><td class="num">' + fmt(d.valor) + '</td><td>Comprador sem cadastro em escriturador; até 30/04/2027 a duplicata só sai contra sacado cadastrado (Res. BCB 622)</td><td><button class="tx-btn sm ghost" data-act="avisar" data-id="' + d.id + '">Avisar o comprador</button> <button class="tx-btn sm ghost" data-act="cad" data-id="' + d.id + '">Simular cadastro</button></td></tr>';
+      }).join('') || '<tr><td colspan="5">Nenhuma pendência.</td></tr>') + '</tbody></table></div>';
+  } else {
+    h += '<div class="tx-tw"><table class="tx-t"><thead><tr><th>Duplicata</th><th>DF</th><th>Comprador</th><th>Vencimento</th><th class="num">Valor</th><th>IUD</th><th>Status</th></tr></thead><tbody>' +
+      S.dups.slice().reverse().map(function (x) { var d = df(x.df); return '<tr class="click" data-dup="' + x.id + '"><td><strong class="mono">' + x.id + '</strong></td><td>' + dfName(d) + '</td><td>' + d.part + '</td><td>' + x.venc + '</td><td class="num">' + fmt(x.v) + '</td><td class="mono">' + (x.iud || '—') + '</td><td>' + tc(DS, x.st) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  return h;
+}
+
+function vDup() {
+  var x = S.dups.filter(function (y) { return y.id === S.dup; })[0], d = df(x.df);
+  var canCancel = ['esc', 'apr', 'ace', 'rec'].indexOf(x.st) >= 0;
+  var h = '<button class="bk" data-go="escr">← Escrituração</button><div class="tx-h"><div><h2>Duplicata ' + x.id + '</h2><div class="tx-sub">' + dfName(d) + ' · ' + d.part + ' · ' + (S.esc.sel || 'CERC') + '</div></div>' + tc(DS, x.st) + '</div>';
+  h += '<div class="tx-g2"><div class="tx-box"><h3>Dados enviados</h3><dl class="kv"><dt>Tipo</dt><dd>Mercantil</dd><dt>Sacador</dt><dd>Cliente Alfa S.A.</dd><dt>Sacado</dt><dd>' + d.part + '</dd><dt>Documento</dt><dd>' + dfName(d) + ' · fatura ' + d.num + '</dd><dt>Nº de ordem</dt><dd>' + x.id + ' · parcela ' + (L.indexOf(x.id.slice(5)) + 1) + '</dd><dt>Valor de face</dt><dd>' + fmt(x.v) + ' (com IBS e CBS)</dd><dt>Vencimento</dt><dd>' + x.venc + '</dd><dt>IUD</dt><dd class="mono">' + (x.iud || '—') + '</dd>' + (x.motivo ? '<dt>Rejeição</dt><dd>' + x.motivo + '</dd>' : '') + '</dl>';
+  h += '<div class="acts" style="margin-top:12px">' + (x.st === 'rej' ? '<button class="tx-btn sm" data-act="reenviar">Corrigir e reenviar</button>' : '') +
+    '<button class="tx-btn sm ghost" data-act="cancelar"' + (canCancel ? '' : ' disabled') + '>Cancelar duplicata</button></div>' +
+    (x.st === 'neg' ? '<p class="tx-note">Negociada: não pode ser cancelada. Se a venda for cancelada, vira inconsistência (RN-DU-11).</p>' : !canCancel && x.st !== 'can' ? '<p class="tx-note">Cancelamento só depois de escriturada e antes de negociada ou liquidada (MN B3, art. 35).</p>' : '') + '</div>';
+  h += '<div class="tx-box"><h3>Trilha</h3><ul class="trail">' + x.trail.slice().reverse().map(function (t) { return '<li><span>' + t[0] + '</span> · ' + t[1] + '</li>'; }).join('') + '</ul></div></div>';
+  return h;
+}
+
+var STEPS = {
+  CERC: [['Contratação pelo cliente', 'Termo de Contratação, com exclusividade para o CNPJ raiz', ''], ['Ativação do sacador', 'Ativação e tombamento, ordenação e divulgação', '10 + 1 + 1 dias úteis'], ['Autorização do SplitHub', 'O cliente cadastra o SplitHub como Parceiro de Escrituração', ''], ['Integração do SplitHub', 'Certificação por autoatendimento, feita uma vez para todos os clientes', 'Validação em 2 dias úteis'], ['Modo de emissão', 'Comando do SplitHub ou emissão automática da CERC', '']],
+  B3: [['Contratação pelo cliente', 'Cadastro como participante no perfil Sacador, com Termo de Adesão', 'Admissão em até 35 dias'], ['Vínculo na Base de Controle', 'A B3 registra o vínculo do CNPJ raiz no Ambiente de Interoperabilidade', ''], ['Autorização do SplitHub', 'Terceiro Habilitado pelo Sacador, com autorização contratual (MN art. 25–26)', 'Aviso ao cliente em 1 dia útil'], ['Integração do SplitHub', 'Ambiente de certificação e roteiro de testes da Convenção', ''], ['Modo de emissão', 'Comando do SplitHub ou emissão automática da B3 (um único prestador)', '']],
+  'Núclea': [['Contratação pelo cliente', 'Termo de Adesão e Formulário de Contratação da C3', 'Não publicado'], ['Vínculo na Base de Controle', 'Registro do vínculo do CNPJ raiz', ''], ['Autorização do SplitHub', 'Agente de Escrituração; procedimento não publicado', ''], ['Integração do SplitHub', 'Não iniciada: depende de contato comercial', ''], ['Modo de emissão', 'Comando do SplitHub ou emissão automática', '']]
+};
+function vCfg() {
+  var h = '<div class="tx-h"><div><h2>Escrituradores</h2><div class="tx-sub">Cliente Alfa S.A. · CNPJ raiz 11.111.111 · um escriturador por raiz (RN-DU-09)</div></div></div><div class="esc-g">';
+  ['CERC', 'B3', 'Núclea'].forEach(function (e) {
+    var mine = S.esc.sel === e, ig = S.integ[e];
+    h += '<div class="tx-box"><h3>' + e + ' <span class="tc ' + ig[1] + '">SplitHub: ' + ig[0] + '</span></h3>';
+    if (!S.esc.sel) h += '<p>Disponível para contratação.</p><button class="tx-btn sm" data-act="contratar" data-e="' + e + '">Contratar esta escrituradora</button>';
+    else if (!mine) h += '<div class="lock">O CNPJ raiz já está vinculado à ' + S.esc.sel + '. Mudar exige portabilidade, que leva matriz e filiais juntas.</div><div class="acts" style="margin-top:8px"><button class="tx-btn sm ghost" disabled>Iniciar portabilidade</button></div>';
+    else {
+      h += '<p>' + (S.esc.step >= 5 ? '<span class="tc teal">Ativo</span> · modo: ' + (S.esc.modo === 'cmd' ? 'comando do SplitHub' : 'emissão automática da ' + e) : '<span class="tc amber">Em contratação</span> · etapa ' + (S.esc.step + 1) + ' de 5') + '</p><ol class="stp">';
+      STEPS[e].forEach(function (s, i) {
+        var st = i < S.esc.step ? 'done' : i === S.esc.step ? 'cur' : '';
+        var blocked = i === 3 && e === 'Núclea';
+        h += '<li class="' + st + '"><span class="n">' + (i < S.esc.step ? '✓' : i + 1) + '</span><div><b>' + s[0] + '</b>' + s[1] + (s[2] ? '<small>' + s[2] + '</small>' : '');
+        if (i === 4 && S.esc.step >= 4) h += '<div class="rad"><label><input type="radio" name="modo" value="cmd"' + (S.esc.modo === 'cmd' ? ' checked' : '') + '> Comando do SplitHub, DF a DF ou em lote</label><label><input type="radio" name="modo" value="auto"' + (S.esc.modo === 'auto' ? ' checked' : '') + '> Emissão automática da ' + e + ' a partir das notas</label></div>';
+        if (st === 'cur') h += '<div class="acts"><button class="tx-btn sm" data-act="etapa"' + (blocked ? ' disabled' : '') + '>' + (i === 4 ? 'Ativar' : 'Concluir etapa') + '</button></div>';
+        h += '</div></li>';
+      });
+      h += '</ol>';
+    }
+    h += '</div>';
+  });
+  return h + '</div><p class="tx-note">A integração do SplitHub é feita uma vez por escriturador e vale para todos os clientes que o contratarem. A contratação, a autorização e o modo são de cada cliente.</p>';
+}
+
+/* ── modais ──────────────────────────────────────────────── */
+function modal(t, body, okTxt, onOk) {
+  mdl.innerHTML = '<div class="mdl-bg"><div class="mdl" role="dialog" aria-label="' + t + '"><h4>' + t + '</h4>' + body + '<div class="mdl-a"><button class="tx-btn ghost" data-m="x">Cancelar</button><button class="tx-btn" data-m="ok">' + okTxt + '</button></div></div></div>';
+  mdl.onclick = function (e) { var m = e.target.dataset.m; if (!m) return; if (m === 'ok') onOk(); mdl.innerHTML = ''; render(); };
+}
+
+/* ── eventos ─────────────────────────────────────────────── */
+app.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-go],[data-sub],[data-esub],[data-fil],[data-run],[data-df],[data-dup],[data-act]');
+  if (!t) return;
+  if (t.tagName === 'A') e.preventDefault();
+  var ds = t.dataset;
+  if (ds.go) { S.view = ds.go; }
+  else if (ds.sub) S.sub = ds.sub;
+  else if (ds.esub) S.esub = ds.esub;
+  else if (ds.fil) { S.fil = ds.fil; S.sub = 'dfs'; S.view = 'var'; }
+  else if (ds.run) { S.run = ds.run; S.view = 'run'; }
+  else if (ds.df) { S.df = ds.df; S.view = 'df'; }
+  else if (ds.dup) { S.dup = ds.dup; S.view = 'dup'; }
+  else if (ds.act) return act(ds.act, t);
+  render();
+});
+app.addEventListener('change', function (e) {
+  if (e.target.id === 'f-dir') { S.dir = e.target.value; render(); }
+  else if (e.target.dataset.sel) { if (e.target.checked) S.sel[e.target.dataset.sel] = 1; else delete S.sel[e.target.dataset.sel]; render(); }
+  else if (e.target.name === 'modo') { S.esc.modo = e.target.value; log('Modo de emissão: ' + (S.esc.modo === 'cmd' ? 'comando do SplitHub' : 'automática do escriturador')); render(); }
+});
+
+function act(a, t) {
+  if (a === 'nova') {
+    modal('Nova varredura', '<label>Direção<select class="tx-sel" id="m-dir"><option value="A">Entrada e saída</option><option value="E">Entrada</option><option value="S">Saída</option></select></label><label>Emissão<select class="tx-sel"><option>01/11 a 17/12</option><option>Últimos 90 dias</option></select></label><p class="tx-note">Fontes: relatório do sacado na CERC e na B3 (entrada) e extrato do sacador no escriturador do cliente (saída). A Núclea ainda não está integrada.</p>', 'Varrer agora', function () {
+      var r = newRun(document.getElementById('m-dir').value, 'Manual'); S.run = r.id; S.view = 'run'; toast(r.id + ' concluída');
+    });
+  } else if (a === 'escriturar') {
+    var ids = Object.keys(S.sel), rows = '';
+    ids.forEach(function (id) { var d = df(id); d.parc.forEach(function (p, j) { rows += '<tr><td class="mono">' + d.num + '-' + L[j] + '</td><td>' + d.part + '</td><td>' + p[0] + '</td><td class="num">' + fmt(p[1]) + '</td></tr>'; }); });
+    modal('Escriturar ' + ids.length + ' DF(s) na ' + S.esc.sel, '<p class="tx-note">Uma duplicata por parcela, pelo valor de face (RN-DU-08). Antes do envio, o SplitHub varre cada DF de novo para não duplicar.</p><div class="tx-tw"><table class="tx-t" style="min-width:0"><thead><tr><th>Duplicata</th><th>Sacado</th><th>Vencimento</th><th class="num">Valor</th></tr></thead><tbody>' + rows + '</tbody></table></div>', 'Enviar ao escriturador', function () {
+      ids.forEach(function (id) {
+        var d = df(id), t0 = now();
+        d.parc.forEach(function (p, j) { S.dups.push({ id: d.num + '-' + L[j], df: id, v: p[1], venc: p[0], st: 'env', rej: d.rejeita, trail: [[t0, 'Checagem de unicidade: Não escriturado'], [t0, 'Enviada à ' + S.esc.sel + ' pelo SplitHub']] }); });
+        log(dfName(d) + ' · ' + d.parc.length + ' duplicata(s) enviada(s) à ' + S.esc.sel, 'pend');
+      });
+      S.sel = {}; S.esub = 'emit'; toast('Enviado. Use “Simular retorno do escriturador”.');
+    });
+  } else if (a === 'venc') {
+    var d = df(t.dataset.id);
+    modal('Vencimento de ' + dfName(d), '<label>Vencimento da parcela única<input class="tx-inp" id="m-venc" value="20/01/2027"></label><p class="tx-note">O DF veio sem grupo de cobrança. Sem vencimento, a duplicata seria à vista.</p>', 'Salvar', function () {
+      d.parc = [[document.getElementById('m-venc').value || '20/01/2027', d.valor]]; log(dfName(d) + ' · vencimento informado; DF elegível'); S.esub = 'eleg';
+    });
+  } else if (a === 'avisar') { log(dfName(df(t.dataset.id)) + ' · comprador avisado para se cadastrar num escriturador', 'pend'); toast('Aviso registrado'); render(); }
+  else if (a === 'cad') { var d2 = df(t.dataset.id); d2.cad = true; log(dfName(d2) + ' · comprador cadastrado; DF elegível'); render(); }
+  else if (a === 'reenviar') {
+    var x = S.dups.filter(function (y) { return y.id === S.dup; })[0];
+    x.st = 'env'; x.rej = false; x.motivo = null; x.trail.push([now(), 'Endereço do sacado corrigido e reenviado']); log(x.id + ' reenviada', 'pend'); render();
+  } else if (a === 'cancelar') {
+    var y = S.dups.filter(function (z) { return z.id === S.dup; })[0];
+    modal('Cancelar ' + y.id, '<label>Motivo<select class="tx-sel"><option>Venda cancelada · evento de cancelamento do DF</option><option>Erro operacional</option></select></label><p class="tx-note">Só é possível porque a duplicata não foi negociada nem liquidada.</p>', 'Pedir cancelamento', function () {
+      y.st = 'can'; y.trail.push([now(), 'Cancelamento pedido e confirmado pelo escriturador']); log(y.id + ' cancelada', 'err');
+    });
+  } else if (a === 'contratar') { S.esc = { sel: t.dataset.e, step: 0, modo: 'cmd' }; log('Contratação iniciada com a ' + t.dataset.e, 'pend'); render(); }
+  else if (a === 'etapa') {
+    var s = STEPS[S.esc.sel][S.esc.step]; S.esc.step++;
+    if (S.esc.step === 4 && S.esc.sel !== 'CERC') S.integ[S.esc.sel] = ['Homologado', 'teal'];
+    log(S.esc.sel + ' · ' + s[0] + (S.esc.step >= 5 ? ' · escriturador ativo' : ' concluída'), S.esc.step >= 5 ? 'ok' : 'pend'); render();
+  }
+}
+
+document.getElementById('pt-view').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; render(); });
+document.getElementById('pt-sem').addEventListener('change', function (e) {
+  S.esc = e.target.checked ? { sel: null, step: 0, modo: 'cmd' } : { sel: 'CERC', step: 5, modo: 'cmd' }; S.sel = {};
+  log(e.target.checked ? 'Cliente sem escriturador' : 'Cliente com a CERC ativa', 'pend'); S.view = 'cfg'; render();
+});
+document.getElementById('pt-ret').addEventListener('click', function () {
+  var n = 0;
+  S.dups.forEach(function (x) {
+    var t0 = now();
+    if (x.st === 'env') { if (x.rej) { x.st = 'rej'; x.motivo = 'Dados incompletos: domicílio do sacado sem número'; x.trail.push([t0, 'Rejeitada: ' + x.motivo]); log(x.id + ' rejeitada', 'err'); } else { x.st = 'esc'; x.iud = 'IUD-' + x.id; x.trail.push([t0, 'Escriturada · IUD gerado e registrada no mesmo dia']); log(x.id + ' escriturada'); } n++; }
+    else if (x.st === 'esc') { x.st = 'apr'; x.trail.push([t0, 'Apresentada ao comprador · recusa em até 10 dias, aceite em até 15']); log(x.id + ' apresentada'); n++; }
+    else if (x.st === 'apr') { x.st = 'ace'; x.trail.push([t0, 'Aceita pelo comprador']); log(x.id + ' aceita'); n++; }
+  });
+  toast(n ? n + ' duplicata(s) avançaram' : 'Nada em andamento'); render();
+});
+document.getElementById('pt-reset').addEventListener('click', function () { S = seed(); document.getElementById('pt-b3').checked = false; document.getElementById('pt-sem').checked = false; mdl.innerHTML = ''; render(); });
+
+S = seed(); render();
+})();
+</script>
+</body>
+</html>
