@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Protótipo · Automações no Demo do tax-rs · v1.2</title>
+<title>Protótipo · Automações no Demo do tax-rs · v1.3</title>
 <style>
 :root { --bg:#F4F6F8; --sur:#FFFFFF; --sur2:#EEF1F5; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -213,7 +213,7 @@ img, svg { max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
-<div class="faixa"><span>Protótipo clicável da proposta v1.2 · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
+<div class="faixa"><span>Protótipo clicável da proposta v1.3 · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
 <div class="top">
   <span class="lg">S</span>
   <span class="ge">Grupo Econômico ▾</span>
@@ -301,7 +301,7 @@ var TXT_CORPO = 'Prezado(a) {{contato}},\n\nOs documentos abaixo ainda não têm
 var HOJE0 = dn(2026,12,17);
 function inicial() {
   return {
-    v: 2, hoje: HOJE0, rodou: (function () { var o = {}; o[HOJE0] = 1; return o; })(), perfil: 'admin', seq: 100,
+    v: 3, hoje: HOJE0, prec: [], rodou: (function () { var o = {}; o[HOJE0] = 1; return o; })(), perfil: 'admin', seq: 100,
     rels: [
       { id: 'REL-001', nome: 'Créditos IBS e CBS · posição do mês', modelo: 'posicao', emp: ['Matriz', 'Filial SP'], trib: ['CBS', 'IBS'], dias: 10, rec: 'du2', hora: '08:00', dest: ['g-fiscal', 'maria'], ext: [], formato: 'link', cond: 'sempre', limite: 100000, ativo: true },
       { id: 'REL-002', nome: 'Inconsistências abertas', modelo: 'inc', emp: ['Matriz', 'Filial SP'], trib: ['CBS', 'IBS'], dias: 10, rec: 'seg', hora: '07:00', dest: ['g-fiscal', 'paula'], ext: [], formato: 'xlsx', cond: 'sempre', limite: 0, ativo: true },
@@ -382,7 +382,7 @@ function inicial() {
 var KEY = 'sh-automacoes-prototipo-v1';
 var S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 2) S = inicial();
+if (!S || S.v !== 3) S = inicial();
 function salvar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function admin() { return S.perfil === 'admin'; }
 function fs(f) { if (!S.fst[f]) S.fst[f] = { tl: [], pausado: false, motivo: '', mailPausado: false, ultMsg: null, etapa: '' }; return S.fst[f]; }
@@ -415,7 +415,45 @@ function textoFiltro(F) {
   if (!gs.length) return 'todo RF de entrada sem apropriação';
   return gs.map(function (g) { var s = g.conds.map(textoCond).join(g.op === 'OU' ? ' OU ' : ' E '); return gs.length > 1 && g.conds.length > 1 ? '(' + s + ')' : s; }).join(F.op === 'OU' ? ' OU ' : ' E ');
 }
-function reguaDe(x, n, lista) { lista = lista || S.reguas; for (var i = 0; i < lista.length; i++) { var R = lista[i]; if (R.ativa && filtroOk(x, R.filtro, n)) return R; } return null; }
+function candidatos(x, n, lista) { return (lista || S.reguas).filter(function (R) { return R.ativa && filtroOk(x, R.filtro, n); }); }
+function vence(a, b) { return S.prec.some(function (p) { return p.vence === a && p.perde === b; }); }
+function semRegra(a, b) { return !vence(a, b) && !vence(b, a); }
+function reguaDe(x, n, lista) {
+  var c = candidatos(x, n, lista); if (c.length < 2) return c[0] || null;
+  return c.filter(function (R) { return c.every(function (O) { return O === R || vence(R.id, O.id); }); })[0] || c[0];
+}
+// DFs em aberto que caem no escopo de R e de outra régua ativa
+function sobreposicoes(R) {
+  var n = S.hoje, m = {};
+  DFS.forEach(function (x) {
+    if (!abertos(x, n).length || !filtroOk(x, R.filtro, n)) return;
+    S.reguas.forEach(function (O) { if (O.id === R.id || !O.ativa || !filtroOk(x, O.filtro, n)) return; (m[O.id] = m[O.id] || []).push(x.df + ' · ' + x.f); });
+  });
+  return Object.keys(m).map(function (k) { return { outra: k, dfs: m[k] }; });
+}
+function conflitosAbertos() {
+  var out = [];
+  S.reguas.filter(function (R) { return R.ativa; }).forEach(function (R) { sobreposicoes(R).forEach(function (s) { if (semRegra(R.id, s.outra) && R.id < s.outra) out.push({ a: R.id, b: s.outra, dfs: s.dfs }); }); });
+  return out;
+}
+function nomeRegua(id) { var R = reguaPorId(id); return R ? R.nome : (S.ui.reg && (S.ui.reg.id || S.ui.reg.novoId) === id ? S.ui.reg.nome : id); }
+function modalSobreposicao(ctx, id, R) {
+  var pend = sobreposicoes(R).filter(function (s) { return semRegra(id, s.outra); });
+  if (!pend.length) return false;
+  S.ui.sp = { ctx: ctx, id: id, outras: pend.map(function (s) { return s.outra; }) };
+  var acao = ctx === 'salvar' ? 'salvar' : ctx === 'ligar' ? 'ligar' : 'resolver';
+  modal('O escopo da ' + id + ' cruza com outra régua ativa',
+    '<p>Um DF fica em uma régua só. Escolha qual régua fica com os DFs em comum, ou volte e ajuste o escopo para que não se cruzem.</p>' +
+    pend.map(function (s, k) {
+      return '<div class="crd" style="margin-top:10px"><div class="crd-t">Com a ' + s.outra + ' · ' + esc(nomeRegua(s.outra)) + ' <small>' + s.dfs.length + ' DF(s) em comum hoje</small></div>' +
+        '<div class="dica" style="margin:0 0 8px">' + s.dfs.map(esc).join('<br>') + '</div>' +
+        '<div class="chk" style="flex-direction:column;align-items:flex-start;gap:6px"><label><input type="radio" name="sp' + k + '" value="esta" checked> A ' + id + ' (' + esc(nomeRegua(id)) + ') fica com eles</label><label><input type="radio" name="sp' + k + '" value="outra"> A ' + s.outra + ' continua com eles</label></div></div>';
+    }).join('') +
+    '<div class="dica">A escolha vira regra: vale para qualquer DF que atenda as duas réguas, hoje e nos próximos dias, aparece no cartão das duas e fica na auditoria.</div>',
+    (ctx === 'salvar' ? '<button class="btn" data-act="spVoltar">Voltar e ajustar o escopo</button>' : '<button class="btn" data-act="fechar">' + (ctx === 'ligar' ? 'Manter desligada' : 'Agora não') + '</button>') +
+    '<button class="btn pri" data-act="spOk">Gravar a escolha e ' + acao + '</button>');
+  return true;
+}
 function naRegua(x, n) { return !!reguaDe(x, n == null ? S.hoje : n); }
 function reguaPorId(id) { return S.reguas.filter(function (R) { return R.id === id; })[0]; }
 function minD(R) { var ds = R.etapas.filter(function (e) { return e.t !== 'whatsapp'; }).map(function (e) { return e.d; }); return ds.length ? Math.min.apply(null, ds) : 0; }
@@ -675,7 +713,7 @@ function render() {
   var r = rota(), sec = r[0] || 'visao';
   document.getElementById('perfil').value = S.perfil;
   var navs = [['visao', '#/', 'Visão geral'], ['relatorios', '#/relatorios', 'Relatórios agendados'], ['itsm', '#/itsm', 'Chamados no ITSM do cliente'], ['regua', '#/regua', 'Régua de cobrança']];
-  var falhas = S.falhas.filter(function (f) { return !f.ok; }).length;
+  var falhas = S.falhas.filter(function (f) { return !f.ok; }).length + conflitosAbertos().length;
   var html = '<div class="crumb">Configurações › <b>Automações</b></div>' +
     '<div class="ph"><div><h1>Automações</h1><p>O que acontece sem ninguém lembrar. ' + (admin() ? '' : '<span class="chip amb">Perfil Fiscal · só leitura</span>') + '</p></div>' +
     '<div class="clock"><span class="d">Hoje no Demo: ' + fmt(S.hoje) + ' <small>' + SEM[wd(S.hoje)] + '</small></span>' +
@@ -700,12 +738,12 @@ function vVisao(r) {
   var ag = agenda(S.hoje + (S.rodou[S.hoje] ? 1 : 0), S.hoje + 7);
   var ativos = S.rels.filter(function (x) { return x.ativo; }).length, gat = S.itsm.gat.filter(function (g) { return g.ativo; }).length;
   var ec = emCobranca(S.hoje), tot = ec.reduce(function (s, x) { return s + x.cbs + x.ibs; }, 0);
-  var fal = S.falhas.filter(function (f) { return !f.ok; });
+  var fal = S.falhas.filter(function (f) { return !f.ok; }), cfls = conflitosAbertos();
   var radP = S.radFila.filter(function (q) { return q.st === 'pendente'; }).length, rAt = S.reguas.filter(function (R) { return R.ativa; }).length;
   h += '<div class="kpis">' +
     '<div class="kpi"><div class="k">Automações ativas</div><div class="v teal">' + (ativos + gat + rAt) + '</div><div class="n">' + ativos + ' relatórios · ' + gat + ' gatilhos · ' + rAt + (rAt === 1 ? ' régua' : ' réguas') + '</div></div>' +
     '<div class="kpi"><div class="k">Próximos 7 dias</div><div class="v">' + ag.length + '</div><div class="n">execuções previstas</div></div>' +
-    '<div class="kpi"><div class="k">Falhas a tratar</div><div class="v ' + (fal.length ? 'red' : '') + '">' + fal.length + '</div><div class="n">' + (radP ? radP + ' RAD aguardando aprovação' : 'chamados e e-mails') + '</div></div>' +
+    '<div class="kpi"><div class="k">Falhas a tratar</div><div class="v ' + (fal.length + cfls.length ? 'red' : '') + '">' + (fal.length + cfls.length) + '</div><div class="n">' + (radP ? radP + ' RAD aguardando aprovação' : 'chamados, e-mails e escopos') + '</div></div>' +
     '<div class="kpi"><div class="k">Crédito em cobrança</div><div class="v amb">' + brl(tot) + '</div><div class="n">' + ec.length + ' fornecedores · sem apropriação</div></div></div>';
   h += '<div class="g2"><div class="crd"><div class="crd-t">Agenda dos próximos 7 dias <small>calculada da recorrência e da régua</small></div>' +
     (ag.length ? ag.slice(0, 9).map(function (a) { return li(a.cor, a.t, a.s, fmtc(a.dia), ' click" data-go="' + a.go); }).join('') + (ag.length > 9 ? '<div class="dica">+ ' + (ag.length - 9) + ' itens</div>' : '') : '<div class="vazio">Nada previsto. Use “Ir para a próxima execução”.</div>') + '</div>' +
@@ -713,7 +751,8 @@ function vVisao(r) {
     (fal.length ? fal.map(function (f) {
       var b = f.tipo === 'itsm' ? '<button class="btn sm" data-act="reenviar" data-id="' + f.ref + '"' + dis() + '>Reenviar</button>' : '<button class="btn sm" data-act="contato" data-f="' + esc(f.ref) + '"' + dis() + '>Corrigir contato</button>';
       return li('red', f.txt, f.sub, b);
-    }).join('') : '<div class="vazio">Nenhuma falha aberta.</div>') +
+    }).join('') : (cfls.length ? '' : '<div class="vazio">Nenhuma falha aberta.</div>')) +
+    cfls.map(function (c) { return li('red', 'Escopos se cruzam sem regra · ' + c.a + ' × ' + c.b, c.dfs.length + ' DF(s) em comum; até resolver, ficam na ' + c.a, '<button class="btn sm" data-act="spResolver" data-id="' + c.a + '"' + dis() + '>Resolver</button>'); }).join('') +
     (radP ? li('amb', radP + ' RAD corretivo aguardando aprovação', 'A régua nunca executa sozinha', '<a class="btn sm" href="#/regua/rad">Abrir fila</a>') : '') + '</div></div>';
   var prox = S.rels.map(proximoEnvio).filter(Boolean).sort(function (a, b) { return a - b; })[0];
   var hm = S.itsm.hist.filter(function (x) { return dObj(x.dia).getUTCMonth() === dObj(S.hoje).getUTCMonth(); });
@@ -885,17 +924,20 @@ function vRegua(r) {
   if (aba === 'auditoria') return h + vAudit('Régua');
   if (aba === 'reguas') {
     var fora = DFS.filter(function (x) { return !abertos(x, S.hoje).length || !reguaDe(x, S.hoje); });
-    return h + '<div class="call blue">Um DF entra só na <b>primeira régua ativa</b> cujo escopo ele atende, na ordem abaixo. Um fornecedor recebe no máximo uma mensagem por dia, somando todas as réguas.</div>' +
+    var cfl = conflitosAbertos();
+    return h + '<div class="call blue">Um DF fica em <b>uma régua só</b>. Quando o escopo de duas réguas ativas se cruza, ao salvar ou ao ligar você escolhe: voltar e ajustar o escopo, ou dizer qual régua fica com os DFs em comum. A escolha vira regra e aparece no cartão. Um fornecedor recebe no máximo uma mensagem por dia, somando todas as réguas.</div>' +
       S.reguas.map(function (R, i) {
+        var regras = S.prec.filter(function (p) { return p.vence === R.id || p.perde === R.id; }), meus = cfl.filter(function (c) { return c.a === R.id || c.b === R.id; });
         var entra = DFS.filter(function (x) { return abertos(x, S.hoje).length && reguaDe(x, S.hoje) === R; }).length;
-        return '<div class="crd" style="margin-bottom:10px"><div class="crd-t"><span><span class="rg-pr" title="Prioridade">' + (i + 1) + 'º</span> ' + esc(R.nome) + ' <span class="dica">' + R.id + '</span></span><span class="bts">' +
+        return '<div class="crd" style="margin-bottom:10px"><div class="crd-t"><span>' + esc(R.nome) + ' <span class="dica">' + R.id + '</span></span><span class="bts">' +
           (R.pendente ? '<span class="chip amb">Texto aguardando aprovação</span><button class="btn sm" data-act="textoAprovar" data-id="' + R.id + '"' + dis() + '>Aprovar como outro Administrador</button>' : '') +
           '<span class="chip ' + (R.ativa ? 'teal' : '') + '">' + (R.ativa ? 'Ativa' : 'Desligada') + '</span><button class="sw' + (R.ativa ? ' on' : '') + '" data-act="reguaToggle" data-id="' + R.id + '" aria-label="Ligar ou desligar ' + R.id + '"' + dis() + '></button>' +
-          '<button class="btn sm" data-act="reguaMover" data-id="' + R.id + '" data-dx="-1" aria-label="Subir prioridade"' + (i === 0 ? ' disabled' : dis()) + '>↑</button><button class="btn sm" data-act="reguaMover" data-id="' + R.id + '" data-dx="1" aria-label="Descer prioridade"' + (i === S.reguas.length - 1 ? ' disabled' : dis()) + '>↓</button>' +
           '<button class="btn sm" data-act="reguaNovaOk" data-m="copia" data-id="' + R.id + '"' + dis() + '>Duplicar</button><button class="btn sm" data-act="reguaEditar" data-id="' + R.id + '"' + dis() + '>Editar</button></span></div>' +
           (R.etapas.length ? linhaTempo(R.etapas) : '<div class="vazio">Nenhum componente na linha do tempo.</div>') +
           '<div class="dica"><b>Escopo:</b> ' + esc(textoFiltro(R.filtro)) + '</div>' +
-          '<div class="bts" style="margin-top:6px"><span class="tag">' + TIPOS_REGUA[R.tipo || 'ambos'] + '</span><span class="tag">' + R.etapas.length + ' componente(s)</span><span class="tag">' + (R.ativa ? entra + ' DF(s) nesta régua hoje' : 'desligada: não cobra ninguém') + '</span></div></div>';
+          '<div class="bts" style="margin-top:6px"><span class="tag">' + TIPOS_REGUA[R.tipo || 'ambos'] + '</span><span class="tag">' + R.etapas.length + ' componente(s)</span><span class="tag">' + (R.ativa ? entra + ' DF(s) nesta régua hoje' : 'desligada: não cobra ninguém') + '</span></div>' +
+          (regras.length || meus.length ? '<div class="bts" style="margin-top:6px">' + regras.map(function (p) { var o = p.vence === R.id ? p.perde : p.vence; return '<span class="tag">' + (p.vence === R.id ? 'Fica com os DFs em comum com a ' + o : 'Cede para a ' + o + ' os DFs em comum') + ' <button class="btn sm" data-act="precDel" data-a="' + p.vence + '" data-b="' + p.perde + '" aria-label="Desfazer a regra"' + dis() + '>✕</button></span>'; }).join('') +
+            meus.map(function (c) { var o = c.a === R.id ? c.b : c.a; return '<span class="chip red">Cruza com a ' + o + ' sem regra · ' + c.dfs.length + ' DF(s)</span><button class="btn sm" data-act="spResolver" data-id="' + R.id + '"' + dis() + '>Resolver</button>'; }).join('') + '</div>' : '') + '</div>';
       }).join('') +
       '<div class="crd"><div class="crd-t">Fora de todas as réguas agora</div>' + (fora.length ? fora.map(function (x) { return li('gray', x.f + ' · ' + x.df, !abertos(x, S.hoje).length ? 'CBS e IBS apropriados' : RAD_CONTRATO[x.f] ? 'Contrato RAD ' + RAD_CONTRATO[x.f] + ': o adquirente recolhe, nenhum escopo ativo inclui' : 'Nenhum escopo ativo atende'); }).join('') : '<div class="vazio">Todo DF em aberto está em alguma régua.</div>') + '</div>';
   }
@@ -1006,12 +1048,13 @@ function htmlFiltro(w) {
 }
 function htmlFiltroPrev(w) {
   var n = S.hoje, lista = listaCom(w), wid = w.id || w.novoId;
-  var rows = DFS.filter(function (x) { return abertos(x, n).length; }).map(function (x) { var dono = reguaDe(x, n, lista); return { x: x, ok: filtroOk(x, w.filtro, n), dono: dono }; });
-  var entram = rows.filter(function (r) { return r.ok && r.dono && r.dono.id === wid; }).length;
-  return '<div class="call blue" style="margin:12px 0 8px"><b>Escopo:</b> ' + esc(textoFiltro(w.filtro)) + '.<br>Hoje, <b>' + entram + '</b> de ' + rows.length + ' DFs em aberto ficariam nesta régua (considerando-a ligada).</div>' +
+  var rows = DFS.filter(function (x) { return abertos(x, n).length; }).map(function (x) { var outras = candidatos(x, n, lista).filter(function (O) { return O.id !== wid; }); return { x: x, ok: filtroOk(x, w.filtro, n), dono: reguaDe(x, n, lista), outras: outras, pend: outras.filter(function (O) { return semRegra(wid, O.id); }) }; });
+  var entram = rows.filter(function (r) { return r.ok && !r.pend.length && r.dono && r.dono.id === wid; }).length, adecidir = rows.filter(function (r) { return r.ok && r.pend.length; }).length;
+  return '<div class="call blue" style="margin:12px 0 8px"><b>Escopo:</b> ' + esc(textoFiltro(w.filtro)) + '.<br>Hoje, <b>' + entram + '</b> de ' + rows.length + ' DFs em aberto ficariam nesta régua (considerando-a ligada)' + (adecidir ? '; <b>' + adecidir + '</b> também atendem outra régua ativa: ao salvar, você escolhe qual fica com eles ou ajusta o escopo' : '') + '.</div>' +
     '<div class="tb"><table><thead><tr><th>DF</th><th>Fornecedor</th><th>Empresa</th><th>Segmento</th><th>Em aberto</th><th>Nesta régua?</th></tr></thead><tbody>' +
     rows.map(function (r) { var x = r.x, ab = abertos(x, n).reduce(function (s, a) { return s + a.valor; }, 0);
-      var st = !r.ok ? '<span class="chip">Fora do escopo</span>' : r.dono && r.dono.id !== wid ? '<span class="chip amb">Atende, mas fica na ' + r.dono.id + ' (prioridade maior)</span>' : '<span class="chip ok">Entra</span>';
+      var ids = r.outras.map(function (O) { return O.id; }).join(', ');
+      var st = !r.ok ? '<span class="chip">Fora do escopo</span>' : r.pend.length ? '<span class="chip amb">Também atende a ' + r.pend.map(function (O) { return O.id; }).join(', ') + ': escolha ao salvar</span>' : !r.outras.length ? '<span class="chip ok">Entra</span>' : r.dono && r.dono.id === wid ? '<span class="chip ok">Entra · regra sobre ' + ids + '</span>' : '<span class="chip">Fica na ' + (r.dono ? r.dono.id : ids) + ' · regra gravada</span>';
       return '<tr><td>' + x.df + '</td><td>' + esc(x.f) + '</td><td>' + x.emp + '</td><td>' + FORN_INFO[x.f].seg + '</td><td>' + brl(ab) + '</td><td>' + st + '</td></tr>'; }).join('') + '</tbody></table></div>';
 }
 function atualizarFiltro(caixa) { var w = S.ui.reg; if (caixa) { var b = document.getElementById('flt-box'); if (b) b.innerHTML = htmlFiltro(w); } var pv = document.getElementById('flt-prev'); if (pv) pv.innerHTML = htmlFiltroPrev(w); salvar(); }
@@ -1055,10 +1098,10 @@ function vEditor() {
   var w = S.ui.reg; if (!w) { location.hash = '#/regua/reguas'; return ''; }
   var st = w.step || 1, wid = w.id || w.novoId;
   var steps = '<div class="steps">' + ['Escopo', 'Linha do tempo', 'Mensagens', 'Simular e salvar'].map(function (t, i) { return '<a data-act="regStep" data-s="' + (i + 1) + '" class="' + (st === i + 1 ? 'on' : st > i + 1 ? 'ok' : '') + '">' + (i + 1) + ' · ' + t + '</a>'; }).join('') + '</div>';
-  var corpo, pos = w.id ? S.reguas.map(function (R) { return R.id; }).indexOf(w.id) + 1 : S.reguas.length + 1;
+  var corpo;
   if (st === 1) corpo = '<div class="frm"><div class="fld full"><label>Nome</label><input type="text" data-r="nome" value="' + esc(w.nome) + '" placeholder="Ex.: Grandes créditos · Matriz"></div>' +
     '<div class="fld"><label>Tipo da régua</label><select data-r="tipo">' + Object.keys(TIPOS_REGUA).map(function (k) { return '<option value="' + k + '"' + ((w.tipo || 'ambos') === k ? ' selected' : '') + '>' + TIPOS_REGUA[k] + '</option>'; }).join('') + '</select><div class="hint">Antes e depois numa régua só, ou réguas separadas para cada lado do vencimento.</div></div>' +
-    '<div class="fld"><label>Prioridade</label><div style="padding-top:6px"><span class="rg-pr">' + pos + 'º</span> <span class="dica">' + (w.id ? 'Reordene na lista de réguas.' : 'Entra em último; reordene na lista de réguas.') + '</span></div></div></div>' +
+    '<div class="fld"><label>Sobreposição com outras réguas</label><div class="dica" style="margin-top:6px">Se o escopo cruzar com outra régua ativa, ao salvar você escolhe: ajustar o escopo ou dizer qual régua fica com os DFs em comum.</div></div></div>' +
     '<div class="crd-t" style="margin-top:16px">Escopo de execução <small>filtro estruturado sobre o RF de entrada sem apropriação</small></div>' +
     '<div id="flt-box">' + htmlFiltro(w) + '</div><div id="flt-prev">' + htmlFiltroPrev(w) + '</div>';
   else if (st === 2) corpo = '<div id="lc-box">' + htmlLowCode(w) + '</div>';
@@ -1137,8 +1180,7 @@ var A = {
     modal('Envio ' + h.id + ' · ' + (h.ticket || 'recusado'), '<p style="margin-bottom:8px">' + esc(h.gat) + ' · ' + esc(h.origem) + ' · ' + fmt(h.dia) + ' ' + h.hora + (h.msg ? '<br><b>Erro:</b> ' + esc(h.msg) : '') + '</p>' + corpo, '<button class="btn" data-act="fechar">Fechar</button>');
   },
   // régua
-  reguaToggle: function (el) { var R = reguaPorId(el.dataset.id); R.ativa = !R.ativa; audit('Régua', R.id + (R.ativa ? ' ligada' : ' desligada'), R.ativa ? 'desligada' : 'ativa', R.ativa ? 'ativa' : 'desligada'); render(); },
-  reguaMover: function (el) { var i = S.reguas.map(function (R) { return R.id; }).indexOf(el.dataset.id), j = i + Number(el.dataset.dx); if (j < 0 || j >= S.reguas.length) return; var R = S.reguas[i]; S.reguas[i] = S.reguas[j]; S.reguas[j] = R; audit('Régua', 'Prioridade de ' + R.id, (i + 1) + 'º', (j + 1) + 'º'); render(); },
+  reguaToggle: function (el) { var R = reguaPorId(el.dataset.id); if (!R.ativa && modalSobreposicao('ligar', R.id, R)) return; R.ativa = !R.ativa; audit('Régua', R.id + (R.ativa ? ' ligada' : ' desligada'), R.ativa ? 'desligada' : 'ativa', R.ativa ? 'ativa' : 'desligada'); render(); },
   reguaNova: function () {
     var op = function (m, t, s) { return li('', t, s, '<button class="btn sm pri" data-act="reguaNovaOk" data-m="' + m + '">Usar</button>'); };
     modal('Nova régua de cobrança', '<p style="margin-bottom:6px">Comece de um modelo. Escopo, componentes e mensagem se ajustam no editor.</p>' +
@@ -1168,10 +1210,12 @@ var A = {
   fltGDel: function (el) { S.ui.reg.filtro.grupos.splice(Number(el.dataset.g), 1); atualizarFiltro(true); },
   fltCAdd: function (el) { S.ui.reg.filtro.grupos[Number(el.dataset.g)].conds.push({ campo: 'valor', op: 'gte', val: 1000 }); atualizarFiltro(true); },
   fltCDel: function (el) { S.ui.reg.filtro.grupos[Number(el.dataset.g)].conds.splice(Number(el.dataset.ci), 1); atualizarFiltro(true); },
-  regSalvar: function () {
+  regSalvar: function (el, ev, pular) {
     var w = S.ui.reg, mud = [];
     if (!w.nome.trim()) { toast('Informe o nome da régua.'); w.step = 1; render(); return; }
     if (erroEtapas(w)) { toast(erroEtapas(w)); w.step = 2; render(); return; }
+    var orig = w.id ? reguaPorId(w.id) : null;
+    if (!pular && (!orig || orig.ativa) && modalSobreposicao('salvar', w.id || w.novoId, { id: w.id || w.novoId, filtro: w.filtro })) return;
     var etapas = w.etapas.map(function (e) { return { d: Number(e.d), t: e.t, cfg: clone(e.cfg || {}) }; });
     var fmtE = function (l) { return l.slice().sort(function (a, b) { return a.d - b.d; }).map(function (e) { return 'D' + sinal(e.d) + ' ' + e.t; }).join(', '); };
     if (!w.id) {
@@ -1180,7 +1224,7 @@ var A = {
       S.reguas.push(novo);
       audit('Régua', novo.id + ' criada · ' + novo.nome, '—', TIPOS_REGUA[novo.tipo] + ' · ' + fmtE(etapas) + ' · escopo: ' + textoFiltro(novo.filtro));
       if (novo.pendente) audit('Régua', novo.id + ': texto próprio aguardando aprovação de outro Administrador', 'texto padrão', 'novo texto (pendente)');
-      S.ui.reg = null; location.hash = '#/regua/reguas'; render(); toast(novo.id + ' criada e ligada, em ' + S.reguas.length + 'º na prioridade' + (novo.pendente ? ' · texto aguardando aprovação' : '')); return;
+      S.ui.reg = null; location.hash = '#/regua/reguas'; render(); toast(novo.id + ' criada e ligada' + (novo.pendente ? ' · texto aguardando aprovação' : '')); return;
     }
     var R = reguaPorId(w.id), vig = { a: R.pendente ? R.novoAssunto : R.assunto, c: R.pendente ? R.novoCorpo : R.corpo };
     if (fmtE(R.etapas) !== fmtE(etapas) || JSON.stringify(R.etapas) !== JSON.stringify(etapas)) { audit('Régua', R.id + ': componentes alterados', fmtE(R.etapas), fmtE(etapas)); mud.push('componentes'); }
@@ -1192,6 +1236,23 @@ var A = {
     if (textoMudou) { R.pendente = true; R.novoAssunto = w.assunto; R.novoCorpo = w.corpo; audit('Régua', R.id + ': texto da mensagem alterado · aguardando aprovação de outro Administrador', 'texto vigente', 'novo texto (pendente)'); }
     S.ui.reg = null; location.hash = '#/regua/reguas'; render(); toast(mud.length || textoMudou ? R.id + ' salva' + (textoMudou ? ' · texto aguardando aprovação' : '') : 'Nada mudou');
   },
+  spOk: function () {
+    var sp = S.ui.sp; if (!sp) return;
+    sp.outras.forEach(function (o, k) {
+      var r = document.querySelector('[name="sp' + k + '"]:checked'), esta = !r || r.value === 'esta';
+      S.prec = S.prec.filter(function (p) { return !((p.vence === sp.id && p.perde === o) || (p.vence === o && p.perde === sp.id)); });
+      S.prec.push(esta ? { vence: sp.id, perde: o } : { vence: o, perde: sp.id });
+      audit('Régua', 'Sobreposição de escopo ' + sp.id + ' × ' + o, 'sem regra', (esta ? sp.id : o) + ' fica com os DFs em comum');
+    });
+    S.ui.sp = null; fechar();
+    if (sp.ctx === 'salvar') { A.regSalvar(null, null, true); return; }
+    if (sp.ctx === 'ligar') { var R = reguaPorId(sp.id); R.ativa = true; audit('Régua', R.id + ' ligada', 'desligada', 'ativa'); toast(R.id + ' ligada, com a regra gravada'); }
+    else toast('Regra gravada');
+    render();
+  },
+  spVoltar: function () { S.ui.sp = null; fechar(); if (S.ui.reg) { S.ui.reg.step = 1; render(); } toast('Ajuste o escopo para não cruzar com a outra régua.'); },
+  spResolver: function (el) { var R = reguaPorId(el.dataset.id); if (!modalSobreposicao('resolver', R.id, R)) toast('Nada a resolver.'); },
+  precDel: function (el) { var a = el.dataset.a, b = el.dataset.b; S.prec = S.prec.filter(function (p) { return !(p.vence === a && p.perde === b); }); audit('Régua', 'Regra de sobreposição desfeita · ' + a + ' × ' + b, a + ' ficava com os DFs em comum', 'sem regra'); toast('Regra desfeita: o conflito aparece em Falhas a tratar'); render(); },
   textoAprovar: function (el) { var R = reguaPorId(el.dataset.id); R.assunto = R.novoAssunto; R.corpo = R.novoCorpo; R.pendente = false; audit('Régua', R.id + ': texto da mensagem aprovado por Maria Lima (segundo Administrador, simulado)', 'pendente', 'vigente'); toast('Texto aprovado: vale a partir da próxima etapa'); render(); },
   sim: function (el) { S.ui.sim = Number(el.value); render(); },
   radAprovar: function (el) { var q = S.radFila.filter(function (x) { return x.id === el.dataset.id; })[0]; q.st = 'aprovado'; tl(q.f, 'teal', 'RAD aprovado por José da Silva', q.df + ' ' + q.trib + ' ' + brl(q.valor) + ' · segue para a Execução RAD'); audit('Régua', 'RAD corretivo aprovado · ' + q.df + ' ' + q.trib, 'pendente', 'aprovado'); toast('Aprovado: segue para a Execução RAD'); render(); },
@@ -1321,7 +1382,7 @@ var ROT = [
   ['#/itsm/conexao', 'ITSM › Conexão, passo 4: mapeie a categoria e reenvie o chamado recusado.'],
   ['#/relatorios', 'Relatórios: crie um relatório novo com prévia e envio de teste.'],
   [null, 'Avance até 15/01/2027 e aprove o RAD corretivo na fila da régua.'],
-  ['#/regua/reguas', 'Régua › Réguas: “+ Nova régua”, monte o escopo com o filtro estruturado e arraste os componentes na linha do tempo.'],
+  ['#/regua/reguas', 'Régua › Réguas: ligue a COB-002 (o escopo cruza com a COB-001 e o protótipo pergunta qual fica com os DFs em comum); depois “+ Nova régua”, filtro estruturado e componentes arrastados na linha do tempo.'],
   [null, 'Troque o perfil para Fiscal: tudo fica só leitura e o payload some.']
 ];
 var rp = document.getElementById('roteiro');
