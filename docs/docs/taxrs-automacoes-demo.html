@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Automações no Demo do tax-rs · v1.0.1</title>
+<title>Automações no Demo do tax-rs · v1.1</title>
 <style>
 :root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -204,17 +204,17 @@ img, svg { max-width: 100%; height: auto; }
 <p class="subtitle">Hoje o Demo do tax-rs mostra as automações como configuração estática: os números são de semeadura, nada se move quando o usuário mexe. Esta proposta redesenha a página de entrada e os três submódulos (Relatórios agendados, Chamados no ITSM do cliente e Régua de cobrança) para que cada um calcule o que faria a partir da base do Demo, mostre o resultado e conte como se usa.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0.1</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.1</span></span>
   <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">17/12/2026</span></span>
   <span class="meta-pill"><span class="meta-label">Ambiente</span><span class="meta-val">tax-rs · só modo Demo (frontend)</span></span>
   <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">main do tax-rs em 7dcf8e2b · PRD de Automações v1.4.1</span></span>
   <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 12</span></span>
-  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Proposta · em decisão</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip ok">Proposta · aprovada</span></span>
 </div>
 
 <div class="callout ok">
-  <div class="ct">Protótipo clicável</div>
-  <p>As telas desta proposta estão montadas e funcionando em <a href="taxrs-automacoes-prototipo.html"><strong>taxrs-automacoes-prototipo.html</strong></a>: relógio do Demo, caixa de saída, assistentes de relatório, de conexão e da régua, simulação por data, fila de RAD, auditoria e o perfil Fiscal só leitura. O botão <strong>Roteiro</strong>, no canto da tela, conduz uma apresentação em dez passos.</p>
+  <div class="ct">12 de 12 decisões tomadas em 17/12/2026 · protótipo clicável</div>
+  <p>As telas desta proposta estão montadas e funcionando em <a href="taxrs-automacoes-prototipo.html"><strong>taxrs-automacoes-prototipo.html</strong></a>: relógio do Demo, caixa de saída, assistentes de relatório, de conexão e da régua, simulação por data, fila de RAD, auditoria e o perfil Fiscal só leitura. O botão <strong>Roteiro</strong>, no canto da tela, conduz uma apresentação em dez passos. Duas decisões mudaram o que estava proposto: o tipo da régua passa a ser configurável (D-AU-05) e o status do chamado no ITSM passa a mover a inconsistência (D-AU-08). As duas já estão no protótipo.</p>
 </div>
 
 <nav class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
@@ -539,7 +539,7 @@ img, svg { max-width: 100%; height: auto; }
               <div class="fld"><label>Título</label><div class="in"><code>[SplitHub] {{tipo}} · {{fornecedor}} · {{valor}}</code></div></div>
               <div class="fld"><label>Prioridade</label><div class="in"><span class="tag">Família C, D → 2 Alta</span><span class="tag">Valor ≥ R$ 100.000 → 1 Crítica</span></div></div>
               <div class="fld"><label>Grupo de atribuição</label><div class="in"><span class="tag">Inconsistência → Fiscal</span><span class="tag">CFIN → Tesouraria</span></div></div>
-              <div class="fld"><label>Ao mudar o status do chamado</label><select><option>Registrar nota na inconsistência (não muda o status)</option><option>Não fazer nada</option></select></div>
+              <div class="fld"><label>Ao mudar o status do chamado</label><select><option>Atualizar a inconsistência (em andamento → em análise; fechado → conferir e resolver)</option><option>Só registrar nota</option></select></div>
             </div>
           </div>
           <div class="prev"><div class="ph">Como o chamado chega no ServiceNow</div><div id="itsm-out"></div></div>
@@ -587,7 +587,7 @@ img, svg { max-width: 100%; height: auto; }
     <li><strong>+ Novo gatilho</strong>: escolher a origem (por exemplo, “Nova inconsistência”), filtrar as famílias C e D e valor a partir de R$ 10.000, e escolher <strong>um por ocorrência</strong>.</li>
     <li>Em <strong>Modelo e prévia</strong>, ver o chamado montado com uma inconsistência real do quadro do Demo antes de ligar.</li>
     <li>Quando um chamado falhar, o painel e o histórico mostram o código; <strong>Reenviar</strong> tenta de novo e registra a tentativa.</li>
-    <li>O status do chamado no ITSM volta como nota no card da inconsistência; resolver o chamado não resolve a inconsistência (RN-AU-01).</li>
+    <li>O status do chamado no ITSM move a inconsistência: em andamento leva a <em>em análise</em>; fechado a deixa pronta para resolver, e o responsável confere o desfecho (RN-AU-16).</li>
   </ol>
 </div>
 
@@ -597,7 +597,7 @@ img, svg { max-width: 100%; height: auto; }
   <p>É o submódulo que mais mexe no KPI do produto: <strong>garantir a apropriação do crédito</strong>. O crédito só é apropriado quando o ente registra o recolhimento; se o fornecedor não recolhe e ninguém o lembra, o crédito fica parado. A régua passa a olhar exatamente isso: <strong>RF de entrada sem apropriação</strong>, contado a partir do vencimento (último dia do mês seguinte à emissão do DF).</p>
   <div class="duas">
     <div class="pc hoje"><div class="pct">Hoje</div><ul><li>Régua sobre “RF a vencer”, sem ligação com a apropriação.</li><li>Um e-mail por registro; um fornecedor com dez DFs recebe dez e-mails.</li><li>Etapas só de e-mail, ITSM e WhatsApp (sem integração).</li><li>Dashboard semeado; nenhuma simulação.</li></ul></div>
-    <div class="pc novo"><div class="pct">Proposto</div><ul><li>Entra quem tem RF sem apropriação; sai sozinho quando o ente apropria, tributo a tributo (RN-AU-04).</li><li>Uma mensagem por fornecedor por dia, listando os DFs (D-AU-04).</li><li>Etapas: e-mail ao fornecedor, aviso no portal do fornecedor, notificação interna, chamado no ITSM, abrir inconsistência e sugerir RAD com aprovação.</li><li>Segmentação, simulação por data e acompanhamento por fornecedor.</li></ul></div>
+    <div class="pc novo"><div class="pct">Proposto</div><ul><li>Entra quem tem RF sem apropriação; sai sozinho quando o ente apropria, tributo a tributo (RN-AU-04).</li><li>Uma mensagem por fornecedor por dia, listando os DFs (D-AU-04).</li><li>Tipo da régua configurável: antes e depois do vencimento, só antes ou só depois (D-AU-05).</li><li>Etapas: e-mail ao fornecedor, aviso no portal do fornecedor, notificação interna, chamado no ITSM, abrir inconsistência e sugerir RAD com aprovação.</li><li>Segmentação, simulação por data e acompanhamento por fornecedor.</li></ul></div>
   </div>
 
   <h3>Tipos de etapa</h3>
@@ -631,7 +631,7 @@ img, svg { max-width: 100%; height: auto; }
       <div class="tela" data-grupo="cob" data-id="cob-edit">
         <div class="steps"><span class="ok">1 · Quem entra</span><span class="on">2 · Etapas</span><span>3 · Mensagens</span><span>4 · Simular e ativar</span></div>
         <div class="crd">
-          <div class="crd-t">Régua padrão de apropriação <small>COB-001 · uma régua só, antes e depois do vencimento</small></div>
+          <div class="crd-t">Régua padrão de apropriação <small>COB-001 · tipo: antes e depois do vencimento</small></div>
           <div class="rl"><div class="rl-pad"><div class="rl-track" id="rl-track"></div></div></div>
           <div class="bts"><span class="tag">Entra: RF de entrada sem apropriação</span><span class="tag">Valor ≥ R$ 1.000</span><span class="tag">Fora: fornecedores com contrato RAD</span><span class="tag">Máx. 1 mensagem por fornecedor por dia</span><span class="tag teal">Para sozinha na apropriação de cada ente</span></div>
         </div>
@@ -761,7 +761,7 @@ img, svg { max-width: 100%; height: auto; }
       <tr><td class="id">F-AU-12</td><td class="wrap">Conexão em assistente com teste simulado</td><td>ITSM</td><td><span class="chip warn">Evolui F-03</span></td></tr>
       <tr><td class="id">F-AU-13</td><td class="wrap">Catálogo de gatilhos dos módulos atuais com filtro e agrupamento</td><td>ITSM</td><td><span class="chip warn">Evolui F-04</span></td></tr>
       <tr><td class="id">F-AU-14</td><td class="wrap">Prévia do chamado; prioridade e grupo por regra</td><td>ITSM</td><td><span class="chip warn">Evolui F-05</span></td></tr>
-      <tr><td class="id">F-AU-15</td><td class="wrap">Histórico com reenvio e status do chamado como nota na inconsistência</td><td>ITSM</td><td><span class="chip warn">Evolui F-06</span></td></tr>
+      <tr><td class="id">F-AU-15</td><td class="wrap">Histórico com reenvio e status do chamado movendo a inconsistência (RN-AU-16)</td><td>ITSM</td><td><span class="chip warn">Evolui F-06</span></td></tr>
       <tr><td class="id">F-AU-16</td><td class="wrap">Régua pelo RF sem apropriação, parando na apropriação de cada ente</td><td>Régua</td><td><span class="chip teal">Nova</span></td></tr>
       <tr><td class="id">F-AU-17</td><td class="wrap">Segmentação de quem entra (empresa, valor, contrato RAD, fornecedor)</td><td>Régua</td><td><span class="chip teal">Nova</span></td></tr>
       <tr><td class="id">F-AU-18</td><td class="wrap">Editor em linha do tempo com seis tipos de etapa; WhatsApp “Em breve”</td><td>Régua</td><td><span class="chip warn">Evolui F-07, F-08 · corrige DEF-07</span></td></tr>
@@ -782,6 +782,8 @@ img, svg { max-width: 100%; height: auto; }
       <tr><td class="id">RN-AU-12</td><td class="wrap">Comprovante enviado pelo portal não tira o RF da régua; só a apropriação do ente tira. A régua passa a dizer “aguardando o ente”.</td></tr>
       <tr><td class="id">RN-AU-13</td><td class="wrap">Sugerir RAD só depois do vencimento, sempre com aprovação, com teto por documento e por dia.</td></tr>
       <tr><td class="id">RN-AU-14</td><td class="wrap">E-mail devolvido pausa as etapas de e-mail daquele fornecedor e aparece em “Falhas a tratar”.</td></tr>
+      <tr><td class="id">RN-AU-15</td><td class="wrap">Cada régua tem um tipo: antes e depois do vencimento, só antes ou só depois. Etapa fora do tipo não salva; a escalada é uma etapa, não outra régua (D-AU-05).</td></tr>
+      <tr><td class="id">RN-AU-16</td><td class="wrap">Status do chamado no ITSM do cliente move a inconsistência: “em andamento” leva <code>aberta</code> a <code>em_analise</code>; “fechado” deixa a inconsistência pronta para resolver, com o desfecho sugerido, e o responsável confere. Fechar o chamado não resolve sozinho, porque <code>resolvida</code> exige a causa eliminada (D-AU-08).</td></tr>
     </tbody>
   </table></div>
 </div>
@@ -796,7 +798,7 @@ img, svg { max-width: 100%; height: auto; }
       <tr><td class="id">AU-0</td><td class="wrap">Base: flag, relógio do Demo, motor simulado no navegador, persistência e auditoria. Indicadores passam a ser calculados.</td><td>F-AU-02, 05, 06</td><td>4 dias</td></tr>
       <tr><td class="id">AU-1</td><td class="wrap">Visão geral: painel, agenda, falhas, caixa de saída e execuções.</td><td>F-AU-01, 03, 04</td><td>3 dias</td></tr>
       <tr><td class="id">AU-2</td><td class="wrap">Relatórios: catálogo, filtros, recorrência, destinatários, prévia, teste, execuções com arquivo.</td><td>F-AU-07 a 11</td><td>5 dias</td></tr>
-      <tr><td class="id">AU-3</td><td class="wrap">Chamados no ITSM: assistente, gatilhos, prévia, histórico com reenvio e nota na inconsistência.</td><td>F-AU-12 a 15</td><td>5 dias</td></tr>
+      <tr><td class="id">AU-3</td><td class="wrap">Chamados no ITSM: assistente, gatilhos, prévia, histórico com reenvio e status do chamado na inconsistência.</td><td>F-AU-12 a 15</td><td>5 dias</td></tr>
       <tr><td class="id">AU-4</td><td class="wrap">Régua: quem entra, editor, mensagens, simulação.</td><td>F-AU-16 a 20</td><td>7 dias</td></tr>
       <tr><td class="id">AU-5</td><td class="wrap">Régua: acompanhamento, detalhe do fornecedor, aviso no portal, fila de RAD; E2E e revisão visual em 375, 768 e 1440.</td><td>F-AU-21 a 23</td><td>6 dias</td></tr>
       <tr><td></td><td><strong>Total</strong></td><td>23 funcionalidades</td><td><strong>30 dias</strong></td></tr>
@@ -810,20 +812,20 @@ img, svg { max-width: 100%; height: auto; }
 <div class="section" id="s11">
   <div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Decisões</span></div>
   <div class="table-wrap"><table>
-    <thead><tr><th>ID</th><th>Pergunta</th><th>Recomendação</th><th>Situação</th></tr></thead>
+    <thead><tr><th>ID</th><th>Pergunta</th><th>Decisão</th><th>Situação</th></tr></thead>
     <tbody>
-      <tr><td class="id">D-AU-01</td><td class="wrap">Escopo: só o modo Demo, com flag própria <code>automacoes</code>?</td><td class="wrap">Sim. Live intacto, “Em breve” mantido.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-02</td><td class="wrap">Motor simulado com relógio do Demo, ou manter os números semeados?</td><td class="wrap">Motor simulado: é o que faz o módulo deixar de parecer simples.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-03</td><td class="wrap">A régua passa a olhar o RF sem apropriação e para pela apropriação de cada ente?</td><td class="wrap">Sim, tributo a tributo (RN-AU-04).</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-04</td><td class="wrap">Uma mensagem por fornecedor por dia, ou uma por RF?</td><td class="wrap">Por fornecedor, listando os DFs.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-05</td><td class="wrap">Pré e pós-vencimento numa régua só, ou duas réguas com escalada (como hoje)?</td><td class="wrap">Uma régua só, com etapas antes e depois; a escalada vira uma etapa.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-06</td><td class="wrap">Incluir a etapa “Sugerir RAD” (resolve a proposta da seção 13 do PRD)?</td><td class="wrap">Sim, com aprovação obrigatória, só depois do vencimento, teto por documento e por dia.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-07</td><td class="wrap">Aviso no portal do fornecedor como etapa?</td><td class="wrap">Sim, com envio de comprovante pelo próprio aviso.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-08</td><td class="wrap">O status do chamado no ITSM volta para a inconsistência?</td><td class="wrap">Volta como nota; nunca muda o status da inconsistência.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-09</td><td class="wrap">Relatório vai como anexo ou como link?</td><td class="wrap">Link para baixar, válido por 7 dias; anexo como opção.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-10</td><td class="wrap">Destinatário de relatório precisa ter acesso ao módulo? E-mail externo?</td><td class="wrap">Usuários só com acesso ao módulo; e-mail externo com confirmação do Administrador.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-11</td><td class="wrap">Renomear “Integração ITSM” para “Chamados no ITSM do cliente”?</td><td class="wrap">Sim, para não confundir com o Suporte SplitHub.</td><td><span class="chip warn">Aberta</span></td></tr>
-      <tr><td class="id">D-AU-12</td><td class="wrap">Guardar a configuração no navegador, com “Restaurar exemplo”?</td><td class="wrap">Sim, por cliente do Demo.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-AU-01</td><td class="wrap">Escopo: só o modo Demo, com flag própria <code>automacoes</code>?</td><td class="wrap">Sim. Live intacto, “Em breve” mantido.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-02</td><td class="wrap">Motor simulado com relógio do Demo, ou manter os números semeados?</td><td class="wrap">Motor simulado: é o que faz o módulo deixar de parecer simples.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-03</td><td class="wrap">A régua passa a olhar o RF sem apropriação e para pela apropriação de cada ente?</td><td class="wrap">Sim, tributo a tributo (RN-AU-04).</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-04</td><td class="wrap">Uma mensagem por fornecedor por dia, ou uma por RF?</td><td class="wrap">Por fornecedor, listando os DFs.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-05</td><td class="wrap">Pré e pós-vencimento numa régua só, ou duas réguas com escalada (como hoje)?</td><td class="wrap">Configurável: cada régua escolhe o tipo, antes e depois do vencimento, só antes ou só depois. A escalada vira uma etapa (RN-AU-15).</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-06</td><td class="wrap">Incluir a etapa “Sugerir RAD” (resolve a proposta da seção 13 do PRD)?</td><td class="wrap">Sim, com aprovação obrigatória, só depois do vencimento, teto por documento e por dia.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-07</td><td class="wrap">Aviso no portal do fornecedor como etapa?</td><td class="wrap">Sim, com envio de comprovante pelo próprio aviso.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-08</td><td class="wrap">O status do chamado no ITSM volta para a inconsistência?</td><td class="wrap">Volta e move o status: em andamento leva a <code>em_analise</code>; fechado deixa a inconsistência pronta para resolver e o responsável confere o desfecho (RN-AU-16).</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-09</td><td class="wrap">Relatório vai como anexo ou como link?</td><td class="wrap">Link para baixar, válido por 7 dias; anexo como opção.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-10</td><td class="wrap">Destinatário de relatório precisa ter acesso ao módulo? E-mail externo?</td><td class="wrap">Usuários só com acesso ao módulo; e-mail externo com confirmação do Administrador.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-11</td><td class="wrap">Renomear “Integração ITSM” para “Chamados no ITSM do cliente”?</td><td class="wrap">Sim, para não confundir com o Suporte SplitHub.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
+      <tr><td class="id">D-AU-12</td><td class="wrap">Guardar a configuração no navegador, com “Restaurar exemplo”?</td><td class="wrap">Sim, por cliente do Demo.</td><td><span class="chip ok">Decidida · 17/12</span></td></tr>
     </tbody>
   </table></div>
 </div>
@@ -834,13 +836,14 @@ img, svg { max-width: 100%; height: auto; }
   <div class="table-wrap"><table>
     <thead><tr><th>Versão</th><th>Data</th><th>O que mudou</th></tr></thead>
     <tbody>
+      <tr><td class="id">1.1</td><td>17/12/2026</td><td class="wrap">12 de 12 decisões tomadas. Dez seguem a recomendação. D-AU-05: tipo da régua configurável (antes e depois, só antes, só depois), com RN-AU-15. D-AU-08: status do chamado move a inconsistência, sem resolver sozinho, com RN-AU-16. Protótipo atualizado com as duas. v1.0.1 em <a href="versoes/taxrs-automacoes-demo-v1.0.1.html">versoes/</a>.</td></tr>
       <tr><td class="id">1.0.1</td><td>17/12/2026</td><td class="wrap">Protótipo clicável em <a href="taxrs-automacoes-prototipo.html">taxrs-automacoes-prototipo.html</a>, com o motor simulado funcionando sobre sete DFs de exemplo, e links para ele em cada submódulo. Conteúdo da proposta sem mudança. v1.0 em <a href="versoes/taxrs-automacoes-demo-v1.0.html">versoes/</a>.</td></tr>
       <tr><td class="id">1.0</td><td>17/12/2026</td><td class="wrap">Primeira versão. Diagnóstico do módulo no Demo (main 7dcf8e2b), página nova de visão geral e proposta para os três submódulos com protótipo clicável, uso passo a passo, 23 funcionalidades, regras RN-AU-01 a 14, plano AU-0 a AU-5 (30 dias de esforço) e 12 decisões abertas.</td></tr>
     </tbody>
   </table></div>
 </div>
 
-<div class="foot">SplitHub · Proposta de Automações no Demo do tax-rs · v1.0.1 · 17/12/2026</div>
+<div class="foot">SplitHub · Proposta de Automações no Demo do tax-rs · v1.1 · 17/12/2026</div>
 </div>
 
 <script>

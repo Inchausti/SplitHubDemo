@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Protótipo · Automações no Demo do tax-rs · v1.0</title>
+<title>Protótipo · Automações no Demo do tax-rs · v1.1</title>
 <style>
 :root { --bg:#F4F6F8; --sur:#FFFFFF; --sur2:#EEF1F5; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -158,7 +158,7 @@ img, svg { max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
-<div class="faixa"><span>Protótipo clicável da proposta v1.0 · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
+<div class="faixa"><span>Protótipo clicável da proposta v1.1 · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
 <div class="top">
   <span class="lg">S</span>
   <span class="ge">Grupo Econômico ▾</span>
@@ -260,7 +260,7 @@ function inicial() {
       tk: 42001
     },
     regua: {
-      id: 'COB-001', nome: 'Régua padrão de apropriação', ativa: true, valorMin: 1000, excluiRad: true, emp: ['Matriz', 'Filial SP'],
+      id: 'COB-001', nome: 'Régua padrão de apropriação', ativa: true, tipo: 'ambos', valorMin: 1000, excluiRad: true, emp: ['Matriz', 'Filial SP'],
       etapas: [{ d: -10, t: 'email' }, { d: -1, t: 'portal' }, { d: -1, t: 'interna' }, { d: 3, t: 'inconsistencia' }, { d: 10, t: 'chamado' }, { d: 15, t: 'rad' }],
       assunto: '[Ação necessária] {{qtd}} documento(s) com tributo a recolher · {{fornecedor}}',
       corpo: 'Prezado(a) {{contato}},\n\nOs documentos abaixo ainda não têm o recolhimento registrado pelo ente. Sem ele, não conseguimos apropriar o crédito.\n\n{{tabela}}\n\nSe já recolheu, envie o comprovante pelo portal do fornecedor.\n\nAtenciosamente,\nEquipe Fiscal · Grupo Econômico',
@@ -516,8 +516,11 @@ function progredirChamados() {
     if (novo !== h.st) {
       h.st = novo;
       var inc = h.inc && S.incs.filter(function (i) { return i.id === h.inc; })[0];
-      if (inc) inc.notas.unshift(fmt(S.hoje) + ' · chamado ' + h.ticket + ' passou a “' + novo + '” no ITSM (nota; a inconsistência segue ' + inc.st + ')');
-      if (S.forn[h.forn]) tl(h.forn, 'blue', 'Chamado ' + h.ticket + ': ' + novo, 'Status vindo do ITSM, registrado como nota');
+      var efeito = 'a inconsistência segue ' + (inc ? inc.st : '—');
+      if (inc && novo === 'Em andamento' && inc.st === 'Aberta') { inc.st = 'Em análise'; efeito = 'a inconsistência passou a Em análise'; }
+      if (inc && novo === 'Resolvido' && inc.st !== 'Resolvida') { inc.conferir = true; efeito = 'a inconsistência fica pronta para resolver: o responsável confere o desfecho sugerido'; }
+      if (inc) inc.notas.unshift(fmt(S.hoje) + ' · chamado ' + h.ticket + ' passou a “' + novo + '” no ITSM; ' + efeito);
+      if (S.forn[h.forn]) tl(h.forn, 'blue', 'Chamado ' + h.ticket + ': ' + novo, inc ? (inc.id + ': ' + efeito) : 'Status vindo do ITSM');
     }
   });
 }
@@ -734,7 +737,7 @@ function vItsm(r) {
     return h + '<div class="g2 eq"><div class="crd"><div class="frm"><div class="fld full"><label>Gatilho da prévia</label><select data-act="prevGat">' + ['inconsistencia', 'vence', 'cfin'].map(function (k) { return '<option value="' + k + '"' + (k === g ? ' selected' : '') + '>' + ORIGENS[k] + '</option>'; }).join('') + '</select></div>' +
       '<div class="fld full"><label>Título do chamado</label><input type="text" data-act="tpl" value="' + esc(I.tpl) + '"' + (admin() ? '' : ' disabled') + '><div class="hint">Variáveis: {{tipo}} {{fornecedor}} {{valor}}</div></div>' +
       '<div class="fld"><label>Prioridade</label><div class="chk"><span class="tag">Valor ≥ R$ 100.000 → 1 Crítica</span><span class="tag">Demais → 2 Alta</span></div></div>' +
-      '<div class="fld"><label>Ao mudar o status no ITSM</label><select disabled><option>Registrar nota na inconsistência</option></select><div class="hint">Resolver o chamado não resolve a inconsistência.</div></div></div></div>' +
+      '<div class="fld"><label>Ao mudar o status no ITSM</label><select disabled><option>Atualizar a inconsistência</option></select><div class="hint">Em andamento leva a inconsistência a Em análise. Fechado a deixa pronta para resolver: o responsável confere o desfecho.</div></div></div></div>' +
       '<div class="prev"><div class="h">Como o chamado chega no ' + I.con.sistema + '</div><div class="mail"><div class="mh"><b>Short description:</b> <span id="tpl-prev">' + esc(tit) + '</span></div><p><b>Priority:</b> ' + (ex[2] >= 100000 ? '1 · Critical' : '2 · High') + '<br><b>Assignment group:</b> ' + (g === 'cfin' ? 'Tesouraria' : 'Fiscal') + '<br><b>Category:</b> ' + (I.con.categoria || '<span class="chip amb">não mapeada</span>') + '</p><p>' + ex[3] + '</p></div></div></div>';
   }
   if (aba === 'conexao') return h + vConexao();
@@ -779,7 +782,7 @@ function vRegua(r) {
   if (aba === 'reguas') {
     return h + '<div class="crd"><div class="crd-t"><span>' + esc(R.nome) + ' <span class="dica">' + R.id + '</span></span><span class="bts">' + (R.pendente ? '<span class="chip amb">Texto aguardando aprovação</span><button class="btn sm" data-act="textoAprovar"' + dis() + '>Aprovar como outro Administrador</button>' : '') + '<span class="chip ' + (R.ativa ? 'teal' : '') + '">' + (R.ativa ? 'Ativa' : 'Desligada') + '</span><button class="sw' + (R.ativa ? ' on' : '') + '" data-act="reguaToggle" aria-label="Ligar ou desligar"' + dis() + '></button><button class="btn sm" data-act="reguaEditar"' + dis() + '>Editar</button></span></div>' +
       linhaTempo(R.etapas) +
-      '<div class="bts"><span class="tag">Entra: RF de entrada sem apropriação</span><span class="tag">DF a partir de ' + brl(R.valorMin) + '</span><span class="tag">' + R.emp.join(', ') + '</span>' + (R.excluiRad ? '<span class="tag">Fora: contrato RAD</span>' : '') + '<span class="tag">1 mensagem por fornecedor por dia</span></div></div>' +
+      '<div class="bts"><span class="tag">' + TIPOS_REGUA[R.tipo || 'ambos'] + '</span><span class="tag">Entra: RF de entrada sem apropriação</span><span class="tag">DF a partir de ' + brl(R.valorMin) + '</span><span class="tag">' + R.emp.join(', ') + '</span>' + (R.excluiRad ? '<span class="tag">Fora: contrato RAD</span>' : '') + '<span class="tag">1 mensagem por fornecedor por dia</span></div></div>' +
       '<div class="crd" style="margin-top:10px"><div class="crd-t">Fora da régua agora</div>' + DFS.filter(function (x) { return !naRegua(x) || !abertos(x, S.hoje).length; }).map(function (x) { return li('gray', x.f + ' · ' + x.df, !abertos(x, S.hoje).length ? 'CBS e IBS apropriados' : RAD_CONTRATO[x.f] && R.excluiRad ? 'Contrato RAD ' + RAD_CONTRATO[x.f] + ': o adquirente recolhe' : 'Fora do filtro da régua'); }).join('') + '</div>';
   }
   if (aba === 'simular') {
@@ -842,6 +845,9 @@ function htmlPrevMsg(w) {
   return (w.assunto !== S.regua.assunto || w.corpo !== S.regua.corpo ? '<div class="call">O texto sai em nome da organização: ao salvar, a mudança espera a aprovação de outro Administrador e a régua continua com o texto anterior.</div>' : '') +
     '<div class="mail"><div class="mh"><b>Para:</b> ' + esc(S.forn[fp].email) + '<br><b>Assunto:</b> ' + esc(preencher(w.assunto, fp, itens)) + '</div><p>' + esc(preencher(w.corpo, fp, itens)).replace('{{tabela}}', '</p><div class="tb">' + tabelaItens(itens) + '</div><p>') + '</p></div>';
 }
+var TIPOS_REGUA = { ambos: 'Antes e depois do vencimento', antes: 'Só antes do vencimento', depois: 'Só depois do vencimento' };
+function foraDoTipo(w, e) { var tp = w.tipo || 'ambos'; return (tp === 'antes' && e.d > 0) || (tp === 'depois' && e.d < 0); }
+function erroEtapas(w) { if (w.etapas.some(function (e) { return e.t === 'rad' && e.d <= 0; })) return 'Sugerir RAD só depois do vencimento.'; if (w.etapas.some(function (e) { return foraDoTipo(w, e); })) return 'Há etapa fora do tipo da régua (' + TIPOS_REGUA[w.tipo].toLowerCase() + ').'; if (!w.etapas.length) return 'Inclua ao menos uma etapa.'; return ''; }
 function contaEntra(w) { return DFS.filter(function (x) { return x.cbs + x.ibs >= w.valorMin && w.emp.indexOf(x.emp) >= 0 && !(w.excluiRad && RAD_CONTRATO[x.f]) && abertos(x, S.hoje).length; }).length; }
 function vEditor() {
   var w = S.ui.reg; if (!w) { location.hash = '#/regua/reguas'; return ''; }
@@ -850,11 +856,12 @@ function vEditor() {
   var corpo;
   if (st === 1) corpo = '<div class="frm"><div class="fld full"><label>Nome</label><input type="text" data-r="nome" value="' + esc(w.nome) + '"></div>' +
     '<div class="fld"><label>Empresas</label><div class="chk">' + EMPRESAS.map(function (e) { return '<label><input type="checkbox" data-rl="emp" value="' + e + '"' + (w.emp.indexOf(e) >= 0 ? ' checked' : '') + '>' + e + '</label>'; }).join('') + '</div></div>' +
+    '<div class="fld"><label>Tipo da régua</label><select data-r="tipo">' + Object.keys(TIPOS_REGUA).map(function (k) { return '<option value="' + k + '"' + ((w.tipo || 'ambos') === k ? ' selected' : '') + '>' + TIPOS_REGUA[k] + '</option>'; }).join('') + '</select><div class="hint">Antes e depois numa régua só, ou réguas separadas para cada lado do vencimento.</div></div>' +
     '<div class="fld"><label>Valor mínimo do DF</label><input type="number" data-r="valorMin" value="' + w.valorMin + '"></div>' +
     '<div class="fld full"><label>Exclusões</label><div class="chk"><label><input type="checkbox" data-r="excluiRad"' + (w.excluiRad ? ' checked' : '') + '> Fornecedores com contrato RAD (o adquirente já recolhe)</label></div></div>' +
     '<div class="fld full"><div class="call blue" style="margin:0">Entra todo RF de entrada sem apropriação. CBS sai quando a Receita Federal apropria; IBS, quando o Comitê Gestor apropria. Hoje entrariam <b id="reg-count">' + contaEntra(w) + '</b> DFs.</div></div></div>';
   else if (st === 2) corpo = '<div id="rl-box">' + linhaTempo(w.etapas) + '</div>' + w.etapas.map(function (e, i) {
-      return '<div class="etp"><input type="number" min="-30" max="60" value="' + e.d + '" data-et="d" data-i="' + i + '" aria-label="Dia relativo ao vencimento"><select data-et="t" data-i="' + i + '">' + Object.keys(ETIPOS).map(function (k) { return '<option value="' + k + '"' + (k === e.t ? ' selected' : '') + (k === 'whatsapp' ? ' disabled' : '') + '>' + ETIPOS[k] + '</option>'; }).join('') + '</select><span class="dica" style="margin:0">' + (e.d < 0 ? Math.abs(e.d) + ' dia(s) antes' : e.d === 0 ? 'no vencimento' : e.d + ' dia(s) depois') + (e.t === 'rad' && e.d <= 0 ? ' · <b style="color:var(--red)">RAD só depois do vencimento</b>' : '') + '</span><button class="btn sm dng" data-act="etDel" data-i="' + i + '">Remover</button></div>';
+      return '<div class="etp"><input type="number" min="-30" max="60" value="' + e.d + '" data-et="d" data-i="' + i + '" aria-label="Dia relativo ao vencimento"><select data-et="t" data-i="' + i + '">' + Object.keys(ETIPOS).map(function (k) { return '<option value="' + k + '"' + (k === e.t ? ' selected' : '') + (k === 'whatsapp' ? ' disabled' : '') + '>' + ETIPOS[k] + '</option>'; }).join('') + '</select><span class="dica" style="margin:0">' + (e.d < 0 ? Math.abs(e.d) + ' dia(s) antes' : e.d === 0 ? 'no vencimento' : e.d + ' dia(s) depois') + (e.t === 'rad' && e.d <= 0 ? ' · <b style="color:var(--red)">RAD só depois do vencimento</b>' : foraDoTipo(w, e) ? ' · <b style="color:var(--red)">fora do tipo da régua</b>' : '') + '</span><button class="btn sm dng" data-act="etDel" data-i="' + i + '">Remover</button></div>';
     }).join('') + '<div class="bts" style="margin-top:10px"><button class="btn sm" data-act="etAdd">+ Etapa</button><span class="dica">WhatsApp aparece desligado: em breve.</span></div>';
   else if (st === 3) {
     var fp = w.prevF || 'Sulpar Implementos';
@@ -930,23 +937,24 @@ var A = {
   },
   // régua
   reguaToggle: function () { var R = S.regua; R.ativa = !R.ativa; audit('Régua', R.id + (R.ativa ? ' ligada' : ' desligada'), R.ativa ? 'desligada' : 'ativa', R.ativa ? 'ativa' : 'desligada'); render(); },
-  reguaEditar: function () { var R = S.regua; S.ui.reg = { step: 1, nome: R.nome, emp: R.emp.slice(), valorMin: R.valorMin, excluiRad: R.excluiRad, etapas: clone(R.etapas), assunto: R.assunto, corpo: R.corpo, sim: 4 }; location.hash = '#/regua/editar'; render(); },
+  reguaEditar: function () { var R = S.regua; S.ui.reg = { step: 1, nome: R.nome, tipo: R.tipo || 'ambos', emp: R.emp.slice(), valorMin: R.valorMin, excluiRad: R.excluiRad, etapas: clone(R.etapas), assunto: R.assunto, corpo: R.corpo, sim: 4 }; location.hash = '#/regua/editar'; render(); },
   regCancelar: function (el, ev) { ev.preventDefault(); S.ui.reg = null; location.hash = '#/regua/reguas'; render(); },
-  regStep: function (el) { var w = S.ui.reg, s = Number(el.dataset.s); if (s > 1 && !w.nome.trim()) { toast('Informe o nome da régua.'); return; } if (s > 2 && w.etapas.some(function (e) { return e.t === 'rad' && e.d <= 0; })) { toast('Sugerir RAD só depois do vencimento.'); w.step = 2; render(); return; } w.step = s; render(); },
-  etAdd: function () { S.ui.reg.etapas.push({ d: 5, t: 'interna' }); render(); },
+  regStep: function (el) { var w = S.ui.reg, s = Number(el.dataset.s); if (s > 1 && !w.nome.trim()) { toast('Informe o nome da régua.'); return; } if (s > 2 && erroEtapas(w)) { toast(erroEtapas(w)); w.step = 2; render(); return; } w.step = s; render(); },
+  etAdd: function () { var w = S.ui.reg; w.etapas.push({ d: w.tipo === 'antes' ? -5 : 5, t: 'interna' }); render(); },
   etDel: function (el) { S.ui.reg.etapas.splice(Number(el.dataset.i), 1); render(); },
   regSim: function (el) { S.ui.reg.sim = Number(el.value); render(); },
   regSalvar: function () {
     var w = S.ui.reg, R = S.regua, mud = [];
-    if (w.etapas.some(function (e) { return e.t === 'rad' && e.d <= 0; })) { toast('Sugerir RAD só depois do vencimento.'); return; }
+    if (erroEtapas(w)) { toast(erroEtapas(w)); return; }
     var fmtE = function (l) { return l.slice().sort(function (a, b) { return a.d - b.d; }).map(function (e) { return 'D' + sinal(e.d) + ' ' + e.t; }).join(', '); };
     if (fmtE(R.etapas) !== fmtE(w.etapas)) { audit('Régua', 'Etapas alteradas', fmtE(R.etapas), fmtE(w.etapas)); mud.push('etapas'); }
     if (R.valorMin !== Number(w.valorMin)) { audit('Régua', 'Valor mínimo', brl(R.valorMin), brl(w.valorMin)); mud.push('valor mínimo'); }
     if (R.excluiRad !== w.excluiRad) { audit('Régua', 'Exclusão de contrato RAD', R.excluiRad ? 'excluídos' : 'incluídos', w.excluiRad ? 'excluídos' : 'incluídos'); mud.push('exclusões'); }
     if (R.emp.join() !== w.emp.join()) { audit('Régua', 'Empresas', R.emp.join(', '), w.emp.join(', ')); mud.push('empresas'); }
     if (R.nome !== w.nome) { audit('Régua', 'Nome', R.nome, w.nome); }
+    if ((R.tipo || 'ambos') !== w.tipo) { audit('Régua', 'Tipo da régua', TIPOS_REGUA[R.tipo || 'ambos'], TIPOS_REGUA[w.tipo]); mud.push('tipo'); }
     var textoMudou = w.assunto !== R.assunto || w.corpo !== R.corpo;
-    R.nome = w.nome; R.emp = w.emp; R.valorMin = Number(w.valorMin) || 0; R.excluiRad = w.excluiRad; R.etapas = w.etapas.map(function (e) { return { d: Number(e.d), t: e.t }; });
+    R.nome = w.nome; R.tipo = w.tipo; R.emp = w.emp; R.valorMin = Number(w.valorMin) || 0; R.excluiRad = w.excluiRad; R.etapas = w.etapas.map(function (e) { return { d: Number(e.d), t: e.t }; });
     if (textoMudou) { R.pendente = true; R.novoAssunto = w.assunto; R.novoCorpo = w.corpo; audit('Régua', 'Texto da mensagem alterado · aguardando aprovação de outro Administrador', 'texto vigente', 'novo texto (pendente)'); }
     S.ui.reg = null; location.hash = '#/regua/reguas'; render(); toast(mud.length || textoMudou ? 'Régua salva' + (textoMudou ? ' · texto aguardando aprovação' : '') : 'Nada mudou');
   },
