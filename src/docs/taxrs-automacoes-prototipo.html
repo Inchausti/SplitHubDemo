@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Protótipo · Automações no Demo do tax-rs · v1.5.2</title>
+<title>Protótipo · Automações no Demo do tax-rs · v1.5.3</title>
 <style>
 :root { --bg:#F4F6F8; --sur:#FFFFFF; --sur2:#EEF1F5; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -163,7 +163,7 @@ pre { background: var(--sur2); border-radius: 8px; padding: 10px; font-family: v
 .flt select, .flt input[type=number] { width: 100%; min-width: 0; font-size: 12px; padding: 5px 7px; border: 1px solid var(--brd); border-radius: 6px; background: var(--sur); }
 .flt-top select, .flt-gh select { width: auto; }
 .flt-v { gap: 4px 12px; }
-.flt-v label { font-size: 12px; }
+.flt-v label { font-size: 12px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .flt-big { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid var(--brd); border-radius: 7px; background: var(--sur); padding: 5px 8px; min-width: 0; }
 .flt-big-s { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; flex: 1 1 160px; }
 .flt-big-s .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -315,7 +315,7 @@ img, svg { max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
-<div class="faixa"><span>Protótipo clicável (v1.5.2) da proposta v1.5.1 · wizard A3/A1 e régua B1/B2 · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
+<div class="faixa"><span>Protótipo clicável (v1.5.3) da proposta v1.5.2 · wizard A3/A1 e régua B1/B2 · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
 <div class="top">
   <span class="lg">S</span>
   <span class="ge">Grupo Econômico ▾</span>
@@ -370,9 +370,14 @@ var SUBGRUPOS = [
   { id: 'SG-01', nome: 'Indústria Sul', cnpjs: ['Matriz', 'Logística PR'] },
   { id: 'SG-02', nome: 'Operação SP', cnpjs: ['Filial SP', 'Logística SP', 'Serviços SP'] },
   { id: 'SG-03', nome: 'Minas Gerais', cnpjs: ['Filial MG'] },
-  { id: 'SG-04', nome: 'Logística', cnpjs: ['Logística PR', 'Logística SP'] }
+  { id: 'SG-04', nome: 'Logística', cnpjs: ['Logística PR', 'Logística SP'] },
+  // arquivado (D-SG-05, RN-SG-08): some das escolhas novas e continua valendo onde já é usado (gatilho G-2)
+  { id: 'SG-05', nome: 'Exportação', cnpjs: ['Matriz', 'Filial SP', 'Logística PR', 'Logística SP'], arquivado: true }
 ];
-function subgruposDe(emp) { return SUBGRUPOS.filter(function (s) { return s.cnpjs.indexOf(emp) >= 0; }).map(function (s) { return s.nome; }); }
+// todos: para avaliar o que já está salvo; soAtivos: para as escolhas novas (lista do filtro, facetas, etiquetas)
+function subgruposDe(emp, soAtivos) { return SUBGRUPOS.filter(function (s) { return s.cnpjs.indexOf(emp) >= 0 && !(soAtivos && s.arquivado); }).map(function (s) { return s.nome; }); }
+var SG_ATIVOS = SUBGRUPOS.filter(function (s) { return !s.arquivado; }).map(function (s) { return s.nome; });
+function sgArquivado(nome) { return SUBGRUPOS.some(function (s) { return s.nome === nome && s.arquivado; }); }
 // volume do Demo: listas grandes geradas de forma determinística (nomes e CNPJs fictícios),
 // para o seletor de escopo ser testado com a escala de um cliente real
 var UFS = ['AM', 'BA', 'GO', 'MG', 'PE', 'PR', 'RJ', 'RS', 'SC', 'SP'];
@@ -434,7 +439,7 @@ var DOMS = {
   df: {
     nome: 'documento fiscal (RF de entrada)', plural: 'documentos', vazio: 'todo documento fiscal de entrada',
     campos: {
-      subgrupo: { g: 'Empresa e fornecedor', nome: 'Subgrupo econômico', tipo: 'lista', opcoes: SUBGRUPOS.map(function (s) { return s.nome; }), ajuda: 'Subgrupos criados em Organização › Empresas do grupo; vale para os CNPJs que estiverem no subgrupo no dia da execução' },
+      subgrupo: { g: 'Empresa e fornecedor', nome: 'Subgrupo econômico', tipo: 'lista', opcoes: SG_ATIVOS, ajuda: 'Subgrupos criados em Organização › Empresas do grupo; vale para os CNPJs que estiverem no subgrupo no dia da execução. Arquivados não aparecem para escolha; onde já são usados, continuam valendo com o selo Arquivado' },
       empresa: { g: 'Empresa e fornecedor', nome: 'Empresa do grupo (CNPJ)', tipo: 'lista', opcoes: EMPRESAS, grupoEmp: true, grande: 'emp' },
       raiz: { g: 'Empresa e fornecedor', nome: 'Empresa do grupo (raiz do CNPJ)', tipo: 'lista', opcoes: RAZOES, ajuda: 'todos os CNPJs da raiz, inclusive os que entrarem depois' },
       ufEmp: { g: 'Empresa e fornecedor', nome: 'UF da empresa do grupo', tipo: 'lista', opcoes: UFS },
@@ -477,7 +482,7 @@ var DOMS = {
       grupo: { g: 'Inconsistência', nome: 'Grupo responsável', tipo: 'lista', opcoes: ['Fiscal', 'Tesouraria'] },
       valor: { g: 'Inconsistência', nome: 'Valor envolvido', tipo: 'num' },
       dias: { g: 'Inconsistência', nome: 'Aberta há (dias)', tipo: 'num', un: 'dias' },
-      subgrupo: { g: 'Fornecedor', nome: 'Subgrupo econômico do comprador', tipo: 'lista', opcoes: SUBGRUPOS.map(function (s) { return s.nome; }), ajuda: 'pelo CNPJ comprador do DF da inconsistência' },
+      subgrupo: { g: 'Fornecedor', nome: 'Subgrupo econômico do comprador', tipo: 'lista', opcoes: SG_ATIVOS, ajuda: 'pelo CNPJ comprador do DF da inconsistência; arquivados só aparecem onde já são usados' },
       fornecedor: { g: 'Fornecedor', nome: 'Fornecedor', tipo: 'lista', opcoes: FORN_TODOS, grande: 'forn' },
       grupoForn: { g: 'Fornecedor', nome: 'Grupo econômico do fornecedor', tipo: 'lista', opcoes: GRUPOS_FORN, grande: 'gforn' },
       seg: { g: 'Fornecedor', nome: 'Segmento do fornecedor', tipo: 'lista', opcoes: SEGS },
@@ -504,7 +509,7 @@ var TXT_CORPO = 'Prezado(a) {{contato}},\n\nOs documentos abaixo ainda não têm
 var HOJE0 = dn(2026,12,17);
 function inicial() {
   return {
-    v: 6, hoje: HOJE0, prec: [], rodou: (function () { var o = {}; o[HOJE0] = 1; return o; })(), perfil: 'admin', seq: 100,
+    v: 7, hoje: HOJE0, prec: [], rodou: (function () { var o = {}; o[HOJE0] = 1; return o; })(), perfil: 'admin', seq: 100,
     rels: [
       { id: 'REL-001', nome: 'Créditos IBS e CBS · posição do mês', modelo: 'posicao', filtro: { op: 'E', grupos: [] }, trib: ['CBS', 'IBS'], dias: 10, rec: 'du2', hora: '08:00', dest: ['g-fiscal', 'maria'], ext: [], formato: 'link', cond: 'sempre', limite: 100000, ativo: true },
       { id: 'REL-002', nome: 'Inconsistências abertas', modelo: 'inc', filtro: { op: 'E', grupos: [{ op: 'E', conds: [{ campo: 'st', op: 'nao_em', val: ['Resolvida'] }] }] }, trib: ['CBS', 'IBS'], dias: 10, rec: 'seg', hora: '07:00', dest: ['g-fiscal', 'paula'], ext: [], formato: 'xlsx', cond: 'sempre', limite: 0, ativo: true },
@@ -522,7 +527,7 @@ function inicial() {
       tpl: '[SplitHub] {{tipo}} · {{fornecedor}} · {{valor}}',
       gat: [
         { id: 'G-1', origem: 'inconsistencia', ativo: true, filtro: { op: 'E', grupos: [{ op: 'E', conds: [{ campo: 'valor', op: 'gte', val: 10000 }] }] }, agrup: 'ocorrencia', grupo: 'Fiscal', dias: 0 },
-        { id: 'G-2', origem: 'vence', ativo: true, filtro: { op: 'E', grupos: [{ op: 'E', conds: [{ campo: 'aberto', op: 'gte', val: 10000 }] }] }, agrup: 'fornecedor', grupo: 'Fiscal', dias: 5 },
+        { id: 'G-2', origem: 'vence', ativo: true, filtro: { op: 'E', grupos: [{ op: 'E', conds: [{ campo: 'aberto', op: 'gte', val: 10000 }, { campo: 'subgrupo', op: 'em', val: ['Exportação'] }] }] }, agrup: 'fornecedor', grupo: 'Fiscal', dias: 5 },
         { id: 'G-3', origem: 'cfin', ativo: true, filtro: { op: 'E', grupos: [] }, agrup: 'ocorrencia', grupo: 'Tesouraria', dias: 3 },
         { id: 'G-4', origem: 'lote', ativo: false, filtro: { op: 'E', grupos: [] }, agrup: 'diario', grupo: 'Fiscal', dias: 0 }
       ],
@@ -585,7 +590,7 @@ function inicial() {
 var KEY = 'sh-automacoes-prototipo-v1';
 var S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 6) S = inicial();
+if (!S || S.v !== 7) S = inicial();
 function salvar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof wzSide === 'function') wzSide(); }
 function admin() { return S.perfil === 'admin'; }
 function fs(f) { if (!S.fst[f]) S.fst[f] = { tl: [], pausado: false, motivo: '', mailPausado: false, ultMsg: null, etapa: '' }; return S.fst[f]; }
@@ -653,7 +658,8 @@ function fmtInt(n) { return Number(n).toLocaleString('pt-BR'); }
 function textoCond(k, dom) {
   var C = DOMS[dom || 'df'].campos[k.campo], v;
   if (C.grupoEmp && k.op === 'em' && k.val.length === EMPRESAS.length) return 'Empresa do grupo: todas as ' + EMPRESAS.length;
-  if (C.tipo === 'lista') v = !k.val.length ? '(nenhum marcado)' : k.val.length > 3 ? k.val.slice(0, 2).join(', ') + ' e mais ' + fmtInt(k.val.length - 2) : k.val.join(', ');
+  var vl = k.campo === 'subgrupo' && C.tipo === 'lista' ? k.val.map(function (o) { return sgArquivado(o) ? o + ' (arquivado)' : o; }) : k.val;
+  if (C.tipo === 'lista') v = !vl.length ? '(nenhum marcado)' : vl.length > 3 ? vl.slice(0, 2).join(', ') + ' e mais ' + fmtInt(vl.length - 2) : vl.join(', ');
   else if (C.tipo === 'num') v = k.op === 'entre' ? fmtNum(C, k.val[0]) + ' e ' + fmtNum(C, k.val[1]) : fmtNum(C, k.val);
   else v = k.val === 'sim' ? 'Sim' : 'Não';
   return C.nome + ' ' + OPS[k.op] + ' ' + v;
@@ -1325,7 +1331,7 @@ function htmlFiltro(key) {
         g.conds.map(function (k, ci) {
           var C = D.campos[k.campo], at = ' data-g="' + gi + '" data-ci="' + ci + '"', ctl;
           if (C.grande) ctl = htmlGrande(k, at, C);
-          else if (C.tipo === 'lista') ctl = '<div class="chk flt-v">' + C.opcoes.map(function (o) { return '<label><input type="checkbox" data-fv' + at + ' value="' + esc(o) + '"' + (k.val.indexOf(o) >= 0 ? ' checked' : '') + '>' + esc(o) + '</label>'; }).join('') + '</div>';
+          else if (C.tipo === 'lista') ctl = '<div class="chk flt-v">' + C.opcoes.concat(k.val.filter(function (o) { return C.opcoes.indexOf(o) < 0; })).map(function (o) { var arq = k.campo === 'subgrupo' && sgArquivado(o); return '<label' + (arq ? ' title="Subgrupo arquivado: continua valendo aqui; desmarcado, sai da lista"' : '') + '><input type="checkbox" data-fv' + at + ' value="' + esc(o) + '"' + (k.val.indexOf(o) >= 0 ? ' checked' : '') + '>' + esc(o) + (arq ? ' <span class="chip">Arquivado</span>' : '') + '</label>'; }).join('') + '</div>';
           else if (C.tipo === 'num') { var st = C.un ? '1' : '1000', inp = function (fc, v, l) { return '<input type="number" min="0" step="' + st + '" data-fc="' + fc + '"' + at + ' value="' + v + '" aria-label="' + l + '">'; };
             ctl = k.op === 'entre' ? '<div class="flt-e">' + inp('v0', k.val[0], 'De') + '<span>e</span>' + inp('v1', k.val[1], 'Até') + (C.un ? '<span>' + C.un + '</span>' : '') + '</div>' : '<div class="flt-e">' + inp('val', k.val, 'Valor') + (C.un ? '<span>' + C.un + '</span>' : '') + '</div>'; }
           else ctl = '<select data-fc="val"' + at + ' aria-label="Valor"><option value="sim"' + (k.val === 'sim' ? ' selected' : '') + '>Sim</option><option value="nao"' + (k.val === 'nao' ? ' selected' : '') + '>Não</option></select>';
@@ -1344,7 +1350,7 @@ function htmlGrande(k, at, C) {
 var PK = null;
 var PK_FONTES = {
   emp: { nome: 'empresas do grupo (CNPJs)', busca: 'Buscar por nome, CNPJ ou raiz',
-    itens: function () { return EMPRESAS.map(function (e) { var i = EMP_INFO[e]; return { id: e, sub: i.cnpj + ' · ' + i.uf + ' · ' + i.razao, tags: subgruposDe(e), cnpj: i.cnpj, f: { raiz: [i.razao], ufEmp: [i.uf], subgrupo: subgruposDe(e) } }; }); },
+    itens: function () { return EMPRESAS.map(function (e) { var i = EMP_INFO[e]; return { id: e, sub: i.cnpj + ' · ' + i.uf + ' · ' + i.razao, tags: subgruposDe(e, true), cnpj: i.cnpj, f: { raiz: [i.razao], ufEmp: [i.uf], subgrupo: subgruposDe(e, true) } }; }); },
     fac: [['raiz', 'Empresa (raiz)'], ['ufEmp', 'UF'], ['subgrupo', 'Subgrupo econômico']] },
   forn: { nome: 'fornecedores', busca: 'Buscar por razão social, CNPJ ou grupo',
     itens: function (C) { return C.opcoes.map(function (f) { var i = infoForn(f); return { id: f, sub: (i.cnpj || '') + ' · ' + (i.uf || '') + ' · ' + (i.seg || ''), tags: i.grupo ? [i.grupo] : [], cnpj: i.cnpj, f: { uf: [i.uf], seg: [i.seg], grupoForn: [i.grupo] } }; }); },
