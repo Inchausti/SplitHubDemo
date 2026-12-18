@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajustes na API de ingestão de documentos: campos do manual de integração — Proposta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F7F8FA; --sur: #FFFFFF; --sur2: #F0F2F6; --sur3: #E8EBF2; --brd: #DDE1EA;
+  --txt1: #131720; --txt2: #4A5568; --txt3: #8A92A3;
+  --teal: #0E9E8E; --teal-d: rgba(14,158,142,.1);
+  --blue: #1D5FCC; --blue-d: rgba(29,95,204,.08);
+  --red: #D63A49; --red-d: rgba(214,58,73,.08);
+  --amber: #B97A10; --amber-d: rgba(185,122,16,.08);
+  --green: #1A7940; --green-d: rgba(26,121,64,.08);
+  --purple: #6B3FA0; --purple-d: rgba(107,63,160,.08);
+  --gray: #6B7280; --gray-d: rgba(107,114,128,.08);
+  --mono: #EDF0F5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+    --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+    --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+    --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+    --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+    --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+    --green: #22C55E; --green-d: rgba(34,197,94,.1);
+    --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+    --gray: #9CA3AF; --gray-d: rgba(156,163,175,.1);
+    --mono: #1A2030;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+  --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+  --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+  --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+  --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+  --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+  --green: #22C55E; --green-d: rgba(34,197,94,.1);
+  --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+  --gray: #9CA3AF; --gray-d: rgba(156,163,175,.1);
+  --mono: #1A2030;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 20px 80px; }
+.doc { max-width: 1080px; margin: 0 auto; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--txt3); text-decoration: none; margin-bottom: 28px; }
+.back:hover { color: var(--teal); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--teal); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 800px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.chip.info { background: var(--blue-d); color: var(--blue); }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: 1fr; } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--teal); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+
+.section { margin-bottom: 46px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--teal); background: var(--teal-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; color: var(--txt1); }
+.sec-sub { font-size: 13px; color: var(--txt2); margin-bottom: 16px; line-height: 1.65; }
+h3 { font-size: 14px; font-weight: 700; color: var(--txt1); margin: 26px 0 8px; scroll-margin-top: 20px; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+ul.plain li { font-size: 13px; color: var(--txt2); display: flex; align-items: baseline; gap: 8px; }
+ul.plain li::before { content: "\00B7"; color: var(--teal); font-weight: 900; flex-shrink: 0; }
+ul.plain li strong { color: var(--txt1); }
+
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid; }
+.callout.warn { background: var(--amber-d); border-color: var(--amber); }
+.callout.warn .ct { color: var(--amber); }
+.callout.info { background: var(--blue-d); border-color: var(--blue); }
+.callout.info .ct { color: var(--blue); }
+.callout.ok { background: var(--green-d); border-color: var(--green); }
+.callout.ok .ct { color: var(--green); }
+.callout.red { background: var(--red-d); border-color: var(--red); }
+.callout.red .ct { color: var(--red); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.callout p:last-child { margin-bottom: 0; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 10px 13px; border-bottom: 1px solid var(--brd); color: var(--txt2); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--sur2); }
+td strong { color: var(--txt1); font-weight: 600; }
+td code, th code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); }
+td.mono { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.red { background: var(--red-d); color: var(--red); }
+
+pre { margin: 12px 0; padding: 14px 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.62; color: var(--txt2); background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; }
+pre b { color: var(--txt1); font-weight: 600; }
+pre .cm { color: var(--txt3); }
+pre .k { color: var(--teal); }
+
+.verb { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; letter-spacing: .03em; }
+.verb.post { background: var(--green-d); color: var(--green); border: 1px solid var(--green); }
+.verb.get { background: var(--blue-d); color: var(--blue); border: 1px solid var(--blue); }
+.verb.del { background: var(--red-d); color: var(--red); border: 1px solid var(--red); }
+
+code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); overflow-wrap: anywhere; }
+a.xref { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+a.xref:hover { border-bottom-style: solid; }
+.ver-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--brd); align-items: baseline; }
+.ver-row:last-child { border-bottom: none; }
+.ver-num { font-size: 12px; font-weight: 700; color: var(--teal); min-width: 60px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; }
+.ver-desc { font-size: 12.5px; color: var(--txt2); flex: 1; }
+.src-note { font-size: 11.5px; color: var(--txt3); margin: 6px 0 0; }
+
+code, kbd, samp { overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+@media (max-width: 640px) { .doc, .section { overflow-wrap: anywhere; } }
+</style>
+</head>
+
+<body>
+
+<div class="doc">
+
+<a class="back" href="../prds.html#sec-integracao">&larr; Hub de PRDs</a>
+<div class="eyebrow">Proposta · Integração</div>
+<h1>Ajustes na API de ingestão de documentos: campos do manual de integração</h1>
+<p class="subtitle">O manual de integração com ERPs pede 184 campos de documento fiscal. A API de ingestão de documentos recebe 14. Este PRD define <strong>o que desenvolver na API para receber os outros 167</strong> e as mudanças de regra que eles exigem, e só publica cada campo no portal da API depois de entregue.</p>
+<div class="meta-bar">
+<div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">1.1</span></div>
+<div class="meta-pill"><span class="meta-label">Tipo</span>&nbsp;<span class="meta-val">Proposta · Integração</span></div>
+<div class="meta-pill"><span class="meta-label">Base</span>&nbsp;<span class="meta-val">Manual de integração v1.0 e API v2.11.0</span></div>
+<div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">18/12/2026</span></div>
+<div class="meta-pill" style="margin-left:auto"><span class="chip warn">Aguardando aprovação</span></div>
+</div>
+
+<div class="callout info"><div class="ct">Escopo deste PRD</div><p><strong>Dentro:</strong> a API de ingestão de documentos fiscais (<code>POST /v1/fiscal-documents</code> e <code>/batch</code>): campos, regras, validação, persistência e documentação no portal. <strong>Fora:</strong> eventos fiscais, comprovantes de RAD e pagamento de nota; o middleware e o manual do cliente, já publicado; o uso de cada campo nas telas e na apuração, que fica no PRD de cada módulo.</p></div>
+<div class="callout warn"><div class="ct">Nada disto está no portal da API</div><p>Os campos e regras deste PRD só entram no portal da API quando estiverem em produção (seção 02).</p></div>
+<p><button type="button" class="btn-copiar" id="copiar">Copiar campos para planilha</button> <span id="copiado" class="copiado" role="status"></span></p>
+
+<div class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
+<li><a href="#s01"><span class="toc-num">01</span> A necessidade: o ERP vai mandar mais do que a API recebe</a></li>
+<li><a href="#s02"><span class="toc-num">02</span> Objetivo e regra de publicação</a></li>
+<li><a href="#s03"><span class="toc-num">03</span> Mudanças de rota e de regra</a></li>
+<li><a href="#s04"><span class="toc-num">04</span> Campos novos</a></li>
+<li><a href="#s05"><span class="toc-num">05</span> Regras de contrato</a></li>
+<li><a href="#s06"><span class="toc-num">06</span> Entrega em fases</a></li>
+<li><a href="#s07"><span class="toc-num">07</span> Critérios de aceite</a></li>
+<li><a href="#s08"><span class="toc-num">08</span> Decisões em aberto</a></li>
+<li><a href="#s09"><span class="toc-num">09</span> Riscos</a></li>
+<li><a href="#s10"><span class="toc-num">10</span> Fontes</a></li>
+</ul></div>
+
+<div class="section" id="s01">
+<div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">A necessidade: o ERP vai mandar mais do que a API recebe</span></div>
+<p>O <a class="xref" href="https://split-hubhq.github.io/docs/manual-integracao-erp.html" target="_blank">manual de integração com ERPs</a>, publicado no portal de manuais, define <strong>184 campos de documento fiscal</strong> que a empresa disponibiliza ao middleware. O middleware os entrega ao SplitHub pela API de ingestão de documentos (<code>POST /v1/fiscal-documents</code> e <code>/batch</code>). Na versão 2.11.0, a API recebe <strong>14</strong> deles.</p>
+<div class="table-wrap"><table><thead><tr><th>Grupo do manual</th><th>Campos</th><th>Já recebe</th><th>Novos ou em parte</th><th>Só middleware</th></tr></thead><tbody>
+<tr><td>4.1 Cabeçalho</td><td>32</td><td>11</td><td>18</td><td>3</td></tr>
+<tr><td>4.2 Item</td><td>7</td><td>0</td><td>7</td><td>0</td></tr>
+<tr><td>4.3 Tributos do item</td><td>48</td><td>3</td><td>45</td><td>0</td></tr>
+<tr><td>4.4 Item, só para NF-e e NFC-e</td><td>47</td><td>0</td><td>47</td><td>0</td></tr>
+<tr><td>4.5 Cabeçalho próprio de cada tipo</td><td>34</td><td>0</td><td>34</td><td>0</td></tr>
+<tr><td>4.6 NF-e ABI (imóveis)</td><td>16</td><td>0</td><td>16</td><td>0</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>184</strong></td><td><strong>14</strong></td><td><strong>167</strong></td><td><strong>3</strong></td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Sem o ajuste</th><th>Consequência</th></tr></thead><tbody>
+<tr><td>Itens e tributos por item não são lidos</td><td>A conciliação e o crédito usam só os totais da nota; CST, cClassTrib, diferimento e redução por item se perdem</td></tr>
+<tr><td>Nota de saída recusada</td><td>O débito não entra pela integração</td></tr>
+<tr><td>Referências e vínculos de pagamento não entram</td><td>Notas de crédito, débito e substituição ficam soltas, e o Split não liga a nota ao pagamento</td></tr>
+<tr><td>Blocos próprios de NFS-e, NF-e ABI, CT-e, BP-e e serviços públicos não entram</td><td>Locação, condomínio, crédito presumido e competência desses documentos ficam fora da apuração</td></tr>
+<tr><td>Documento alterado depois de aceito termina como <code>duplicate</code></td><td>Uma correção no ERP não chega ao SplitHub</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s02">
+<div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Objetivo e regra de publicação</span></div>
+<p><strong>Objetivo:</strong> a API de ingestão de documentos recebe, valida e guarda todos os campos de documento do manual que não são de uso exclusivo do middleware, sem quebrar quem já integra.</p>
+<div class="callout warn"><div class="ct">Regra: desenvolver antes de publicar</div><p>A página <a class="xref" href="https://split-hubhq.github.io/docs/ingestao-dfs.html" target="_blank">Ingestão DFs</a> do portal da API só documenta um campo ou regra quando ele estiver <strong>em produção</strong>. Cada fase deste PRD termina com uma versão nova do portal e do changelog da API. Até lá, o middleware guarda o que a API ainda não recebe.</p></div>
+<p><strong>Critérios de sucesso</strong></p>
+<ul>
+<li>Os 167 campos novos entram na API, ou têm decisão registrada de que ficam fora.</li>
+<li>Nenhuma integração atual quebra: todo campo novo é opcional na versão em que nasce.</li>
+<li>O portal da API traz cada campo na versão em que ele entrou em produção.</li>
+</ul>
+</div>
+
+<div class="section" id="s03">
+<div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Mudanças de rota e de regra</span></div>
+<p>Estes requisitos decidem se o dado tem por onde entrar. A coluna Fase remete à seção 06.</p><div class="table-wrap"><table><thead><tr><th>Nº</th><th>Mudança</th><th>Hoje</th><th>Proposta</th><th>Fase</th></tr></thead><tbody>
+<tr><td><strong>RF-01</strong></td><td>Aceitar nota de saída</td><td>A importação marca como inconsistente o documento cujo destinatário está fora do grupo (<code>recipient_outside_group</code>)</td><td>Aceitar o documento em que a empresa é a emitente, para o débito</td><td>F1</td></tr>
+<tr><td><strong>RF-02</strong></td><td>Subtipos de documento</td><td>CT-e Simplificado, BP-e TM e BP-e TA não têm tipo próprio</td><td>Novo campo <code>subtype</code>, ou novos valores de <code>type</code></td><td>F1</td></tr>
+<tr><td><strong>RF-03</strong></td><td>Documento alterado depois de aceito</td><td>Reenviar a mesma chave termina como <code>duplicate</code>; PATCH só antes do processamento</td><td>Permitir atualizar o documento aceito, com histórico da versão anterior</td><td>F1</td></tr>
+<tr><td><strong>RF-04</strong></td><td>Campos desconhecidos</td><td>São ignorados sem aviso</td><td>Devolver <code>ignored_fields</code>, como a API de eventos já faz</td><td>F1</td></tr>
+<tr><td><strong>RF-05</strong></td><td>Campos exigidos que a plataforma não usa</td><td>Descrição, CFOP, quantidade e valor do item são pedidos ou aceitos sem uso</td><td>Tornar opcionais</td><td>F1</td></tr>
+<tr><td><strong>RF-06</strong></td><td>Leitura dos itens</td><td>Os itens são guardados e não lidos; a plataforma usa só os totais</td><td>Ler os campos de item das seções 4.2 a 4.4 do manual e expô-los aos módulos</td><td>F2</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s04">
+<div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Campos novos</span></div>
+<p>Rota <code>POST /v1/fiscal-documents</code> e <code>/batch</code>. 167 campos novos, na ordem dos grupos do manual. A coluna “Campo na API” é o nome sugerido (seção 05).</p>
+<h3 id="g4-1">4.1 Cabeçalho · 18 campos</h3><div class="table-wrap"><table><thead><tr><th>Nº</th><th>Campo do manual</th><th>Situação</th><th>Campo na API (sugerido)</th><th>Observação</th></tr></thead><tbody>
+<tr><td><strong>D07</strong></td><td><code>dhAutorizacao</code></td><td><span class="chip info">Novo</span></td><td><code>authorization_datetime</code></td><td></td></tr>
+<tr><td><strong>D09</strong></td><td><code>cMunOperacao</code></td><td><span class="chip info">Novo</span></td><td><code>operation_municipality_code</code></td><td></td></tr>
+<tr><td><strong>D10</strong></td><td><code>tpPagAnt</code></td><td><span class="chip info">Novo</span></td><td><code>tp_pag_ant</code></td><td></td></tr>
+<tr><td><strong>D11</strong></td><td><code>gCompraGov.tpEnteGov</code></td><td><span class="chip info">Novo</span></td><td><code>g_compra_gov.tp_ente_gov</code></td><td></td></tr>
+<tr><td><strong>D12</strong></td><td><code>gCompraGov.pRedutor</code></td><td><span class="chip info">Novo</span></td><td><code>g_compra_gov.p_redutor</code></td><td></td></tr>
+<tr><td><strong>D13</strong></td><td><code>gCompraGov.tpOperGov</code></td><td><span class="chip info">Novo</span></td><td><code>g_compra_gov.tp_oper_gov</code></td><td></td></tr>
+<tr><td><strong>D14</strong></td><td><code>fornecedor.cnpjCpf</code></td><td><span class="chip info">Novo</span></td><td><code>supplier.cnpj_cpf</code></td><td>Hoje a API só conhece o emitente (da chave) e o destinatário. Na nota de entrada emitida pelo comprador, o fornecedor é outro</td></tr>
+<tr><td><strong>D15</strong></td><td><code>fornecedor.crt</code></td><td><span class="chip info">Novo</span></td><td><code>supplier.crt</code></td><td></td></tr>
+<tr><td><strong>D16</strong></td><td><code>fornecedor.tpRegimeIBSCBS</code></td><td><span class="chip info">Novo</span></td><td><code>supplier.tp_regime_ibscbs</code></td><td></td></tr>
+<tr><td><strong>D18</strong></td><td><code>referencias[].tipo</code></td><td><span class="chip info">Novo</span></td><td><code>references[].type</code></td><td></td></tr>
+<tr><td><strong>D19</strong></td><td><code>referencias[].chave</code></td><td><span class="chip info">Novo</span></td><td><code>references[].df_key</code></td><td></td></tr>
+<tr><td><strong>D20</strong></td><td><code>referencias[].nItem</code></td><td><span class="chip info">Novo</span></td><td><code>references[].item_number</code></td><td></td></tr>
+<tr><td><strong>D21</strong></td><td><code>referencias[].nItemReferenciado</code></td><td><span class="chip info">Novo</span></td><td><code>references[].referenced_item_number</code></td><td></td></tr>
+<tr><td><strong>D22</strong></td><td><code>vinculosPagamento[].nPag</code></td><td><span class="chip info">Novo</span></td><td><code>payment_links[].n_pag</code></td><td></td></tr>
+<tr><td><strong>D23</strong></td><td><code>vinculosPagamento[].idTransacao</code></td><td><span class="chip info">Novo</span></td><td><code>payment_links[].transaction_id</code></td><td></td></tr>
+<tr><td><strong>D24</strong></td><td><code>vinculosPagamento[].tpMeioPgto</code></td><td><span class="chip info">Novo</span></td><td><code>payment_links[].method</code></td><td></td></tr>
+<tr><td><strong>D25</strong></td><td><code>vinculosPagamento[].CNPJReceb</code></td><td><span class="chip info">Novo</span></td><td><code>payment_links[].receiver_cnpj</code></td><td></td></tr>
+<tr><td><strong>D26</strong></td><td><code>vinculosPagamento[].CNPJBasePSP</code></td><td><span class="chip info">Novo</span></td><td><code>payment_links[].psp_cnpj_base</code></td><td></td></tr>
+</tbody></table></div>
+<h3 id="g4-2">4.2 Item · 7 campos</h3><div class="table-wrap"><table><thead><tr><th>Nº</th><th>Campo do manual</th><th>Situação</th><th>Campo na API (sugerido)</th><th>Observação</th></tr></thead><tbody>
+<tr><td><strong>D30</strong></td><td><code>itens[].nItem</code></td><td><span class="chip info">Novo</span></td><td><code>items[].item_number</code></td><td></td></tr>
+<tr><td><strong>D31</strong></td><td><code>itens[].ncm</code></td><td><span class="chip info">Novo</span></td><td><code>items[].ncm</code></td><td></td></tr>
+<tr><td><strong>D32</strong></td><td><code>itens[].nbs</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nbs</code></td><td></td></tr>
+<tr><td><strong>D33</strong></td><td><code>itens[].unidade</code></td><td><span class="chip info">Novo</span></td><td><code>items[].unit</code></td><td></td></tr>
+<tr><td><strong>D34</strong></td><td><code>itens[].quantidade</code></td><td><span class="chip info">Novo</span></td><td><code>items[].quantity</code></td><td></td></tr>
+<tr><td><strong>D35</strong></td><td><code>itens[].cMunOperacao</code></td><td><span class="chip info">Novo</span></td><td><code>items[].operation_municipality_code</code></td><td></td></tr>
+<tr><td><strong>D36</strong></td><td><code>itens[].indDevolucao</code></td><td><span class="chip info">Novo</span></td><td><code>items[].ind_devolucao</code></td><td></td></tr>
+</tbody></table></div>
+<h3 id="g4-3">4.3 Tributos do item · 45 campos</h3><div class="table-wrap"><table><thead><tr><th>Nº</th><th>Campo do manual</th><th>Situação</th><th>Campo na API (sugerido)</th><th>Observação</th></tr></thead><tbody>
+<tr><td><strong>D39</strong></td><td><code>itens[].IBSCBS.indDoacao</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.ind_doacao</code></td><td></td></tr>
+<tr><td><strong>D41</strong></td><td><code>itens[].IBSCBS.gIBSCBS.vIBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.v_ibs</code></td><td></td></tr>
+<tr><td><strong>D42</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSUF.pIBSUF</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.p_ibs_uf</code></td><td></td></tr>
+<tr><td><strong>D43</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSUF.vIBSUF</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.v_ibs_uf</code></td><td></td></tr>
+<tr><td><strong>D44</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSUF.gDif.pDif</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_dif.p_dif</code></td><td></td></tr>
+<tr><td><strong>D45</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSUF.gDif.vDif</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_dif.v_dif</code></td><td></td></tr>
+<tr><td><strong>D46</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSUF.gDevTrib.vDevTrib</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_dev_trib.v_dev_trib</code></td><td></td></tr>
+<tr><td><strong>D47</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_red.p_red_aliq</code></td><td></td></tr>
+<tr><td><strong>D48</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSUF.gRed.pAliqEfet</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_red.p_aliq_efet</code></td><td></td></tr>
+<tr><td><strong>D49</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSMun.pIBSMun</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.p_ibs_mun</code></td><td></td></tr>
+<tr><td><strong>D50</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSMun.vIBSMun</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.v_ibs_mun</code></td><td></td></tr>
+<tr><td><strong>D51</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSMun.gDif.pDif</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_dif.p_dif</code></td><td></td></tr>
+<tr><td><strong>D52</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSMun.gDif.vDif</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_dif.v_dif</code></td><td></td></tr>
+<tr><td><strong>D53</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSMun.gDevTrib.vDevTrib</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_dev_trib.v_dev_trib</code></td><td></td></tr>
+<tr><td><strong>D54</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_red.p_red_aliq</code></td><td></td></tr>
+<tr><td><strong>D55</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gIBSMun.gRed.pAliqEfet</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_red.p_aliq_efet</code></td><td></td></tr>
+<tr><td><strong>D56</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.pCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.p_cbs</code></td><td></td></tr>
+<tr><td><strong>D57</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.vCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.v_cbs</code></td><td></td></tr>
+<tr><td><strong>D58</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.gDif.pDif</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_dif.p_dif</code></td><td></td></tr>
+<tr><td><strong>D59</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.gDif.vDif</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_dif.v_dif</code></td><td></td></tr>
+<tr><td><strong>D60</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.gDevTrib.vDevTrib</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_dev_trib.v_dev_trib</code></td><td></td></tr>
+<tr><td><strong>D61</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_red.p_red_aliq</code></td><td></td></tr>
+<tr><td><strong>D62</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.gRed.pAliqEfet</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_red.p_aliq_efet</code></td><td></td></tr>
+<tr><td><strong>D63</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.gALCZFMCBS.pAliqEfetRegCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_alc_zfm_cbs.p_aliq_efet_reg_cbs</code></td><td></td></tr>
+<tr><td><strong>D64</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gCBS.gALCZFMCBS.vTribRegCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_alc_zfm_cbs.v_trib_reg_cbs</code></td><td></td></tr>
+<tr><td><strong>D65</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.CSTReg</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.cst_reg</code></td><td></td></tr>
+<tr><td><strong>D66</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.cClassTribReg</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.c_class_trib_reg</code></td><td></td></tr>
+<tr><td><strong>D67</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegIBSUF</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.p_aliq_efet_reg_ibs_uf</code></td><td></td></tr>
+<tr><td><strong>D68</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.vTribRegIBSUF</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.v_trib_reg_ibs_uf</code></td><td></td></tr>
+<tr><td><strong>D69</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegIBSMun</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.p_aliq_efet_reg_ibs_mun</code></td><td></td></tr>
+<tr><td><strong>D70</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.vTribRegIBSMun</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.v_trib_reg_ibs_mun</code></td><td></td></tr>
+<tr><td><strong>D71</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.p_aliq_efet_reg_cbs</code></td><td></td></tr>
+<tr><td><strong>D72</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribRegular.vTribRegCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.v_trib_reg_cbs</code></td><td></td></tr>
+<tr><td><strong>D73</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSUF</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.p_aliq_ibs_uf</code></td><td></td></tr>
+<tr><td><strong>D74</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSUF</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.v_trib_ibs_uf</code></td><td></td></tr>
+<tr><td><strong>D75</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSMun</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.p_aliq_ibs_mun</code></td><td></td></tr>
+<tr><td><strong>D76</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSMun</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.v_trib_ibs_mun</code></td><td></td></tr>
+<tr><td><strong>D77</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribCompraGov.pAliqCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.p_aliq_cbs</code></td><td></td></tr>
+<tr><td><strong>D78</strong></td><td><code>itens[].IBSCBS.gIBSCBS.gTribCompraGov.vTribCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.v_trib_cbs</code></td><td></td></tr>
+<tr><td><strong>D79</strong></td><td><code>itens[].IBSCBS.gEstornoCred.vIBSEstCred</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_estorno_cred.v_ibs_est_cred</code></td><td></td></tr>
+<tr><td><strong>D80</strong></td><td><code>itens[].IBSCBS.gEstornoCred.vCBSEstCred</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_estorno_cred.v_cbs_est_cred</code></td><td></td></tr>
+<tr><td><strong>D81</strong></td><td><code>itens[].IBSCBS.gTribSN.gIBSSN.pIBSSN</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_trib_sn.g_ibs_sn.p_ibs_sn</code></td><td></td></tr>
+<tr><td><strong>D82</strong></td><td><code>itens[].IBSCBS.gTribSN.gIBSSN.vIBSSN</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_trib_sn.g_ibs_sn.v_ibs_sn</code></td><td></td></tr>
+<tr><td><strong>D83</strong></td><td><code>itens[].IBSCBS.gTribSN.gCBSSN.pCBSSN</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_trib_sn.g_cbs_sn.p_cbs_sn</code></td><td></td></tr>
+<tr><td><strong>D84</strong></td><td><code>itens[].IBSCBS.gTribSN.gCBSSN.vCBSSN</code></td><td><span class="chip info">Novo</span></td><td><code>items[].tax.ibs_cbs.g_trib_sn.g_cbs_sn.v_cbs_sn</code></td><td></td></tr>
+</tbody></table></div>
+<h3 id="g4-4">4.4 Item, só para NF-e e NFC-e · 47 campos</h3><div class="table-wrap"><table><thead><tr><th>Nº</th><th>Campo do manual</th><th>Situação</th><th>Campo na API (sugerido)</th><th>Observação</th></tr></thead><tbody>
+<tr><td><strong>D85</strong></td><td><code>itens[].blocoNFe.IS.CSTIS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.cst_is</code></td><td></td></tr>
+<tr><td><strong>D86</strong></td><td><code>itens[].blocoNFe.IS.cClassTribIS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.c_class_trib_is</code></td><td></td></tr>
+<tr><td><strong>D87</strong></td><td><code>itens[].blocoNFe.IS.vBCIS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.v_bc_is</code></td><td></td></tr>
+<tr><td><strong>D88</strong></td><td><code>itens[].blocoNFe.IS.pIS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.p_is</code></td><td></td></tr>
+<tr><td><strong>D89</strong></td><td><code>itens[].blocoNFe.IS.adRemIS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.ad_rem_is</code></td><td></td></tr>
+<tr><td><strong>D90</strong></td><td><code>itens[].blocoNFe.IS.uTrib</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.u_trib</code></td><td></td></tr>
+<tr><td><strong>D91</strong></td><td><code>itens[].blocoNFe.IS.qTrib</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.q_trib</code></td><td></td></tr>
+<tr><td><strong>D92</strong></td><td><code>itens[].blocoNFe.IS.vIS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.is.v_is</code></td><td></td></tr>
+<tr><td><strong>D93</strong></td><td><code>itens[].blocoNFe.gRedBC.vRedBCIBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_red_bc.v_red_bc_ibs</code></td><td></td></tr>
+<tr><td><strong>D94</strong></td><td><code>itens[].blocoNFe.gRedBC.vRedBCCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_red_bc.v_red_bc_cbs</code></td><td></td></tr>
+<tr><td><strong>D95</strong></td><td><code>itens[].blocoNFe.indTransicao408</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.ind_transicao408</code></td><td></td></tr>
+<tr><td><strong>D96</strong></td><td><code>itens[].blocoNFe.tpALCZFMCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.tp_alc_zfm_cbs</code></td><td></td></tr>
+<tr><td><strong>D97</strong></td><td><code>itens[].blocoNFe.gTransfCred.competApur</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_transf_cred.compet_apur</code></td><td></td></tr>
+<tr><td><strong>D98</strong></td><td><code>itens[].blocoNFe.gTransfCred.vIBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_transf_cred.v_ibs</code></td><td></td></tr>
+<tr><td><strong>D99</strong></td><td><code>itens[].blocoNFe.gTransfCred.vCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_transf_cred.v_cbs</code></td><td></td></tr>
+<tr><td><strong>D100</strong></td><td><code>itens[].blocoNFe.gAjusteCompet.competApur</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ajuste_compet.compet_apur</code></td><td></td></tr>
+<tr><td><strong>D101</strong></td><td><code>itens[].blocoNFe.gAjusteCompet.vIBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ajuste_compet.v_ibs</code></td><td></td></tr>
+<tr><td><strong>D102</strong></td><td><code>itens[].blocoNFe.gAjusteCompet.vCBS</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ajuste_compet.v_cbs</code></td><td></td></tr>
+<tr><td><strong>D103</strong></td><td><code>itens[].blocoNFe.gEstornoCred.dPerda</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_estorno_cred.occurrence_date</code></td><td></td></tr>
+<tr><td><strong>D104</strong></td><td><code>itens[].blocoNFe.gCredPresOper.vBCCredPres</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.v_bc_cred_pres</code></td><td></td></tr>
+<tr><td><strong>D105</strong></td><td><code>itens[].blocoNFe.gCredPresOper.cCredPres</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.c_cred_pres</code></td><td></td></tr>
+<tr><td><strong>D106</strong></td><td><code>itens[].blocoNFe.gCredPresOper.gIBSCredPres.pCredPres</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.g_ibs_cred_pres.p_cred_pres</code></td><td></td></tr>
+<tr><td><strong>D107</strong></td><td><code>itens[].blocoNFe.gCredPresOper.gIBSCredPres.vCredPres</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.g_ibs_cred_pres.v_cred_pres</code></td><td></td></tr>
+<tr><td><strong>D108</strong></td><td><code>itens[].blocoNFe.gCredPresOper.gIBSCredPres.vCredPresCondSus</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.g_ibs_cred_pres.v_cred_pres_cond_sus</code></td><td></td></tr>
+<tr><td><strong>D109</strong></td><td><code>itens[].blocoNFe.gCredPresOper.gCBSCredPres.pCredPres</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.g_cbs_cred_pres.p_cred_pres</code></td><td></td></tr>
+<tr><td><strong>D110</strong></td><td><code>itens[].blocoNFe.gCredPresOper.gCBSCredPres.vCredPres</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.g_cbs_cred_pres.v_cred_pres</code></td><td></td></tr>
+<tr><td><strong>D111</strong></td><td><code>itens[].blocoNFe.gCredPresOper.gCBSCredPres.vCredPresCondSus</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_oper.g_cbs_cred_pres.v_cred_pres_cond_sus</code></td><td></td></tr>
+<tr><td><strong>D112</strong></td><td><code>itens[].blocoNFe.gCredPresIBSZFM.competApur</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_ibs_zfm.compet_apur</code></td><td></td></tr>
+<tr><td><strong>D113</strong></td><td><code>itens[].blocoNFe.gCredPresIBSZFM.tpCredPresIBSZFM</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_ibs_zfm.tp_cred_pres_ibs_zfm</code></td><td></td></tr>
+<tr><td><strong>D114</strong></td><td><code>itens[].blocoNFe.gCredPresIBSZFM.vCredPresIBSZFM</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_cred_pres_ibs_zfm.v_cred_pres_ibs_zfm</code></td><td></td></tr>
+<tr><td><strong>D115</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gMonoPadrao</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.g_mono_padrao</code></td><td></td></tr>
+<tr><td><strong>D116</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gMonoReten</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.g_mono_reten</code></td><td></td></tr>
+<tr><td><strong>D117</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gMonoRet</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.g_mono_ret</code></td><td></td></tr>
+<tr><td><strong>D118</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gpBioDiferenca</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.gp_bio_diferenca</code></td><td></td></tr>
+<tr><td><strong>D119</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gMonoPadrao</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.g_mono_padrao</code></td><td></td></tr>
+<tr><td><strong>D120</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gMonoReten</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.g_mono_reten</code></td><td></td></tr>
+<tr><td><strong>D121</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gMonoRet</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.g_mono_ret</code></td><td></td></tr>
+<tr><td><strong>D122</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gpBioDiferenca</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.gp_bio_diferenca</code></td><td></td></tr>
+<tr><td><strong>D123</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gMonoPadrao</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.g_mono_padrao</code></td><td></td></tr>
+<tr><td><strong>D124</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gMonoReten</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.g_mono_reten</code></td><td></td></tr>
+<tr><td><strong>D125</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gMonoRet</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.g_mono_ret</code></td><td></td></tr>
+<tr><td><strong>D126</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gpBioDiferenca</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.gp_bio_diferenca</code></td><td></td></tr>
+<tr><td><strong>D127</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gMonoPadrao</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.g_mono_padrao</code></td><td></td></tr>
+<tr><td><strong>D128</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gMonoReten</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.g_mono_reten</code></td><td></td></tr>
+<tr><td><strong>D129</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gMonoRet</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.g_mono_ret</code></td><td></td></tr>
+<tr><td><strong>D130</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gpBioDiferenca</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.gp_bio_diferenca</code></td><td></td></tr>
+<tr><td><strong>D131</strong></td><td><code>itens[].blocoNFe.gIBSCBSMono.Direto em gIBSCBSMono</code></td><td><span class="chip info">Novo</span></td><td><code>items[].nfe.g_ibscbs_mono.direto_em_g_ibscbs_mono</code></td><td></td></tr>
+</tbody></table></div>
+<h3 id="g4-5">4.5 Cabeçalho próprio de cada tipo · 34 campos</h3><div class="table-wrap"><table><thead><tr><th>Nº</th><th>Campo do manual</th><th>Situação</th><th>Campo na API (sugerido)</th><th>Observação</th></tr></thead><tbody>
+<tr><td><strong>D132</strong></td><td><code>blocoNFe.tpNF</code></td><td><span class="chip info">Novo</span></td><td><code>nfe.tp_nf</code></td><td></td></tr>
+<tr><td><strong>D133</strong></td><td><code>blocoNFe.finNFe</code></td><td><span class="chip info">Novo</span></td><td><code>nfe.fin_nfe</code></td><td></td></tr>
+<tr><td><strong>D134</strong></td><td><code>blocoNFe.tpNFDebito</code></td><td><span class="chip info">Novo</span></td><td><code>nfe.tp_nf_debito</code></td><td></td></tr>
+<tr><td><strong>D135</strong></td><td><code>blocoNFe.tpNFCredito</code></td><td><span class="chip info">Novo</span></td><td><code>nfe.tp_nf_credito</code></td><td></td></tr>
+<tr><td><strong>D136</strong></td><td><code>blocoCTe.tpCTe</code></td><td><span class="chip info">Novo</span></td><td><code>cte.tp_cte</code></td><td></td></tr>
+<tr><td><strong>D137</strong></td><td><code>blocoBPe.tpBPe</code></td><td><span class="chip info">Novo</span></td><td><code>bpe.tp_bpe</code></td><td></td></tr>
+<tr><td><strong>D138</strong></td><td><code>blocoBPe.tpCompra</code></td><td><span class="chip info">Novo</span></td><td><code>bpe.tp_compra</code></td><td></td></tr>
+<tr><td><strong>D139</strong></td><td><code>blocoNFCom.finNFCom</code></td><td><span class="chip info">Novo</span></td><td><code>nfcom.fin_nfcom</code></td><td></td></tr>
+<tr><td><strong>D140</strong></td><td><code>blocoNFCom.tpFat</code></td><td><span class="chip info">Novo</span></td><td><code>nfcom.tp_fat</code></td><td></td></tr>
+<tr><td><strong>D141</strong></td><td><code>blocoNFCom.indNotaEntrada</code></td><td><span class="chip info">Novo</span></td><td><code>nfcom.ind_nota_entrada</code></td><td></td></tr>
+<tr><td><strong>D142</strong></td><td><code>blocoNF3e.finNF3e</code></td><td><span class="chip info">Novo</span></td><td><code>nf3e.fin_nf3e</code></td><td></td></tr>
+<tr><td><strong>D143</strong></td><td><code>blocoNFAg.finNFAg</code></td><td><span class="chip info">Novo</span></td><td><code>nfag.fin_nfag</code></td><td></td></tr>
+<tr><td><strong>D144</strong></td><td><code>blocoNFAg.tpFat</code></td><td><span class="chip info">Novo</span></td><td><code>nfag.tp_fat</code></td><td></td></tr>
+<tr><td><strong>D145</strong></td><td><code>blocoNFGas.finNFGas</code></td><td><span class="chip info">Novo</span></td><td><code>nfgas.fin_nfgas</code></td><td></td></tr>
+<tr><td><strong>D146</strong></td><td><code>blocoNFGas.tpFat</code></td><td><span class="chip info">Novo</span></td><td><code>nfgas.tp_fat</code></td><td></td></tr>
+<tr><td><strong>D147</strong></td><td><code>blocoNFSe.tpEmit</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.tp_emit</code></td><td></td></tr>
+<tr><td><strong>D148</strong></td><td><code>blocoNFSe.finNFSe</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.fin_nfse</code></td><td></td></tr>
+<tr><td><strong>D149</strong></td><td><code>blocoNFSe.cCredPres</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.c_cred_pres</code></td><td></td></tr>
+<tr><td><strong>D150</strong></td><td><code>blocoNFSe.pCredPresIBS</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.p_cred_pres_ibs</code></td><td></td></tr>
+<tr><td><strong>D151</strong></td><td><code>blocoNFSe.vCredPresIBS</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.v_cred_pres_ibs</code></td><td></td></tr>
+<tr><td><strong>D152</strong></td><td><code>blocoNFSe.pCredPresCBS</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.p_cred_pres_cbs</code></td><td></td></tr>
+<tr><td><strong>D153</strong></td><td><code>blocoNFSe.vCredPresCBS</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.v_cred_pres_cbs</code></td><td></td></tr>
+<tr><td><strong>D173</strong></td><td><code>blocoNFSe.indFinal</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.ind_final</code></td><td></td></tr>
+<tr><td><strong>D174</strong></td><td><code>blocoNFSe.cIndOp</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.c_ind_op</code></td><td></td></tr>
+<tr><td><strong>D175</strong></td><td><code>blocoNFSe.tomadorNIF</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.taker_nif</code></td><td></td></tr>
+<tr><td><strong>D176</strong></td><td><code>blocoNFSe.vCalcAjusteBCIBSCBS</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.v_calc_ajuste_bc_ibscbs</code></td><td></td></tr>
+<tr><td><strong>D177</strong></td><td><code>blocoNFSe.vAjusteBCIBSCBSComExt</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.v_ajuste_bc_ibscbs_com_ext</code></td><td></td></tr>
+<tr><td><strong>D178</strong></td><td><code>blocoNFSe.vCalcAjusteBCLocImoveis</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.v_calc_ajuste_bc_loc_imoveis</code></td><td></td></tr>
+<tr><td><strong>D179</strong></td><td><code>blocoNFSe.locacao.pCopropriedade</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.lease.p_copropriedade</code></td><td></td></tr>
+<tr><td><strong>D180</strong></td><td><code>blocoNFSe.locacao.vTotOper</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.lease.v_tot_oper</code></td><td></td></tr>
+<tr><td><strong>D181</strong></td><td><code>blocoNFSe.locacao.dVencOrig</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.lease.d_venc_orig</code></td><td></td></tr>
+<tr><td><strong>D182</strong></td><td><code>blocoNFSe.locacao.ajustesBC[].tpAjusteBCLocImoveis</code>, <code>vAjusteBCLocImoveis</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.lease.base_adjustments[].tp_ajuste_bc_loc_imoveis</code>, <code>nfse.lease.base_adjustments[].v_ajuste_bc_loc_imoveis</code></td><td></td></tr>
+<tr><td><strong>D183</strong></td><td><code>blocoNFSe.condominio.dVencOrig</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.condominium.d_venc_orig</code></td><td></td></tr>
+<tr><td><strong>D184</strong></td><td><code>blocoNFSe.condominio.cobrancas[].tpCobranca</code>, <code>vCobranca</code></td><td><span class="chip info">Novo</span></td><td><code>nfse.condominium.charges[].tp_cobranca</code>, <code>nfse.condominium.charges[].v_cobranca</code></td><td></td></tr>
+</tbody></table></div>
+<h3 id="g4-6">4.6 NF-e ABI (imóveis) · 16 campos</h3><div class="table-wrap"><table><thead><tr><th>Nº</th><th>Campo do manual</th><th>Situação</th><th>Campo na API (sugerido)</th><th>Observação</th></tr></thead><tbody>
+<tr><td><strong>D154</strong></td><td><code>blocoABI.tpNF</code></td><td><span class="chip info">Novo</span></td><td><code>abi.tp_nf</code></td><td></td></tr>
+<tr><td><strong>D155</strong></td><td><code>blocoABI.finNFe</code></td><td><span class="chip info">Novo</span></td><td><code>abi.fin_nfe</code></td><td></td></tr>
+<tr><td><strong>D156</strong></td><td><code>blocoABI.modOper</code></td><td><span class="chip info">Novo</span></td><td><code>abi.mod_oper</code></td><td></td></tr>
+<tr><td><strong>D157</strong></td><td><code>blocoABI.transmitentes[].cnpjCpf</code></td><td><span class="chip info">Novo</span></td><td><code>abi.transmitentes[].cnpj_cpf</code></td><td></td></tr>
+<tr><td><strong>D158</strong></td><td><code>blocoABI.transmitentes[].pTransIndiv</code></td><td><span class="chip info">Novo</span></td><td><code>abi.transmitentes[].p_trans_indiv</code></td><td></td></tr>
+<tr><td><strong>D159</strong></td><td><code>blocoABI.transmitentes[].indContrib</code></td><td><span class="chip info">Novo</span></td><td><code>abi.transmitentes[].ind_contrib</code></td><td></td></tr>
+<tr><td><strong>D160</strong></td><td><code>blocoABI.adquirentes[].cnpjCpf</code></td><td><span class="chip info">Novo</span></td><td><code>abi.acquirers[].cnpj_cpf</code></td><td></td></tr>
+<tr><td><strong>D161</strong></td><td><code>blocoABI.adquirentes[].pAquisicao</code></td><td><span class="chip info">Novo</span></td><td><code>abi.acquirers[].p_aquisicao</code></td><td></td></tr>
+<tr><td><strong>D162</strong></td><td><code>blocoABI.adquirentes[].indContrib</code></td><td><span class="chip info">Novo</span></td><td><code>abi.acquirers[].ind_contrib</code></td><td></td></tr>
+<tr><td><strong>D163</strong></td><td><code>blocoABI.cCIB</code></td><td><span class="chip info">Novo</span></td><td><code>abi.c_cib</code></td><td></td></tr>
+<tr><td><strong>D164</strong></td><td><code>blocoABI.vPagAntecip</code></td><td><span class="chip info">Novo</span></td><td><code>abi.v_pag_antecip</code></td><td></td></tr>
+<tr><td><strong>D165</strong></td><td><code>blocoABI.dtPagAntecip</code></td><td><span class="chip info">Novo</span></td><td><code>abi.dt_pag_antecip</code></td><td></td></tr>
+<tr><td><strong>D166</strong></td><td><code>blocoABI.gExigSusp.tpSusp</code></td><td><span class="chip info">Novo</span></td><td><code>abi.g_exig_susp.tp_susp</code></td><td></td></tr>
+<tr><td><strong>D167</strong></td><td><code>blocoABI.gExigSusp.nProcesso</code></td><td><span class="chip info">Novo</span></td><td><code>abi.g_exig_susp.n_processo</code></td><td></td></tr>
+<tr><td><strong>D168</strong></td><td><code>blocoABI.CNPJIncImob</code></td><td><span class="chip info">Novo</span></td><td><code>abi.cnpj_inc_imob</code></td><td></td></tr>
+<tr><td><strong>D169</strong></td><td><code>blocoABI.vRecTotal</code></td><td><span class="chip info">Novo</span></td><td><code>abi.v_rec_total</code></td><td></td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s05">
+<div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Regras de contrato</span></div>
+<ul>
+<li><strong>Nomes:</strong> o nome da tag do XML em <code>snake_case</code>, a regra que a API já usa em <code>v_bc</code>, <code>c_class_trib</code> e <code>v_tot_ibs</code>. Nomes criados pelo manual em português são traduzidos (<code>fornecedor</code> vira <code>supplier</code>, <code>itens</code> vira <code>items</code>). O nome final é decidido na D-01.</li>
+<li><strong>Compatibilidade:</strong> todo campo novo entra opcional, numa versão menor da API. Nada é renomeado nem removido.</li>
+<li><strong>Blocos por tipo:</strong> os campos próprios de cada documento ficam em grupos com o nome do tipo (<code>nfe</code>, <code>nfse</code>, <code>nfe_abi</code>...), aceitos só quando o <code>type</code> corresponde.</li>
+<li><strong>Validação:</strong> tipo, tamanho e domínio iguais aos do leiaute oficial. Valor fora do domínio recusa o documento com o código do campo; campo desconhecido volta em <code>ignored_fields</code> (RF-04).</li>
+<li><strong>Persistência:</strong> todo campo recebido é guardado com o documento, mesmo antes de algum módulo usá-lo, para não pedir reenvio depois.</li>
+<li><strong>Uso pelos módulos:</strong> fica nos PRDs de cada módulo (crédito, débito, conciliação). Este PRD entrega a entrada do dado.</li>
+</ul>
+</div>
+
+<div class="section" id="s06">
+<div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Entrega em fases</span></div>
+<p>A ordem segue o que destrava mais conciliação com menos mudança de contrato. As horas são estimadas pelo time de desenvolvimento no refinamento de cada fase.</p>
+<div class="table-wrap"><table><thead><tr><th>Fase</th><th>Escopo</th><th>Publicação no portal</th></tr></thead><tbody>
+<tr><td><strong>F1</strong> · Cabeçalho e regras</td><td>RF-01 a RF-05; campos de 4.1 Cabeçalho (18) e de 4.5 Cabeçalho próprio de cada tipo (34)</td><td>Ingestão DFs, versão 2.12.0</td></tr>
+<tr><td><strong>F2</strong> · Itens e tributos</td><td>RF-06; campos de 4.2 Item (7) e de 4.3 Tributos do item (45)</td><td>Ingestão DFs, versão 2.13.0</td></tr>
+<tr><td><strong>F3</strong> · Grupos específicos</td><td>Campos de 4.4 Item, só para NF-e e NFC-e (47) e de 4.6 NF-e ABI (imóveis) (16)</td><td>Ingestão DFs, versão 2.14.0</td></tr>
+</tbody></table></div>
+<p>Cada fase só é publicada no portal depois de entrar em produção. O manual do cliente não muda: ele já pede todos os campos, e o middleware passa a entregá-los à medida que cada fase entra.</p>
+</div>
+
+<div class="section" id="s07">
+<div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Critérios de aceite</span></div>
+<ul>
+<li>Um documento com todos os campos da fase é aceito, e cada campo é consultável no SplitHub com o valor enviado.</li>
+<li>Um documento só com os campos da versão anterior continua aceito, sem aviso.</li>
+<li>Um valor fora do domínio do leiaute recusa o documento e informa o campo.</li>
+<li>Uma nota de saída é aceita e marcada como saída; um documento reenviado com mudança atualiza o anterior e guarda o histórico.</li>
+<li>O portal da API e o changelog trazem a fase só depois do deploy em produção.</li>
+</ul>
+</div>
+
+<div class="section" id="s08">
+<div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Decisões em aberto</span></div>
+<div class="table-wrap"><table><thead><tr><th>Nº</th><th>Decisão</th><th>Opções</th><th>Recomendação</th></tr></thead><tbody>
+<tr><td><strong>D-01</strong></td><td>Padrão de nomes dos grupos</td><td>Seguir a hierarquia do XML (<code>tax.ibs_cbs.g_ibscbs.v_ibs</code>) ou achatar como a API já faz (<code>tax.ibs_cbs.v_bc</code>)</td><td>Achatar no padrão atual, com a hierarquia só onde o mesmo nome se repete em grupos diferentes</td></tr>
+<tr><td><strong>D-02</strong></td><td>Nota de saída</td><td>Mesma rota de documentos ou rota própria</td><td>Mesma rota, com a direção calculada pelo CNPJ da empresa</td></tr>
+<tr><td><strong>D-03</strong></td><td>Subtipos</td><td>Campo <code>subtype</code> ou novos valores de <code>type</code></td><td>Campo <code>subtype</code>: não muda o domínio de <code>type</code> para quem já integra</td></tr>
+<tr><td><strong>D-04</strong></td><td>Documento alterado</td><td>Reenvio da mesma chave substitui o anterior ou só por PATCH</td><td>Reenvio substitui, com histórico: é o que o middleware faz quando <code>alteradoEm</code> muda</td></tr>
+<tr><td><strong>D-05</strong></td><td>Ordem das fases</td><td>Cabeçalho primeiro ou itens primeiro</td><td>Cabeçalho primeiro: muda menos o contrato e já destrava nota de saída, referências e blocos por tipo</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s09">
+<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Riscos</span></div>
+<div class="table-wrap"><table><thead><tr><th>Risco</th><th>Mitigação</th></tr></thead><tbody>
+<tr><td>Contrato inchado: mais de 160 campos novos numa rota</td><td>Todos opcionais; blocos por tipo de documento; a documentação mostra os campos por tipo</td></tr>
+<tr><td>Cliente disponibiliza no ERP antes da API receber</td><td>O middleware guarda o que a API não recebe e reenvia quando a fase entrar</td></tr>
+<tr><td>Nomes sugeridos mudam na D-01 depois do desenvolvimento começar</td><td>Fechar a D-01 antes da F1</td></tr>
+<tr><td>Leiaute oficial muda (novas NTs)</td><td>Cada fase revisa o leiaute vigente antes do desenvolvimento</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="section" id="s10">
+<div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Fontes</span></div>
+<ul>
+<li><a class="xref" href="https://split-hubhq.github.io/docs/manual-integracao-erp.html" target="_blank">Manual de integração com ERPs</a>, v1.0, 18/12/2026, seção 4.</li>
+<li>Portal da API, v2.11.0: <a class="xref" href="https://split-hubhq.github.io/docs/ingestao-dfs.html" target="_blank">Ingestão DFs</a>.</li>
+</ul>
+<p>A situação de cada campo vem da leitura do portal da API. Nada foi testado na API.</p>
+</div>
+
+<div class="section" id="versoes">
+<div class="sec-hdr"><span class="sec-num">—</span><span class="sec-title">Versões</span></div>
+<div class="ver-row"><div class="ver-num">v1.1</div><div class="ver-desc"><strong>18/12/2026</strong> &mdash; <strong>Só a API de ingestão de documentos.</strong> Saem os eventos, os comprovantes de RAD e a rota de pagamento de nota. Ficam 6 mudanças de regra e os 167 campos novos de documento, agora por grupo do manual, em três fases. O título muda para “Ajustes na API de ingestão de documentos: campos do manual de integração”. <a href="proposta-ajustes-api-manual-v1.0.html">Ver a v1.0</a>.</div></div>
+<div class="ver-row"><div class="ver-num">v1.0</div><div class="ver-desc"><strong>18/12/2026</strong> &mdash; Primeira proposta, com as APIs de documentos, eventos e RAD e uma rota nova de pagamento de nota.</div></div>
+</div>
+
+</div>
+<style>td:first-child strong{white-space:nowrap}.btn-copiar{font:600 14px inherit;font-family:inherit;color:#062A26;background:var(--teal,#0E9E8E);border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}.btn-copiar:focus-visible{outline:2px solid currentColor;outline-offset:2px}.copiado{font-size:13px;opacity:.8}@media print{.btn-copiar,.copiado{display:none}}</style>
+<script>
+{const R=[["Nº","Grupo do manual","Campo do manual","Situação","Campo na API (sugerido)","Observação"],["D07","4.1 Cabeçalho","dhAutorizacao","Novo","authorization_datetime",""],["D09","4.1 Cabeçalho","cMunOperacao","Novo","operation_municipality_code",""],["D10","4.1 Cabeçalho","tpPagAnt","Novo","tp_pag_ant",""],["D11","4.1 Cabeçalho","gCompraGov.tpEnteGov","Novo","g_compra_gov.tp_ente_gov",""],["D12","4.1 Cabeçalho","gCompraGov.pRedutor","Novo","g_compra_gov.p_redutor",""],["D13","4.1 Cabeçalho","gCompraGov.tpOperGov","Novo","g_compra_gov.tp_oper_gov",""],["D14","4.1 Cabeçalho","fornecedor.cnpjCpf","Novo","supplier.cnpj_cpf","Hoje a API só conhece o emitente (da chave) e o destinatário. Na nota de entrada emitida pelo comprador, o fornecedor é outro"],["D15","4.1 Cabeçalho","fornecedor.crt","Novo","supplier.crt",""],["D16","4.1 Cabeçalho","fornecedor.tpRegimeIBSCBS","Novo","supplier.tp_regime_ibscbs",""],["D18","4.1 Cabeçalho","referencias[].tipo","Novo","references[].type",""],["D19","4.1 Cabeçalho","referencias[].chave","Novo","references[].df_key",""],["D20","4.1 Cabeçalho","referencias[].nItem","Novo","references[].item_number",""],["D21","4.1 Cabeçalho","referencias[].nItemReferenciado","Novo","references[].referenced_item_number",""],["D22","4.1 Cabeçalho","vinculosPagamento[].nPag","Novo","payment_links[].n_pag",""],["D23","4.1 Cabeçalho","vinculosPagamento[].idTransacao","Novo","payment_links[].transaction_id",""],["D24","4.1 Cabeçalho","vinculosPagamento[].tpMeioPgto","Novo","payment_links[].method",""],["D25","4.1 Cabeçalho","vinculosPagamento[].CNPJReceb","Novo","payment_links[].receiver_cnpj",""],["D26","4.1 Cabeçalho","vinculosPagamento[].CNPJBasePSP","Novo","payment_links[].psp_cnpj_base",""],["D30","4.2 Item","itens[].nItem","Novo","items[].item_number",""],["D31","4.2 Item","itens[].ncm","Novo","items[].ncm",""],["D32","4.2 Item","itens[].nbs","Novo","items[].nbs",""],["D33","4.2 Item","itens[].unidade","Novo","items[].unit",""],["D34","4.2 Item","itens[].quantidade","Novo","items[].quantity",""],["D35","4.2 Item","itens[].cMunOperacao","Novo","items[].operation_municipality_code",""],["D36","4.2 Item","itens[].indDevolucao","Novo","items[].ind_devolucao",""],["D39","4.3 Tributos do item","itens[].IBSCBS.indDoacao","Novo","items[].tax.ibs_cbs.ind_doacao",""],["D41","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.vIBS","Novo","items[].tax.ibs_cbs.g_ibscbs.v_ibs",""],["D42","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSUF.pIBSUF","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.p_ibs_uf",""],["D43","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSUF.vIBSUF","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.v_ibs_uf",""],["D44","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSUF.gDif.pDif","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_dif.p_dif",""],["D45","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSUF.gDif.vDif","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_dif.v_dif",""],["D46","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSUF.gDevTrib.vDevTrib","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_dev_trib.v_dev_trib",""],["D47","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_red.p_red_aliq",""],["D48","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSUF.gRed.pAliqEfet","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_uf.g_red.p_aliq_efet",""],["D49","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSMun.pIBSMun","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.p_ibs_mun",""],["D50","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSMun.vIBSMun","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.v_ibs_mun",""],["D51","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSMun.gDif.pDif","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_dif.p_dif",""],["D52","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSMun.gDif.vDif","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_dif.v_dif",""],["D53","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSMun.gDevTrib.vDevTrib","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_dev_trib.v_dev_trib",""],["D54","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_red.p_red_aliq",""],["D55","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gIBSMun.gRed.pAliqEfet","Novo","items[].tax.ibs_cbs.g_ibscbs.g_ibs_mun.g_red.p_aliq_efet",""],["D56","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.pCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.p_cbs",""],["D57","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.vCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.v_cbs",""],["D58","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.gDif.pDif","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_dif.p_dif",""],["D59","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.gDif.vDif","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_dif.v_dif",""],["D60","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.gDevTrib.vDevTrib","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_dev_trib.v_dev_trib",""],["D61","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_red.p_red_aliq",""],["D62","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.gRed.pAliqEfet","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_red.p_aliq_efet",""],["D63","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.gALCZFMCBS.pAliqEfetRegCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_alc_zfm_cbs.p_aliq_efet_reg_cbs",""],["D64","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gCBS.gALCZFMCBS.vTribRegCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_cbs.g_alc_zfm_cbs.v_trib_reg_cbs",""],["D65","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.CSTReg","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.cst_reg",""],["D66","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.cClassTribReg","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.c_class_trib_reg",""],["D67","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegIBSUF","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.p_aliq_efet_reg_ibs_uf",""],["D68","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.vTribRegIBSUF","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.v_trib_reg_ibs_uf",""],["D69","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegIBSMun","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.p_aliq_efet_reg_ibs_mun",""],["D70","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.vTribRegIBSMun","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.v_trib_reg_ibs_mun",""],["D71","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.pAliqEfetRegCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.p_aliq_efet_reg_cbs",""],["D72","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribRegular.vTribRegCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_regular.v_trib_reg_cbs",""],["D73","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSUF","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.p_aliq_ibs_uf",""],["D74","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSUF","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.v_trib_ibs_uf",""],["D75","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribCompraGov.pAliqIBSMun","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.p_aliq_ibs_mun",""],["D76","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribCompraGov.vTribIBSMun","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.v_trib_ibs_mun",""],["D77","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribCompraGov.pAliqCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.p_aliq_cbs",""],["D78","4.3 Tributos do item","itens[].IBSCBS.gIBSCBS.gTribCompraGov.vTribCBS","Novo","items[].tax.ibs_cbs.g_ibscbs.g_trib_compra_gov.v_trib_cbs",""],["D79","4.3 Tributos do item","itens[].IBSCBS.gEstornoCred.vIBSEstCred","Novo","items[].tax.ibs_cbs.g_estorno_cred.v_ibs_est_cred",""],["D80","4.3 Tributos do item","itens[].IBSCBS.gEstornoCred.vCBSEstCred","Novo","items[].tax.ibs_cbs.g_estorno_cred.v_cbs_est_cred",""],["D81","4.3 Tributos do item","itens[].IBSCBS.gTribSN.gIBSSN.pIBSSN","Novo","items[].tax.ibs_cbs.g_trib_sn.g_ibs_sn.p_ibs_sn",""],["D82","4.3 Tributos do item","itens[].IBSCBS.gTribSN.gIBSSN.vIBSSN","Novo","items[].tax.ibs_cbs.g_trib_sn.g_ibs_sn.v_ibs_sn",""],["D83","4.3 Tributos do item","itens[].IBSCBS.gTribSN.gCBSSN.pCBSSN","Novo","items[].tax.ibs_cbs.g_trib_sn.g_cbs_sn.p_cbs_sn",""],["D84","4.3 Tributos do item","itens[].IBSCBS.gTribSN.gCBSSN.vCBSSN","Novo","items[].tax.ibs_cbs.g_trib_sn.g_cbs_sn.v_cbs_sn",""],["D85","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.CSTIS","Novo","items[].nfe.is.cst_is",""],["D86","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.cClassTribIS","Novo","items[].nfe.is.c_class_trib_is",""],["D87","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.vBCIS","Novo","items[].nfe.is.v_bc_is",""],["D88","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.pIS","Novo","items[].nfe.is.p_is",""],["D89","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.adRemIS","Novo","items[].nfe.is.ad_rem_is",""],["D90","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.uTrib","Novo","items[].nfe.is.u_trib",""],["D91","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.qTrib","Novo","items[].nfe.is.q_trib",""],["D92","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.IS.vIS","Novo","items[].nfe.is.v_is",""],["D93","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gRedBC.vRedBCIBS","Novo","items[].nfe.g_red_bc.v_red_bc_ibs",""],["D94","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gRedBC.vRedBCCBS","Novo","items[].nfe.g_red_bc.v_red_bc_cbs",""],["D95","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.indTransicao408","Novo","items[].nfe.ind_transicao408",""],["D96","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.tpALCZFMCBS","Novo","items[].nfe.tp_alc_zfm_cbs",""],["D97","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gTransfCred.competApur","Novo","items[].nfe.g_transf_cred.compet_apur",""],["D98","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gTransfCred.vIBS","Novo","items[].nfe.g_transf_cred.v_ibs",""],["D99","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gTransfCred.vCBS","Novo","items[].nfe.g_transf_cred.v_cbs",""],["D100","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gAjusteCompet.competApur","Novo","items[].nfe.g_ajuste_compet.compet_apur",""],["D101","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gAjusteCompet.vIBS","Novo","items[].nfe.g_ajuste_compet.v_ibs",""],["D102","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gAjusteCompet.vCBS","Novo","items[].nfe.g_ajuste_compet.v_cbs",""],["D103","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gEstornoCred.dPerda","Novo","items[].nfe.g_estorno_cred.occurrence_date",""],["D104","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.vBCCredPres","Novo","items[].nfe.g_cred_pres_oper.v_bc_cred_pres",""],["D105","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.cCredPres","Novo","items[].nfe.g_cred_pres_oper.c_cred_pres",""],["D106","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.gIBSCredPres.pCredPres","Novo","items[].nfe.g_cred_pres_oper.g_ibs_cred_pres.p_cred_pres",""],["D107","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.gIBSCredPres.vCredPres","Novo","items[].nfe.g_cred_pres_oper.g_ibs_cred_pres.v_cred_pres",""],["D108","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.gIBSCredPres.vCredPresCondSus","Novo","items[].nfe.g_cred_pres_oper.g_ibs_cred_pres.v_cred_pres_cond_sus",""],["D109","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.gCBSCredPres.pCredPres","Novo","items[].nfe.g_cred_pres_oper.g_cbs_cred_pres.p_cred_pres",""],["D110","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.gCBSCredPres.vCredPres","Novo","items[].nfe.g_cred_pres_oper.g_cbs_cred_pres.v_cred_pres",""],["D111","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresOper.gCBSCredPres.vCredPresCondSus","Novo","items[].nfe.g_cred_pres_oper.g_cbs_cred_pres.v_cred_pres_cond_sus",""],["D112","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresIBSZFM.competApur","Novo","items[].nfe.g_cred_pres_ibs_zfm.compet_apur",""],["D113","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresIBSZFM.tpCredPresIBSZFM","Novo","items[].nfe.g_cred_pres_ibs_zfm.tp_cred_pres_ibs_zfm",""],["D114","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gCredPresIBSZFM.vCredPresIBSZFM","Novo","items[].nfe.g_cred_pres_ibs_zfm.v_cred_pres_ibs_zfm",""],["D115","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gMonoPadrao","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.g_mono_padrao",""],["D116","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gMonoReten","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.g_mono_reten",""],["D117","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gMonoRet","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.g_mono_ret",""],["D118","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdRem.gpBioDiferenca","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_rem.gp_bio_diferenca",""],["D119","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gMonoPadrao","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.g_mono_padrao",""],["D120","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gMonoReten","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.g_mono_reten",""],["D121","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gMonoRet","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.g_mono_ret",""],["D122","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gIBSMonoAdValorem.gpBioDiferenca","Novo","items[].nfe.g_ibscbs_mono.g_ibs_mono_ad_valorem.gp_bio_diferenca",""],["D123","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gMonoPadrao","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.g_mono_padrao",""],["D124","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gMonoReten","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.g_mono_reten",""],["D125","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gMonoRet","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.g_mono_ret",""],["D126","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdRem.gpBioDiferenca","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_rem.gp_bio_diferenca",""],["D127","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gMonoPadrao","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.g_mono_padrao",""],["D128","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gMonoReten","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.g_mono_reten",""],["D129","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gMonoRet","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.g_mono_ret",""],["D130","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.gCBSMonoAdValorem.gpBioDiferenca","Novo","items[].nfe.g_ibscbs_mono.g_cbs_mono_ad_valorem.gp_bio_diferenca",""],["D131","4.4 Item, só para NF-e e NFC-e","itens[].blocoNFe.gIBSCBSMono.Direto em gIBSCBSMono","Novo","items[].nfe.g_ibscbs_mono.direto_em_g_ibscbs_mono",""],["D132","4.5 Cabeçalho próprio de cada tipo","blocoNFe.tpNF","Novo","nfe.tp_nf",""],["D133","4.5 Cabeçalho próprio de cada tipo","blocoNFe.finNFe","Novo","nfe.fin_nfe",""],["D134","4.5 Cabeçalho próprio de cada tipo","blocoNFe.tpNFDebito","Novo","nfe.tp_nf_debito",""],["D135","4.5 Cabeçalho próprio de cada tipo","blocoNFe.tpNFCredito","Novo","nfe.tp_nf_credito",""],["D136","4.5 Cabeçalho próprio de cada tipo","blocoCTe.tpCTe","Novo","cte.tp_cte",""],["D137","4.5 Cabeçalho próprio de cada tipo","blocoBPe.tpBPe","Novo","bpe.tp_bpe",""],["D138","4.5 Cabeçalho próprio de cada tipo","blocoBPe.tpCompra","Novo","bpe.tp_compra",""],["D139","4.5 Cabeçalho próprio de cada tipo","blocoNFCom.finNFCom","Novo","nfcom.fin_nfcom",""],["D140","4.5 Cabeçalho próprio de cada tipo","blocoNFCom.tpFat","Novo","nfcom.tp_fat",""],["D141","4.5 Cabeçalho próprio de cada tipo","blocoNFCom.indNotaEntrada","Novo","nfcom.ind_nota_entrada",""],["D142","4.5 Cabeçalho próprio de cada tipo","blocoNF3e.finNF3e","Novo","nf3e.fin_nf3e",""],["D143","4.5 Cabeçalho próprio de cada tipo","blocoNFAg.finNFAg","Novo","nfag.fin_nfag",""],["D144","4.5 Cabeçalho próprio de cada tipo","blocoNFAg.tpFat","Novo","nfag.tp_fat",""],["D145","4.5 Cabeçalho próprio de cada tipo","blocoNFGas.finNFGas","Novo","nfgas.fin_nfgas",""],["D146","4.5 Cabeçalho próprio de cada tipo","blocoNFGas.tpFat","Novo","nfgas.tp_fat",""],["D147","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.tpEmit","Novo","nfse.tp_emit",""],["D148","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.finNFSe","Novo","nfse.fin_nfse",""],["D149","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.cCredPres","Novo","nfse.c_cred_pres",""],["D150","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.pCredPresIBS","Novo","nfse.p_cred_pres_ibs",""],["D151","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.vCredPresIBS","Novo","nfse.v_cred_pres_ibs",""],["D152","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.pCredPresCBS","Novo","nfse.p_cred_pres_cbs",""],["D153","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.vCredPresCBS","Novo","nfse.v_cred_pres_cbs",""],["D173","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.indFinal","Novo","nfse.ind_final",""],["D174","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.cIndOp","Novo","nfse.c_ind_op",""],["D175","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.tomadorNIF","Novo","nfse.taker_nif",""],["D176","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.vCalcAjusteBCIBSCBS","Novo","nfse.v_calc_ajuste_bc_ibscbs",""],["D177","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.vAjusteBCIBSCBSComExt","Novo","nfse.v_ajuste_bc_ibscbs_com_ext",""],["D178","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.vCalcAjusteBCLocImoveis","Novo","nfse.v_calc_ajuste_bc_loc_imoveis",""],["D179","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.locacao.pCopropriedade","Novo","nfse.lease.p_copropriedade",""],["D180","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.locacao.vTotOper","Novo","nfse.lease.v_tot_oper",""],["D181","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.locacao.dVencOrig","Novo","nfse.lease.d_venc_orig",""],["D182","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.locacao.ajustesBC[].tpAjusteBCLocImoveis, vAjusteBCLocImoveis","Novo","nfse.lease.base_adjustments[].tp_ajuste_bc_loc_imoveis, nfse.lease.base_adjustments[].v_ajuste_bc_loc_imoveis",""],["D183","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.condominio.dVencOrig","Novo","nfse.condominium.d_venc_orig",""],["D184","4.5 Cabeçalho próprio de cada tipo","blocoNFSe.condominio.cobrancas[].tpCobranca, vCobranca","Novo","nfse.condominium.charges[].tp_cobranca, nfse.condominium.charges[].v_cobranca",""],["D154","4.6 NF-e ABI (imóveis)","blocoABI.tpNF","Novo","abi.tp_nf",""],["D155","4.6 NF-e ABI (imóveis)","blocoABI.finNFe","Novo","abi.fin_nfe",""],["D156","4.6 NF-e ABI (imóveis)","blocoABI.modOper","Novo","abi.mod_oper",""],["D157","4.6 NF-e ABI (imóveis)","blocoABI.transmitentes[].cnpjCpf","Novo","abi.transmitentes[].cnpj_cpf",""],["D158","4.6 NF-e ABI (imóveis)","blocoABI.transmitentes[].pTransIndiv","Novo","abi.transmitentes[].p_trans_indiv",""],["D159","4.6 NF-e ABI (imóveis)","blocoABI.transmitentes[].indContrib","Novo","abi.transmitentes[].ind_contrib",""],["D160","4.6 NF-e ABI (imóveis)","blocoABI.adquirentes[].cnpjCpf","Novo","abi.acquirers[].cnpj_cpf",""],["D161","4.6 NF-e ABI (imóveis)","blocoABI.adquirentes[].pAquisicao","Novo","abi.acquirers[].p_aquisicao",""],["D162","4.6 NF-e ABI (imóveis)","blocoABI.adquirentes[].indContrib","Novo","abi.acquirers[].ind_contrib",""],["D163","4.6 NF-e ABI (imóveis)","blocoABI.cCIB","Novo","abi.c_cib",""],["D164","4.6 NF-e ABI (imóveis)","blocoABI.vPagAntecip","Novo","abi.v_pag_antecip",""],["D165","4.6 NF-e ABI (imóveis)","blocoABI.dtPagAntecip","Novo","abi.dt_pag_antecip",""],["D166","4.6 NF-e ABI (imóveis)","blocoABI.gExigSusp.tpSusp","Novo","abi.g_exig_susp.tp_susp",""],["D167","4.6 NF-e ABI (imóveis)","blocoABI.gExigSusp.nProcesso","Novo","abi.g_exig_susp.n_processo",""],["D168","4.6 NF-e ABI (imóveis)","blocoABI.CNPJIncImob","Novo","abi.cnpj_inc_imob",""],["D169","4.6 NF-e ABI (imóveis)","blocoABI.vRecTotal","Novo","abi.v_rec_total",""]];const tsv=R.map(r=>r.join('\t')).join('\n');
+const b=document.getElementById('copiar'),o=document.getElementById('copiado');
+b.addEventListener('click',async()=>{const ok=m=>o.textContent=m;try{await navigator.clipboard.writeText(tsv);ok((R.length-1)+' linhas copiadas.')}catch(e){const t=document.createElement('textarea');t.value=tsv;document.body.appendChild(t);t.select();let y=false;try{y=document.execCommand('copy')}catch(_){}t.remove();ok(y?(R.length-1)+' linhas copiadas.':'Não foi possível copiar.')}});}
+</script>
+</body>
+</html>
