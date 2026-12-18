@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configurações de inconsistências · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --app-bar:#3FBFA0; --app-bar-txt:#0B3B33; --on-accent:#FFFFFF;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030;
+  --app-bar:#137A68; --app-bar-txt:#E4F7F2; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030;
+  --app-bar:#137A68; --app-bar-txt:#E4F7F2; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+h3 { font-size: 14.5px; font-weight: 700; margin: 22px 0 8px; color: var(--txt1); }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain, ol.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li, ol.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong, ol.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout.ok { border-color: var(--teal); background: var(--teal-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 220px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt3); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.red { background: var(--red-d); color: var(--red); }
+.chip.teal { background: var(--teal-d); color: var(--teal); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+@media (max-width: 860px) { .tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .duas, .tres { grid-template-columns: minmax(0, 1fr); } }
+.pc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.pc.hoje { border-color: var(--amber); }
+.pc.novo { border-color: var(--teal); }
+.pc .pct { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); margin-bottom: 4px; }
+.pc ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--txt2); }
+.pc li { margin: 3px 0; }
+.dica { font-size: 12.5px; color: var(--txt3); margin: 6px 0 10px; }
+
+/* escolha da tela */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+.seg button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 8px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--txt1); border-color: var(--txt1); color: var(--bg); }
+
+/* ══ moldura do protótipo, no visual do tax-rs ══ */
+.fr { container-type: inline-size; border: 1px solid var(--brd); border-radius: 10px; background: var(--sur2); overflow: hidden; min-width: 0; }
+.ap-bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--app-bar); color: var(--app-bar-txt); font-size: 12px; font-weight: 600; min-width: 0; }
+.ap-bar .lg { font-weight: 800; font-size: 15px; }
+.ap-bar .ge { margin: 0 auto; background: var(--sur); color: var(--txt1); border-radius: 20px; padding: 2px 12px; font-size: 11.5px; white-space: nowrap; }
+.ap-bar .us { font-size: 11px; white-space: nowrap; }
+@container (max-width: 520px) { .ap-bar .us { display: none; } }
+.ap { padding: 14px; min-width: 0; }
+.ap-crumb { font-size: 11.5px; color: var(--txt3); margin-bottom: 6px; }
+.ap-crumb b { color: var(--txt1); }
+.ap-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; min-width: 0; }
+.ap-h .t { font-size: 16px; font-weight: 700; color: var(--txt1); }
+.ap-h .s { font-size: 12px; color: var(--txt3); }
+.ap-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--brd); margin-bottom: 12px; }
+.ap-tabs span { font-size: 12px; font-weight: 600; padding: 6px 12px; color: var(--txt3); border-bottom: 2px solid transparent; }
+.ap-tabs span.on { color: var(--teal); border-color: var(--teal); }
+.btn { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); cursor: pointer; white-space: nowrap; }
+.btn.pri { background: var(--teal); border-color: var(--teal); color: var(--on-accent); }
+.btn.sm { font-size: 11px; padding: 3px 9px; }
+.btn.dng { color: var(--red); border-color: var(--red-d); }
+.bts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crd { background: var(--sur); border: 1px solid var(--brd); border-radius: 9px; padding: 12px 14px; min-width: 0; }
+.crd + .crd { margin-top: 10px; }
+.crd-t { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--txt1); margin-bottom: 8px; }
+.crd-t small { font-weight: 500; color: var(--txt3); font-size: 11px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+@container (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 9px; padding: 10px 12px; min-width: 0; }
+.kpi .k { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); }
+.kpi .v { font-size: 20px; font-weight: 800; color: var(--txt1); line-height: 1.3; }
+.kpi .v.red { color: var(--red); } .kpi .v.amb { color: var(--amber); } .kpi .v.teal { color: var(--teal); }
+.kpi .n { font-size: 11px; color: var(--txt3); }
+.g2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container (min-width: 760px) { .g2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .g2.eq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.g3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container (min-width: 760px) { .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lst { display: flex; flex-direction: column; }
+.li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed var(--brd); min-width: 0; }
+.li:last-child { border-bottom: 0; }
+.li .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--txt3); margin-top: 6px; flex-shrink: 0; }
+.li .pt.ok { background: var(--green); } .li .pt.red { background: var(--red); } .li .pt.amb { background: var(--amber); } .li .pt.teal { background: var(--teal); } .li .pt.blue { background: var(--blue); }
+.li .c { min-width: 0; flex: 1 1 auto; }
+.li .c b { display: block; font-size: 12.5px; color: var(--txt1); font-weight: 600; overflow-wrap: anywhere; }
+.li .c span { font-size: 11.5px; color: var(--txt3); overflow-wrap: anywhere; }
+.li .r { flex-shrink: 0; font-size: 11.5px; color: var(--txt2); text-align: right; }
+.tb { overflow-x: auto; border: 1px solid var(--brd); border-radius: 8px; }
+.tb table { font-size: 12px; }
+.tb th { font-size: 10px; padding: 7px 10px; }
+.tb td { padding: 7px 10px; white-space: nowrap; }
+.frm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container (min-width: 620px) { .frm.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fld { min-width: 0; }
+.fld label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 3px; }
+.fld .in, .fld select { width: 100%; min-width: 0; font: inherit; font-size: 12.5px; padding: 6px 9px; border: 1px solid var(--brd); border-radius: 7px; background: var(--sur); color: var(--txt1); }
+.fld .in { min-height: 32px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.fld .hint { font-size: 11px; color: var(--txt3); margin-top: 3px; }
+.tag { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; padding: 1px 8px; border-radius: 20px; background: var(--sur2); border: 1px solid var(--brd); color: var(--txt2); }
+.tag.teal { background: var(--teal-d); border-color: transparent; color: var(--teal); }
+.tag.amb { background: var(--amber-d); border-color: transparent; color: var(--amber); }
+.tag.red { background: var(--red-d); border-color: transparent; color: var(--red); }
+.tag.blue { background: var(--blue-d); border-color: transparent; color: var(--blue); }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.steps span { font-size: 11.5px; font-weight: 600; color: var(--txt3); padding: 3px 10px; border-radius: 20px; border: 1px solid var(--brd); background: var(--sur); }
+.steps span.on { color: var(--on-accent); background: var(--teal); border-color: var(--teal); }
+.steps span.ok { color: var(--teal); border-color: var(--teal); }
+.prev { border: 1px dashed var(--brd); border-radius: 8px; padding: 10px 12px; background: var(--sur2); font-size: 12px; color: var(--txt2); min-width: 0; overflow-wrap: anywhere; }
+.prev .ph { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin-bottom: 6px; }
+.prev b { color: var(--txt1); }
+.mail { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--txt2); }
+.mail .mh { font-size: 11px; color: var(--txt3); border-bottom: 1px solid var(--brd); padding-bottom: 6px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.mail .mh b { color: var(--txt1); }
+.selo { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: var(--gray-d); color: var(--gray); text-transform: uppercase; letter-spacing: .04em; }
+/* linha do tempo da régua */
+.rl { position: relative; padding: 26px 4px 8px; overflow-x: auto; }
+.rl-track { position: relative; height: 4px; background: var(--brd); border-radius: 2px; min-width: 560px; margin: 0 10px; }
+.rl-zero { position: absolute; top: -18px; bottom: -18px; width: 2px; background: var(--red); }
+.rl-zero::after { content: "vencimento"; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: var(--red); white-space: nowrap; }
+.rl-st { position: absolute; top: -9px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; }
+.rl-st i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--sur); background: var(--amber); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 10px; color: var(--on-accent); font-weight: 800; }
+.rl-st.pos i { background: var(--blue); } .rl-st.rad i { background: var(--red); }
+.rl-st b { font-size: 11px; color: var(--txt1); font-family: var(--ff-mono); }
+.rl-st span { font-size: 10.5px; color: var(--txt3); text-align: center; line-height: 1.3; }
+.rl-pad { height: 66px; min-width: 560px; }
+/* simulação */
+.sim { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.sim input[type=range] { flex: 1 1 220px; min-width: 0; accent-color: var(--teal); }
+.sim .d { font-family: var(--ff-mono); font-size: 13px; font-weight: 700; color: var(--txt1); white-space: nowrap; }
+.bar { height: 6px; border-radius: 3px; background: var(--sur2); overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--teal); }
+.bar i.amb { background: var(--amber); } .bar i.red { background: var(--red); }
+.vazio { font-size: 12px; color: var(--txt3); padding: 10px 0; }
+.tela[hidden] { display: none; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível — endpoint, chave,
+   JSON, ID — quebra dentro do próprio bloco em vez de empurrar a
+   página. Bloco largo rola dentro do seu container, nunca no body. */
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { overflow-wrap: normal; }
+ul.plain li, ul.plain li > *, ol.plain li { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+.table-wrap, .tb, .rl { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .doc, .section { overflow-wrap: anywhere; }
+  .ap { padding: 10px; }
+  h1 { font-size: 22px; }
+}
+
+/* ══ painel de configurações de inconsistências ══ */
+:root { --overlay: rgba(19,23,32,.45); }
+:root[data-theme="dark"] { --overlay: rgba(0,0,0,.6); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --overlay: rgba(0,0,0,.6); } }
+.ci-fam { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--txt3); margin: 14px 0 6px; }
+.ci-fam:first-child { margin-top: 0; }
+.ci-item { background: var(--sur); border: 1px solid var(--brd); border-radius: 9px; padding: 12px 14px; min-width: 0; }
+.ci-item + .ci-item { margin-top: 8px; }
+.ci-item.mud { border-color: var(--amber); }
+.ci-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-start; justify-content: space-between; min-width: 0; }
+.ci-nome { font-size: 13px; font-weight: 700; color: var(--txt1); overflow-wrap: anywhere; }
+.ci-chave { font-family: var(--ff-mono); font-size: 10.5px; color: var(--txt3); overflow-wrap: anywhere; }
+.ci-desc { font-size: 12px; color: var(--txt2); margin: 4px 0 8px; }
+.ci-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.ci-op { display: flex; gap: 7px; align-items: flex-start; flex: 1 1 210px; min-width: 0; border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px; background: var(--sur); cursor: pointer; font-size: 12px; color: var(--txt2); }
+.ci-op input { margin-top: 3px; accent-color: var(--teal); flex-shrink: 0; }
+.ci-op b { display: block; color: var(--txt1); font-size: 12.5px; }
+.ci-op.on { border-color: var(--teal); background: var(--teal-d); }
+.ci-op.dis { cursor: not-allowed; opacity: .75; }
+.ci-rod { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: var(--txt3); }
+.ci-aviso { border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 12px; background: var(--blue-d); color: var(--txt2); border-left: 3px solid var(--blue); }
+.ci-aviso.warn { background: var(--amber-d); border-color: var(--amber); }
+.ci-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--amber); border-radius: 9px; background: var(--sur); font-size: 12px; color: var(--txt2); }
+.ci-bar[hidden] { display: none; }
+.mdl-fundo { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.mdl-fundo[hidden] { display: none; }
+.mdl { background: var(--sur); border: 1px solid var(--brd); border-radius: 12px; width: 100%; max-width: 620px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 18px 20px; min-width: 0; }
+.mdl h4 { font-size: 15px; color: var(--txt1); margin-bottom: 6px; }
+.mdl .mud-l { border: 1px solid var(--brd); border-radius: 8px; padding: 9px 11px; margin: 8px 0; font-size: 12px; color: var(--txt2); background: var(--sur2); overflow-wrap: anywhere; }
+.mdl .mud-l b { color: var(--txt1); }
+.mdl textarea { width: 100%; min-width: 0; font: inherit; font-size: 12.5px; padding: 7px 9px; border: 1px solid var(--brd); border-radius: 7px; background: var(--sur); color: var(--txt1); min-height: 60px; resize: vertical; }
+.mdl .err { font-size: 11.5px; color: var(--red); margin-top: 4px; }
+.mdl .err[hidden] { display: none; }
+@media (max-width: 640px) { .mdl { padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="prds.html#sec-decisao">← Hub de PRDs · 03 Para decisão</a>
+<div class="eyebrow">Proposta · Gestão de Inconsistências · Configurações › Inconsistências</div>
+<h1>Configurações de inconsistências: o cliente decide como o produto age em cada tipo</h1>
+<p class="subtitle">Alguns tipos de inconsistência têm mais de um comportamento razoável: uma ocorrência por tributo ou uma por documento, abrir ocorrência ou só alertar. Hoje a escolha está no código. Esta proposta cria o painel Configurações › Inconsistências, em que o próprio cliente escolhe, tipo a tipo, com o padrão já marcado, trilha de quem mudou e o efeito nas ocorrências abertas explicado antes de salvar.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">18/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Módulo</span><span class="meta-val">Inconsistências (PRD v1.10.1)</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 10</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Em decisão</span></span>
+</div>
+
+<div class="callout">
+  <div class="ct">O que foi pedido em 18/12/2026</div>
+  <p>“Uma inconsistência por tributo”: deixar configurável pelo cliente. Na gestão de inconsistências, criar um painel de configuração em que o cliente determina como agir em cada tipo de inconsistência que tenha mais de uma possibilidade. O mesmo para o CST 410: hoje gera alerta no DF e no RF, sem abrir inconsistência, e isso também fica configurável.</p>
+</div>
+
+<div class="callout warn">
+  <div class="ct">O que já está decidido e o que esta proposta decide</div>
+  <p>Os <strong>padrões</strong> dos três primeiros comportamentos já foram decididos em 18/12/2026 e estão sendo construídos no código: uma ocorrência por tributo, DF sem CBS ou sem IBS destacado abre ocorrência, CST 410 com valor zero só alerta. Esta proposta não muda esses padrões: decide o <strong>painel</strong> que permite ao cliente trocá-los e quais outros comportamentos entram nele. Nada vai para PRD antes do aceite.</p>
+</div>
+
+<nav class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
+  <li><a href="#s1"><span class="toc-num">01</span>O que existe hoje</a></li>
+  <li><a href="#s2"><span class="toc-num">02</span>Regras do painel</a></li>
+  <li><a href="#s3"><span class="toc-num">03</span>Tipos configuráveis e padrões</a></li>
+  <li><a href="#s4"><span class="toc-num">04</span>Protótipo do painel</a></li>
+  <li><a href="#s5"><span class="toc-num">05</span>Efeito nas ocorrências abertas</a></li>
+  <li><a href="#s6"><span class="toc-num">06</span>Quem pode, trilha e suporte</a></li>
+  <li><a href="#s7"><span class="toc-num">07</span>Funcionalidades</a></li>
+  <li><a href="#s8"><span class="toc-num">08</span>Impacto nos documentos</a></li>
+  <li><a href="#s9"><span class="toc-num">09</span>Decisões</a></li>
+  <li><a href="#s10"><span class="toc-num">10</span>Etapas</a></li>
+  <li><a href="#s11"><span class="toc-num">11</span>Histórico de versões</a></li>
+</ul></nav>
+
+<div class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">O que existe hoje</span></div>
+  <ul class="plain">
+    <li><strong>DF sem registro na apuração assistida</strong> (<code>apur_df_sem_registro</code>, família B do <a href="prd-inconsistencias.html#fam-b">PRD de Inconsistências</a>): nasce passados 30 dias sem o órgão ter o documento, e é <strong>uma por tributo</strong>: a da CBS nomeia a Receita Federal, a do IBS nomeia o Comitê Gestor, porque o caminho de resolução é diferente em cada um.</li>
+    <li><strong>DF sem CBS destacada e DF sem IBS destacado</strong> (decisão de 18/12/2026, em construção): o documento sem o grupo do tributo no XML, ou com valor zero, é importado e abre uma ocorrência que diz que não há tributo destacado. Uma por tributo.</li>
+    <li><strong>CST 410</strong> (imunidade ou não incidência) com valor zero (decisão de 18/12/2026, em construção): gera <strong>alerta</strong> no DF e no RF e não abre ocorrência.</li>
+    <li><strong>Raiz de CNPJ sem arquivo da apuração assistida</strong> (decisão de 18/12/2026, em construção): enquanto não chega o primeiro arquivo daquela raiz e daquele tributo, a CAPUR fica <em>pendente de conciliação</em> e “DF sem registro” não abre.</li>
+    <li><strong>Campos de conciliação da importação da Receita Federal</strong> (decisão de 18/12/2026): além de chave e valores, a conciliação passa a conferir modelo, data de emissão, período e contribuinte, e o sentido da operação (entrada × saída). Cada divergência pode virar ocorrência, alerta ou nada.</li>
+  </ul>
+  <p>Tudo isso hoje é fixo no código e igual para todos os clientes. Um cliente que trata a CBS e o IBS com o mesmo time pode preferir uma ocorrência por documento; outro, com muitos documentos imunes, pode querer acompanhar o CST 410 como ocorrência. O painel deixa essa escolha com o cliente sem que cada pedido vire código.</p>
+</div>
+
+<div class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Regras do painel</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Regra</th></tr></thead>
+    <tbody>
+      <tr><td class="id">RN-CI-01</td><td class="wrap">Só entra no painel o tipo que tem <strong>mais de um comportamento possível</strong>. Tipo com um comportamento só não aparece.</td></tr>
+      <tr><td class="id">RN-CI-02</td><td class="wrap">A configuração é <strong>do cliente</strong> (da organização) e vale para todos os CNPJs dela (D-CI-02). Não existe configuração global que um cliente mude para outro.</td></tr>
+      <tr><td class="id">RN-CI-03</td><td class="wrap">Todo tipo configurável tem um <strong>padrão</strong>, o comportamento que o produto adota sem ninguém mexer. Cliente novo nasce com os padrões. O painel marca o padrão com o selo “Padrão” e o que foi trocado com “Alterado”, e oferece “Voltar ao padrão”.</td></tr>
+      <tr><td class="id">RN-CI-04</td><td class="wrap">A configuração muda <strong>como o problema aparece</strong>, nunca o que se apropria. Um DF sem registro no órgão continua sem apropriar o crédito, seja uma ocorrência por tributo, uma por DF ou só um alerta. Os selos do DF e do RF e os bloqueios do crédito não dependem do painel.</td></tr>
+      <tr><td class="id">RN-CI-05</td><td class="wrap">O comportamento mínimo é o <strong>alerta</strong>: não há opção “ignorar” (D-CI-08). Alerta é selo e aviso no DF e no RF, visível nos filtros, sem ocorrência, sem atendimento e sem prazo.</td></tr>
+      <tr><td class="id">RN-CI-06</td><td class="wrap">Quando a ocorrência é por tributo, cada uma nomeia o seu órgão: <strong>Receita Federal</strong> na CBS, <strong>Comitê Gestor</strong> no IBS. Quando é por DF, a ocorrência traz uma linha por tributo, cada linha com o seu órgão e a sua situação, e só se resolve quando as duas linhas estiverem resolvidas.</td></tr>
+      <tr><td class="id">RN-CI-07</td><td class="wrap">A mudança vale para as <strong>detecções novas</strong> a partir do momento em que é salva. Ocorrências abertas só mudam se quem salvou escolher reprocessá-las, depois de ver a prévia (D-CI-01). Ocorrências resolvidas ou canceladas nunca mudam.</td></tr>
+      <tr><td class="id">RN-CI-08</td><td class="wrap">Só o <strong>Administrador</strong> do cliente altera (D-CI-03). Fiscal e Leitura veem o painel e o histórico. Toda mudança pede motivo e fica na trilha com quem, quando, antes, depois e a escolha sobre as abertas.</td></tr>
+      <tr><td class="id">RN-CI-09</td><td class="wrap">O <strong>suporte da plataforma</strong> vê, no backoffice, a configuração e o histórico de cada cliente, só leitura, com os tipos fora do padrão em destaque (D-CI-04). Ele não altera pelo cliente.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Tipos configuráveis e padrões</span></div>
+  <p>Três comportamentos com o padrão já decidido em 18/12/2026, que entram no painel na primeira versão, e três candidatos, que dependem das decisões da seção 09.</p>
+  <h3>Com o padrão decidido</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Tipo</th><th>Comportamentos possíveis</th><th>Padrão</th></tr></thead>
+    <tbody>
+      <tr><td class="id">C-01</td><td class="wrap"><strong>DF sem registro na apuração assistida</strong><div class="dica"><code>apur_df_sem_registro</code> · família B</div></td><td class="wrap">Uma por tributo (CBS na Receita Federal, IBS no Comitê Gestor) · uma por DF, com uma linha por tributo</td><td><span class="chip teal">Uma por tributo</span></td></tr>
+      <tr><td class="id">C-02</td><td class="wrap"><strong>DF sem CBS destacada · DF sem IBS destacado</strong><div class="dica">chaves novas, a definir no catálogo · sem o grupo do tributo no XML ou com valor zero</div></td><td class="wrap">Uma por tributo · uma por DF (“DF sem CBS e IBS destacados” quando faltam os dois)</td><td><span class="chip teal">Uma por tributo</span></td></tr>
+      <tr><td class="id">C-03</td><td class="wrap"><strong>CST 410 com valor zero</strong><div class="dica">imunidade ou não incidência</div></td><td class="wrap">Só alerta no DF e no RF · abrir a ocorrência “sem destaque” (C-02)</td><td><span class="chip teal">Só alerta</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>A granularidade é escolhida <strong>tipo a tipo</strong> (D-CI-09): o cliente pode querer uma por DF em C-02, que é problema do emitente, e uma por tributo em C-01, em que cada órgão tem o seu caminho.</p>
+
+  <h3>Candidatos</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Comportamento</th><th>Opções</th><th>Padrão proposto</th><th>Decisão</th></tr></thead>
+    <tbody>
+      <tr><td class="id">C-04</td><td class="wrap"><strong>Espera antes de “DF sem registro”</strong></td><td class="wrap">15 · 30 · 45 · 60 dias depois da emissão</td><td><span class="chip teal">30 dias</span></td><td>D-CI-05</td></tr>
+      <tr><td class="id">C-05</td><td class="wrap"><strong>Raiz de CNPJ sem arquivo da apuração assistida</strong></td><td class="wrap">Aguardar o primeiro arquivo daquela raiz e tributo (CAPUR pendente de conciliação, “DF sem registro” não abre) · abrir “DF sem registro” depois da espera mesmo sem arquivo</td><td><span class="chip teal">Aguardar</span></td><td>D-CI-06</td></tr>
+      <tr><td class="id">C-06</td><td class="wrap"><strong>Divergências de campo na conciliação com a Receita Federal</strong>: modelo, data de emissão, período, contribuinte, sentido trocado</td><td class="wrap">Abrir ocorrência · só alerta, campo a campo</td><td class="wrap">Ver a tabela abaixo</td><td>D-CI-07</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>C-06 · divergências de campo, campo a campo</h3>
+  <p>O padrão proposto segue o efeito no crédito: o que muda <strong>quem</strong> se apropria, <strong>quando</strong> ou <strong>de que lado</strong> abre ocorrência; o que é só cadastro alerta.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Campo</th><th>Quando diverge</th><th>Efeito no crédito</th><th>Padrão proposto</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Período</strong></td><td class="wrap">O órgão registrou o documento em outro período de apuração</td><td class="wrap">Muda o mês em que o crédito se apropria e o prazo que corre</td><td><span class="chip red">Ocorrência</span></td></tr>
+      <tr><td><strong>Contribuinte</strong></td><td class="wrap">O órgão registrou o documento em outro CNPJ (outro estabelecimento ou outra raiz)</td><td class="wrap">O crédito fica em outro CNPJ</td><td><span class="chip red">Ocorrência</span></td></tr>
+      <tr><td><strong>Sentido trocado</strong></td><td class="wrap">O documento é entrada na plataforma e saída no órgão, ou o contrário</td><td class="wrap">Crédito lido como débito, ou débito como crédito</td><td><span class="chip red">Ocorrência</span></td></tr>
+      <tr><td><strong>Modelo</strong></td><td class="wrap">O modelo do documento (55, 57, 62…) difere</td><td class="wrap">Nenhum direto: cadastro</td><td><span class="chip warn">Alerta</span></td></tr>
+      <tr><td><strong>Data de emissão</strong></td><td class="wrap">A data difere, mas no mesmo período (em período diferente, vale a linha “Período”)</td><td class="wrap">Nenhum direto: cadastro</td><td><span class="chip warn">Alerta</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><div class="ct">Só a Receita Federal, por enquanto</div><p>Estes campos vêm do arquivo da apuração assistida da CBS. Se o arquivo do Comitê Gestor (IBS) trouxer os mesmos campos, a mesma configuração vale para os dois tributos, com o órgão nomeado em cada ocorrência; isso fica a confirmar com o MOC do IBS.</p></div>
+</div>
+
+<div class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Protótipo do painel</span></div>
+  <p>Configurações › Inconsistências, ao lado de Configurações › Atendimento (grupos, regras de roteamento). Navegável: troque o perfil, mude uma opção, salve e veja a confirmação e o histórico. Os candidatos aparecem com o selo da decisão de que dependem; a raiz sem arquivo (C-05) fica de fora porque a recomendação é mantê-la fixa (D-CI-06).</p>
+  <div class="seg" role="group" aria-label="Perfil">
+    <button type="button" data-perfil="admin" aria-pressed="true">Administrador do cliente</button>
+    <button type="button" data-perfil="fiscal" aria-pressed="false">Fiscal</button>
+    <button type="button" data-perfil="suporte" aria-pressed="false">Suporte da plataforma (backoffice)</button>
+  </div>
+  <div class="fr">
+    <div class="ap-bar"><span class="lg">S</span><span class="ge" id="ci-ge">Grupo Econômico ▾</span><span class="us" id="ci-us">José da Silva · Administrador</span></div>
+    <div class="ap">
+      <div class="ap-crumb" id="ci-crumb">Configurações › <b>Inconsistências</b></div>
+      <div class="ap-h"><div><div class="t">Comportamento das inconsistências</div><div class="s" id="ci-resumo"></div></div></div>
+      <div class="ap-tabs" role="tablist">
+        <span class="on" data-aba="tipos" role="tab" tabindex="0">Tipos configuráveis</span>
+        <span data-aba="hist" role="tab" tabindex="0">Histórico</span>
+      </div>
+      <div id="ci-aviso"></div>
+      <div class="tela" id="aba-tipos"><div id="ci-lista"></div>
+        <div class="ci-bar" id="ci-bar" hidden><span id="ci-bar-t"></span><span class="bts"><button class="btn sm" type="button" id="ci-desc">Descartar</button><button class="btn sm pri" type="button" id="ci-salvar">Revisar e salvar</button></span></div>
+      </div>
+      <div class="tela" id="aba-hist" hidden><div class="crd"><div class="crd-t">Mudanças na configuração <small>mais recentes primeiro</small></div><div class="lst" id="ci-hist"></div></div></div>
+    </div>
+  </div>
+  <p class="dica">Os números de ocorrências abertas e de documentos são de exemplo.</p>
+</div>
+
+<div class="mdl-fundo" id="ci-mdl" hidden>
+  <div class="mdl" role="dialog" aria-modal="true" aria-labelledby="ci-mdl-t">
+    <h4 id="ci-mdl-t">Confirmar a mudança</h4>
+    <p>A configuração vale para todos os CNPJs do cliente e para as detecções novas a partir de agora.</p>
+    <div id="ci-mdl-mud"></div>
+    <div id="ci-mdl-ab"></div>
+    <div class="fld" style="margin-top:10px"><label for="ci-motivo">Motivo (obrigatório)</label><textarea id="ci-motivo" placeholder="Ex.: o mesmo time trata CBS e IBS"></textarea><div class="err" id="ci-err" hidden>Informe o motivo.</div></div>
+    <div class="bts" style="margin-top:12px;justify-content:flex-end"><button class="btn sm" type="button" id="ci-cancelar">Cancelar</button><button class="btn sm pri" type="button" id="ci-confirmar">Confirmar</button></div>
+  </div>
+</div>
+
+<div class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Efeito nas ocorrências abertas</span></div>
+  <p>Recomendação (D-CI-01): a mudança vale para as detecções novas; na confirmação, quem salva vê quantas ocorrências abertas a mudança alcança e escolhe se elas ficam como estão ou são reprocessadas. Resolvidas e canceladas nunca mudam. O reprocessamento faz o seguinte:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mudança</th><th>Reprocessar as abertas faz</th><th>Trilha</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><strong>Por tributo → por DF</strong></td><td class="wrap">As duas ocorrências abertas do mesmo DF viram uma, com uma linha por tributo. A que fica é a mais antiga; responsável, grupo e histórico das duas passam para ela. A outra é encerrada como “consolidada em INC-n”.</td><td class="wrap">Nas duas, com o motivo da mudança</td></tr>
+      <tr><td class="wrap"><strong>Por DF → por tributo</strong></td><td class="wrap">A ocorrência aberta se divide em uma por tributo; cada uma herda responsável, grupo e histórico. Linha já resolvida não vira ocorrência.</td><td class="wrap">Na original e nas novas</td></tr>
+      <tr><td class="wrap"><strong>Alerta → ocorrência</strong></td><td class="wrap">Abre ocorrência para os documentos que hoje têm o alerta e ainda estão no prazo de apropriação. Entra no roteamento como qualquer ocorrência nova.</td><td class="wrap">Na ocorrência nova, com a origem “configuração”</td></tr>
+      <tr><td class="wrap"><strong>Ocorrência → alerta</strong></td><td class="wrap">Encerra as ocorrências abertas como “convertida em alerta por configuração” e põe o alerta no DF e no RF. Ocorrência com evento fiscal pedido ou atendimento em andamento não é encerrada: fica aberta e é listada na confirmação.</td><td class="wrap">Na ocorrência encerrada e no DF</td></tr>
+      <tr><td class="wrap"><strong>Espera de “DF sem registro”</strong> (C-04)</td><td class="wrap">Encurtar: abre as que já passaram da espera nova. Alongar: as abertas que ainda não chegaram na espera nova voltam a aguardar, encerradas como “dentro da espera”.</td><td class="wrap">Na ocorrência</td></tr>
+    </tbody>
+  </table></div>
+  <p>Sem reprocessar, convivem por um tempo ocorrências no formato antigo e no novo. A listagem mostra a granularidade de cada ocorrência, e o filtro por tipo traz as duas.</p>
+</div>
+
+<div class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Quem pode, trilha e suporte</span></div>
+  <h3>Permissões</h3>
+  <p>Segue o modelo de perfis da <a href="proposta-gestao-usuarios.html#s03">gestão de usuários</a>: uma linha nova, Config → Inconsistências, igual à de Execução RAD, Integrações e Automações.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Quem</th><th>Ver o painel e o histórico</th><th>Alterar e voltar ao padrão</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Administrador</strong></td><td>Sim</td><td>Sim (Administrar)</td></tr>
+      <tr><td><strong>Fiscal</strong></td><td>Sim</td><td>Não (D-CI-03)</td></tr>
+      <tr><td><strong>Tesouraria</strong></td><td>Sim</td><td>Não</td></tr>
+      <tr><td><strong>Leitura</strong></td><td>Sim</td><td>Não</td></tr>
+      <tr><td><strong>Fornecedor</strong></td><td>Não</td><td>Não</td></tr>
+      <tr><td><strong>Suporte da plataforma</strong></td><td class="wrap">Sim, no backoffice, só leitura</td><td>Não (D-CI-04)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Trilha</h3>
+  <ul class="plain">
+    <li>Cada mudança registra: quem, quando, tipo, valor antes, valor depois, motivo, a escolha sobre as abertas e quantas ocorrências o reprocessamento alcançou.</li>
+    <li>A aba Histórico do painel mostra a trilha; a trilha geral de auditoria do cliente também.</li>
+    <li>Cada ocorrência guarda a configuração com que nasceu (por exemplo, “por tributo”), para que a auditoria saiba por que ela existe naquele formato.</li>
+    <li>A criação do cliente registra os padrões como primeira entrada, feita pelo sistema.</li>
+  </ul>
+  <h3>O que o suporte da plataforma vê</h3>
+  <p>No <a href="proposta-backoffice.html">backoffice</a>, no detalhe da organização: a configuração de cada tipo, os tipos fora do padrão em destaque e o histórico. É configuração, não dado fiscal do cliente, por isso não depende do acesso de suporte com consentimento (B-04). O suporte orienta, e quem muda é o Administrador do cliente. Assim o suporte responde depressa a “por que esta inconsistência veio por DF?” sem abrir nenhum documento.</p>
+</div>
+
+<div class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Funcionalidades</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Funcionalidade</th><th>Onde</th></tr></thead>
+    <tbody>
+      <tr><td class="id">F-CI-01</td><td class="wrap">Painel Configurações › Inconsistências: tipos configuráveis por família, opção atual, selo Padrão ou Alterado, voltar ao padrão</td><td>Configurações</td></tr>
+      <tr><td class="id">F-CI-02</td><td class="wrap">Confirmação da mudança com a prévia das ocorrências abertas alcançadas, a escolha entre só novas e reprocessar, e o motivo</td><td>Configurações</td></tr>
+      <tr><td class="id">F-CI-03</td><td class="wrap">Histórico das mudanças e entrada na trilha de auditoria do cliente</td><td>Configurações</td></tr>
+      <tr><td class="id">F-CI-04</td><td class="wrap">Motor de detecção lê a configuração do cliente (granularidade, alerta ou ocorrência, espera) em vez do valor fixo</td><td>Inconsistências (detecção)</td></tr>
+      <tr><td class="id">F-CI-05</td><td class="wrap">Ocorrência por DF com uma linha por tributo, cada uma com o seu órgão e a sua situação</td><td>Inconsistências</td></tr>
+      <tr><td class="id">F-CI-06</td><td class="wrap">Reprocessamento das abertas: consolidar, dividir, abrir e converter em alerta, com trilha</td><td>Inconsistências</td></tr>
+      <tr><td class="id">F-CI-07</td><td class="wrap">Alerta configurável no DF e no RF (selo, aviso e filtro), para CST 410 e para as divergências de campo</td><td>Crédito e Débito (detalhe e listagens)</td></tr>
+      <tr><td class="id">F-CI-08</td><td class="wrap">Configuração e histórico por organização no backoffice, só leitura</td><td>Backoffice</td></tr>
+    </tbody>
+  </table></div>
+  <p>Regras: RN-CI-01 a 09, na seção 02.</p>
+</div>
+
+<div class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Impacto nos documentos</span></div>
+  <p>Nenhum destes documentos é alterado agora. Depois do aceite da proposta:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Documento</th><th>O que muda</th></tr></thead>
+    <tbody>
+      <tr><td><a href="prd-inconsistencias.html">PRD de Inconsistências</a> (v1.10.1)</td><td class="wrap">Versão nova com uma seção “Configurações do cliente”: F-CI-01 a 06 como F-41 em diante, RN-CI-01 a 09, a linha Config → Inconsistências nas permissões; família B com <code>apur_df_sem_registro</code> “uma por tributo, configurável”; espera de 30 dias como padrão (se D-CI-05 for configurável); ocorrência por DF com linhas por tributo; o efeito da configuração nas regras de roteamento (a regra por tipo vale nos dois formatos).</td></tr>
+      <tr><td><a href="catalogo-inconsistencias.html">Catálogo de inconsistências</a></td><td class="wrap">Tipos novos: DF sem CBS destacada e DF sem IBS destacado, e as divergências de período, contribuinte, sentido, modelo e data de emissão (com as chaves); coluna nova “Configurável” com o padrão de cada tipo; CST 410 com valor zero como alerta configurável; raiz sem arquivo como situação “pendente de conciliação”, não ocorrência.</td></tr>
+      <tr><td><a href="mapa-funcionalidades.html">Mapa de Funcionalidades</a> (resumido e <a href="mapa-funcionalidades-detalhado.html">detalhado</a>)</td><td class="wrap">Inconsistências ganha as funcionalidades de F-CI-01 a 06; Crédito e Débito, o alerta configurável (F-CI-07); Backoffice, a leitura da configuração (F-CI-08).</td></tr>
+      <tr><td><a href="priorizacao-mvp.html">Priorização do MVP</a></td><td class="wrap">Faixa de cada funcionalidade nova. Sugestão: F-CI-04 e 05 junto com os padrões que estão sendo construídos; painel, confirmação e histórico logo depois.</td></tr>
+      <tr><td><a href="proposta-gestao-usuarios.html">Gestão de usuários</a> e <a href="prd-organizacao.html">PRD de Organização</a></td><td class="wrap">Linha Config → Inconsistências na matriz de permissões.</td></tr>
+      <tr><td><a href="prd-credito.html">PRD de Crédito</a> e PRD de Débito</td><td class="wrap">O alerta no DF e no RF (CST 410 e divergências de campo), com selo e filtro; a CAPUR pendente de conciliação enquanto a raiz não tem arquivo.</td></tr>
+      <tr><td><a href="proposta-backoffice.html">Backoffice</a></td><td class="wrap">Configuração de inconsistências no detalhe da organização, só leitura.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Decisões</span></div>
+  <p>0 de 10 decididas.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Pergunta</th><th>Opções</th><th>Recomendação</th><th>Situação</th></tr></thead>
+    <tbody>
+      <tr><td class="id">D-CI-01</td><td class="wrap">O que acontece com as ocorrências abertas quando uma configuração muda?</td><td class="wrap">A · só as detecções novas<br>B · reprocessa sempre as abertas<br>C · só as novas, com a opção de reprocessar as abertas na confirmação, depois de ver a prévia</td><td class="wrap"><strong>C.</strong> Não surpreende quem já trabalha nas abertas e permite arrumar tudo de uma vez quando o cliente quer. Resolvidas e canceladas nunca mudam.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-02</td><td class="wrap">Qual o escopo da configuração?</td><td class="wrap">A · o cliente inteiro<br>B · o cliente, com exceção por empresa (raiz)</td><td class="wrap"><strong>A</strong> na primeira versão. Exceção por raiz só se aparecer um caso real; ela complica a leitura das ocorrências.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-03</td><td class="wrap">Quem altera?</td><td class="wrap">A · só o Administrador<br>B · Administrador e Fiscal</td><td class="wrap"><strong>A.</strong> A mudança afeta todo o cliente e o atendimento dos outros; o Fiscal vê e pede.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-04</td><td class="wrap">O que o suporte da plataforma faz?</td><td class="wrap">A · vê no backoffice, só leitura<br>B · vê e altera a pedido do cliente, com motivo</td><td class="wrap"><strong>A.</strong> A decisão é do cliente e a trilha fica com o nome de quem decidiu.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-05</td><td class="wrap">A espera de 30 dias antes de “DF sem registro” entra no painel?</td><td class="wrap">A · fica fixa em 30 dias<br>B · configurável: 15, 30, 45 ou 60 dias</td><td class="wrap"><strong>B</strong>, com aviso acima de 30 dias: esperar mais adia a descoberta de um crédito que não vai se apropriar.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-06</td><td class="wrap">O comportamento da raiz sem arquivo da apuração assistida entra no painel?</td><td class="wrap">A · fica fixo: aguardar o primeiro arquivo da raiz e do tributo<br>B · configurável: aguardar ou abrir depois da espera mesmo sem arquivo</td><td class="wrap"><strong>A.</strong> Sem o arquivo, a plataforma não sabe se o órgão tem o documento; abrir “DF sem registro” seria afirmar o que não se sabe. A tela da raiz mostra que falta o arquivo.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-07</td><td class="wrap">As divergências de campo da conciliação entram no painel, e com que padrão?</td><td class="wrap">A · entram, campo a campo, ocorrência ou alerta<br>B · ficam fixas</td><td class="wrap"><strong>A</strong>, com o padrão da seção 03: período, contribuinte e sentido trocado abrem ocorrência; modelo e data de emissão alertam.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-08</td><td class="wrap">Existe a opção “ignorar”?</td><td class="wrap">A · não: o mínimo é o alerta<br>B · sim, nos tipos que não travam o crédito</td><td class="wrap"><strong>A.</strong> O alerta não gera trabalho e mantém o sinal no DF; ignorar esconderia uma diferença com o órgão.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-09</td><td class="wrap">A granularidade é uma chave só ou por tipo?</td><td class="wrap">A · por tipo<br>B · uma chave que vale para todos os tipos por tributo</td><td class="wrap"><strong>A.</strong> DF sem destaque é problema do emitente; DF sem registro tem um caminho por órgão.</td><td><span class="chip warn">Aberta</span></td></tr>
+      <tr><td class="id">D-CI-10</td><td class="wrap">Onde construir primeiro?</td><td class="wrap">A · o Live grava os padrões como configuração já agora; painel no app e no Demo do tax-rs, depois no Live<br>B · painel direto no Live</td><td class="wrap"><strong>A.</strong> O código em construção já nasce lendo a configuração, com os padrões; o painel vem depois, sem retrabalho na detecção.</td><td><span class="chip warn">Aberta</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s10">
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Etapas</span></div>
+  <p>Só esforço, sem data, com as recomendações da seção 09.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Etapa</th><th>Entrega</th><th>Funcionalidades</th><th>Esforço</th></tr></thead>
+    <tbody>
+      <tr><td class="id">CI-1</td><td class="wrap">Configuração por cliente gravada com os padrões; detecção lendo a configuração; ocorrência por DF com linhas por tributo</td><td>F-CI-04, 05</td><td>4 dias</td></tr>
+      <tr><td class="id">CI-2</td><td class="wrap">Painel, confirmação com a prévia, histórico e trilha</td><td>F-CI-01, 02, 03</td><td>4 dias</td></tr>
+      <tr><td class="id">CI-3</td><td class="wrap">Reprocessamento das abertas</td><td>F-CI-06</td><td>3 dias</td></tr>
+      <tr><td class="id">CI-4</td><td class="wrap">Alerta configurável no DF e no RF; leitura no backoffice</td><td>F-CI-07, 08</td><td>3 dias</td></tr>
+      <tr><td></td><td><strong>Total</strong></td><td>8 funcionalidades</td><td><strong>14 dias</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p>Depois do aceite: PRD de Inconsistências em versão nova, catálogo, mapa de funcionalidades e priorização, na mesma entrega.</p>
+</div>
+
+<div class="section" id="s11">
+  <div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Histórico de versões</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Versão</th><th>Data</th><th>O que mudou</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1.0</td><td>18/12/2026</td><td class="wrap">Primeira versão: nove regras, três tipos com o padrão decidido em 18/12/2026 e três candidatos, efeito nas ocorrências abertas, permissões, trilha, suporte, protótipo navegável do painel, oito funcionalidades, impacto nos documentos, dez decisões em aberto e quatro etapas (14 dias).</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="foot">Proposta de configurações de inconsistências · v1.0 · 18/12/2026</div>
+</div>
+
+<script>
+(function () {
+  var TIPOS = [
+    { id: 'apur_df_sem_registro', fam: 'Família B · Confronto com o órgão', nome: 'DF sem registro na apuração assistida', chave: 'apur_df_sem_registro',
+      desc: 'Passada a espera, o documento existe na plataforma e o órgão não o tem.', padrao: 'tributo', abertas: 40, docs: 20, kind: 'gran',
+      ops: [ { v: 'tributo', l: 'Uma por tributo', d: 'CBS na Receita Federal e IBS no Comitê Gestor, cada uma com o seu atendimento' },
+             { v: 'df', l: 'Uma por DF', d: 'Uma ocorrência com uma linha por tributo; resolve quando as duas linhas forem resolvidas' } ] },
+    { id: 'sem_destaque', fam: 'Tributo destacado no documento', nome: 'DF sem CBS destacada · DF sem IBS destacado', chave: 'chaves novas',
+      desc: 'Sem o grupo do tributo no XML ou com valor zero. O documento é importado.', padrao: 'tributo', abertas: 20, docs: 10, kind: 'gran',
+      ops: [ { v: 'tributo', l: 'Uma por tributo', d: 'Uma para a CBS e outra para o IBS quando faltam os dois' },
+             { v: 'df', l: 'Uma por DF', d: '“DF sem CBS e IBS destacados” quando faltam os dois' } ] },
+    { id: 'cst410', fam: 'Tributo destacado no documento', nome: 'CST 410 com valor zero', chave: 'imunidade ou não incidência',
+      desc: 'Documento com CST 410 e tributo zerado.', padrao: 'alerta', abertas: 0, alertas: 10, kind: 'alerta',
+      ops: [ { v: 'alerta', l: 'Só alerta', d: 'Selo e aviso no DF e no RF, sem ocorrência' },
+             { v: 'ocorrencia', l: 'Abrir “sem destaque”', d: 'Abre a ocorrência DF sem CBS ou IBS destacado' } ] },
+    { id: 'espera', fam: 'Candidatos', nome: 'Espera antes de “DF sem registro”', chave: 'D-CI-05', cand: true,
+      desc: 'Dias depois da emissão até a ocorrência abrir.', padrao: '30', abertas: 40, kind: 'espera',
+      ops: [ { v: '15', l: '15 dias', d: '' }, { v: '30', l: '30 dias', d: '' }, { v: '45', l: '45 dias', d: 'Adia a descoberta' }, { v: '60', l: '60 dias', d: 'Adia a descoberta' } ] },
+    { id: 'periodo', fam: 'Candidatos · divergências de campo (Receita Federal)', nome: 'Período divergente', chave: 'D-CI-07', cand: true,
+      desc: 'O órgão registrou o documento em outro período.', padrao: 'ocorrencia', abertas: 10, alertas: 0, kind: 'alerta',
+      ops: [ { v: 'ocorrencia', l: 'Abrir ocorrência', d: 'Muda o mês da apropriação' }, { v: 'alerta', l: 'Só alerta', d: 'Selo no DF e no RF' } ] },
+    { id: 'contribuinte', fam: 'Candidatos · divergências de campo (Receita Federal)', nome: 'Contribuinte divergente', chave: 'D-CI-07', cand: true,
+      desc: 'O órgão registrou o documento em outro CNPJ.', padrao: 'ocorrencia', abertas: 10, alertas: 0, kind: 'alerta',
+      ops: [ { v: 'ocorrencia', l: 'Abrir ocorrência', d: 'O crédito fica em outro CNPJ' }, { v: 'alerta', l: 'Só alerta', d: 'Selo no DF e no RF' } ] },
+    { id: 'sentido', fam: 'Candidatos · divergências de campo (Receita Federal)', nome: 'Sentido trocado (entrada × saída)', chave: 'D-CI-07', cand: true,
+      desc: 'Entrada na plataforma e saída no órgão, ou o contrário.', padrao: 'ocorrencia', abertas: 10, alertas: 0, kind: 'alerta',
+      ops: [ { v: 'ocorrencia', l: 'Abrir ocorrência', d: 'Crédito lido como débito' }, { v: 'alerta', l: 'Só alerta', d: 'Selo no DF e no RF' } ] },
+    { id: 'modelo', fam: 'Candidatos · divergências de campo (Receita Federal)', nome: 'Modelo divergente', chave: 'D-CI-07', cand: true,
+      desc: 'O modelo do documento difere.', padrao: 'alerta', abertas: 0, alertas: 10, kind: 'alerta',
+      ops: [ { v: 'ocorrencia', l: 'Abrir ocorrência', d: '' }, { v: 'alerta', l: 'Só alerta', d: 'Cadastro, sem efeito no crédito' } ] },
+    { id: 'data', fam: 'Candidatos · divergências de campo (Receita Federal)', nome: 'Data de emissão divergente (mesmo período)', chave: 'D-CI-07', cand: true,
+      desc: 'A data difere, mas no mesmo período.', padrao: 'alerta', abertas: 0, alertas: 10, kind: 'alerta',
+      ops: [ { v: 'ocorrencia', l: 'Abrir ocorrência', d: '' }, { v: 'alerta', l: 'Só alerta', d: 'Cadastro, sem efeito no crédito' } ] }
+  ];
+  var atual = {}, rasc = {};
+  TIPOS.forEach(function (t) { atual[t.id] = t.padrao; rasc[t.id] = t.padrao; });
+  var perfil = 'admin';
+  var hist = [ { q: 'Sistema', p: '', d: '18/12/2026 09:00', t: 'Padrões gravados na criação do cliente', m: 'Configuração inicial', ab: '' } ];
+  var PERFIS = {
+    admin: { us: 'José da Silva · Administrador', ge: 'Grupo Econômico ▾', crumb: 'Configurações › <b>Inconsistências</b>', pode: true },
+    fiscal: { us: 'Ana Souza · Fiscal', ge: 'Grupo Econômico ▾', crumb: 'Configurações › <b>Inconsistências</b>', pode: false },
+    suporte: { us: 'Suporte SplitHub', ge: 'Backoffice · Organização: Cliente', crumb: 'Backoffice › Organizações › Cliente › <b>Inconsistências</b>', pode: false }
+  };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rot(t, v) { for (var i = 0; i < t.ops.length; i++) if (t.ops[i].v === v) return t.ops[i].l; return v; }
+  function mudados() { return TIPOS.filter(function (t) { return rasc[t.id] !== atual[t.id]; }); }
+
+  function render() {
+    var p = PERFIS[perfil];
+    $('ci-us').textContent = p.us; $('ci-ge').textContent = p.ge; $('ci-crumb').innerHTML = p.crumb;
+    var fora = TIPOS.filter(function (t) { return atual[t.id] !== t.padrao; }).length;
+    $('ci-resumo').textContent = TIPOS.length + ' tipos configuráveis · ' + (fora ? fora + ' fora do padrão' : 'todos no padrão') + ' · vale para todos os CNPJs do cliente';
+    var av = '';
+    if (perfil === 'fiscal') av = '<div class="ci-aviso">Você pode ver a configuração e o histórico. Só o Administrador altera.</div>';
+    if (perfil === 'suporte') av = '<div class="ci-aviso">Visão do suporte da plataforma: só leitura. A mudança é feita pelo Administrador do cliente.' + (fora ? ' <b>' + fora + ' tipo(s) fora do padrão.</b>' : '') + '</div>';
+    $('ci-aviso').innerHTML = av;
+    var h = '', fam = '';
+    TIPOS.forEach(function (t) {
+      if (t.fam !== fam) { fam = t.fam; h += '<div class="ci-fam">' + esc(fam) + '</div>'; }
+      var noPadrao = atual[t.id] === t.padrao, mud = rasc[t.id] !== atual[t.id];
+      h += '<div class="ci-item' + (mud ? ' mud' : '') + '"><div class="ci-top"><div style="min-width:0"><div class="ci-nome">' + esc(t.nome) + '</div><div class="ci-chave">' + esc(t.chave) + '</div></div><div class="bts">' +
+        (t.cand ? '<span class="tag blue">Candidato · ' + esc(t.chave) + '</span>' : '') +
+        (noPadrao ? '<span class="tag teal">Padrão</span>' : '<span class="tag amb">Alterado</span>') + '</div></div>' +
+        '<div class="ci-desc">' + esc(t.desc) + '</div><div class="ci-ops">';
+      t.ops.forEach(function (o) {
+        var on = rasc[t.id] === o.v;
+        h += '<label class="ci-op' + (on ? ' on' : '') + (p.pode ? '' : ' dis') + '"><input type="radio" name="ci-' + t.id + '" value="' + o.v + '"' + (on ? ' checked' : '') + (p.pode ? '' : ' disabled') + ' data-t="' + t.id + '"><span><b>' + esc(o.l) + (o.v === t.padrao ? ' · padrão' : '') + '</b>' + esc(o.d) + '</span></label>';
+      });
+      h += '</div><div class="ci-rod"><span>' + (t.abertas ? t.abertas + ' ocorrências abertas deste tipo' : (t.alertas ? t.alertas + ' documentos com alerta' : 'Nenhuma ocorrência aberta')) + '</span>' +
+        (p.pode && !noPadrao ? '<button class="btn sm" type="button" data-pad="' + t.id + '">Voltar ao padrão</button>' : '') + '</div></div>';
+    });
+    $('ci-lista').innerHTML = h;
+    var m = mudados();
+    $('ci-bar').hidden = !m.length || !p.pode;
+    $('ci-bar-t').textContent = m.length + (m.length === 1 ? ' mudança não salva' : ' mudanças não salvas');
+    var hh = '';
+    hist.forEach(function (e) {
+      hh += '<div class="li"><span class="pt ' + (e.q === 'Sistema' ? '' : 'amb') + '"></span><div class="c"><b>' + esc(e.t) + '</b><span>' + esc(e.q) + (e.p ? ' · ' + esc(e.p) : '') + ' · Motivo: ' + esc(e.m) + (e.ab ? ' · ' + esc(e.ab) : '') + '</span></div><div class="r">' + esc(e.d) + '</div></div>';
+    });
+    $('ci-hist').innerHTML = hh;
+  }
+
+  function efeito(t, de, para) {
+    if (t.kind === 'gran') {
+      if (para === 'df') return { n: t.abertas, txt: 'As ' + t.abertas + ' ocorrências abertas (' + t.docs + ' documentos, uma por tributo) viram ' + t.docs + ', uma por DF, com uma linha por tributo. A mais antiga de cada DF fica; a outra é encerrada como “consolidada”.' };
+      return { n: t.abertas, txt: 'As ocorrências abertas por DF se dividem em uma por tributo, cada uma com o seu órgão; responsável e histórico são herdados.' };
+    }
+    if (t.kind === 'espera') {
+      if (+para < +de) return { n: 10, txt: 'Encurtar a espera abre agora 10 ocorrências de documentos que já passaram de ' + para + ' dias.' };
+      return { n: 10, txt: 'Alongar a espera devolve 10 ocorrências abertas que ainda não chegaram em ' + para + ' dias à situação “dentro da espera”.' };
+    }
+    if (para === 'ocorrencia') return { n: t.alertas, txt: 'Abre ' + t.alertas + ' ocorrências para os documentos que hoje têm o alerta e ainda estão no prazo de apropriação.' };
+    return { n: t.abertas, txt: 'Encerra ' + t.abertas + ' ocorrências abertas como “convertida em alerta por configuração” e põe o alerta no DF e no RF. As que têm evento fiscal pedido ou atendimento em andamento ficam abertas.' };
+  }
+
+  function abrirModal() {
+    var m = mudados(), mh = '', ah = '';
+    m.forEach(function (t) {
+      var e = efeito(t, atual[t.id], rasc[t.id]);
+      mh += '<div class="mud-l"><b>' + esc(t.nome) + '</b><br>' + esc(rot(t, atual[t.id])) + ' → <b>' + esc(rot(t, rasc[t.id])) + '</b>' + (rasc[t.id] === t.padrao ? ' (volta ao padrão)' : '') +
+        (t.id === 'espera' && +rasc[t.id] > 30 ? '<br><span style="color:var(--amber)">Esperar mais de 30 dias adia a descoberta de um crédito que não vai se apropriar.</span>' : '') +
+        '<br><span class="dica">Se reprocessar: ' + esc(e.txt) + '</span></div>';
+    });
+    var tot = m.reduce(function (s, t) { return s + efeito(t, atual[t.id], rasc[t.id]).n; }, 0);
+    ah = '<div class="fld" style="margin-top:8px"><label>Ocorrências abertas e alertas alcançados: ' + tot + '</label>' +
+      '<label class="ci-op on" style="margin-top:4px"><input type="radio" name="ci-ab" value="novas" checked><span><b>Só as detecções novas</b>As abertas ficam como estão. Convivem os dois formatos até elas se resolverem.</span></label>' +
+      '<label class="ci-op" style="margin-top:6px"><input type="radio" name="ci-ab" value="reproc"><span><b>Reprocessar as abertas</b>Aplica a mudança agora às abertas, como descrito acima. Resolvidas e canceladas não mudam.</span></label></div>';
+    $('ci-mdl-mud').innerHTML = mh; $('ci-mdl-ab').innerHTML = ah;
+    $('ci-motivo').value = ''; $('ci-err').hidden = true;
+    $('ci-mdl').hidden = false; $('ci-motivo').focus();
+  }
+
+  document.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (el.dataset && el.dataset.t) { rasc[el.dataset.t] = el.value; render(); }
+    if (el.name === 'ci-ab') { document.querySelectorAll('input[name="ci-ab"]').forEach(function (i) { i.closest('.ci-op').classList.toggle('on', i.checked); }); }
+  });
+  document.addEventListener('click', function (ev) {
+    var el = ev.target;
+    if (el.dataset && el.dataset.pad) { rasc[el.dataset.pad] = TIPOS.filter(function (t) { return t.id === el.dataset.pad; })[0].padrao; render(); abrirModal(); }
+    if (el.dataset && el.dataset.perfil) {
+      perfil = el.dataset.perfil;
+      document.querySelectorAll('[data-perfil]').forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); });
+      TIPOS.forEach(function (t) { rasc[t.id] = atual[t.id]; }); render();
+    }
+    if (el.dataset && el.dataset.aba) {
+      document.querySelectorAll('[data-aba]').forEach(function (s) { s.classList.toggle('on', s === el); });
+      $('aba-tipos').hidden = el.dataset.aba !== 'tipos'; $('aba-hist').hidden = el.dataset.aba !== 'hist';
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.aba) { ev.preventDefault(); ev.target.click(); }
+    if (ev.key === 'Escape' && !$('ci-mdl').hidden) { $('ci-mdl').hidden = true; }
+  });
+  $('ci-desc').addEventListener('click', function () { TIPOS.forEach(function (t) { rasc[t.id] = atual[t.id]; }); render(); });
+  $('ci-salvar').addEventListener('click', abrirModal);
+  $('ci-cancelar').addEventListener('click', function () { $('ci-mdl').hidden = true; });
+  $('ci-mdl').addEventListener('click', function (ev) { if (ev.target === this) this.hidden = true; });
+  $('ci-confirmar').addEventListener('click', function () {
+    var mot = $('ci-motivo').value.trim();
+    if (!mot) { $('ci-err').hidden = false; return; }
+    var reproc = document.querySelector('input[name="ci-ab"]:checked').value === 'reproc';
+    var agora = new Date(), dd = ('0' + agora.getHours()).slice(-2) + ':' + ('0' + agora.getMinutes()).slice(-2);
+    mudados().forEach(function (t) {
+      var e = efeito(t, atual[t.id], rasc[t.id]);
+      hist.unshift({ q: 'José da Silva', p: 'Administrador', d: '18/12/2026 ' + dd, t: t.nome + ': ' + rot(t, atual[t.id]) + ' → ' + rot(t, rasc[t.id]), m: mot,
+        ab: reproc ? 'Abertas reprocessadas (' + e.n + ')' : 'Só detecções novas' });
+      atual[t.id] = rasc[t.id];
+    });
+    $('ci-mdl').hidden = true; render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
