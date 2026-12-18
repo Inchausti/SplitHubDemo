@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protobuf nas agendas da apuração assistida da CBS · SplitHub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F7F8FA; --sur: #FFFFFF; --sur2: #F0F2F6; --sur3: #E8EBF2; --brd: #DDE1EA;
+  --txt1: #131720; --txt2: #4A5568; --txt3: #8A92A3;
+  --teal: #0E9E8E; --teal-d: rgba(14,158,142,.1); --teal-l: rgba(14,158,142,.06);
+  --blue: #1D5FCC; --blue-d: rgba(29,95,204,.08);
+  --red: #D63A49; --red-d: rgba(214,58,73,.08);
+  --amber: #B97A10; --amber-d: rgba(185,122,16,.08); --amber-m: rgba(185,122,16,.18);
+  --green: #1A7940; --green-d: rgba(26,121,64,.08);
+  --purple: #6B3FA0; --purple-d: rgba(107,63,160,.08);
+  --mono: #EDF0F5;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+    --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+    --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12); --teal-l: rgba(31,186,170,.06);
+    --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+    --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+    --amber: #F59E0B; --amber-d: rgba(245,158,11,.1); --amber-m: rgba(245,158,11,.2);
+    --green: #22C55E; --green-d: rgba(34,197,94,.1);
+    --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+    --mono: #1A2030;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.2); --shadow-md: 0 4px 12px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --sur3: #232C3D; --brd: #262E3F;
+  --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+  --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12); --teal-l: rgba(31,186,170,.06);
+  --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+  --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+  --amber: #F59E0B; --amber-d: rgba(245,158,11,.1); --amber-m: rgba(245,158,11,.2);
+  --green: #22C55E; --green-d: rgba(34,197,94,.1);
+  --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+  --mono: #1A2030;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.2); --shadow-md: 0 4px 12px rgba(0,0,0,.25);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 20px 80px; }
+.doc { max-width: 860px; margin: 0 auto; }
+
+/* ── Back link ── */
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--txt3); text-decoration: none; margin-bottom: 28px; }
+.back:hover { color: var(--teal); }
+
+/* ── Header ── */
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--teal); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.eyebrow-sep { color: var(--txt3); font-weight: 400; }
+h1 { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 28px; max-width: 600px; }
+
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 40px; align-items: center; box-shadow: var(--shadow-sm); }
+.meta-pill { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); }
+.chip.teal { background: var(--teal-d); color: var(--teal); }
+.chip.ref { background: var(--purple-d); color: var(--purple); }
+
+/* ── Sections ── */
+.section { margin-bottom: 44px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--teal); background: var(--teal-d); border-radius: 4px; padding: 2px 7px; }
+.sec-title { font-size: 16px; font-weight: 700; color: var(--txt1); }
+.sec-sub { font-size: 13px; color: var(--txt2); margin-bottom: 16px; }
+
+/* ── Callouts ── */
+.callout { border-radius: 8px; padding: 14px 18px; margin: 16px 0; border-left: 3px solid; }
+.callout.warn { background: var(--amber-d); border-color: var(--amber); }
+.callout.warn .callout-title { color: var(--amber); }
+.callout.info { background: var(--blue-d); border-color: var(--blue); }
+.callout.info .callout-title { color: var(--blue); }
+.callout.ok { background: var(--green-d); border-color: var(--green); }
+.callout.ok .callout-title { color: var(--green); }
+.callout.red { background: var(--red-d); border-color: var(--red); }
+.callout.red .callout-title { color: var(--red); }
+.callout-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.callout p { font-size: 13px; color: var(--txt2); }
+.callout p strong { color: var(--txt1); }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 10px 14px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--brd); color: var(--txt2); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--sur2); }
+td strong { color: var(--txt1); font-weight: 600; }
+td code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); }
+
+/* ── Decision tree ── */
+.decision-tree { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 24px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--txt2); line-height: 2; box-shadow: var(--shadow-sm); overflow-x: auto; }
+.dt-root { color: var(--teal); font-weight: 700; font-size: 13px; }
+.dt-q { color: var(--txt1); font-weight: 600; }
+.dt-yes { color: var(--green); font-weight: 600; }
+.dt-no { color: var(--red); font-weight: 500; }
+.dt-action-ok { color: var(--green); }
+.dt-action-block { color: var(--red); font-weight: 600; }
+.dt-note { color: var(--txt3); font-style: italic; }
+
+/* ── Flow steps ── */
+.flow { display: flex; flex-direction: column; gap: 0; margin: 16px 0; }
+.flow-step { display: flex; gap: 16px; align-items: flex-start; }
+.flow-step:not(:last-child) .flow-line { flex: 1; }
+.flow-left { display: flex; flex-direction: column; align-items: center; width: 36px; flex-shrink: 0; }
+.flow-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+.flow-dot.teal { background: var(--teal-d); color: var(--teal); }
+.flow-dot.blue { background: var(--blue-d); color: var(--blue); }
+.flow-dot.amber { background: var(--amber-d); color: var(--amber); }
+.flow-connector { width: 2px; background: var(--brd); flex: 1; min-height: 20px; margin: 4px 0; }
+.flow-body { padding: 6px 0 24px; flex: 1; }
+.flow-title { font-size: 13px; font-weight: 700; color: var(--txt1); margin-bottom: 5px; }
+.flow-desc { font-size: 12.5px; color: var(--txt2); }
+.flow-desc code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); }
+
+/* ── Risk scenario ── */
+.scenario { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-sm); margin: 16px 0; }
+.scenario-header { padding: 14px 18px; background: var(--red-d); border-bottom: 1px solid var(--brd); display: flex; align-items: center; gap: 8px; }
+.scenario-header span { font-size: 12px; font-weight: 700; color: var(--red); }
+.scenario-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.scenario-row { display: flex; align-items: flex-start; gap: 10px; }
+.scenario-actor { width: 100px; flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--txt3); text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.scenario-action { flex: 1; font-size: 12.5px; color: var(--txt2); }
+.scenario-action strong { color: var(--txt1); }
+.scenario-action .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+.badge-ok { background: var(--green-d); color: var(--green); }
+.badge-err { background: var(--red-d); color: var(--red); }
+
+/* ── Code block ── */
+.code-block { background: var(--mono); border: 1px solid var(--brd); border-radius: 8px; padding: 16px 18px; margin: 12px 0; overflow-x: auto; }
+.code-block code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--txt1); white-space: pre; display: block; line-height: 1.7; }
+.code-block code .k { color: var(--blue); font-weight: 600; }
+.code-block code .s { color: var(--green); }
+.code-block code .c { color: var(--txt3); font-style: italic; }
+.code-block code .v { color: var(--teal); }
+
+/* ── Two-col ── */
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin: 16px 0; }
+.two-col > * { min-width: 0; }
+.info-card li { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 820px) { .two-col { grid-template-columns: minmax(0,1fr); } }
+.info-card { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 16px; box-shadow: var(--shadow-sm); }
+.info-card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); margin-bottom: 10px; }
+.info-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.info-card li { font-size: 12.5px; color: var(--txt2); display: flex; align-items: baseline; gap: 7px; }
+.info-card li::before { content: "·"; color: var(--teal); font-weight: 900; flex-shrink: 0; }
+
+/* ── Inline code ── */
+code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); }
+hr { border: none; border-top: 1px solid var(--brd); margin: 36px 0; }
+
+/* ── Glossary ── */
+.gloss { display: flex; flex-direction: column; gap: 0; }
+.gloss-row { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--brd); align-items: baseline; }
+.gloss-row:last-child { border-bottom: none; }
+.gloss-term { font-size: 12px; font-weight: 700; color: var(--txt1); min-width: 180px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; }
+.gloss-def { font-size: 12.5px; color: var(--txt2); min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .gloss-row { flex-direction: column; gap: 5px; }
+  .gloss-term { min-width: 0; }
+  .nid { white-space: normal; }
+}
+
+/* ── Dispositivo normativo citado ── */
+.nid { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+       color: var(--purple); background: var(--purple-d); border-radius: 3px;
+       padding: 1px 6px; white-space: nowrap; }
+.src-note { font-size: 11px; color: var(--txt3); font-style: italic; margin-top: 8px; }
+
+/* ── Histórico de versões ── */
+.ver-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--brd); align-items: baseline; }
+.ver-row:last-child { border-bottom: none; }
+.ver-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+           color: var(--teal); min-width: 52px; flex-shrink: 0; }
+.ver-desc { font-size: 12.5px; color: var(--txt2); line-height: 1.6; }
+@media (max-width: 640px) { .ver-row { flex-direction: column; gap: 4px; } }
+
+/* ── Duas trilhas do RAD ── */
+.rail { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); margin: 14px 0; }
+@media (min-width: 721px) { .rail { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.rail-card { border: 1px solid var(--brd); border-radius: 8px; padding: 14px 16px; background: var(--sur); }
+.rail-card.tax { border-left: 3px solid var(--purple); }
+.rail-card.com { border-left: 3px solid var(--blue); }
+.rail-title { font-size: 12px; font-weight: 700; color: var(--txt1); margin-bottom: 6px; }
+.rail-val { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+            color: var(--txt1); margin: 6px 0; }
+.rail-desc { font-size: 11.5px; color: var(--txt2); line-height: 1.55; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível — endpoint, chave,
+   JSON, ID — quebra dentro do próprio bloco em vez de empurrar a
+   página. Bloco largo rola dentro do seu container, nunca no body. */
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { overflow-wrap: normal; }
+ul.plain li, ul.plain li > * { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+.twrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .doc, .section, .tr-left, .tr-desc, .tr-name { overflow-wrap: anywhere; }
+}
+</style>
+<style>
+.score { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.score.baixo { background: var(--green-d); color: var(--green); }
+.score.medio { background: var(--amber-d); color: var(--amber); }
+.score.alto { background: var(--red-d); color: var(--red); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <a class="back" href="prds.html">← Hub de PRDs</a>
+
+  <div class="eyebrow">
+    <span>Análise</span>
+    <span class="eyebrow-sep">·</span>
+    <span>Integrações com o Fisco</span>
+  </div>
+  <h1>Protobuf nas agendas da apuração assistida da CBS</h1>
+  <p class="subtitle">A Receita Federal quer usar Protocol Buffers (protobuf) na integração das agendas da apuração assistida. Esta análise mede o que isso custa para implementar, o que muda no contrato REST/JSON que a Receita publicou e que o SplitHub segue hoje, e o que muda na segurança da informação.</p>
+
+  <div class="meta-bar">
+    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">1.0</span></div>
+    <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">18/12/2026</span></div>
+    <div class="meta-pill"><span class="meta-label">Base</span>&nbsp;<span class="meta-val">APIs de Apuração da CBS v2 (páginas de 13/11/2026) · tax-rs main 8e2bcff0</span></div>
+    <div class="meta-pill" style="margin-left:auto">
+      <span class="chip warn">Em decisão</span>
+      &nbsp;<span class="chip ref">Análise · Integração</span>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-title">Premissa</div>
+    <p>Até 18/12/2026 a Receita Federal <strong>não publicou nada sobre protobuf</strong>: as páginas da apuração da CBS seguem em REST com JSON e JSON Schema. Esta análise parte do que se sabe da intenção e trata “agendas” como <strong>as consultas agendadas de débitos, créditos, pagamentos e recolhimentos</strong>, com o arquivo que cada uma devolve. Como a Receita ainda não disse se troca só o formato do arquivo ou também o transporte, os dois cenários são analisados em separado.</p>
+  </div>
+
+  <!-- 01 Resumo -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Resumo executivo</span></div>
+
+    <div class="two-col">
+      <div class="info-card">
+        <div class="info-card-title">O que é o protobuf</div>
+        <ul>
+          <li><span>Formato <strong>binário</strong> de serialização do Google, com contrato em arquivos <code>.proto</code> e código gerado para cada linguagem.</span></li>
+          <li><span>É só <strong>formato</strong>. O transporte pode seguir HTTP/REST ou virar gRPC, sobre HTTP/2.</span></li>
+          <li><span>Não cifra nem assina nada: a proteção continua vindo do TLS e da autenticação.</span></li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">Conclusão</div>
+        <ul>
+          <li><span><strong>Viável e de impacto contido</strong> se a mudança for só no formato do arquivo: de 72 a 112 horas.</span></li>
+          <li><span><strong>Impacto alto</strong> se vier com gRPC no lugar do REST, do tíquete e do webhook: de 136 a 208 horas.</span></li>
+          <li><span><strong>A segurança não melhora nem piora por si</strong>. Muda onde estão os riscos: o parser binário e a perda de visibilidade nos logs e no DLP.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout ok">
+      <div class="callout-title">Momento favorável</div>
+      <p>O tax-rs <strong>ainda não tem cliente real da Receita</strong>. O serviço <code>tax-authority</code> recebe os fatos do Fisco por simulação, pelo emulador ou pela importação do arquivo da CBS. Trocar o formato agora custa uma fração do que custaria depois do Live ligado à Receita. Em contrapartida, a apuração assistida passa a valer em <strong>janeiro de 2027</strong>: uma troca de formato perto dessa data é o maior risco desta mudança.</p>
+    </div>
+  </div>
+
+  <!-- 02 Cenários -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Os três cenários possíveis</span></div>
+    <p class="sec-sub">O impacto depende menos do protobuf e mais de onde a Receita o aplica.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:22%">Cenário</th><th>O que muda</th><th>O que fica</th><th style="width:14%">Impacto</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A · Só o arquivo</strong></td><td>O arquivo baixado pela <code>urlAssinada</code> passa de JSON para protobuf binário; os <code>.proto</code> substituem os JSON Schema</td><td>OAuth, abertura por <code>POST</code>, tíquete, situação, webhook, link assinado, cota e janela</td><td><span class="score baixo">Baixo a médio</span></td></tr>
+          <tr><td><strong>B · gRPC</strong></td><td>Os endpoints viram serviços gRPC; a notificação pode virar <em>stream</em> do servidor; os erros passam a ser códigos gRPC</td><td>Cota, janela, regras de negócio e conteúdo dos arquivos</td><td><span class="score alto">Alto</span></td></tr>
+          <tr><td><strong>C · Convivência</strong></td><td>JSON e protobuf no mesmo endpoint, pela negociação do cabeçalho <code>Accept</code></td><td>Tudo, para quem segue em JSON</td><td><span class="score baixo">Baixo</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src-note">O cenário C é o que se deve pedir à Receita, ao menos durante a transição: ele permite migrar sem data marcada e conferir o JSON contra o protobuf do mesmo período.</p>
+  </div>
+
+  <!-- 03 Mudanças no protocolo -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">O que muda no protocolo de hoje</span></div>
+    <p class="sec-sub">Item a item, o contrato publicado da CBS (detalhado na <a href="integracao-apis-reforma.html">Referência das APIs da Reforma</a>) contra os dois cenários de mudança.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:17%">Item</th><th>Hoje</th><th>Cenário A · arquivo</th><th>Cenário B · gRPC</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Autenticação</strong></td><td>OAuth 2.0 <em>client credentials</em>, Bearer, token de 1 hora</td><td>Igual</td><td>Igual, no metadado <code>authorization</code> da chamada; mTLS passa a ser fácil de exigir</td></tr>
+          <tr><td><strong>Abertura</strong></td><td><code>POST /debitos/{cnpj}</code> e equivalentes, com <code>urlRetorno</code></td><td>Igual</td><td>Método gRPC, por exemplo <code>SolicitarDebitos</code>, com mensagem tipada</td></tr>
+          <tr><td><strong>Acompanhamento</strong></td><td>Webhook opcional, sem autenticação, e <code>GET /situacao/{tíquete}</code></td><td>Igual</td><td>Pode virar <em>stream</em> do servidor, que elimina o webhook, ou seguir com consulta por método</td></tr>
+          <tr><td><strong>Arquivo</strong></td><td>JSON em UTF-8, baixado sem Bearer pela <code>urlAssinada</code>, válido por 48 horas</td><td>Binário protobuf pelo mesmo link; o tipo de conteúdo precisa ser declarado</td><td>Entregue em <em>stream</em> de registros na própria conexão, ou pelo link</td></tr>
+          <tr><td><strong>Contrato</strong></td><td>JSON Schema Draft 2020-12, versão 1.0.0 desde 13/11/2026</td><td>Arquivos <code>.proto</code> versionados no pacote, com código gerado</td><td>Idem, mais a definição dos serviços</td></tr>
+          <tr><td><strong>Valores</strong></td><td>Decimal com duas casas; campo de valor zerado não aparece</td><td colspan="2">O protobuf não tem tipo decimal: a Receita precisa definir centavos em <code>int64</code>, texto decimal ou o tipo <code>google.type.Decimal</code>. O zero ausente casa com o padrão do proto3, em que o zero não é transmitido</td></tr>
+          <tr><td><strong>Datas</strong></td><td>Texto <code>datetime</code> e período <code>mm/aaaa</code></td><td colspan="2"><code>google.protobuf.Timestamp</code> está sempre em UTC: a Receita precisa dizer o fuso de referência do período de apuração e da data de registro</td></tr>
+          <tr><td><strong>Erros</strong></td><td>Códigos HTTP (401, 404) e <code>codigoErro</code> com <code>mensagemErro</code></td><td>Igual</td><td>Códigos gRPC (<code>UNAUTHENTICATED</code>, <code>NOT_FOUND</code>, <code>RESOURCE_EXHAUSTED</code>) com detalhe em <code>google.rpc.Status</code></td></tr>
+          <tr><td><strong>Cota e janela</strong></td><td>4 aberturas por dia por credencial; janela de até 8 dias</td><td colspan="2">Não mudam: são regras de negócio, não de formato. O agendador do SplitHub fica como está</td></tr>
+          <tr><td><strong>Rede</strong></td><td>HTTPS comum</td><td>HTTPS comum</td><td>HTTP/2 de ponta a ponta: proxy de saída, WAF e balanceadores precisam suportar</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">Um ganho real para a estabilidade do contrato</div>
+      <p>O protobuf identifica cada campo por <strong>número</strong>, não por nome. A troca de <code>estado</code> por <code>situacao</code>, em 14/10/2026, teria sido invisível para quem consome o arquivo. Campos novos, como o <code>pgtoAntecipado</code> de 13/11/2026, entram sem quebrar quem usa a versão anterior. Isso só vale se a Receita seguir as regras de compatibilidade: nunca reaproveitar número de campo e reservar os removidos.</p>
+    </div>
+  </div>
+
+  <!-- 04 Complexidade -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Complexidade de implementação no tax-rs</span></div>
+    <p class="sec-sub">O tax-rs é TypeScript sobre Encore.ts. Há bibliotecas maduras para os dois cenários; o trabalho está nas bordas.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:24%">Ponto</th><th>O que exige</th><th style="width:14%">Esforço</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Geração de código</strong></td><td><code>@bufbuild/protobuf</code> com <code>buf generate</code>; os <code>.proto</code> da Receita entram no repositório com a versão e o hash de origem; checagem de compatibilidade (<code>buf breaking</code>) no CI</td><td><span class="score baixo">Baixo</span></td></tr>
+          <tr><td><strong>Arquivo grande</strong></td><td>O arquivo da CBS da Claro tem 1,8 GB e já é lido em fluxo. Uma mensagem protobuf única não pode passar de 2 GB e não se lê em fluxo com as bibliotecas padrão: a Receita precisa entregar <strong>registros delimitados</strong> (um por documento, com o tamanho antes de cada um) ou <em>stream</em> gRPC</td><td><span class="score alto">Alto, se a Receita não definir</span></td></tr>
+          <tr><td><strong>Valores monetários</strong></td><td>Se vier <code>int64</code>, o código gerado devolve <code>bigint</code>, não <code>number</code>: a conversão para o modelo do ledger precisa ser explícita e testada. Se vier <code>double</code>, há perda de precisão em valor fiscal — inaceitável</td><td><span class="score medio">Médio</span></td></tr>
+          <tr><td><strong>Mapeamento para o modelo canônico</strong></td><td>Um adaptador na borda do <code>tax-authority</code> traduz o protobuf para os mesmos fatos de hoje (CAPUR, apropriação, extinção, pagamento). Ledger, conciliação, inconsistências e telas não mudam</td><td><span class="score medio">Médio</span></td></tr>
+          <tr><td><strong>Emulador, Simulado e importação</strong></td><td>O emulador grava o fato “no campo da documentação” da CBS; a importação de arquivo do Simulado lê JSON; massas, fixtures e testes de ponta a ponta precisam do formato novo, ou de um conversor JSON ↔ protobuf</td><td><span class="score medio">Médio</span></td></tr>
+          <tr><td><strong>Suporte e auditoria</strong></td><td>O binário não se lê a olho. É preciso um decodificador para o suporte (<code>buf curl</code>, <code>protoc --decode</code> ou uma tela interna) e guardar, com cada arquivo recebido, a versão do <code>.proto</code> que o lê — por cinco anos, o prazo de decadência</td><td><span class="score medio">Médio</span></td></tr>
+          <tr><td><strong>Cliente gRPC</strong> · só B</td><td><code>@connectrpc/connect-node</code> ou <code>@grpc/grpc-js</code>, com prazo, novas tentativas, renovação do token e limite de tamanho de mensagem</td><td><span class="score medio">Médio</span></td></tr>
+          <tr><td><strong>Notificação por stream</strong> · só B</td><td>Uma conexão longa por CNPJ base não combina com o modelo de serviços do Encore: vira um trabalhador dedicado, com reconexão e retomada do ponto em que parou</td><td><span class="score alto">Alto</span></td></tr>
+          <tr><td><strong>Rede e infraestrutura</strong> · só B</td><td>Saída HTTP/2 liberada no ambiente de produção e no staging; o Encore.ts serve HTTP/JSON e não expõe gRPC como servidor — o SplitHub só seria cliente, então isso só pesa se a Receita quiser chamar o SplitHub em gRPC</td><td><span class="score medio">Médio</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:28px"><span class="sec-title">Estimativa em horas</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Frente</th><th style="width:18%">Cenário A</th><th style="width:18%">Cenário B</th></tr></thead>
+        <tbody>
+          <tr><td>Geração de código, CI e versionamento dos <code>.proto</code></td><td>8 a 12 h</td><td>8 a 12 h</td></tr>
+          <tr><td>Leitura em fluxo e adaptador para o modelo canônico</td><td>24 a 40 h</td><td>24 a 40 h</td></tr>
+          <tr><td>Valores, datas e testes de equivalência JSON × protobuf</td><td>16 a 24 h</td><td>16 a 24 h</td></tr>
+          <tr><td>Emulador, importação do Simulado e massas</td><td>16 a 24 h</td><td>16 a 24 h</td></tr>
+          <tr><td>Decodificador para o suporte e guarda do arquivo com a versão do contrato</td><td>8 a 12 h</td><td>8 a 12 h</td></tr>
+          <tr><td>Cliente gRPC, autenticação e tratamento de erros</td><td>—</td><td>24 a 32 h</td></tr>
+          <tr><td>Notificação por stream no lugar do webhook e do tíquete</td><td>—</td><td>24 a 40 h</td></tr>
+          <tr><td>Rede HTTP/2, staging e testes de carga</td><td>—</td><td>16 a 24 h</td></tr>
+          <tr><td><strong>Total</strong></td><td><strong>72 a 112 h</strong></td><td><strong>136 a 208 h</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src-note">Ordem de grandeza, para um desenvolvedor que já conhece o tax-rs, com os <code>.proto</code> publicados e um ambiente de homologação da Receita. Sem os <code>.proto</code>, nada disso começa.</p>
+  </div>
+
+  <!-- 05 Segurança -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Segurança da informação</span></div>
+    <p class="sec-sub">O arquivo traz dados sob sigilo fiscal e, no <code>niConsumidor</code>, CPF. O protobuf não protege nada disso por si: confidencialidade e integridade seguem vindo do TLS e da autenticação.</p>
+
+    <div class="callout red">
+      <div class="callout-title">Binário não é sigilo</div>
+      <p>Qualquer mensagem protobuf se lê sem o <code>.proto</code>, com <code>protoc --decode_raw</code>: aparecem os números dos campos e os valores. Tratar o binário como protegido seria um erro de classificação. As regras de hoje — a <code>urlAssinada</code> como segredo, nunca em log — continuam todas valendo.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:22%">Tema</th><th>Efeito do protobuf</th><th style="width:12%">Saldo</th><th>Controle no SplitHub</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Validação da entrada</strong></td><td>Tipos fixos no contrato: menos ambiguidade que o JSON (número como texto, campo com nome trocado)</td><td><span class="score baixo">Melhora</span></td><td>Seguir validando as regras de negócio: o tipo certo não garante o valor certo</td></tr>
+          <tr><td><strong>Negação de serviço no parser</strong></td><td>Mensagens muito aninhadas, tamanhos declarados enormes e campos repetidos sem fim derrubam parsers. Há histórico de falhas: CVE-2021-22569 e CVE-2024-7254 (Java), CVE-2022-1941 (C++ e Python)</td><td><span class="score medio">Atenção</span></td><td>Limite de tamanho por registro e de profundidade; leitura em fluxo com teto de memória; arquivo de origem só da Receita</td></tr>
+          <tr><td><strong>Biblioteca no Node</strong></td><td>O <code>protobufjs</code>, a biblioteca mais usada em Node, teve poluição de protótipo (CVE-2023-36665)</td><td><span class="score medio">Atenção</span></td><td>Usar <code>@bufbuild/protobuf</code>, com versão fixa e na análise de dependências do CI</td></tr>
+          <tr><td><strong>Campos desconhecidos</strong></td><td>Campos que o nosso <code>.proto</code> não conhece são guardados em silêncio e podem ser reenviados</td><td><span class="score medio">Atenção</span></td><td>Registrar a presença de campo desconhecido como alerta de contrato novo; nunca repassar a mensagem bruta adiante</td></tr>
+          <tr><td><strong>Logs e LGPD</strong></td><td>O mascaramento de CPF e CNPJ nos logs e o DLP procuram texto: o binário passa por eles sem ser visto</td><td><span class="score alto">Piora</span></td><td>Proibir o binário nos logs; mascarar no ponto em que a mensagem é decodificada; ferramenta de suporte com perfil e trilha de acesso</td></tr>
+          <tr><td><strong>Cadeia de suprimento</strong></td><td>O código gerado sai de um <code>.proto</code> que vem de fora</td><td><span class="score medio">Atenção</span></td><td>Baixar só da fonte oficial, conferir o hash, revisar a diferença a cada versão</td></tr>
+          <tr><td><strong>Integridade do arquivo</strong></td><td>Hoje o arquivo não tem assinatura, e o protobuf não acrescenta uma</td><td><span class="score medio">Igual</span></td><td>Pedir à Receita hash e assinatura ICP-Brasil do arquivo</td></tr>
+          <tr><td><strong>Aviso sem autenticação</strong></td><td>No cenário A, o webhook segue sem autenticação. No B, o stream em conexão autenticada acaba com esse problema</td><td><span class="score baixo">Melhora em B</span></td><td>Enquanto houver webhook: rota dedicada, lista de IPs da Receita e o aviso só como gatilho de consulta</td></tr>
+          <tr><td><strong>Inspeção de tráfego</strong></td><td>Em gRPC, WAF e inspeção TLS com HTTP/2 não interpretam o corpo</td><td><span class="score medio">Atenção em B</span></td><td>Controles na aplicação, não na rede</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 06 Pedidos -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">O que pedir à Receita Federal</span></div>
+    <p class="sec-sub">Condições para aceitar a mudança sem risco para a garantia da apropriação do crédito.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:6%">#</th><th>Pedido</th><th>Por quê</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td>Convivência de JSON e protobuf por negociação do <code>Accept</code>, com data de fim anunciada com antecedência</td><td>Migrar sem data forçada e conferir os dois formatos do mesmo período</td></tr>
+          <tr><td><strong>2</strong></td><td>Nenhuma troca de formato perto de janeiro de 2027</td><td>A apuração assistida passa a valer; o primeiro ciclo real não pode coincidir com um contrato novo</td></tr>
+          <tr><td><strong>3</strong></td><td><code>.proto</code> públicos, versionados no nome do pacote, com política de compatibilidade escrita</td><td>Sem isso, o ganho de estabilidade do contrato não existe</td></tr>
+          <tr><td><strong>4</strong></td><td>Valores em centavos (<code>int64</code>) ou texto decimal; nunca <code>float</code> ou <code>double</code></td><td>Precisão de valor fiscal</td></tr>
+          <tr><td><strong>5</strong></td><td>Arquivo como sequência de registros delimitados, um por documento</td><td>Ler em fluxo arquivos de mais de 1 GB e respeitar o limite de 2 GB por mensagem</td></tr>
+          <tr><td><strong>6</strong></td><td>Fuso de referência das datas e do período de apuração</td><td>O <code>Timestamp</code> é sempre UTC</td></tr>
+          <tr><td><strong>7</strong></td><td>Hash e assinatura do arquivo; autenticação do aviso, se o webhook continuar</td><td>Integridade e origem comprovadas, hoje ausentes</td></tr>
+          <tr><td><strong>8</strong></td><td>Arquivos de exemplo e homologação com os dois formatos</td><td>Testes de equivalência e massa para o emulador</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout info">
+      <div class="callout-title">E o IBS?</div>
+      <p>O MOC v1.10 do Comitê Gestor segue em JSON, com modelo próprio de envio pelo Fisco. Se só a Receita Federal adotar protobuf, o SplitHub passa a ler dois formatos: cabe no adaptador de cada ente, sem efeito no modelo canônico.</p>
+    </div>
+  </div>
+
+  <!-- 07 Decisões -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Decisões em aberto</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:14%">Id</th><th>Decisão</th><th>Recomendação</th></tr></thead>
+        <tbody>
+          <tr><td><code>D-PB-01</code></td><td>Responder à Receita com apoio, apoio com condições ou oposição</td><td>Apoio com as condições da seção 06</td></tr>
+          <tr><td><code>D-PB-02</code></td><td>Cenário a pedir: só o arquivo, gRPC, ou convivência</td><td>Convivência, com protobuf só no arquivo</td></tr>
+          <tr><td><code>D-PB-03</code></td><td>Começar o adaptador antes dos <code>.proto</code> oficiais</td><td>Não; preparar só a leitura em fluxo e a guarda do arquivo com a versão do contrato</td></tr>
+          <tr><td><code>D-PB-04</code></td><td>Formato guardado como evidência de auditoria: o binário recebido, o JSON decodificado ou os dois</td><td>Os dois: o binário com a versão do <code>.proto</code> como prova; o JSON para consulta</td></tr>
+          <tr><td><code>D-PB-05</code></td><td>O emulador passa a produzir protobuf ou segue em JSON com conversor</td><td>Segue em JSON, com conversor na borda</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 08 Fontes -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Fontes</span></div>
+    <ul class="plain">
+      <li><a href="integracao-apis-reforma.html">Referência das APIs da Reforma</a> — contrato da CBS (seções A.1 a A.12) e do IBS (seção F)</li>
+      <li>docs.receitafederal.gov.br/apuracao-cbs — páginas v1.3 de 13/11/2026 e JSON Schema 1.0.0</li>
+      <li>tax-rs, main 8e2bcff0 — serviço <code>tax-authority</code> (fatos do Fisco, emulador, importação do Simulado)</li>
+      <li>protobuf.dev — guia de linguagem proto3, regras de atualização de mensagens e limite de 2 GB por mensagem</li>
+      <li>NVD — CVE-2021-22569, CVE-2022-1941, CVE-2023-36665, CVE-2024-7254</li>
+    </ul>
+    <p class="src-note">Pesquisa de 18/12/2026. Nenhuma página pública da Receita Federal menciona protobuf nesta data.</p>
+  </div>
+
+  <!-- 09 Histórico -->
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>
+    <div class="ver-row">
+      <div class="ver-num">v1.0</div>
+      <div class="ver-desc"><strong>18/12/2026</strong> — Versão inicial. Três cenários (só o arquivo, gRPC, convivência); mudanças no contrato da CBS item a item; complexidade e horas no tax-rs; segurança da informação; oito pedidos à Receita Federal; cinco decisões em aberto (D-PB-01 a D-PB-05).</div>
+    </div>
+  </div>
+
+  <hr>
+  <div style="font-size:11px;color:var(--txt3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span>SplitHub · Análise · Integrações com o Fisco</span>
+    <span>v1.0 · Dez/2026 · Base: APIs de Apuração da CBS v2, tax-rs main 8e2bcff0</span>
+  </div>
+
+</div>
+</body>
+</html>
