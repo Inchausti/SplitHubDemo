@@ -21,8 +21,8 @@ BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.26'
-DATA = u'09/12/2026'
+VERSAO = u'v2.27'
+DATA = u'20/12/2026'
 BASE_MAPA = u'Mapa de Funcionalidades v2.19'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
@@ -343,6 +343,12 @@ PRIO_NOTA = {
 
 # funcionalidades que NAO existem no produto e entram na priorizacao mesmo assim
 NOVAS = {
+    5: [
+        (u'Transferência entre estabelecimentos', 'a', 'M0', None,
+         u'A NF-e e o CT-e entre dois CNPJs da mesma raiz entram como transferência, com a saída no emitente e a entrada '
+         u'no destinatário ligadas pela chave, sem IBS e CBS quando a nota está correta e com as quatro INC-TR quando não está. '
+         u'Hoje o razão recusa a nota: no piloto, 258 ficaram de fora e 8 entraram como venda.'),
+    ],
     18: [
         (u'Motor de execução das automações', 'c', 'M0', None,
          u'O que faz a régua disparar: avaliação diária dos registros contra as etapas, respeito ao teto de envios e '
@@ -384,6 +390,7 @@ NOVAS = {
 
 # vinculo com o PRD das funcionalidades que ainda nao existem
 NOVAS_PRD = {
+    u'Transferência entre estabelecimentos': 'prd-ingestao.html#f-09',
     u'Login próprio por e-mail e senha': 'prd-organizacao.html#s15',
     u'Login via SSO corporativo': 'prd-organizacao.html#s15',
 }
@@ -929,9 +936,9 @@ DEC = [
     ('ok', u'D-AT-evf-01 a 03, D-AT-res-01 e 02 e D-AT-arc-01 · Eventos, Ressarcimento e Arcabouço',
      u'<strong>Decidido em 07/12/2026.</strong> Certificado por raiz de CNPJ no modo direto à SEFAZ (evf-01); competência fechada no PCONT, por tributo (evf-02); webhooks de Eventos em Integrações (evf-03); '
      u'no deferimento parcial vale a data da decisão (res-01); intenção limitada ao saldo credor transportado (res-02); disponibilidade por cliente como regra transversal de interface (arc-01). As faixas não mudam.'),
-    ('ab', u'D-AT-cad-14 · Transferência entre estabelecimentos da mesma empresa',
-     u'<strong>Em aberto desde 07/12/2026.</strong> A regra ainda será decidida. O PRD de Classificação FG diz “sem fato gerador, registrado para rastreabilidade”; '
-     u'o Live do tax-rs recusa o DF na entrada e não guarda nada. Nada muda na priorização até a decisão.'),
+    ('ok', u'D-AT-cad-14 · Transferência entre estabelecimentos da mesma empresa',
+     u'<strong>Decidido em 20/12/2026</strong> pela <a href="proposta-nf-transferencia.html">proposta da NF de transferência</a> v1.1 (D-TR-01 a 08): reconhecida pela raiz do CNPJ, '
+     u'duas pontas vinculadas, sem IBS e CBS quando correta, NF-e e CT-e juntos. Entra em Ingestão como nova, em M0: a cadeia começa no documento entrar, e a transferência hoje é recusada sem aviso.'),
     ('ab', u'D-AT-cad-16 · Fórmula do score do fornecedor',
      u'<strong>Em aberto desde 07/12/2026.</strong> A escala de 0 a 100, com verde a partir de 70 e âmbar a partir de 50, está decidida (D-AT-anl-01); a fórmula ainda precisa ser montada. '
      u'As faixas do score em Inteligência e Fornecedores não mudam.'),
@@ -1039,6 +1046,10 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v2.27</div><div class="ver-desc">'
+  u'20/12/2026 — Decidida a <strong>D-AT-cad-14</strong>, transferência entre estabelecimentos, pela <a href="proposta-nf-transferencia.html">proposta da NF de transferência</a> v1.1. '
+  u'Entra em Ingestão, como nova, a <strong>Transferência entre estabelecimentos</strong> (<a href="prd-ingestao.html#f-09">PRD de Ingestão 2.8, F-09</a>), em <strong>M0</strong>: '
+  u'é o primeiro elo da cadeia, o documento entrar, e hoje a nota é recusada sem aviso ou entra como venda. Fica nas novas até ser construída no tax-rs; o mapa não muda. O M0 sobe para 204.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.26</div><div class="ver-desc">'
   u'18/12/2026 — Base: <strong>Mapa v2.22, com 430 funcionalidades em 25 módulos</strong>. Entram em Automações as 13 funcionalidades da <a href="taxrs-automacoes-demo.html">proposta de Automações no Demo</a> v1.5.3, construídas no Demo do tax-rs (<a href="prd-automacoes.html#f-demo">PRD de Automações v1.5</a>, F-14 a F-26): '
   u'<strong>11 em M1</strong> (visão geral, histórico, filtro estruturado, relatórios e o que a régua ganhou: várias réguas, editor, aprovação do texto, simulação, acompanhamento e RAD corretivo) e as <strong>2 do ITSM em M2</strong>, como a integração ITSM. '

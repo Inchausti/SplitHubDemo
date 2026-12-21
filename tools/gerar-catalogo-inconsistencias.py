@@ -31,8 +31,8 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.7'
-DATA = '11/12/2026'
+VERSAO = '1.8'
+DATA = '20/12/2026'
 
 # ---------------------------------------------------------------- familias --
 FAMILIAS = {
@@ -99,6 +99,10 @@ MODULOS = [
     ('DEB', u'D&eacute;bito', 'prd-debito.html',
      u'O outro lado. D&eacute;bito n&atilde;o extinto acumula multa e juros e, no caso do fornecedor, '
      u'trava o cr&eacute;dito do adquirente pelo art. 47.'),
+    ('TR', u'Transfer&ecirc;ncia entre estabelecimentos', 'prd-ingestao.html#f-09',
+     u'A nota entre dois CNPJs do mesmo contribuinte n&atilde;o tem IBS nem CBS (LC 214, art. 6&ordm;, II) e move o bem de '
+     u'um estabelecimento para o outro. As ocorr&ecirc;ncias daqui s&atilde;o a nota que sai como transfer&ecirc;ncia sem ser, '
+     u'ou &eacute; transfer&ecirc;ncia e sai como venda. Decididas na proposta da NF de transfer&ecirc;ncia v1.1 (D-TR-06).'),
     ('APU', u'Apura&ccedil;&atilde;o', 'prd-apuracao.html',
      u'A ordem do art. 53 e a separa&ccedil;&atilde;o IBS/CBS s&atilde;o as duas regras que, quebradas, '
      u'produzem um saldo que parece certo e est&aacute; errado.'),
@@ -739,6 +743,46 @@ add('INC-DEB-04', u'D&eacute;bito retido por inconsist&ecirc;ncia aberta', 'cicl
     'alta',
     u'Resolver a ocorr&ecirc;ncia de origem. A reten&ccedil;&atilde;o protege contra extinguir valor '
     u'errado; ela vira problema quando dura mais que o vencimento.',
+    'dentro')
+
+# ---- TR --------------------------------------------------------------------
+# Proposta da NF de transferencia v1.1 (20/12/2026, D-TR-06). Nada no produto ainda.
+add('INC-TR-01', u'Transfer&ecirc;ncia com IBS ou CBS destacado', 'documento',
+    u'Nota entre estabelecimentos da mesma raiz com valor de IBS ou CBS. A apura&ccedil;&atilde;o assistida lan&ccedil;a o '
+    u'd&eacute;bito na sa&iacute;da e o cr&eacute;dito na entrada; o cr&eacute;dito de opera&ccedil;&atilde;o sem incid&ecirc;ncia fica sujeito a glosa '
+    u'e o d&eacute;bito precisa ser extinto.',
+    'RN-ING-09, RN-ING-10, RN-CRE-35, RN-DEB-11, LC 214 art. 6&ordm; II',
+    u'Na ingest&atilde;o: emitente e destinat&aacute;rio da mesma raiz e total de IBS ou CBS maior que zero. Uma por tributo.',
+    'alta',
+    u'O emitente faz a nota de ajuste, ou cancela e reemite com CST 410 e 410002. At&eacute; l&aacute;, os registros '
+    u'seguem como a apura&ccedil;&atilde;o assistida.',
+    'misto')
+
+add('INC-TR-02', u'Classifica&ccedil;&atilde;o de transfer&ecirc;ncia entre ra&iacute;zes diferentes', 'documento',
+    u'Itens com CST 410 e 410002, mas emitente e destinat&aacute;rio s&atilde;o contribuintes diferentes, mesmo do '
+    u'mesmo grupo. &Eacute; opera&ccedil;&atilde;o tributada sem destaque: falta o d&eacute;bito de quem vende e o cr&eacute;dito de quem compra.',
+    'RN-ING-09, LC 214 art. 6&ordm; II',
+    u'Na ingest&atilde;o: classifica&ccedil;&atilde;o 410002 em algum item e ra&iacute;zes de CNPJ diferentes.',
+    'alta',
+    u'O emitente faz a nota de ajuste com o imposto, ou o cliente registra a justificativa.',
+    'misto')
+
+add('INC-TR-03', u'Transfer&ecirc;ncia sem a classifica&ccedil;&atilde;o 410002', 'documento',
+    u'Nota entre estabelecimentos da mesma raiz, sem destaque, com itens em outra classifica&ccedil;&atilde;o. O efeito '
+    u'fiscal &eacute; o mesmo, mas o documento descreve outra opera&ccedil;&atilde;o.',
+    'RN-ING-09',
+    u'Na ingest&atilde;o: mesma raiz, IBS e CBS zero e algum item sem CST 410 com 410002.',
+    'media',
+    u'Corrigir a classifica&ccedil;&atilde;o no ERP do emitente, ou registrar a justificativa.',
+    'misto')
+
+add('INC-TR-04', u'Estabelecimento da mesma raiz n&atilde;o cadastrado', 'cadastro',
+    u'Uma das pontas da transfer&ecirc;ncia &eacute; um CNPJ do cliente que n&atilde;o est&aacute; no cadastro de estabelecimentos. '
+    u'A ponta fica registrada &ldquo;a cadastrar&rdquo;.',
+    'RN-ING-11',
+    u'Na ingest&atilde;o: CNPJ da mesma raiz do outro lado, fora do cadastro.',
+    'media',
+    u'Cadastrar o estabelecimento. A ponta passa a ele e a ocorr&ecirc;ncia fecha sozinha.',
     'dentro')
 
 # ---- APU -------------------------------------------------------------------
@@ -1855,7 +1899,14 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.7</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.8</td><td class="mono">%(data)s</td>
+      <td><strong>Transfer&ecirc;ncia entre estabelecimentos</strong> (Ingest&atilde;o 2.8, RN-ING-09 a 12; Cr&eacute;dito 3.6.2;
+      D&eacute;bito 1.7.3). Bloco novo, <strong>TR</strong>, com quatro tipos propostos, da
+      <a href="proposta-nf-transferencia.html">proposta da NF de transfer&ecirc;ncia</a> v1.1 (D-TR-06): destaque indevido
+      (INC-TR-01), 410002 entre ra&iacute;zes diferentes (INC-TR-02), transfer&ecirc;ncia sem 410002 (INC-TR-03) e
+      estabelecimento da mesma raiz n&atilde;o cadastrado (INC-TR-04). Os c&oacute;digos seguem os da proposta.
+      A sa&iacute;da por transfer&ecirc;ncia sem d&eacute;bito n&atilde;o abre a INC-DEB-03 (RN-DEB-11).</td></tr>
+    <tr><td class="mono">v1.7</td><td class="mono">11/12/2026</td>
       <td><strong>Em an&aacute;lise pelo &oacute;rg&atilde;o</strong> (D&eacute;bito 1.7.2, RN-DEB-10). Nenhum tipo novo: a parcela
       &eacute; a car&ecirc;ncia antes de o &oacute;rg&atilde;o registrar o d&eacute;bito e entra na fronteira. A
       <strong>INC-CONC-05</strong> passa a citar a RN-DEB-10: no documento de sa&iacute;da, o d&eacute;bito fica em an&aacute;lise
