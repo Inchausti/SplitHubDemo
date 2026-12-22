@@ -1,0 +1,2564 @@
+{
+ "temas": [
+  {
+   "id": "TN-01",
+   "nome": "Entrada do documento",
+   "pergunta": "O documento chegou, foi aceito e sabemos quem recolhe?",
+   "etapa": "1 · O documento entra · 2 · O método de pagamento é conhecido"
+  },
+  {
+   "id": "TN-02",
+   "nome": "Recolhimento do tributo",
+   "pergunta": "O tributo foi recolhido pela via que cabe?",
+   "etapa": "3 · O tributo é recolhido"
+  },
+  {
+   "id": "TN-03",
+   "nome": "Confirmação do recolhimento",
+   "pergunta": "O ente confirmou o recolhimento que faz o crédito nascer?",
+   "etapa": "4 · O recolhimento é confirmado"
+  },
+  {
+   "id": "TN-04",
+   "nome": "Crédito, débito e saldo credor",
+   "pergunta": "Quanto crédito temos, onde foi usado e o que sobra?",
+   "etapa": "5 · O crédito é apropriado"
+  },
+  {
+   "id": "TN-05",
+   "nome": "Tratamento das falhas",
+   "pergunta": "Toda quebra da cadeia tem dono, estado e histórico?",
+   "etapa": "6 · O que falhou vira tratável"
+  },
+  {
+   "id": "TN-06",
+   "nome": "Integração com o ERP",
+   "pergunta": "O ERP do cliente conversa com a plataforma sem operador no meio?",
+   "etapa": "Transversal: entrada e devolução ao ERP"
+  },
+  {
+   "id": "TN-07",
+   "nome": "Relação com o fornecedor",
+   "pergunta": "O fornecedor sabe o que deve, envia o comprovante e é cobrado?",
+   "etapa": "3 e 4, do lado do fornecedor"
+  },
+  {
+   "id": "TN-08",
+   "nome": "Pagamento da competência e contabilidade",
+   "pergunta": "A competência fecha, é paga e chega à contabilidade?",
+   "etapa": "Depois do 5: o que a apuração produz"
+  },
+  {
+   "id": "TN-09",
+   "nome": "Plataforma e governança",
+   "pergunta": "Quem acessa o quê, em qual empresa, com qual interface e com que base técnica?",
+   "etapa": "Sustenta todas as etapas"
+  },
+  {
+   "id": "TN-10",
+   "nome": "Inteligência e análise",
+   "pergunta": "O que o ciclo do crédito nos diz sobre o futuro e sobre os fornecedores?",
+   "etapa": "Lê o que a cadeia produz"
+  }
+ ],
+ "epicos": [
+  {
+   "id": "EP-01",
+   "tema": "TN-01",
+   "nome": "Ingestão e validação de documentos",
+   "objetivo": "O documento fiscal entra por API ou arquivo, é validado e vira registro de IBS e de CBS. O que não entra deixa stub e inconsistência; nada desaparece.",
+   "nota": "Entra inteiro. Sem o documento dentro da plataforma não há crédito a acompanhar, e o rejeitado precisa deixar rastro. A transferência entre estabelecimentos está no M0 porque a nota era recusada sem aviso (D-AT-cad-14)."
+  },
+  {
+   "id": "EP-02",
+   "tema": "TN-01",
+   "nome": "Contratos e método de pagamento",
+   "objetivo": "O contrato diz quem recolhe (RAD, Fornecedor ou Split Payment) e quais comprovantes são exigidos. Sem ele a cadeia não sabe o próximo passo.",
+   "nota": "Entra o contrato que diz quem recolhe. As regras que ligam o contrato ao RAD, ao ERP e à entrada tiram trabalho do operador e ficam em M1. O Split Payment está fora da primeira versão desde 05/10/2026."
+  },
+  {
+   "id": "EP-03",
+   "tema": "TN-02",
+   "nome": "Guias e comprovantes RAD",
+   "objetivo": "A guia de recolhimento é gerada, emitida nos dois órgãos, paga e comprovada. É o elo entre o pagamento e a apropriação.",
+   "nota": "Entram a guia, a emissão nos dois órgãos e o comprovante: sem eles o recolhimento por RAD não se prova. A leitura de cobertura e de represadas fica em M1."
+  },
+  {
+   "id": "EP-04",
+   "tema": "TN-02",
+   "nome": "Políticas de execução RAD",
+   "objetivo": "Decide quando e o que recolher em lote: orquestração por CNPJ, contrato e valor, janela, critérios, auditoria e aprovação.",
+   "nota": "Entra inteiro. Sem política, a guia é gerada à mão e o volume trava o recolhimento. A faixa de valor, a simulação e o aviso de sobreposição sobem junto, porque fazem parte do mesmo editor."
+  },
+  {
+   "id": "EP-05",
+   "tema": "TN-02",
+   "nome": "Recolhimento assumido pelo adquirente",
+   "objetivo": "Quando o fornecedor não recolhe, o adquirente assume por tributo e por valor, com reversão, guia própria, aviso e o valor a recuperar.",
+   "nota": "Entra o recolhimento assumido, que fecha a cadeia quando o fornecedor não recolhe. O valor a recuperar dele é cobrança e fica em M1."
+  },
+  {
+   "id": "EP-06",
+   "tema": "TN-03",
+   "nome": "Conciliação com a apuração assistida",
+   "objetivo": "Confronta cada documento com o que o ente tem (CAPUR), com a etapa de cálculo oficial e a jornada do documento na linha.",
+   "nota": "Entram a jornada e o confronto, que sustentam o crédito com a leitura de cada ente. O cálculo oficial como etapa 1 antecipa a divergência e qualifica a causa, mas a cadeia fecha sem ele: M1."
+  },
+  {
+   "id": "EP-07",
+   "tema": "TN-03",
+   "nome": "Conciliação financeira e apropriação pelo ente",
+   "objetivo": "Confirma o recolhimento pelos comprovantes e reconhece a apropriação que o ente atesta. É o momento em que o crédito passa a existir (art. 47).",
+   "nota": "Entra inteiro. É o momento em que o crédito passa a existir: a Receita Federal, na CBS, ou o Comitê Gestor, no IBS, reconhece a apropriação."
+  },
+  {
+   "id": "EP-08",
+   "tema": "TN-03",
+   "nome": "Integração com os entes e as fontes",
+   "objetivo": "Leitura da Receita Federal (CBS), do Comitê Gestor (IBS), do RAD e dos comprovantes pelo Databricks. Sem ela, as duas conciliações não têm contra o que conferir.",
+   "nota": "Entra inteiro (D13). Sem a leitura da Receita Federal e a do Comitê Gestor, as duas conciliações comparam o SplitHub com ele mesmo."
+  },
+  {
+   "id": "EP-09",
+   "tema": "TN-04",
+   "nome": "Ciclo do crédito, partição e glosa",
+   "objetivo": "A listagem e os indicadores do crédito: partição por tributo, selo, prazo do art. 54, vencidos, extinção e a glosa com a sua ficha.",
+   "nota": "Entram a listagem, a partição por tributo e os prazos. A glosa detalhada fica em M1, e os gráficos em M2: explicam o crédito, não o garantem."
+  },
+  {
+   "id": "EP-10",
+   "tema": "TN-04",
+   "nome": "Detalhe do documento e do registro",
+   "objetivo": "As abas no topo do detalhe do DF e do RF: partições, alertas, eventos e ajustes, histórico com a apuração por tributo e linha do tempo.",
+   "nota": "Entram os detalhes do documento e do registro, onde o analista confere o crédito de cada tributo. O detalhe do débito fica em M1, com o ciclo do débito."
+  },
+  {
+   "id": "EP-11",
+   "tema": "TN-04",
+   "nome": "Débitos",
+   "objetivo": "O outro lado da apuração: documentos de saída, IBS e CBS separados, ciclo de vida, partição e os créditos que abateram cada débito.",
+   "nota": "Entra a listagem, para a apuração fechar. O ciclo de vida e a partição do débito ficam em M1: a cadeia do crédito fecha sem eles."
+  },
+  {
+   "id": "EP-12",
+   "tema": "TN-04",
+   "nome": "Apuração da competência e art. 53",
+   "objetivo": "Calcula, conclui e reabre a competência; usa o crédito na ordem do art. 53 e transporta o saldo credor.",
+   "nota": "Entra o ciclo de calcular, concluir e reabrir a competência. O uso do crédito na ordem do art. 53 e o saldo credor ficam em M1, junto com o Ressarcimento de que dependem."
+  },
+  {
+   "id": "EP-13",
+   "tema": "TN-04",
+   "nome": "Eventos fiscais",
+   "objetivo": "Esteira dos eventos por tributo, confirmação por órgão, nota de ajuste, emissão pelo ERP e transmissão direta.",
+   "nota": "Entra inteiro. A ação da inconsistência depende da emissão do evento, e a confirmação de cada órgão muda o valor do crédito."
+  },
+  {
+   "id": "EP-14",
+   "tema": "TN-04",
+   "nome": "Saldo credor e ressarcimento",
+   "objetivo": "O destino do saldo credor: intenção, pedido de CBS e de IBS, acompanhamento, decisão e recebimento com Selic.",
+   "nota": "Fora do M0 (D16, D17). A cadeia do crédito fecha na apropriação; o ressarcimento é o passo seguinte, e o primeiro pedido real só existe em 2027."
+  },
+  {
+   "id": "EP-15",
+   "tema": "TN-05",
+   "nome": "Base de inconsistências",
+   "objetivo": "O catálogo tipificado, os cards por documento, o kanban, o diagnóstico, a prioridade por valor em risco e o evento como ação.",
+   "nota": "Entra inteiro. A inconsistência é o que impede o crédito de se perder sem ninguém ver."
+  },
+  {
+   "id": "EP-16",
+   "tema": "TN-05",
+   "nome": "Atendimento: grupos, roteamento e SLA",
+   "objetivo": "Quem trata cada ocorrência e em quanto tempo: grupos, membros, regras de roteamento, atribuição pela menor carga, kanban por grupo, indicadores e, numa fatia própria fora do recorte de 15/12/2026, o SLA das inconsistências.",
+   "nota": "Entram grupos, roteamento, atribuição e a visão por grupo: ocorrência sem dono não é tratada. O SLA segue o recorte de 15/12/2026 (D-REC-00). O dashboard mede o atendimento, que funciona sem ele, e desce a M1 (D-FA-08)."
+  },
+  {
+   "id": "EP-18",
+   "tema": "TN-05",
+   "nome": "Suporte SplitHub",
+   "objetivo": "Os chamados de suporte do cliente ao SplitHub, no tax-rs e no ITSM; o SLA do suporte fica numa fatia própria, fora do recorte de 15/12/2026.",
+   "nota": "Entram os chamados, a central e a sincronização com o ITSM, já construídos (D-REC-00). Encerramento automático, pesquisa e avisos descem a M1 (D-FA-08), e o SLA continua fora."
+  },
+  {
+   "id": "EP-19",
+   "tema": "TN-06",
+   "nome": "API, credenciais e conexões",
+   "objetivo": "O contrato com o ERP: contextos da API, credenciais, escopos, rotação, conexões, saúde e ambientes de teste e produção.",
+   "nota": "Entra só o catálogo da API, com os seus contextos. Conexões e credenciais continuam por variável de ambiente no piloto e ficam em M1."
+  },
+  {
+   "id": "EP-20",
+   "tema": "TN-06",
+   "nome": "Eventos e entregas ao ERP",
+   "objetivo": "Cada mudança de estado volta ao ERP por webhook, com log, inspeção de payload, reenvio e o comprovante recebido.",
+   "nota": "Entra o comprovante recebido do ERP, com os rejeitados à vista: sem ele, o ERP acha que pagou e o SplitHub não registrou. O log e os eventos de saída ficam em M1."
+  },
+  {
+   "id": "EP-21",
+   "tema": "TN-07",
+   "nome": "Cadastro e importação de fornecedores",
+   "objetivo": "O cadastro do fornecedor, os acessos, os convites e a importação em massa, com trilha e regime observado.",
+   "nota": "Entra inteiro. O fornecedor precisa existir na base para o documento ter dono, e o convite é o que leva o fornecedor ao portal."
+  },
+  {
+   "id": "EP-22",
+   "tema": "TN-07",
+   "nome": "Portal do fornecedor",
+   "objetivo": "O canal do fornecedor: seus documentos, o envio do comprovante, o painel inicial e os comprovantes do adquirente.",
+   "nota": "Entram a entrada, os documentos e os comprovantes nos dois sentidos. A contestação, a conversa e os papéis da conta ficam em M1."
+  },
+  {
+   "id": "EP-23",
+   "tema": "TN-07",
+   "nome": "Régua de cobrança",
+   "objetivo": "Cobra o fornecedor antes e depois do vencimento: etapas, canais, templates, disparos, auditoria e simulação.",
+   "nota": "Desce a M1 (D-FA-08, revê a D15). Cobrar não garante o recolhimento: quando o fornecedor não recolhe, a cadeia fecha com o recolhimento assumido, no EP-05."
+  },
+  {
+   "id": "EP-24",
+   "tema": "TN-08",
+   "nome": "Pagamento da competência (PCONT)",
+   "objetivo": "O demonstrativo SplitHub × ente por competência, as divergências, a guia de cada tributo e o acompanhamento até a extinção.",
+   "nota": "Desce a M1 (D-FA-08). Vem depois da apropriação. A divergência com o ente continua coberta pela Conciliação e pelas inconsistências. As simulações e o painel executivo ficam em M2."
+  },
+  {
+   "id": "EP-25",
+   "tema": "TN-08",
+   "nome": "Relatórios contábeis",
+   "objetivo": "Razão auxiliar do crédito, lançamentos contábeis e conciliação com o ERP. Pedido direto do roadmap; ainda sem funcionalidade no mapa.",
+   "nota": "Ainda sem funcionalidade no mapa. Existe para receber os itens de relatórios contábeis do roadmap."
+  },
+  {
+   "id": "EP-26",
+   "tema": "TN-09",
+   "nome": "Acesso e autenticação",
+   "objetivo": "Login próprio, SSO corporativo e os perfis Cliente e Fornecedor.",
+   "nota": "Entra o login próprio. O SSO corporativo fica em M1, para o MVP não depender do provedor de identidade do cliente (D20)."
+  },
+  {
+   "id": "EP-27",
+   "tema": "TN-09",
+   "nome": "Usuários e perfis",
+   "objetivo": "Membros da organização, catálogo de perfis, convite, revogação, escopo por CNPJ e histórico do usuário.",
+   "nota": "Entra só o painel de acessos externos, porque o fornecedor é convidado no M0. O multiusuário interno é consequência da adoção e fica em M1."
+  },
+  {
+   "id": "EP-28",
+   "tema": "TN-09",
+   "nome": "Organização, grupo econômico e telas por cliente",
+   "objetivo": "A hierarquia de CNPJs, o filtro do grupo econômico que sincroniza tudo e as telas ligadas ou desligadas por cliente.",
+   "nota": "Entram o grupo econômico e o filtro que atravessa todas as telas: sem eles nenhum número fecha. O cadastro detalhado e as telas por cliente ficam em M1."
+  },
+  {
+   "id": "EP-29",
+   "tema": "TN-09",
+   "nome": "Padrões de interface",
+   "objetivo": "O design system: tokens, tema, filtros padronizados, colunas, rotas e o seletor de período.",
+   "nota": "Entra a base visual que todas as telas usam. Os links diretos e a busca ficam em M1; o ajuste de colunas e de paginação, em M2."
+  },
+  {
+   "id": "EP-30",
+   "tema": "TN-09",
+   "nome": "Motor de automações e relatórios agendados",
+   "objetivo": "O motor que executa as automações, o e-mail transacional, os relatórios agendados e a integração com o ITSM.",
+   "nota": "Entra só o e-mail, de que o convite e o aviso ao fornecedor precisam. O motor de automações fica em M1 com a régua e com os relatórios agendados, que são o que ele executa (D-FA-09). O ITSM do cliente também fica em M1."
+  },
+  {
+   "id": "EP-31",
+   "tema": "TN-09",
+   "nome": "Fundação técnica",
+   "objetivo": "Ambiente de homologação, requisitos não funcionais, segurança e testes. Não é funcionalidade do mapa; existe para o roadmap ter onde pôr esse trabalho.",
+   "nota": "Ainda sem funcionalidade no mapa. Existe para receber ambiente, segurança e testes do roadmap."
+  },
+  {
+   "id": "EP-32",
+   "tema": "TN-10",
+   "nome": "Painel inicial",
+   "objetivo": "O Início: aproveitamento do crédito, evolução, forecast e cockpit.",
+   "nota": "Entram os indicadores que dizem onde está o crédito hoje. Os gráficos e a projeção precisam de histórico que o piloto não tem: M2."
+  },
+  {
+   "id": "EP-33",
+   "tema": "TN-10",
+   "nome": "Risco do fornecedor e alertas",
+   "objetivo": "Score de risco, ranking, mapa de bolhas e os alertas que antecipam a inconsistência.",
+   "nota": "Desce a M1 (D-FA-08, revê a revisão de 15/09). O score explica o risco e não garante o crédito, e a fórmula ainda está em decisão (D-AT-cad-16)."
+  },
+  {
+   "id": "EP-34",
+   "tema": "TN-10",
+   "nome": "Fluxo de caixa tributário",
+   "objetivo": "Projeção do fluxo e do aproveitamento, posição líquida e simulação por cenário.",
+   "nota": "Fora do M0. A projeção precisa de base real acumulada, e nenhum piloto começa por aqui."
+  },
+  {
+   "id": "EP-35",
+   "tema": "TN-10",
+   "nome": "Assistente e ferramentas fiscais",
+   "objetivo": "Assistente tributário com RAG e as ferramentas de consulta: tabelas oficiais, cClassTrib e validador de DF-e.",
+   "nota": "Fora do M0. Explica a regra e a classificação; não garante o crédito."
+  }
+ ],
+ "agregadas": [
+  {
+   "id": "EP-01.1",
+   "epico": "EP-01",
+   "secao": "Importação",
+   "nome": "Importação de arquivos",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Importação de arquivos com prévia",
+     "entrega": "O operador sobe o arquivo de documentos de entrada ou de saída, vê a prévia e só então confirma.",
+     "itens": [
+      ["Ingestão de DFs", "Upload CSV posicional (NF-e · CT-e · NFS-e)"],
+      ["Ingestão de DFs", "Suporte a Entrada e Saída"],
+      ["Ingestão de DFs", "Pré-visualização antes de confirmar"],
+      ["Ingestão de DFs", "Importação de arquivos pela API com prévia"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-01.2",
+   "epico": "EP-01",
+   "secao": "Validação",
+   "nome": "Validação e rejeição rastreada",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Validação e rejeição rastreada",
+     "entrega": "Cada documento sai como importado ou inconsistência; o rejeitado deixa registro e abre a ocorrência.",
+     "itens": [
+      ["Ingestão de DFs", "Validação binária: Importado / Inconsistência"],
+      ["Ingestão de DFs", "Stub DF para documentos rejeitados"],
+      ["Ingestão de DFs", "Card de inconsistência automático"],
+      ["Ingestão de DFs", "DF do Simples sem IBSCBSTot aceito com a marca"]
+     ]
+    },
+    {
+     "nome": "Aviso do leiaute da Receita Federal",
+     "entrega": "Avisa quando o documento foge do leiaute oficial.",
+     "itens": [
+      ["Ingestão de DFs", "Aviso do XSD da Receita Federal"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-01.3",
+   "epico": "EP-01",
+   "secao": "API",
+   "nome": "Ingestão por API",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Ingestão por API",
+     "entrega": "O ERP envia o documento direto, com credencial própria.",
+     "itens": [
+      ["Ingestão de DFs", "Ingestão por API com credencial própria"]
+     ]
+    },
+    {
+     "nome": "Lote, esteira e imutabilidade",
+     "entrega": "O ERP envia em lote, acompanha a situação de cada documento, e o concluído não muda mais.",
+     "itens": [
+      ["Ingestão de DFs", "Ingestão em lote de até 500 documentos"],
+      ["Ingestão de DFs", "Situação do documento na esteira"],
+      ["Ingestão de DFs", "Imutabilidade do documento concluído"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-01.4",
+   "epico": "EP-01",
+   "secao": "Transferência",
+   "nome": "Transferência entre estabelecimentos",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Transferência entre estabelecimentos",
+     "entrega": "A nota entre dois CNPJs da mesma raiz entra com as duas pontas ligadas.",
+     "itens": [
+      ["Ingestão de DFs", "Transferência entre estabelecimentos"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-02.1",
+   "epico": "EP-02",
+   "secao": "Cadastro de contratos",
+   "nome": "Contrato com método de pagamento",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Contrato com método de pagamento",
+     "entrega": "O contrato define quem recolhe, RAD ou Fornecedor, e quais comprovantes são exigidos.",
+     "itens": [
+      ["Contratos", "Modelo RAD — adquirente recolhe o tributo"],
+      ["Contratos", "Modelo Fornecedor — fornecedor recolhe"],
+      ["Contratos", "Multi-contratos por fornecedor"],
+      ["Contratos", "Vínculo contrato → obrigações de comprovante"],
+      ["Contratos", "Listagem com filtros padronizados"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-02.2",
+   "epico": "EP-02",
+   "secao": "Regras do contrato",
+   "nome": "Regras do contrato no RAD, no ERP e na entrada",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Contrato ligado ao RAD e ao ERP",
+     "entrega": "O contrato diz se é elegível ao RAD, serve de recorte da política e leva a chave do ERP; trocar o método ajusta os documentos em aberto.",
+     "itens": [
+      ["Contratos", "Contrato como recorte de política RAD"],
+      ["Contratos", "Elegibilidade do contrato ao RAD"],
+      ["Contratos", "Chave do contrato no ERP"],
+      ["Contratos", "Ajuste dos DFs em aberto ao trocar o método"]
+     ]
+    },
+    {
+     "nome": "Vínculo na entrada e renovação automáticos",
+     "entrega": "O documento encontra o seu contrato ao entrar, e o contrato se renova sozinho.",
+     "itens": [
+      ["Ingestão de DFs", "Vínculo ao contrato na entrada"],
+      ["Contratos", "Renovação automática do contrato"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-02.3",
+   "epico": "EP-02",
+   "secao": "Split Payment",
+   "nome": "Split Payment",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Método Split Payment",
+     "entrega": "Retenção do tributo na liquidação do pagamento.",
+     "itens": [
+      ["Contratos", "Modelo Split Payment — retenção na liquidação"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-03.1",
+   "epico": "EP-03",
+   "secao": "Listagem de guias",
+   "nome": "Guias RAD: listagem e operação",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Guias RAD executadas e programadas",
+     "entrega": "Uma listagem com as guias geradas e as que o motor vai gerar, com origem, entrega ao ERP e os três status.",
+     "itens": [
+      ["Pagamentos RAD", "Listagem de guias RAD"],
+      ["Pagamentos RAD", "St. Crédito · St. Registro · St. Pagamento independentes"],
+      ["Pagamentos RAD", "Filtros em Pagamentos Executados"],
+      ["Pagamentos RAD", "Aba Execução Programada"],
+      ["Pagamentos RAD", "Coluna Origem — automática ou manual"],
+      ["Pagamentos RAD", "Coluna Entrega ao ERP"]
+     ]
+    },
+    {
+     "nome": "Operação da guia",
+     "entrega": "Cartões de situação, abertura e cancelamento da guia, colunas e exportação.",
+     "itens": [
+      ["Pagamentos RAD", "Gestão de colunas e exportação CSV"],
+      ["Pagamentos RAD", "Cancelar guia RAD"],
+      ["Pagamentos RAD", "Cartões de situação das guias"],
+      ["Pagamentos RAD", "Abrir a guia emitida"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-03.2",
+   "epico": "EP-03",
+   "secao": "Comprovante",
+   "nome": "Emissão da guia e comprovante",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Envio do comprovante",
+     "entrega": "O operador anexa o comprovante do pagamento da guia.",
+     "itens": [
+      ["Pagamentos RAD", "Upload de comprovante PIX/RAD"]
+     ]
+    },
+    {
+     "nome": "Emissão nos órgãos e rastreamento do pagamento",
+     "entrega": "A guia é emitida no órgão de cada tributo, o comprovante volta pela integração e o recolhimento é rastreado.",
+     "itens": [
+      ["Pagamentos RAD", "Rastreamento do recolhimento na Receita"],
+      ["Execução RAD", "Emissão da guia nos dois órgãos"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-03.3",
+   "epico": "EP-03",
+   "secao": "Execução programada",
+   "nome": "Cobertura, represadas e falhas",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Cobertura, represadas e falhas",
+     "entrega": "Mostra o que as políticas cobrem, o que ficou represado, o que falhou, e permite antecipar.",
+     "itens": [
+      ["Pagamentos RAD", "Barra de cobertura das políticas"],
+      ["Pagamentos RAD", "Listagem das guias represadas"],
+      ["Pagamentos RAD", "Antecipação de execução"],
+      ["Pagamentos RAD", "Fila de erro de geração"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-04.1",
+   "epico": "EP-04",
+   "secao": "Editor da política",
+   "nome": "Políticas de execução RAD",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Política de execução",
+     "entrega": "Quantas políticas for preciso, por CNPJ ou contrato, com janela de execução e critérios de inclusão.",
+     "itens": [
+      ["Execução RAD", "Políticas de execução sem limite de quantidade"],
+      ["Execução RAD", "Orquestração por CNPJ"],
+      ["Execução RAD", "Orquestração por contrato"],
+      ["Execução RAD", "Janela de execução configurável"],
+      ["Execução RAD", "Critérios de inclusão por valor e flag"]
+     ]
+    },
+    {
+     "nome": "Faixa de valor e modos de operação",
+     "entrega": "Orquestração por faixa de valor, com quatro bases de comparação e três modos de operação.",
+     "itens": [
+      ["Execução RAD", "Orquestração por faixa de valor"],
+      ["Execução RAD", "Quatro bases de comparação da faixa"],
+      ["Execução RAD", "Três modos de operação"]
+     ]
+    },
+    {
+     "nome": "Simulação e sobreposição",
+     "entrega": "Simula a próxima execução e avisa quando duas políticas cobrem o mesmo documento.",
+     "itens": [
+      ["Execução RAD", "Simulação da próxima execução"],
+      ["Execução RAD", "Detecção de cobertura repetida"],
+      ["Execução RAD", "Alerta de sobreposição entre modelos"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-04.2",
+   "epico": "EP-04",
+   "secao": "Painel de políticas",
+   "nome": "Painel e auditoria das políticas",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Painel e auditoria das políticas",
+     "entrega": "A lista de políticas com o lote do momento e o histórico campo a campo.",
+     "itens": [
+      ["Execução RAD", "Listagem de políticas com lote ao vivo"],
+      ["Execução RAD", "Auditoria com diff campo a campo"]
+     ]
+    },
+    {
+     "nome": "Pausa em massa, destino e RAD corretivo",
+     "entrega": "Liga e pausa várias políticas, escolhe a conexão de destino e aprova o RAD corretivo.",
+     "itens": [
+      ["Execução RAD", "Ativação e pausa em massa"],
+      ["Execução RAD", "Vínculo com a conexão de destino"],
+      ["Automações", "RAD corretivo com fila de aprovação"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-05.1",
+   "epico": "EP-05",
+   "secao": "Ação no documento",
+   "nome": "Assumir e reverter o recolhimento",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Assumir e reverter o recolhimento",
+     "entrega": "O adquirente assume o recolhimento, gera a guia, avisa o fornecedor e pode reverter antes da guia.",
+     "itens": [
+      ["Créditos IBS/CBS", "Assumir recolhimento via RAD"],
+      ["Créditos IBS/CBS", "Reverter o recolhimento assumido"],
+      ["Créditos IBS/CBS", "Filtro por origem do método de pagamento"],
+      ["Pagamentos RAD", "Guias de recolhimento assumido"],
+      ["Pagamentos RAD", "Aviso ao fornecedor do recolhimento"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-05.2",
+   "epico": "EP-05",
+   "secao": "Cobrança do valor",
+   "nome": "A recuperar do fornecedor",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "A recuperar do fornecedor",
+     "entrega": "O valor pago no lugar do fornecedor, a cobrar dele.",
+     "itens": [
+      ["Pagamentos RAD", "A recuperar do fornecedor"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-06.1",
+   "epico": "EP-06",
+   "secao": "Listagem da Conciliação",
+   "nome": "Jornada do documento na Conciliação",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Jornada do documento",
+     "entrega": "O painel e a listagem mostram em que etapa cada documento está e qual é a próxima ação.",
+     "itens": [
+      ["Conciliação", "Painel unificado da jornada do documento"],
+      ["Conciliação", "Próxima ação sugerida por documento"],
+      ["Conciliação", "Listagem por DF com a jornada na linha"],
+      ["Conciliação", "Recorte por múltiplos períodos"]
+     ]
+    },
+    {
+     "nome": "Situação por tributo e inconsistência ligada",
+     "entrega": "Cada tributo mostra a sua situação e abre a ocorrência que o trava.",
+     "itens": [
+      ["Conciliação", "Situação tributária por tributo na conciliação"],
+      ["Conciliação", "Link e status da inconsistência na CAPUR"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-06.2",
+   "epico": "EP-06",
+   "secao": "Motor da Conciliação",
+   "nome": "Confronto com a apuração assistida",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Confronto com a apuração assistida",
+     "entrega": "Compara o documento com a leitura do ente, na ordem certa, e leva o resultado ao documento e aos registros.",
+     "itens": [
+      ["Conciliação", "Confronto com a Apuração Assistida"],
+      ["Conciliação", "Sequenciamento das duas conciliações"],
+      ["Conciliação", "Propagação do resultado para documento e registros"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-06.3",
+   "epico": "EP-06",
+   "secao": "Etapa de cálculo",
+   "nome": "Cálculo oficial como etapa 1",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Cálculo oficial como etapa 1",
+     "entrega": "Confere IBS e CBS pela calculadora oficial antes do confronto, com o tratamento do Simples, a pausa e o reprocessamento.",
+     "itens": [
+      ["Conciliação", "Cálculo oficial como etapa 1 da CAPUR"],
+      ["Conciliação", "Roteamento por regime do Simples na etapa 1"],
+      ["Conciliação", "Configuração da conferência de cálculo"],
+      ["Conciliação", "Reprocessamento da etapa 1 por lista de DFs"],
+      ["Conciliação", "Pausa da CAPUR até resolver a inconsistência da etapa 1"],
+      ["Conciliação", "Crédito sobre alíquota do Simples não conferida"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-07.1",
+   "epico": "EP-07",
+   "secao": "Conciliação financeira",
+   "nome": "Conciliação financeira e apropriação",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Conciliação financeira pela apropriação",
+     "entrega": "Concilia cada tributo com a apropriação lida no seu ente.",
+     "itens": [
+      ["Conciliação", "Conciliação financeira pela apropriação do ente"]
+     ]
+    },
+    {
+     "nome": "Apropriação reconhecida, parcela a parcela",
+     "entrega": "O ente reconhece a apropriação, e cada parcela do registro é confrontada com a leitura dele.",
+     "itens": [
+      ["Créditos IBS/CBS", "Apropriação reconhecida pela apuração assistida"],
+      ["Conciliação", "Conciliação parcela a parcela por tributo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-08.1",
+   "epico": "EP-08",
+   "secao": "Receita Federal",
+   "nome": "Integração com a Receita Federal (CBS)",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Integração com a Receita Federal (CBS)",
+     "entrega": "Leitura da apuração da CBS.",
+     "itens": [
+      ["Integrações", "Integração com a Receita Federal — CBS"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-08.2",
+   "epico": "EP-08",
+   "secao": "Comitê Gestor",
+   "nome": "Integração com o Comitê Gestor (IBS)",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Integração com o Comitê Gestor (IBS)",
+     "entrega": "Leitura da apuração do IBS.",
+     "itens": [
+      ["Integrações", "Integração com o Comitê Gestor — IBS"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-08.3",
+   "epico": "EP-08",
+   "secao": "RAD",
+   "nome": "Integração RAD",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Integração RAD",
+     "entrega": "Geração e liquidação da guia pelo adquirente.",
+     "itens": [
+      ["Integrações", "Integração RAD"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-08.4",
+   "epico": "EP-08",
+   "secao": "Databricks",
+   "nome": "Comprovantes pelo Databricks",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Comprovantes pelo Databricks",
+     "entrega": "Leitura dos comprovantes na base de dados do cliente.",
+     "itens": [
+      ["Integrações", "Integração Databricks para comprovantes"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-09.1",
+   "epico": "EP-09",
+   "secao": "Listagem de créditos",
+   "nome": "Listagem do crédito",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Listagem do crédito por registro e por documento",
+     "entrega": "As abas de registros e de documentos, com filtros, inconsistências e método de extinção.",
+     "itens": [
+      ["Créditos IBS/CBS", "Listagem DFs de entrada — RF Core 10 colunas"],
+      ["Créditos IBS/CBS", "Filtros avançados em todas as colunas"],
+      ["Créditos IBS/CBS", "Coluna Inconsistências por DF"],
+      ["Créditos IBS/CBS", "Badge de método de extinção (4 métodos)"],
+      ["Créditos IBS/CBS", "Visão por documento fiscal na aba DFs"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-09.2",
+   "epico": "EP-09",
+   "secao": "Partição",
+   "nome": "Origem e partição do crédito",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Partição do crédito por tributo",
+     "entrega": "Onde está cada parte do valor apurado, no registro e no documento, com os movimentos.",
+     "itens": [
+      ["Créditos IBS/CBS", "Partição do crédito por tributo"],
+      ["Créditos IBS/CBS", "Selo por tributo no documento"],
+      ["Créditos IBS/CBS", "Histórico de movimentos de valor"]
+     ]
+    },
+    {
+     "nome": "Origem e direito ao crédito",
+     "entrega": "De que documento o crédito nasceu e quanto se espera dele.",
+     "itens": [
+      ["Créditos IBS/CBS", "Origem do crédito pela ingestão do documento"],
+      ["Créditos IBS/CBS", "Direito ao crédito e crédito esperado"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-09.3",
+   "epico": "EP-09",
+   "secao": "Indicadores",
+   "nome": "Prazos, vencidos e maiores fornecedores",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Prazos, vencidos e maiores fornecedores",
+     "entrega": "As três datas do crédito, o que já venceu e de quem cobrar primeiro.",
+     "itens": [
+      ["Créditos IBS/CBS", "KPI Vencido (substitui CP / LP)"],
+      ["Créditos IBS/CBS", "Top 5 e Top 10 fornecedores"],
+      ["Créditos IBS/CBS", "Ciclo do crédito: apropriação, extinção e prazo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-09.4",
+   "epico": "EP-09",
+   "secao": "Glosa",
+   "nome": "Glosa",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Glosa",
+     "entrega": "A ficha da glosa por registro e o total glosado.",
+     "itens": [
+      ["Créditos IBS/CBS", "Tratar a glosa pela ficha"],
+      ["Créditos IBS/CBS", "Totalizador de crédito glosado"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-09.5",
+   "epico": "EP-09",
+   "secao": "Gráficos",
+   "nome": "Gráficos do crédito",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Gráficos do crédito",
+     "entrega": "Calendário de prescrição, composição, extintos, vencidos e visão geral por parcela.",
+     "itens": [
+      ["Créditos IBS/CBS", "Calendário heatmap de vencimentos"],
+      ["Créditos IBS/CBS", "Gráficos extintos / vencidos / ageing"],
+      ["Créditos IBS/CBS", "Composição e método de extinção"],
+      ["Créditos IBS/CBS", "Visão Geral por valor de parcela"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-10.1",
+   "epico": "EP-10",
+   "secao": "Detalhe do documento",
+   "nome": "Detalhe do documento",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Detalhe do documento com abas",
+     "entrega": "As partições, os alertas, os eventos, o histórico e a linha do tempo do documento, também no celular.",
+     "itens": [
+      ["Créditos IBS/CBS", "Detalhe do documento com as duas partições"],
+      ["Créditos IBS/CBS", "Detalhe do DF com abas no topo"],
+      ["Créditos IBS/CBS", "Aba Alertas do documento"],
+      ["Créditos IBS/CBS", "Aba Eventos e ajustes do documento"],
+      ["Créditos IBS/CBS", "Histórico do documento com a apuração por tributo"],
+      ["Créditos IBS/CBS", "Linha do tempo fiscal do documento"],
+      ["Créditos IBS/CBS", "Detalhe do DF no celular"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-10.2",
+   "epico": "EP-10",
+   "secao": "Detalhe do registro",
+   "nome": "Detalhe do registro",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Detalhe do registro com abas",
+     "entrega": "O mesmo detalhe, de um tributo só, com os links para o documento e o outro tributo.",
+     "itens": [
+      ["Créditos IBS/CBS", "Detalhe do RF com abas no topo, de um tributo só"],
+      ["Créditos IBS/CBS", "Eventos e ajustes no RF"],
+      ["Créditos IBS/CBS", "Histórico e linha do tempo do RF por tributo"],
+      ["Créditos IBS/CBS", "Links do RF para o documento e o outro tributo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-10.3",
+   "epico": "EP-10",
+   "secao": "Detalhe do débito",
+   "nome": "Detalhe do débito",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Detalhe do débito com abas",
+     "entrega": "As abas no documento e no registro de saída.",
+     "itens": [
+      ["Débitos IBS/CBS", "Detalhe do documento e do registro de débito com abas"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-11.1",
+   "epico": "EP-11",
+   "secao": "Listagem de débitos",
+   "nome": "Listagem do débito",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Listagem de documentos de saída",
+     "entrega": "Os documentos de saída com IBS e CBS separados e as inconsistências.",
+     "itens": [
+      ["Débitos IBS/CBS", "Listagem DFs de saída"],
+      ["Débitos IBS/CBS", "IBS e CBS separados por coluna"],
+      ["Débitos IBS/CBS", "Coluna Inconsistências por DF"]
+     ]
+    },
+    {
+     "nome": "Abas, filtros e status da extinção",
+     "entrega": "Visão geral, registros e documentos, com filtros de seleção múltipla.",
+     "itens": [
+      ["Débitos IBS/CBS", "Status extinção por prioridade entre RFs"],
+      ["Débitos IBS/CBS", "3 abas: Visão Geral · RFs · DFs"],
+      ["Débitos IBS/CBS", "Filtros multi-seleção"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-11.2",
+   "epico": "EP-11",
+   "secao": "Partição",
+   "nome": "Ciclo de vida e partição do débito",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Ciclo de vida e partição do débito",
+     "entrega": "O que se deve, o que está suspenso, o que foi extinto em parte e por qual crédito.",
+     "itens": [
+      ["Débitos IBS/CBS", "Ciclo de vida separado das flags"],
+      ["Débitos IBS/CBS", "Créditos que abateram cada débito"],
+      ["Débitos IBS/CBS", "Extinção parcial no contrato de eventos"],
+      ["Débitos IBS/CBS", "Partição do débito por tributo, com suspensão e causa"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-12.1",
+   "epico": "EP-12",
+   "secao": "Competência",
+   "nome": "Apuração da competência",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Apuração da competência",
+     "entrega": "Calcula, mostra, conclui e reabre a competência, por tributo.",
+     "itens": [
+      ["Apuração IBS/CBS", "Resumo por tributo na competência"],
+      ["Apuração IBS/CBS", "Cálculo da competência"],
+      ["Apuração IBS/CBS", "Conclusão e reabertura da apuração"],
+      ["Apuração IBS/CBS", "Abas Resumo, Créditos e Débitos"],
+      ["Apuração IBS/CBS", "Navegação entre competências"]
+     ]
+    },
+    {
+     "nome": "Reabertura controlada",
+     "entrega": "Reabrir exige justificativa e fica registrado.",
+     "itens": [
+      ["Apuração IBS/CBS", "Reabertura restrita, com justificativa e trilha"]
+     ]
+    },
+    {
+     "nome": "Posição, risco e exportação",
+     "entrega": "A posição detalhada, o crédito ainda a apropriar como risco e a exportação.",
+     "itens": [
+      ["Apuração IBS/CBS", "Posição detalhada de créditos e débitos"],
+      ["Apuração IBS/CBS", "Exportação da apuração"],
+      ["Apuração IBS/CBS", "Crédito a apropriar como medida de risco da cadeia"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-12.2",
+   "epico": "EP-12",
+   "secao": "Art. 53",
+   "nome": "Uso do crédito no art. 53 e saldo credor",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Uso do crédito e saldo credor",
+     "entrega": "Usa o crédito na ordem do art. 53, com compensação parcial, e transporta o saldo.",
+     "itens": [
+      ["Créditos IBS/CBS", "Compensação por documento no crédito"],
+      ["Apuração IBS/CBS", "Uso do crédito na ordem do art. 53"],
+      ["Apuração IBS/CBS", "Saldo credor transportado entre períodos"],
+      ["Apuração IBS/CBS", "Compensação parcial com vínculo dos dois lados"]
+     ]
+    },
+    {
+     "nome": "Saldo entre a apuração e o ressarcimento",
+     "entrega": "O saldo que sai para o ressarcimento, o que volta no deferimento parcial e a trava da reabertura enquanto há pedido.",
+     "itens": [
+      ["Apuração IBS/CBS", "Saída para ressarcimento no transporte do saldo"],
+      ["Apuração IBS/CBS", "Devolução de deferimento parcial"],
+      ["Apuração IBS/CBS", "Bloqueio da reabertura com pedido de ressarcimento em análise"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-13.1",
+   "epico": "EP-13",
+   "secao": "Esteira",
+   "nome": "Esteira de eventos fiscais",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Esteira de eventos por tributo",
+     "entrega": "A lista dos eventos com filtros, o estado de cada tributo e o detalhe em quatro fases.",
+     "itens": [
+      ["Eventos fiscais", "Esteira de eventos fiscais"],
+      ["Eventos fiscais", "Estado por tributo, sem somar CBS e IBS"],
+      ["Eventos fiscais", "Filtros e busca da esteira"],
+      ["Eventos fiscais", "Detalhe do evento em quatro fases"]
+     ]
+    },
+    {
+     "nome": "Confirmação por órgão e divergência",
+     "entrega": "Cada órgão confirma o seu tributo; divergência não aplica valor.",
+     "itens": [
+      ["Eventos fiscais", "Confirmação por órgão"],
+      ["Eventos fiscais", "Divergência sem valor aplicado"]
+     ]
+    },
+    {
+     "nome": "Exceções da esteira",
+     "entrega": "Evento esperado que não veio, evento sem documento e variação sem causa.",
+     "itens": [
+      ["Eventos fiscais", "Ausências do evento esperado"],
+      ["Eventos fiscais", "Variação não atribuível"],
+      ["Eventos fiscais", "Fila de órfãos"]
+     ]
+    },
+    {
+     "nome": "Trilha, payload e solicitações",
+     "entrega": "O conteúdo do evento, o ajuste na decomposição de valores e os pedidos vindos da inconsistência.",
+     "itens": [
+      ["Eventos fiscais", "Payload, revisão e exportação do evento"],
+      ["Eventos fiscais", "Ajuste na trilha e na decomposição de valores"],
+      ["Eventos fiscais", "Solicitações da inconsistência na esteira"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-13.2",
+   "epico": "EP-13",
+   "secao": "Documento",
+   "nome": "Eventos no detalhe do documento",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Eventos no detalhe do documento",
+     "entrega": "Pedir o evento e acompanhar a linha do tempo fiscal pelo documento.",
+     "itens": [
+      ["Eventos fiscais", "Pedido de evento no detalhe do documento"],
+      ["Eventos fiscais", "Eventos e linha do tempo fiscal no documento"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-13.3",
+   "epico": "EP-13",
+   "secao": "Emissão",
+   "nome": "Emissão, ajuste e cancelamento de eventos",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Emissão pelo ERP e pela SEFAZ",
+     "entrega": "O evento sai pelo ERP, por webhook, ou direto à SEFAZ.",
+     "itens": [
+      ["Eventos fiscais", "Emissão pelo ERP por webhook"],
+      ["Eventos fiscais", "Transmissão direta à SEFAZ"]
+     ]
+    },
+    {
+     "nome": "Nota de ajuste",
+     "entrega": "Aceite, rejeição e cancelamento da nota de ajuste.",
+     "itens": [
+      ["Eventos fiscais", "Nota de ajuste com aceite, rejeição e cancelamento"]
+     ]
+    },
+    {
+     "nome": "Cancelamento e reversão",
+     "entrega": "Cancela o evento ou reverte o que já foi executado.",
+     "itens": [
+      ["Eventos fiscais", "Cancelamento e eventos de atributo"],
+      ["Eventos fiscais", "Reversão do evento já executado"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-13.4",
+   "epico": "EP-13",
+   "secao": "Configuração",
+   "nome": "Configuração e importação de eventos",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Configuração e importação de eventos",
+     "entrega": "As regras dos eventos e a carga por CSV.",
+     "itens": [
+      ["Eventos fiscais", "Configuração de eventos fiscais"],
+      ["Eventos fiscais", "Importação de eventos por CSV"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-14.1",
+   "epico": "EP-14",
+   "secao": "Saldo credor",
+   "nome": "Saldo credor",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Saldo credor à vista",
+     "entrega": "O saldo por período e tributo, no Início, no crédito e conferido com a Receita na CBS.",
+     "itens": [
+      ["Dashboard", "Card de saldo credor e ressarcimento"],
+      ["Créditos IBS/CBS", "Ressarcimento no ciclo do crédito"],
+      ["Ressarcimento", "Saldo credor por período e tributo"],
+      ["Ressarcimento", "Conferência do saldo com a Receita (CBS)"]
+     ]
+    },
+    {
+     "nome": "Comparar destinos e prever o caixa",
+     "entrega": "Compensar ou ressarcir, e quando o dinheiro entra.",
+     "itens": [
+      ["Ressarcimento", "Comparar compensar e ressarcir"],
+      ["Ressarcimento", "Previsão de entrada de caixa por tributo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-14.2",
+   "epico": "EP-14",
+   "secao": "Intenção",
+   "nome": "Intenção de ressarcir",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Intenção de ressarcir e trava",
+     "entrega": "Declarar ou cancelar a intenção reserva o saldo e avisa no débito.",
+     "itens": [
+      ["Débitos IBS/CBS", "Aviso da trava da intenção de ressarcimento"],
+      ["Ressarcimento", "Declarar e cancelar a intenção"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-14.3",
+   "epico": "EP-14",
+   "secao": "Pedido",
+   "nome": "Pedidos de CBS e de IBS",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Pedido de CBS",
+     "entrega": "Monta o pedido por documento e registra o PER/DCOMP.",
+     "itens": [
+      ["Ressarcimento", "Montar o pedido de CBS por documento"],
+      ["Ressarcimento", "Registrar o pedido de CBS (PER/DCOMP)"]
+     ]
+    },
+    {
+     "nome": "Pedido de IBS",
+     "entrega": "Verifica os impedimentos e registra o protocolo.",
+     "itens": [
+      ["Ressarcimento", "Impedimentos do IBS"],
+      ["Ressarcimento", "Registrar o pedido de IBS (protocolo)"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-14.4",
+   "epico": "EP-14",
+   "secao": "Acompanhamento",
+   "nome": "Do pedido ao recebimento",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Do pedido ao recebimento",
+     "entrega": "Lista os pedidos, acompanha análise e prazos, registra a decisão e concilia o recebimento com Selic.",
+     "itens": [
+      ["Ressarcimento", "Listagem de pedidos do tributo"],
+      ["Ressarcimento", "Acompanhar análise e fiscalização"],
+      ["Ressarcimento", "Registrar decisão e cancelamento"],
+      ["Ressarcimento", "Conciliar o recebimento com Selic"],
+      ["Ressarcimento", "Alertas de prazo do ressarcimento"],
+      ["Ressarcimento", "Trilha de auditoria do pedido"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-15.1",
+   "epico": "EP-15",
+   "secao": "Card e kanban",
+   "nome": "Ocorrência por documento e kanban",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Ocorrência por documento e kanban",
+     "entrega": "O card do documento, com responsável, histórico, estados e reabertura.",
+     "itens": [
+      ["Inconsistências", "Cards DF-cêntricos (rfId opcional)"],
+      ["Inconsistências", "Múltiplas inconsistências por DF"],
+      ["Inconsistências", "Kanban: Aberta → Resolvida / Glosada"],
+      ["Inconsistências", "Atribuição de responsável"],
+      ["Inconsistências", "Histórico de alterações"],
+      ["Inconsistências", "Reabertura pela reincidência da mesma causa"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-15.2",
+   "epico": "EP-15",
+   "secao": "Catálogo",
+   "nome": "Catálogo e ocorrências automáticas",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Catálogo de inconsistências",
+     "entrega": "As sete famílias, os tipos por tributo e o responsável e o prazo de cada família.",
+     "itens": [
+      ["Inconsistências", "Taxonomia CAPUR IBS/CBS por imposto"],
+      ["Inconsistências", "Taxonomia CFIN IBS/CBS por imposto"],
+      ["Inconsistências", "Família Ressarcimento de inconsistências"],
+      ["Inconsistências", "Catálogo tipificado em sete famílias"],
+      ["Inconsistências", "Responsável e prazo por família de ocorrência"]
+     ]
+    },
+    {
+     "nome": "Ocorrências abertas pelo sistema",
+     "entrega": "Falha com o ERP, documento sem registro no ente, registro sem documento, eventos e alertas da competência.",
+     "itens": [
+      ["Inconsistências", "Ocorrência de falha de integração com o ERP"],
+      ["Inconsistências", "DF sem registro na apuração assistida"],
+      ["Inconsistências", "Registro na apuração assistida sem DF"],
+      ["Inconsistências", "Ocorrências da família I, uma por tributo"],
+      ["Inconsistências", "Alertas de competência"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-15.3",
+   "epico": "EP-15",
+   "secao": "Listagem",
+   "nome": "Listagem e prioridade",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Filtros e colunas da listagem",
+     "entrega": "Recorte por família, tipo e documento, na lista e no kanban.",
+     "itens": [
+      ["Inconsistências", "Filtros multiselect por tipo e DF"],
+      ["Inconsistências", "Filtro por família de inconsistência"],
+      ["Inconsistências", "Coluna Família na listagem de ocorrências"],
+      ["Inconsistências", "Filtro de família e de tipo no kanban"]
+     ]
+    },
+    {
+     "nome": "Prioridade pelo valor em risco",
+     "entrega": "Ordena pelo valor em risco e pelo prazo, e soma o risco total.",
+     "itens": [
+      ["Inconsistências", "Prioridade calculada por valor em risco e prazo"],
+      ["Inconsistências", "Volume financeiro em risco como indicador"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-15.4",
+   "epico": "EP-15",
+   "secao": "Tratamento",
+   "nome": "Diagnóstico e ações para resolver",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Diagnóstico e ações para resolver",
+     "entrega": "Explica o problema com a memória de cálculo, sugere a causa e oferece a ação no próprio card.",
+     "itens": [
+      ["Inconsistências", "Diagnóstico guiado — árvore de decisão"],
+      ["Inconsistências", "Reenvio do evento a partir da ocorrência"],
+      ["Inconsistências", "Ações para resolver no card"],
+      ["Inconsistências", "Sugestão de classificação na ocorrência"],
+      ["Inconsistências", "Entenda o problema e memória de cálculo"]
+     ]
+    },
+    {
+     "nome": "Evento fiscal como ação",
+     "entrega": "Pede o evento ou a nota de ajuste pela ocorrência, com a prévia do efeito.",
+     "itens": [
+      ["Inconsistências", "Evento fiscal ou nota de ajuste como ação"],
+      ["Inconsistências", "Prévia do efeito antes de pedir o evento"],
+      ["Inconsistências", "Inconsistência acompanha a solicitação do evento"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-16.1",
+   "epico": "EP-16",
+   "secao": "Grupos",
+   "nome": "Grupos, membros e fila",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Grupos, membros e fila",
+     "entrega": "Os grupos, quem está disponível, quem pode atender e a fila padrão.",
+     "itens": [
+      ["Inconsistências", "Cadastrar grupos de atendimento"],
+      ["Inconsistências", "Gerir membros e disponibilidade"],
+      ["Inconsistências", "Grupo padrão e fila do grupo"],
+      ["Inconsistências", "Elegibilidade por perfil e escopo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-16.2",
+   "epico": "EP-16",
+   "secao": "Roteamento",
+   "nome": "Regras de roteamento",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Regras de roteamento e cobertura",
+     "entrega": "Para onde vai cada ocorrência, com teste, matriz de cobertura e o que ficou sem regra.",
+     "itens": [
+      ["Inconsistências", "Regras de roteamento"],
+      ["Inconsistências", "Testar uma combinação de roteamento"],
+      ["Inconsistências", "Matriz de cobertura do roteamento"],
+      ["Inconsistências", "Chamados sem regra de roteamento"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-16.3",
+   "epico": "EP-16",
+   "secao": "Atribuição",
+   "nome": "Atribuição de responsável",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Atribuição e passagem de responsável",
+     "entrega": "Atribui pela menor carga, permite assumir, transferir e redistribuir, com a exigência de cada passagem.",
+     "itens": [
+      ["Inconsistências", "Atribuição automática pela menor carga"],
+      ["Inconsistências", "Assumir, reatribuir, transferir e devolver"],
+      ["Inconsistências", "Redistribuição de chamados"],
+      ["Inconsistências", "Exigência em cada passagem de estado"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-16.4",
+   "epico": "EP-16",
+   "secao": "Listagem e kanban",
+   "nome": "Visão por grupo",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Visão por grupo na lista, no kanban e no documento",
+     "entrega": "O grupo e o responsável aparecem onde a ocorrência aparece.",
+     "itens": [
+      ["Inconsistências", "Kanban por grupo e responsável"],
+      ["Inconsistências", "Listagem com grupo e SLA"],
+      ["Inconsistências", "Ocorrência com grupo e SLA no detalhe do documento"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-16.5",
+   "epico": "EP-16",
+   "secao": "Dashboard",
+   "nome": "Dashboard de atendimento",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Dashboard de atendimento",
+     "entrega": "Os indicadores do atendimento e de cada grupo.",
+     "itens": [
+      ["Inconsistências", "Dashboard de atendimento"],
+      ["Inconsistências", "Indicadores por grupo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-16.6",
+   "epico": "EP-16",
+   "secao": "SLA",
+   "nome": "SLA das inconsistências",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "SLA das inconsistências",
+     "entrega": "Tipos, regras, relógio, avisos, suspensão e teto pelo prazo do crédito.",
+     "itens": [
+      ["Inconsistências", "Suspensão do prazo quando depende de terceiro"],
+      ["Inconsistências", "Tipos de SLA"],
+      ["Inconsistências", "Regras de SLA e SLA padrão por família"],
+      ["Inconsistências", "Relógio de SLA na ocorrência"],
+      ["Inconsistências", "Avisos de risco e estouro do SLA"],
+      ["Inconsistências", "Teto do SLA pelo prazo do crédito"]
+     ]
+    },
+    {
+     "nome": "Indicadores de SLA das inconsistências",
+     "entrega": "O cumprimento do prazo ao longo do tempo.",
+     "itens": [
+      ["Inconsistências", "Indicadores de SLA"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-18.1",
+   "epico": "EP-18",
+   "secao": "Lado do cliente",
+   "nome": "Chamados do cliente",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Chamados do cliente",
+     "entrega": "Abrir, acompanhar, conversar, aceitar e reabrir, em lista ou kanban.",
+     "itens": [
+      ["Suporte SplitHub", "Visão geral dos chamados do cliente"],
+      ["Suporte SplitHub", "Kanban do cliente com colunas fixas"],
+      ["Suporte SplitHub", "Lista de chamados com busca e filtros"],
+      ["Suporte SplitHub", "Detalhe do chamado com conversa, aceite e reabertura"],
+      ["Suporte SplitHub", "Abrir chamado com categoria, módulo e severidade"]
+     ]
+    },
+    {
+     "nome": "Isolamento, permissões e anexos",
+     "entrega": "Cada cliente só vê os seus chamados, e os anexos passam por antivírus.",
+     "itens": [
+      ["Suporte SplitHub", "Isolamento por cliente e permissões dos chamados"],
+      ["Suporte SplitHub", "Anexos com limite e antivírus"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-18.2",
+   "epico": "EP-18",
+   "secao": "Lado do suporte",
+   "nome": "Central multiclientes",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Central multiclientes",
+     "entrega": "A fila e o kanban de todos os clientes, com resposta, nota interna e incidentes.",
+     "itens": [
+      ["Suporte SplitHub", "Central multiclientes do suporte"],
+      ["Suporte SplitHub", "Fila e kanban de todos os clientes"],
+      ["Suporte SplitHub", "Resposta pública, nota interna e reclassificação"],
+      ["Suporte SplitHub", "Incidentes que agrupam chamados"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-18.3",
+   "epico": "EP-18",
+   "secao": "Integração",
+   "nome": "Sincronização com o ITSM",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Sincronização com o ITSM",
+     "entrega": "Fila de envio e o estado da integração por cliente.",
+     "itens": [
+      ["Suporte SplitHub", "Sincronização com o ITSM e fila de envio"],
+      ["Suporte SplitHub", "Clientes e estado da integração"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-18.4",
+   "epico": "EP-18",
+   "secao": "Encerramento",
+   "nome": "Encerramento, pesquisa e avisos",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Encerramento, pesquisa e avisos",
+     "entrega": "Encerra sozinho, pergunta a satisfação e avisa por e-mail.",
+     "itens": [
+      ["Suporte SplitHub", "Encerramento automático configurável"],
+      ["Suporte SplitHub", "Pesquisa de satisfação ao encerrar"],
+      ["Suporte SplitHub", "Contato e e-mail a cada resposta"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-18.5",
+   "epico": "EP-18",
+   "secao": "SLA",
+   "nome": "SLA do suporte",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "SLA do suporte",
+     "entrega": "O contrato por cliente e severidade e os relógios do chamado.",
+     "itens": [
+      ["Suporte SplitHub", "Contrato de SLA por cliente e severidade"],
+      ["Suporte SplitHub", "Relógios de SLA no chamado"]
+     ]
+    },
+    {
+     "nome": "Indicadores de SLA do suporte",
+     "entrega": "O cumprimento do prazo dos chamados.",
+     "itens": [
+      ["Suporte SplitHub", "Indicadores de SLA dos chamados"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-19.1",
+   "epico": "EP-19",
+   "secao": "Contrato da API",
+   "nome": "Catálogo da API",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Catálogo da API",
+     "entrega": "Os seis contextos que o ERP usa.",
+     "itens": [
+      ["Integrações", "Catálogo dos seis contextos da API"]
+     ]
+    },
+    {
+     "nome": "Eventos fiscais na API",
+     "entrega": "O contexto dos eventos fiscais para o ERP.",
+     "itens": [
+      ["Integrações", "Contexto Eventos fiscais na API"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-19.2",
+   "epico": "EP-19",
+   "secao": "Conexões",
+   "nome": "Conexões, ambientes e saúde",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Conexões e ambientes",
+     "entrega": "Cria a conexão em três passos, nas duas direções, testa e separa teste de produção.",
+     "itens": [
+      ["Integrações", "Conexões nas duas direções"],
+      ["Integrações", "Assistente de nova conexão em três passos"],
+      ["Integrações", "Exemplo da primeira chamada"],
+      ["Integrações", "Teste de conexão"],
+      ["Integrações", "Ambientes de teste e de produção"]
+     ]
+    },
+    {
+     "nome": "Saúde das conexões",
+     "entrega": "Verifica se a conexão está de pé e guarda os incidentes.",
+     "itens": [
+      ["Integrações", "Health check por conexão"],
+      ["Integrações", "Sonda ativa e observação passiva"],
+      ["Integrações", "Histórico de incidentes"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-19.3",
+   "epico": "EP-19",
+   "secao": "Credenciais",
+   "nome": "Credenciais e escopos",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Credenciais, escopos e rotação",
+     "entrega": "Emite a credencial, limita por contexto e CNPJ e troca sem parar a integração.",
+     "itens": [
+      ["Integrações", "Emissão de credencial de API"],
+      ["Integrações", "Exibição única do segredo"],
+      ["Integrações", "Escopos por contexto"],
+      ["Integrações", "Rotação com janela de sobreposição"],
+      ["Integrações", "Alcance por CNPJ"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-20.1",
+   "epico": "EP-20",
+   "secao": "Recebimento",
+   "nome": "Comprovantes recebidos do ERP",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Comprovantes recebidos do ERP",
+     "entrega": "O que o ERP enviou de comprovante e em que situação está.",
+     "itens": [
+      ["Integrações", "Comprovante de recolhimento recebido do ERP"],
+      ["Integrações", "Comprovantes recebidos do ERP"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-20.2",
+   "epico": "EP-20",
+   "secao": "Entregas",
+   "nome": "Log e reenvio de entregas",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Log e reenvio de entregas",
+     "entrega": "O que foi entregue, com o conteúdo, e o reenvio.",
+     "itens": [
+      ["Integrações", "Log de entregas com inspeção de payload"],
+      ["Integrações", "Reenvio de entrega"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-20.3",
+   "epico": "EP-20",
+   "secao": "Eventos ao ERP",
+   "nome": "Eventos enviados ao ERP",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Eventos do crédito, do débito e da guia",
+     "entrega": "O ERP é avisado a cada mudança do crédito, do débito, da guia e do comprovante.",
+     "itens": [
+      ["Integrações", "Webhook do ciclo do crédito ao ERP"],
+      ["Integrações", "Evento de mudança de estado do débito"],
+      ["Integrações", "Eventos da guia de RAD ao ERP"],
+      ["Integrações", "Evento de comprovante processado"]
+     ]
+    },
+    {
+     "nome": "Inscrição nos eventos de automação",
+     "entrega": "O ERP escolhe receber os eventos das automações.",
+     "itens": [
+      ["Integrações", "Inscrição do ERP nos eventos de automação"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-21.1",
+   "epico": "EP-21",
+   "secao": "Cadastro",
+   "nome": "Cadastro do fornecedor",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Cadastro do fornecedor",
+     "entrega": "Os dados do fornecedor e os seus contratos.",
+     "itens": [
+      ["Fornecedores", "Cadastro com razão social anonimizada"],
+      ["Fornecedores", "CNPJ formatado XX.XXX.XXX/XXXX-XX"],
+      ["Fornecedores", "Multi-contratos no cadastro"]
+     ]
+    },
+    {
+     "nome": "Cadastro pelo ERP, regime e trilha",
+     "entrega": "O cadastro chega do ERP, o regime é comparado com o dos documentos e toda edição fica registrada.",
+     "itens": [
+      ["Fornecedores", "Edição com trilha de auditoria"],
+      ["Fornecedores", "Cadastro recebido do ERP"],
+      ["Fornecedores", "Regime: cadastro × observado nos DFs"],
+      ["Fornecedores", "Pré-cadastro do fornecedor"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-21.2",
+   "epico": "EP-21",
+   "secao": "Acessos",
+   "nome": "Convites e acessos do fornecedor",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Convites e acessos do fornecedor",
+     "entrega": "Convida, reenvia, cancela e acompanha os acessos.",
+     "itens": [
+      ["Fornecedores", "Aba Acessos no cadastro"],
+      ["Fornecedores", "Convite, reenvio e cancelamento"]
+     ]
+    },
+    {
+     "nome": "Revogação e representantes",
+     "entrega": "Revoga com motivo e cadastra representantes por CPF.",
+     "itens": [
+      ["Fornecedores", "Revogação com motivo e trilha"],
+      ["Fornecedores", "Representantes fiscais por CPF"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-21.3",
+   "epico": "EP-21",
+   "secao": "Importação",
+   "nome": "Importação em massa",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Importação em massa",
+     "entrega": "Fornecedores, grupos, status e convites por CSV, com o histórico dos lotes.",
+     "itens": [
+      ["Fornecedores", "Importação de fornecedores e grupos por CSV"],
+      ["Fornecedores", "Importação de status e de convites em massa"],
+      ["Fornecedores", "Histórico de lotes de importação"]
+     ]
+    },
+    {
+     "nome": "Prévia e relatório da importação",
+     "entrega": "Mostra o que vai entrar e o que foi recusado.",
+     "itens": [
+      ["Fornecedores", "Pré-visualização e relatório da importação"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-22.1",
+   "epico": "EP-22",
+   "secao": "Entrada",
+   "nome": "Entrada e painel do fornecedor",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Acesso e painel inicial do fornecedor",
+     "entrega": "O fornecedor entra com a própria senha e vê o seu resumo.",
+     "itens": [
+      ["Portal Fornecedor", "Convite e acesso por senha própria"],
+      ["Portal Fornecedor", "Painel inicial do fornecedor"]
+     ]
+    },
+    {
+     "nome": "Visão ampliada do fornecedor",
+     "entrega": "Grupo econômico, contratos e painel de abertura.",
+     "itens": [
+      ["Portal Fornecedor", "Grupo econômico: Matriz + Filiais"],
+      ["Portal Fornecedor", "Contratos globais visíveis"],
+      ["Portal Fornecedor", "Painel de abertura do fornecedor"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-22.2",
+   "epico": "EP-22",
+   "secao": "Documentos",
+   "nome": "Documentos do fornecedor",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Documentos do fornecedor",
+     "entrega": "Só os documentos do próprio CNPJ, com IBS e CBS separados, por período.",
+     "itens": [
+      ["Portal Fornecedor", "DFs filtrados pelo CNPJ próprio"],
+      ["Portal Fornecedor", "IBS e CBS separados por RF"],
+      ["Portal Fornecedor", "Período multi-select"]
+     ]
+    },
+    {
+     "nome": "Exportação registrada",
+     "entrega": "Exporta o que está na tela e deixa registro.",
+     "itens": [
+      ["Portal Fornecedor", "Exportação registrada do recorte visível"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-22.3",
+   "epico": "EP-22",
+   "secao": "Comprovantes",
+   "nome": "Comprovantes nos dois sentidos",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Comprovantes nos dois sentidos",
+     "entrega": "O fornecedor envia o seu comprovante e baixa o do adquirente.",
+     "itens": [
+      ["Portal Fornecedor", "Envio de comprovante RAD/PIX"],
+      ["Portal Fornecedor", "Comprovantes de pagamento disponíveis ao fornecedor"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-22.4",
+   "epico": "EP-22",
+   "secao": "Conversa",
+   "nome": "Contestação e conversa",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Contestação, conversa e avisos",
+     "entrega": "Contesta o vencido, conversa com o adquirente e sabe quando ele assumiu o recolhimento.",
+     "itens": [
+      ["Portal Fornecedor", "Contestação de DFs vencidos"],
+      ["Portal Fornecedor", "Chat com adquirente"],
+      ["Portal Fornecedor", "Aviso de recolhimento assumido pelo adquirente"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-22.5",
+   "epico": "EP-22",
+   "secao": "Conta",
+   "nome": "Papéis e edição da conta",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Papéis e edição da conta",
+     "entrega": "Responsável ou leitura, e só o contato pode ser editado.",
+     "itens": [
+      ["Portal Fornecedor", "Papéis Responsável e Leitura"],
+      ["Portal Fornecedor", "Edição restrita a contato e responsáveis"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-23.1",
+   "epico": "EP-23",
+   "secao": "Configuração",
+   "nome": "Configuração da régua de cobrança",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Régua de cobrança",
+     "entrega": "Etapas antes e depois do vencimento, com canal, condição e mensagem.",
+     "itens": [
+      ["Automações", "Régua de cobrança pré-vencimento"],
+      ["Automações", "Régua de cobrança pós-vencimento"],
+      ["Automações", "Etapas da régua com canal e condição"],
+      ["Automações", "Template de mensagem com variáveis"]
+     ]
+    },
+    {
+     "nome": "Várias réguas, editor e simulação",
+     "entrega": "Réguas por escopo, montadas na linha do tempo, com aprovação da mensagem e simulação por data.",
+     "itens": [
+      ["Automações", "Várias réguas com escopo e sobreposição decidida"],
+      ["Automações", "Editor low code da linha do tempo"],
+      ["Automações", "Mensagem com aprovação de outro Administrador"],
+      ["Automações", "Simulação da régua por data"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-23.2",
+   "epico": "EP-23",
+   "secao": "Acompanhamento",
+   "nome": "Disparos e acompanhamento da cobrança",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Disparos e auditoria",
+     "entrega": "O que foi enviado a cada fornecedor e por quê.",
+     "itens": [
+      ["Automações", "Disparos por fornecedor e etapa"],
+      ["Automações", "Auditoria da régua com motivo"]
+     ]
+    },
+    {
+     "nome": "Acompanhamento por fornecedor",
+     "entrega": "Em que ponto da cobrança cada fornecedor está.",
+     "itens": [
+      ["Automações", "Acompanhamento da cobrança por fornecedor"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-24.1",
+   "epico": "EP-24",
+   "secao": "Competências",
+   "nome": "Competências do grupo",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Competências do grupo",
+     "entrega": "As competências por empresa, com etapa e prazo, sem somar tributos.",
+     "itens": [
+      ["PCONT", "Empresa do grupo econômico"],
+      ["PCONT", "Competências com a etapa e o prazo do ente"],
+      ["PCONT", "Visão consolidada sem somar tributos"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-24.2",
+   "epico": "EP-24",
+   "secao": "Demonstrativo",
+   "nome": "Demonstrativo e divergências",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Demonstrativo e divergências",
+     "entrega": "SplitHub contra o ente, com recálculo, fechamento e chamado para a divergência.",
+     "itens": [
+      ["PCONT", "Demonstrativo SplitHub × ente"],
+      ["PCONT", "Recalcular, fechar e reabrir por tributo"],
+      ["PCONT", "Divergências por tributo e natureza, com chamado"]
+     ]
+    },
+    {
+     "nome": "Detalhamento, decisão e histórico",
+     "entrega": "Desce até a operação e guarda decisões, retratos, linha do tempo e auditoria.",
+     "itens": [
+      ["PCONT", "Detalhamento até o conta corrente da operação"],
+      ["PCONT", "Linha do tempo da competência por ente"],
+      ["PCONT", "Decisão registrada por divergência"],
+      ["PCONT", "Histórico com retrato do demonstrativo"],
+      ["PCONT", "Exportação do demonstrativo"],
+      ["PCONT", "Auditoria das ações"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-24.3",
+   "epico": "EP-24",
+   "secao": "Pagamento",
+   "nome": "Pagamento da competência",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Pagamento da competência",
+     "entrega": "O desembolso, o DARF da CBS, a guia do IBS, o envio ao ERP e a extinção.",
+     "itens": [
+      ["PCONT", "Desembolso da competência"],
+      ["PCONT", "Emissão do DARF da CBS"],
+      ["PCONT", "Guia do IBS registrada do portal"],
+      ["PCONT", "Envio ao ERP e comprovante de volta"],
+      ["PCONT", "Acompanhamento até a extinção"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-24.4",
+   "epico": "EP-24",
+   "secao": "Análise",
+   "nome": "Simulações e painel executivo",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Simulações e painel executivo",
+     "entrega": "Pagamento parcial, encargos de atraso e a visão do grupo.",
+     "itens": [
+      ["PCONT", "Simulação de pagamento parcial"],
+      ["PCONT", "Encargos simulados de atraso"],
+      ["PCONT", "Painel executivo do grupo econômico"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-26.1",
+   "epico": "EP-26",
+   "secao": "Login",
+   "nome": "Login próprio e perfis",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Login e perfis",
+     "entrega": "A tela de login, a senha própria e os perfis Cliente e Fornecedor.",
+     "itens": [
+      ["Auth · Design System", "Tela de login"],
+      ["Auth · Design System", "Perfis: Cliente e Fornecedor"],
+      ["Auth · Design System", "Login próprio por e-mail e senha"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-26.2",
+   "epico": "EP-26",
+   "secao": "SSO",
+   "nome": "SSO corporativo",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "SSO corporativo",
+     "entrega": "Entrar com a conta da empresa.",
+     "itens": [
+      ["Auth · Design System", "Login via SSO corporativo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-27.1",
+   "epico": "EP-27",
+   "secao": "Acessos externos",
+   "nome": "Painel de acessos externos",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Painel de acessos externos",
+     "entrega": "Quem de fora acessa a plataforma.",
+     "itens": [
+      ["Usuários e Acessos", "Painel de acessos externos"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-27.2",
+   "epico": "EP-27",
+   "secao": "Membros",
+   "nome": "Membros, convites e revogação",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Membros e convites",
+     "entrega": "Lista, convida, filtra e mostra o histórico de cada usuário.",
+     "itens": [
+      ["Usuários e Acessos", "Listagem de membros da organização"],
+      ["Usuários e Acessos", "Convite de usuário"],
+      ["Usuários e Acessos", "Filtro por situação do acesso"],
+      ["Usuários e Acessos", "Histórico do usuário"]
+     ]
+    },
+    {
+     "nome": "Revogação, sessão e senha",
+     "entrega": "Tira ou devolve o acesso, derruba a sessão e redefine a senha.",
+     "itens": [
+      ["Usuários e Acessos", "Revogação e reativação de acesso"],
+      ["Usuários e Acessos", "Revogação que derruba a sessão aberta"],
+      ["Usuários e Acessos", "Redefinição de senha pelo administrador"]
+     ]
+    },
+    {
+     "nome": "Encerramento programado",
+     "entrega": "O acesso termina na data marcada.",
+     "itens": [
+      ["Usuários e Acessos", "Encerramento programado do acesso"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-27.3",
+   "epico": "EP-27",
+   "secao": "Perfis",
+   "nome": "Perfis e escopo",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Perfis e escopo",
+     "entrega": "O que cada perfil pode e em quais CNPJs.",
+     "itens": [
+      ["Usuários e Acessos", "Perfis de acesso"],
+      ["Usuários e Acessos", "Catálogo de perfis com o que cada um pode"],
+      ["Usuários e Acessos", "Acesso de fornecedor por pessoa e CNPJ"],
+      ["Usuários e Acessos", "Escopo por CNPJ do usuário"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-28.1",
+   "epico": "EP-28",
+   "secao": "Grupo econômico",
+   "nome": "Grupo econômico e filtro global",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Grupo econômico e filtro global",
+     "entrega": "Matriz e filiais, o filtro que vale na aplicação toda e a apuração assistida na barra lateral.",
+     "itens": [
+      ["Dashboard", "Filtro Grupo Econômico global"],
+      ["Organização", "Hierarquia CNPJ: Matriz + Filiais"],
+      ["Organização", "Apuração Assistida na sidebar"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-28.2",
+   "epico": "EP-28",
+   "secao": "Cadastro da empresa",
+   "nome": "Cadastro da empresa",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Auditoria e enquadramento",
+     "entrega": "As mudanças do cadastro e o enquadramento em cada órgão para o ressarcimento.",
+     "itens": [
+      ["Organização", "Auditoria de alterações cadastrais"],
+      ["Organização", "Enquadramento por órgão para o ressarcimento"]
+     ]
+    },
+    {
+     "nome": "Conformidade por entidade",
+     "entrega": "A situação de cada empresa do grupo.",
+     "itens": [
+      ["Organização", "Status de conformidade por entidade"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-28.3",
+   "epico": "EP-28",
+   "secao": "Telas por cliente",
+   "nome": "Telas ligadas por cliente",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Telas ligadas por cliente",
+     "entrega": "Liga e desliga telas de cada cliente e mostra a situação.",
+     "itens": [
+      ["Organização", "Situação das telas por cliente"],
+      ["Organização", "Ligar e desligar telas por cliente"],
+      ["Organização", "Tela desligada no portal do cliente"],
+      ["Organização", "Lista de clientes com recursos e telas desligadas"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-29.1",
+   "epico": "EP-29",
+   "secao": "Base visual",
+   "nome": "Base visual e componentes",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Base visual e componentes",
+     "entrega": "Tokens, tema, menu, filtros, colunas, período e modais com o mesmo comportamento.",
+     "itens": [
+      ["Dashboard", "Seletor de período multi-select"],
+      ["Auth · Design System", "Tokens CSS globais + PALETTE JS"],
+      ["Auth · Design System", "Sidebar teal colapsável + localStorage"],
+      ["Auth · Design System", "Tema claro/escuro automático"],
+      ["Auth · Design System", "shBuildFilterPanel — filtros padronizados"],
+      ["Auth · Design System", "RF Core — 10 colunas uniformes"],
+      ["Auth · Design System", "ESC fecha qualquer modal"]
+     ]
+    },
+    {
+     "nome": "Padrões de projeto",
+     "entrega": "Explicação nas colunas e documentação dentro da aplicação.",
+     "itens": [
+      ["Auth · Design System", "Tooltip de coluna como padrão de projeto"],
+      ["Auth · Design System", "Documentação de produto dentro da aplicação"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-29.2",
+   "epico": "EP-29",
+   "secao": "Navegação",
+   "nome": "Links diretos, busca e filtros à vista",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Links diretos, busca e filtros à vista",
+     "entrega": "Endereço para cada tela, alcance da busca e contador de filtros.",
+     "itens": [
+      ["Auth · Design System", "Rotas diretas para telas e abas"],
+      ["Auth · Design System", "Contador de filtros ativos sempre visível"],
+      ["Auth · Design System", "Alcance da busca declarado por módulo"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-29.3",
+   "epico": "EP-29",
+   "secao": "Listagens",
+   "nome": "Colunas, paginação e filtro",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Colunas, paginação e aplicação do filtro",
+     "entrega": "As preferências de listagem de cada usuário.",
+     "itens": [
+      ["Auth · Design System", "Filtro aplicado só sob confirmação"],
+      ["Auth · Design System", "Paginação com retorno à primeira página"],
+      ["Auth · Design System", "Gerenciador de colunas com persistência por usuário"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-30.1",
+   "epico": "EP-30",
+   "secao": "E-mail",
+   "nome": "E-mail transacional",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "E-mail transacional",
+     "entrega": "Envia convites, avisos ao fornecedor e as demais mensagens.",
+     "itens": [
+      ["Automações", "Envio de e-mail transacional"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-30.2",
+   "epico": "EP-30",
+   "secao": "Motor",
+   "nome": "Motor e histórico de automações",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Motor de automações",
+     "entrega": "Executa as automações.",
+     "itens": [
+      ["Automações", "Motor de execução das automações"]
+     ]
+    },
+    {
+     "nome": "Visão geral, escopo e histórico",
+     "entrega": "Tudo o que rodou, com que filtro e com que resultado.",
+     "itens": [
+      ["Automações", "Evento de automação executada e de falha"],
+      ["Automações", "Visão geral das automações"],
+      ["Automações", "Histórico unificado de execuções e auditoria"],
+      ["Automações", "Escopo por filtro estruturado"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-30.3",
+   "epico": "EP-30",
+   "secao": "Relatórios",
+   "nome": "Relatórios agendados",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Relatórios agendados",
+     "entrega": "Agenda, recorrência em dia útil, destinatários, prévia e envio condicional.",
+     "itens": [
+      ["Automações", "Relatórios agendados por módulo"],
+      ["Automações", "Ativação, edição e exclusão de agendamento"],
+      ["Automações", "Recorrência com dia útil e destinatários por perfil"],
+      ["Automações", "Prévia, envio de teste e envio condicional do relatório"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-30.4",
+   "epico": "EP-30",
+   "secao": "ITSM do cliente",
+   "nome": "Integração com o ITSM do cliente",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Campos e histórico dos chamados",
+     "entrega": "Como o chamado é montado e quais foram abertos.",
+     "itens": [
+      ["Automações", "Mapeamento dos campos do chamado"],
+      ["Automações", "Histórico de chamados abertos"]
+     ]
+    },
+    {
+     "nome": "Conexão e abertura de chamados",
+     "entrega": "Conecta o ITSM, abre o chamado por evento e devolve o status.",
+     "itens": [
+      ["Automações", "Integração ITSM por evento"],
+      ["Automações", "Conexão com o ITSM em assistente com teste"],
+      ["Automações", "Prévia do chamado, reenvio e status na inconsistência"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-32.1",
+   "epico": "EP-32",
+   "secao": "Início",
+   "nome": "Indicadores do Início",
+   "faixa": "M0",
+   "grupos": [
+    {
+     "nome": "Indicadores do crédito",
+     "entrega": "O aproveitamento do crédito, no total e por tributo.",
+     "itens": [
+      ["Dashboard", "KPIs de crédito em tempo real"]
+     ]
+    },
+    {
+     "nome": "Atalho para a execução",
+     "entrega": "Leva à tela da operação com o recorte aplicado.",
+     "itens": [
+      ["Dashboard", "Atalho para a execução de pagamento"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-32.2",
+   "epico": "EP-32",
+   "secao": "Gráficos",
+   "nome": "Gráficos e projeção no Início",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Gráficos e projeção no Início",
+     "entrega": "A evolução, a projeção e o painel compacto.",
+     "itens": [
+      ["Dashboard", "Gráfico Evolução de Créditos"],
+      ["Dashboard", "Forecast FCT em destaque"],
+      ["Dashboard", "Cockpit compacto — 3 colunas"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-33.1",
+   "epico": "EP-33",
+   "secao": "Score",
+   "nome": "Score de risco do fornecedor",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Score no cadastro do fornecedor",
+     "entrega": "A conformidade do fornecedor no próprio cadastro.",
+     "itens": [
+      ["Fornecedores", "Score de conformidade no cadastro"]
+     ]
+    },
+    {
+     "nome": "Score e ranking de risco",
+     "entrega": "A pontuação do fornecedor, os melhores, os piores e o mapa de risco por volume.",
+     "itens": [
+      ["Inteligência", "Score de risco por fornecedor (0–100)"],
+      ["Inteligência", "Critério: créditos em risco ÷ total"],
+      ["Inteligência", "Score ≥ 70 → badge verde (baixo risco)"],
+      ["Inteligência", "Ranking Top 5 Melhores e Top 5 Piores"],
+      ["Inteligência", "Mapa de bolhas risco × volume"]
+     ]
+    },
+    {
+     "nome": "Score no portal do fornecedor",
+     "entrega": "O fornecedor vê a própria pontuação.",
+     "itens": [
+      ["Portal Fornecedor", "Score de conformidade próprio"]
+     ]
+    },
+    {
+     "nome": "Crédito mensal por fornecedor",
+     "entrega": "A tabela mês a mês.",
+     "itens": [
+      ["Inteligência", "Tabela mensal de crédito por fornecedor"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-33.2",
+   "epico": "EP-33",
+   "secao": "Alertas",
+   "nome": "Alertas e volume sob RAD",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Alertas e volume sob RAD",
+     "entrega": "O que está para acontecer, separado do que já é ocorrência.",
+     "itens": [
+      ["Inteligência", "Volume financeiro de NFs sob RAD em 90 e 120 dias"],
+      ["Inteligência", "Alertas de vencimento, concentração, desvio e divergência"],
+      ["Inteligência", "Separação entre alerta e ocorrência"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-34.1",
+   "epico": "EP-34",
+   "secao": "Fluxo",
+   "nome": "Fluxo mensal e posição líquida",
+   "faixa": "M1",
+   "grupos": [
+    {
+     "nome": "Fluxo mensal e posição líquida",
+     "entrega": "Compensação, guia e saldo por mês, na ordem do art. 53, com a alíquota efetiva.",
+     "itens": [
+      ["FCT — Fluxo de Caixa Tributário", "Fluxo mensal com compensação, guia e saldo credor"],
+      ["FCT — Fluxo de Caixa Tributário", "Projeção pela ordem do art. 53"],
+      ["FCT — Fluxo de Caixa Tributário", "Alíquota efetiva mensal"],
+      ["FCT — Fluxo de Caixa Tributário", "Posição líquida — saldo credor mês a mês"],
+      ["FCT — Fluxo de Caixa Tributário", "Créditos a apropriar por mês de origem"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-34.2",
+   "epico": "EP-34",
+   "secao": "Projeção",
+   "nome": "Projeção e cenários",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Projeção do fluxo e cenários",
+     "entrega": "O realizado, o projetado e a simulação por cenário.",
+     "itens": [
+      ["FCT — Fluxo de Caixa Tributário", "Forecast de Fluxo Fiscal"],
+      ["FCT — Fluxo de Caixa Tributário", "Média móvel progressiva"],
+      ["FCT — Fluxo de Caixa Tributário", "Corte realizado / projeção na data atual"],
+      ["FCT — Fluxo de Caixa Tributário", "Retry automático de renderização"],
+      ["FCT — Fluxo de Caixa Tributário", "Simulação por cenário de receita e de fornecedor"]
+     ]
+    },
+    {
+     "nome": "Projeção do aproveitamento",
+     "entrega": "Quanto crédito será aproveitado, mês a mês.",
+     "itens": [
+      ["FCT — Fluxo de Caixa Tributário", "Forecast de Aproveitamento de Crédito"],
+      ["FCT — Fluxo de Caixa Tributário", "Insights: melhor mês · tendência · perda projetada"],
+      ["FCT — Fluxo de Caixa Tributário", "Tabela mensal de aproveitamento"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-35.1",
+   "epico": "EP-35",
+   "secao": "Assistente",
+   "nome": "Assistente tributário",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Assistente tributário",
+     "entrega": "Conversa sobre a legislação e os dados da empresa, com fonte e histórico.",
+     "itens": [
+      ["Assistente Tributário", "Chat livre sobre a legislação"],
+      ["Assistente Tributário", "Diagnóstico guiado por árvore de decisão"],
+      ["Assistente Tributário", "Fontes indexadas com link para a norma"],
+      ["Assistente Tributário", "Histórico de conversas"],
+      ["Assistente Tributário", "Consulta por RAG nos dados da empresa"]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EP-35.2",
+   "epico": "EP-35",
+   "secao": "Ferramentas",
+   "nome": "Ferramentas fiscais",
+   "faixa": "M2",
+   "grupos": [
+    {
+     "nome": "Ferramentas fiscais",
+     "entrega": "Tabelas oficiais, cClassTrib na data e validador de documento.",
+     "itens": [
+      ["Ferramentas fiscais", "Consulta das tabelas oficiais"],
+      ["Ferramentas fiscais", "Painel da cClassTrib na data"],
+      ["Ferramentas fiscais", "Validador de DF-e"]
+     ]
+    }
+   ]
+  }
+ ],
+ "retirados": [
+  {
+   "de": ["Organização", "Filtro Grupo Econômico — sincroniza tudo"],
+   "para": ["Dashboard", "Filtro Grupo Econômico global"]
+  },
+  {
+   "de": ["Execução RAD", "Apropriação do crédito reconhecida pelo ente fiscal"],
+   "para": ["Créditos IBS/CBS", "Apropriação reconhecida pela apuração assistida"]
+  },
+  {
+   "de": ["Execução RAD", "Conciliação financeira do recolhimento"],
+   "para": ["Conciliação", "Conciliação financeira pela apropriação do ente"]
+  },
+  {
+   "de": ["Pagamentos RAD", "Comprovante recebido por integração"],
+   "para": ["Integrações", "Comprovante de recolhimento recebido do ERP"]
+  },
+  {
+   "de": ["Execução RAD", "Comprovante de pagamento recebido do ERP"],
+   "para": ["Integrações", "Comprovante de recolhimento recebido do ERP"]
+  }
+ ]
+}

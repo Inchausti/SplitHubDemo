@@ -8,22 +8,30 @@ PRIORIZACAO. Ao acrescentar funcionalidade ao mapa, acrescente a faixa dela em
 FAIXAS, na mesma posicao — o script falha se as duas listas divergirem, e essa
 falha e proposital: e o que impede a priorizacao de envelhecer sem ninguem ver.
 
-Faixas: M0 (MVP) · M1 (escala) · M2 (inteligencia) · X (sem faixa).
+Desde a v3.0 (D-FA-01, D-FA-05) a faixa que vale e a da funcionalidade AGREGADA, em
+tools/agregadas.json. FAIXAS e REVISOES guardam a historia do item ate a v2.28: a diferenca
+entre ela e a faixa da agregada aparece na linha do item e na secao 04.
+
+Faixas: M0 (MVP) · M1 (escala) · M2 (inteligencia).
 Ver a skill priorizacao-mvp para o procedimento completo.
 """
 import io
 import json
 import os
 import re
+import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(RAIZ, 'src', 'docs') + os.sep
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import agregadas as AGR  # noqa: E402  temas, epicos e agregadas (tools/agregadas.json)
+
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v2.28'
-DATA = u'21/12/2026'
-BASE_MAPA = u'Mapa de Funcionalidades v2.19'
+VERSAO = u'v3.0'
+DATA = u'22/12/2026'
+BASE_MAPA = u'Mapa de Funcionalidades v2.24'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
 URL_DOCS = 'https://split-hubhq.github.io/app/docs/'
@@ -149,7 +157,7 @@ FAIXAS = {
         'M2'],   # v2.21: Visao Geral por valor de parcela
     2: ['M0','M0','M1','M1','M0','M1','M1','M1','M1','M1',
         'M1','M1'],   # v2.21: detalhe com abas e particao do debito
-    3: ['M0','M0','M0','M0','M1','M1','M1','M0','M0','M1','M1','M0','M0','M0','M1','M1',
+    3: ['M0','M0','M0','M0','M1','M1','M1','M0','M0','M1','M1','M0','M0','M0','M1',
         'M1','M1','M1','M1'],   # v2.21: cancelar guia, a recuperar, cartoes de situacao, abrir a guia (D-PAG-08, D-PAG-09)
     4: ['M0','M0','M0','M0','M0','M1','M0','M1','M0','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M0','M0','M0','M1','M1','M0','M0','M0','M0','M0','M1','M1','M1','M2','M2','M1'],
     5: ['M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M2',
@@ -162,11 +170,11 @@ FAIXAS = {
     9: ['M0','M0','M1','M0','M2','M0','M0','M0','M0','M0','M0','M0','M1','M1',
         'M1',
          'M1'],   # v2.19: regime cadastro x observado
-    10: ['M0','M2','M0','M0','M1','M1',
+    10: ['M0','M2','M0','M1','M1',
          'M1','M1','M1','M1'],   # v2.20: funcionalidades por cliente (D-AT-cad-01)
     11: ['M0','M0','M1','M1','M1','M1','M1','M0','M1','M1','M0','M1','M1','M1','M2'],
     12: ['M0','M0','M0','M0','M0','M0','M0','M0','X','X','M1','M1','M2','M2','M1','M2'],
-    13: ['M0','M1','M1','M1','M1','M1','M0','M0','M1','M1','M1','M0','M1','M1','M1','M1','M1','M1','M1'],
+    13: ['M0','M1','M1','M1','M1','M1','M0','M0','M1','M1','M1','M0','M1','M1','M1','M1',],
     14: ['M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1'],
     15: ['M0','M0','M0','M0','M1','M0','M0','M1','M1',   # v2.20: na posicao 6, a listagem com a jornada (D-AT-conc-03) no lugar da F-06 retirada (D-AT-conc-04)
          'M1','M1','M1','M1','M1','M1','M1',   # v2.19: etapa 1 da CAPUR (calculadora); pausa pela D-AT-calc-05
@@ -296,51 +304,12 @@ def aplicar_revisoes():
 
 
 FAIXAS_REV, REV_HIST = aplicar_revisoes()
-REV_INDEX = {(h['bi'], h['i']): h for h in REV_HIST}
+HIST_ITEM = {}
+for h in REV_HIST:
+    HIST_ITEM.setdefault((h['bi'], h['i']), []).append(h)
 
-# justificativa do corte, por modulo
-NOTA = {
-    0:  u'Só o que responde “onde está meu crédito hoje”. Forecast e cockpit dependem de série histórica que o piloto ainda não tem. O <strong>card de saldo credor e ressarcimento</strong> entra em M1 (D17).',
-    1:  u'O módulo que a tese defende entra quase inteiro: 11 de 14. Ficam fora três gráficos analíticos — eles explicam o crédito, não o garantem. O Top 5 e Top 10 de fornecedores subiu na revisão de 15/09: saber de quem cobrar primeiro é operação, não análise. O painel <strong>Ressarcimento no ciclo do crédito</strong> entra em M1 (D17): o M0 do módulo não muda. A <strong>parcialidade</strong> (D19) passou ao mapa em 26/10, com o protótipo incorporado ao master: partição por tributo, selo por tributo, detalhe com as duas partições e histórico de movimentos, as quatro em M0. Em 27/11 entrou o <strong>novo detalhe do documento e do registro fiscal</strong>, com abas no topo: são onze funcionalidades no M0, porque é no detalhe que o analista confere o crédito de cada tributo e trata o que ficou pendente. Em 04/12/2026 (v2.19) o detalhe passou ao mapa, com o AV-DF, o AV-RF e o AV-HU no app: as onze novas viram <strong>dez funcionalidades em M0</strong>, porque a <em>Aba Movimentos do RF</em> se fundiu ao <em>Histórico de movimentos de valor</em>, que já era M0. Entra também o <strong>direito ao crédito e crédito esperado</strong>, da calculadora da Receita Federal, só no tax-rs, em M1 (D-AT-calc-06): a cadeia fecha pela apuração do ente; ele antecipa a divergência e qualificam a causa. Em 07/12/2026 (v2.21) entra a <strong>Visão Geral por valor de parcela</strong>, em M2: os indicadores passam a somar a fatia de cada parcela, o que explica o crédito; a cadeia fecha pelo registro. A glosa passa a ser tratada pela ficha (F-13 do PRD 3.5), na mesma faixa de antes.',
-    2:  u'Débito entra só para a apuração fechar. O produto se vende pelo crédito. O aviso da trava da intenção de ressarcimento entra em M1 (D17). Em 07/12/2026 (v2.21) entram o <strong>detalhe do documento e do registro de débito com abas</strong> e a <strong>partição do débito por tributo, com suspensão e causa</strong>, as duas em M1, como o resto do módulo: só o exigível entra no art. 53, e a cadeia do crédito fecha sem elas.',
-    3:  u'Entra a guia, o comprovante e o rastro dos três status. A entrega ao ERP passa ao M0 junto com a API. Na revisão de 15/09 a <strong>aba Execução Programada</strong> entrou e a gestão de colunas saiu: o piloto precisa ver o que está agendado, não configurar a própria grade. Entra também o <strong>aviso ao fornecedor</strong> do recolhimento — sem ele o fornecedor paga o mesmo tributo de novo; em 07/12/2026 ficou decidido que o aviso vai por e-mail (D-PAG-07). Na mesma data (v2.21) entram quatro em M1: <strong>cancelar guia RAD</strong>, <strong>a recuperar do fornecedor</strong>, os <strong>cartões de situação das guias</strong> (D-PAG-09) e <strong>abrir a guia emitida</strong>, com o PDF dela (D-PAG-08). Tiram o operador do meio; a cadeia fecha pela guia, pelo comprovante e pela listagem.',
-    4:  u'A inconsistência é o que impede o crédito de morrer em silêncio. Na revisão de 15/09 a <strong>atribuição de responsável</strong> entrou — inconsistência sem dono não é tratada — e os filtros multiselect saíram. A família Ressarcimento de inconsistências entra em M1 (D17). Em 09/11/2026 entrou o <strong>evento fiscal ou a nota de ajuste como ação</strong> da inconsistência (AV-EV): pedir o evento e acompanhar a solicitação ficam em M1, porque tiram o operador do meio; a prévia do efeito fica em M2, porque explica o saldo antes de mudá-lo. Em 10/11/2026 entraram a <strong>família I</strong>, uma ocorrência por tributo, e os <strong>alertas de competência</strong> (AV-E2), em M1 com o módulo de Eventos fiscais de que dependem: sem a esteira no M0, as ocorrências dela também não estão. Em 12/11/2026 entra o <strong>atendimento</strong> da proposta de Grupos e SLA, aprovada no mesmo dia (PRD v1.6), com a faixa sugerida nela: grupos, regras, o sorteio pela menor carga, a exigência em cada passagem, o SLA com o relógio e a listagem para trabalhar em volume ficam em M0, porque ocorrência sem dono e sem prazo não é tratada; teste de combinação, matriz, redistribuição, avisos, dashboard e o chamado no detalhe do documento em M1; os indicadores por grupo e de SLA em M2. O teto do SLA pelo prazo do crédito ficou fora enquanto a D-14 da proposta estava em aberto. Em 02/12/2026 o <strong>lote 1</strong> entrou no app (AV-GS) e passou ao mapa: grupos, membros, regras, a atribuição pela menor carga, o grupo padrão, o kanban por grupo, as ações do card, os chamados sem regra, a exigência em cada passagem e a elegibilidade em M0; o teste de combinação, a matriz e a redistribuição em M1. As faixas não mudaram. SLA, listagem, dashboard, indicadores e o chamado no detalhe do documento seguem como novas, para o lote 2. Em 04/12/2026 entram da calculadora da Receita Federal, só no tax-rs, as <strong>ações para resolver no card</strong> e a <strong>sugestão de classificação na ocorrência</strong>, as duas em M1: a cadeia fecha pela apuração do ente; estes antecipam a divergência e qualificam a causa. Ainda em 04/12/2026 (v2.20), pela DT-02, o <strong>lote 2</strong> sai das novas e passa ao mapa, porque está no Live do tax-rs desde 30/11/2026, com as faixas de antes: tipos de SLA, regras de SLA, o relógio e a listagem com grupo e SLA em M0; avisos, dashboard e o chamado no detalhe do documento em M1; os indicadores por grupo e de SLA em M2. Entra também o <strong>teto do SLA pelo prazo do crédito</strong>, em M1 (D-ATL-03): a cadeia fecha sem ele, porque o prazo do crédito já está no relógio e na listagem; ele tira o operador da conta de quanto falta para perder o crédito. Em 09/12/2026 (v2.23) entra o <strong>Entenda o problema e memória de cálculo</strong> (F-40), em M0 por decisão do usuário: o card explica a divergência com os números do caso e a conta de cada lado, no Live do tax-rs desde 03/12/2026; no app, em avaliação (AV-MC). Em 15/12/2026 (v2.24) a priorização do roadmap fatiou o módulo pelo <strong>recorte sem SLA</strong> (<a href="prd-recorte-atendimento.html">PRD do recorte</a>): Atendimento e Inconsistências entram inteiros na primeira entrega, menos o SLA. Vinte e oito funcionalidades sobem a M0 — a base que estava em M1 e M2, o teste de combinação, a matriz, a redistribuição, as duas da calculadora, o dashboard, a ocorrência no detalhe do documento e os indicadores por grupo, estes três sem a parte de SLA. Tipos de SLA, regras de SLA e o relógio descem a M1, junto dos avisos, do teto e dos indicadores de SLA, que já estavam fora do M0. A listagem com grupo continua em M0, sem a coluna de SLA. A suspensão do prazo quando depende de terceiro fica em M1: é a pausa do SLA com outro nome; o responsável por família entra pelo roteamento e o prazo por família sai (D-REC-04, aplicada pela recomendada, ainda em aberto no PRD).',
-    5:  u'A porta de entrada inteira, inclusive por API: com a decisão de 14/09, o documento entra por arquivo ou por integração desde o primeiro dia. Em 04/12/2026 o <strong>DF do Simples sem IBSCBSTot aceito com a marca</strong> entra em M0 (D-AT-calc-07): sem ele, a nota do optante é recusada na entrada e o crédito dela nem começa; está no Live do tax-rs e não depende da calculadora. O <strong>aviso do XSD da Receita Federal</strong> fica em M2 (D-AT-calc-03): nunca recusa o documento, só explica o que veio fora do leiaute. Em 07/12/2026 (v2.21) entra a <strong>importação de arquivos pela API com prévia</strong>, em M0: é a porta de entrada do documento quando o ERP manda arquivo, e sem ela o crédito desse documento não começa.',
-    6:  u'Projeção pressupõe base real acumulada. Não existe piloto que comece por aqui.',
-    7:  u'<strong>Reclassificado em 15/09:</strong> 5 de 6 no M0. O score, o critério, o badge, o ranking e o mapa de bolhas deixam de ser argumento de renovação e passam a ser o que diz <em>de quem cobrar primeiro</em>. Só a evolução histórica do score fica para depois — ela exige série que o piloto ainda não tem. Em 07/12/2026 a pontuação passa a ser a saúde do fornecedor de 0 a 100, verde a partir de 70 e âmbar a partir de 50 (D-AT-anl-01); a fórmula continua em decisão (D-AT-cad-16).',
-    8:  u'Dois dos três métodos são pré-requisito: sem saber quem recolhe, não há cadeia. Na revisão de 15/09 o <strong>Split Payment</strong> foi para M2 — o piloto cobre RAD e Fornecedor. O contrato como recorte de política acompanha Execução RAD. O <strong>ajuste dos DFs em aberto ao trocar o método</strong> é M1: sem ele a cadeia fecha, porque o operador assume o recolhimento DF a DF em Créditos; ele tira o operador desse trabalho.',
-    9:  u'Deixou de ser só cadastro: ganhou a gestão de acesso do fornecedor e a importação em massa, implementadas em 14/09. Na revisão de 15/09 saíram a revogação com motivo e a pré-visualização da importação — são refinamentos do fluxo, não o fluxo. Score de conformidade e trilha de auditoria seguem depois. Em 04/12/2026 entra o <strong>regime: cadastro × observado nos DFs</strong>, só no tax-rs, em M1: a divergência é nota, não ocorrência, e tira o operador da conferência do regime à mão. Em 07/12/2026 (v2.21) entra o <strong>pré-cadastro do fornecedor</strong>, em M1: o DF de emitente desconhecido não para, e o cadastro é completado depois. A fórmula do score continua em decisão (D-AT-cad-16).',
-    10: u'Hierarquia e filtro de grupo econômico atravessam todas as telas — sem eles, nenhum número fecha. O enquadramento por órgão para o ressarcimento entra em M1 (D17). Em 04/12/2026 entram as <strong>funcionalidades por cliente</strong> do painel da plataforma (seção 16 do PRD 2.6, D-AT-cad-01), quatro em M1, só no tax-rs: a situação das telas, o interruptor por tela, a tela desligada no portal e a lista de clientes com recursos e telas desligadas. Dizem o que cada cliente vê; a cadeia do crédito fecha sem elas. Em 07/12/2026 (D-AT-cad-09), a Hierarquia CNPJ continua em M0 com uma exigência: o próprio cliente cadastra os seus CNPJs. No tax-rs Live, só a SplitHub cadastra, no painel da plataforma (Organização 2.7, F-03 Parcial, DEF-13); o tax-rs constrói o cadastro pelo cliente.',
-    11: u'Recortado em 14/09 e ampliado em 15/09: entram o painel inicial, a listagem dos documentos contra o comprador, os comprovantes de pagamento, o acesso por convite e — pela revisão — o <strong>envio de comprovante RAD/PIX</strong>. O fornecedor deixa de só se informar e passa a responder. Ver seção 06.',
-    12: u'Login, perfis e o sistema de design. Pela D20, de 26/10, o MVP entra com o <strong>login próprio por e-mail e senha</strong>, '
-        u'que ainda não existe, e o <strong>SSO corporativo</strong> desce a M1, para a fase 2 com o SCIM. A troca de perfil saiu do '
-        u'inventário: é só do protótipo (D-USR-06).',
-    13: u'O corte mais duro, afrouxado em 15/09: de 4 para 7 de 15. Entram a orquestração por CNPJ, por contrato e a auditoria com diff campo a campo — decidir <em>de quem</em> gerar a guia passa a ser do MVP; decidir <em>quando</em>, por faixa de valor e base de comparação, continua fora.',
-    14: u'Duas das 16 no M0, pelas revisões de 14 e 15/09: o <strong>catálogo dos contextos</strong> e os <strong>comprovantes recebidos do ERP</strong>. O resto da gestão — conexões, credenciais, escopos, log — fica em M1, com a configuração por variável de ambiente. As quatro integrações externas a desenvolver seguem em M0 — ver seção 07. O sétimo contexto, <strong>Eventos fiscais</strong>, entrou em 10/11/2026 (AV-E2), em M1 com o módulo.',
-    15: u'A prova de que o recolhimento aconteceu. Sem conciliação, o crédito é uma afirmação sem lastro. Com a revisão de 15/09 o módulo entra <strong>inteiro</strong>: a próxima ação sugerida e o recorte por múltiplos períodos completam o que faltava. Em 04/12/2026 entra a <strong>etapa 1 da CAPUR</strong>, o cálculo oficial pela calculadora da Receita Federal, com sete funcionalidades em M1, só no tax-rs: a cadeia fecha pela apuração do ente; estes antecipam a divergência e qualificam a causa. A <strong>pausa da CAPUR</strong> é funcionalidade própria (D-AT-calc-05). O confronto com a Apuração Assistida passa a ser a etapa 2 e segue em M0, e o que estava no M0 não muda. Ainda em 04/12/2026 (v2.20), a <strong>listagem por DF com a jornada na linha</strong> entra em M0 (D-AT-conc-03): é a F-05 tornada explícita, e é nela que o analista vê onde cada documento parou. Sai a <strong>listagem de registros com oito filtros</strong> (F-06, D-AT-conc-04), que era M0: o M0 do módulo fica igual. O painel unificado passa a ser só o pipeline do Dashboard, na mesma faixa. A <strong>conciliação parcela a parcela por tributo</strong> entra em M1: só mostra, nada se move nem abre ocorrência, e a cadeia fecha pela conciliação do registro.',
-    16: u'A apuração é onde o crédito vira número exigível. Entra o ciclo calcular–concluir–reabrir. A saída para ressarcimento no transporte do saldo entra em M1 (D17); o ciclo do M0 não muda.',
-    17: u'Depende de base legal indexada e de confiança que um piloto ainda não tem.',
-    18: u'A <strong>régua de cobrança</strong> entra no M0 por decisão de 14/09: cobrança não feita é crédito perdido. Relatórios agendados ficam em M1 e a integração ITSM desceu a M2 em 15/09 — abrir chamado é rotina de time grande, não do piloto. As 13 do Demo do tax-rs (18/12, F-14 a F-26) seguem a mesma linha: o que é da régua e dos relatórios em M1, o que é do ITSM em M2.',
-    20: u'<strong>Fora do M0 por decisão de 18/09/2026.</strong> A cadeia do crédito fecha na apropriação; o ressarcimento é o passo seguinte — transformar o saldo que sobrou em dinheiro. E o primeiro pedido real só existe em 2027: saldos de 2026 não são ressarcíveis. Treze funcionalidades em M1, o ciclo que tira o analista da planilha — saldo, intenção, pedido, decisão, recebimento, prazos, conferência e impedimentos. Duas em M2: o comparativo compensar × ressarcir e a previsão de caixa, que explicam a decisão em vez de executá-la. Implementado no protótipo em simulação 2026.',
-    21: u'<strong>Entrou no app em 29/10/2026</strong> (AV-PC). Seis no M0, pelo critério: a empresa do grupo, a competência, a visão consolidada, o demonstrativo contra o ente, o ciclo recalcular–fechar–reabrir — que era da tela da Apuração e continua contado lá também — e as <strong>divergências com chamado</strong>, porque crédito que o ente não reconhece é crédito que falhou e precisa virar tratável. A guia do saldo, o ERP, o histórico e a auditoria ficam em M1: pagar o próprio saldo é obrigação a partir de 2027, mas a cadeia do crédito fecha sem a guia sair daqui — ela pode sair do portal. Três em M2, que explicam em vez de garantir: a simulação de parcial, os encargos e o <strong>painel executivo</strong>.',
-    22: u'<strong>Entrou no app em 09/11/2026</strong> (AV-EF, lote 1, e a parte de configuração e emissão do AV-EV). <strong>Faixa provisória: o módulo inteiro em M1</strong>, até a decisão de escopo. Pelo critério, a cadeia mínima do crédito fecha sem ele: o efeito do evento chega ao crédito pelo reflexo da Receita Federal e do Comitê Gestor, que a conciliação e o PCONT já confrontam, e a divergência e a ausência viram ocorrência da família I. O módulo tira o operador do meio — mostra o que mudou no documento depois da emissão, recebe por arquivo o evento de quem ainda não integrou e pede o evento pelo ERP. A pergunta aberta é se a esteira, o estado por tributo, a confirmação por órgão e a divergência sem valor aplicado sobem ao M0: sobem se o piloto tiver volume de eventos que mude o crédito antes da apropriação. O <strong>lote 2</strong> entrou em 10/11/2026 (AV-E2): cinco funcionalidades aqui — os eventos no documento, a variação não atribuível, a reversão, a fila de órfãos e as solicitações na esteira —, duas em Inconsistências e uma em Integrações, todas em M1 pelo mesmo motivo. O lote 3 (reflexos em crédito e débito) ainda não está no mapa. Em 08/12/2026 (v2.22), pela decisão do roadmap planejado de dezembro, <strong>treze sobem ao M0</strong>: o fluxo na plataforma (a esteira, o estado por tributo, os filtros, o detalhe em quatro fases, a confirmação por órgão e a divergência sem valor aplicado), a configuração, a importação por CSV e os eventos no documento, que o roadmap põe em dezembro, e a emissão (o pedido no detalhe do documento, o ERP por webhook, a nota de ajuste e a transmissão direta à SEFAZ), que ele põe em janeiro. As outras oito seguem em M1. A família I e os alertas de competência, no módulo de Inconsistências, não mudam de faixa nesta versão.',
-    23: u'<strong>Módulo novo em 04/12/2026</strong> (D-AT-calc-02), só no tax-rs: as tabelas oficiais (cClassTrib, NCM e NBS), o painel da cClassTrib e o Validador de DF-e, os três em M2. Explicam a classificação e o cálculo em vez de garantir o crédito; a conferência que conta na cadeia é a etapa 1, na Conciliação.',
-    24: u'<strong>Módulo novo no mapa em 17/12/2026.</strong> Os chamados de suporte do SplitHub, no tax-rs e no ITSM (<a href="taxrs-chamados-suporte.html">proposta de Chamados de suporte v2.1</a>), isolados de Inconsistências e de Atendimento. Pelo critério da cadeia do crédito o módulo seria M1: o crédito fecha sem ele. Entra no M0 por decisão do usuário, a D-REC-00 do <a href="prd-recorte-atendimento.html">recorte sem SLA</a>: as dezesseis funcionalidades sem SLA, dos dois lados. O contrato de SLA e os relógios ficam em M1 e os indicadores de SLA em M2, como no atendimento de Inconsistências.',
-    19: u'Multiusuário interno é consequência de adoção. A exceção é o painel de acessos externos, que entrou no M0 junto com o acesso do fornecedor — e foi confirmado na revisão de 15/09. A gestão de usuários implementada em 26/10 trouxe o <strong>histórico do usuário</strong> e a <strong>redefinição de senha pelo administrador</strong>, as duas em M1 com o resto do módulo. O <strong>escopo por CNPJ</strong> (D-USR-05) também entra em M1, pelo critério: é multiusuário, e a cadeia do crédito fecha sem ele. O que a autenticação muda no M0 está na D20.',
-}
-
-CORES = {'M0': 'teal', 'M1': 'info', 'M2': 'ref', 'X': 'warn'}
+CORES = {'M0': 'teal', 'M1': 'info', 'M2': 'ref'}
 ROTULO = {'M0': 'M0', 'M1': 'M1', 'M2': 'M2', 'X': 'Fora'}
-
-# ordem de construcao dentro do M0, onde o modulo e grande demais para entrar de uma vez
-PRIO = {
-
-}
-PRIO_NOTA = {
-    'P1': u'Núcleo — sem isto o portal não tem razão de existir',
-    'P2': u'Contexto — o fornecedor entende o que vê',
-    'P3': u'Relacionamento — melhora a conversa, não a cadeia',
-}
 
 # funcionalidades que NAO existem no produto e entram na priorizacao mesmo assim
 NOVAS = {
@@ -409,40 +378,47 @@ CONTEXTOS = [
 ]
 
 # ── contagens ──────────────────────────────────────────────────────────────
-tot = {'M0': 0, 'M1': 0, 'M2': 0, 'X': 0}
+TIT_AGR, AUT_AGR, DATA_AGR = u'Faixa pela funcionalidade agregada', u'Vitor', u'22/12/2026'
+INFO = {}      # (modulo, i) -> tipo, descricao e vinculo resolvido
+ITEM = {}      # (nome do modulo, funcionalidade) -> tudo que a linha mostra
 NOVAS_N = 0
-por_mod = []
-INFO = {}   # (modulo, i) -> tipo, descricao e vinculo resolvido
 for (bi, i), d in DETALHE.items():
     INFO[(bi, i)] = {'t': d['t'], 'd': d['d'], 'v': resolver_vinculo(d['p'])}
 for bi, nome, fs in MODS:
     f = list(FAIXAS_REV[bi])
     assert len(f) == len(fs), (bi, nome, len(f), len(fs))
-    fs = [(n, t, False) for (n, t) in fs]
-    p = list(PRIO.get(bi, []))
-    for k, (n, t, fx, pr, d) in enumerate(NOVAS.get(bi, [])):
-        INFO[(bi, len(fs))] = {'t': t, 'd': d, 'v': resolver_vinculo(NOVAS_PRD.get(n, '-'))}
-        fs.append((n, t, True))
-        f.append(fx)
-        if p:
-            p.append(pr)
+    linhas = [(n, t, False, fx, u'') for (n, t), fx in zip(fs, f)]
+    for (n, t, fx, pr, d) in NOVAS.get(bi, []):
+        INFO[(bi, len(linhas))] = {'t': t, 'd': d, 'v': resolver_vinculo(NOVAS_PRD.get(n, '-'))}
+        linhas.append((n, t, True, fx, pr or u''))
         NOVAS_N += 1
-    c = {'M0': 0, 'M1': 0, 'M2': 0, 'X': 0}
-    for x in f:
-        c[x] += 1
-        tot[x] += 1
-    por_mod.append((bi, nome, fs, f, c, p))
-TOT_ORIG = {'M0': 0, 'M1': 0, 'M2': 0, 'X': 0}
-for bi in FAIXAS:
-    for x in FAIXAS[bi]:
-        TOT_ORIG[x] += 1
-for bi, itens in NOVAS.items():
-    for (_n, _t, fxn, _p, _d) in itens:
-        TOT_ORIG[fxn] += 1
+    for i, (n, t, novo, fx, pr) in enumerate(linhas):
+        ITEM[(nome, n)] = {'bi': bi, 'i': i, 'mod': nome, 'n': n, 't': t, 'novo': novo, 'de': fx, 'pr': pr}
+AGR.conferir(list(ITEM))
 
+# a faixa da agregada vale para todos os itens dela; o que mudou entra no historico do item
+MUDOU = []
+for k, x in ITEM.items():
+    x['ag'] = AGR.AG[AGR.DE_ITEM[k]]
+    x['fx'] = x['ag']['faixa']
+    x['hist'] = list(HIST_ITEM.get((x['bi'], x['i']), []))
+    if x['fx'] != x['de']:
+        h = {'modulo': x['mod'], 'func': x['n'], 'de': x['de'], 'para': x['fx'], 'autor': AUT_AGR,
+             'data': DATA_AGR, 'titulo': TIT_AGR, 'ag': x['ag']['id']}
+        x['hist'].append(h)
+        MUDOU.append(h)
+# o total oficial e o das agregadas (D-FA-02)
+tot = {'M0': 0, 'M1': 0, 'M2': 0}
+for a in AGR.AGREGADAS:
+    tot[a['faixa']] += 1
 TOTAL = sum(tot.values())
-DO_MAPA = TOTAL - NOVAS_N
+N_ITENS = len(ITEM)
+ITENS_M0 = sum(x['fx'] == 'M0' for x in ITEM.values())
+ITENS_M0_ANTES = sum(x['de'] == 'M0' for x in ITEM.values())
+DO_MAPA = N_ITENS - NOVAS_N
 N_MODS = len(MODS)   # contado, nunca escrito a mao: o numero ja envelheceu uma vez
+for arq in ('mapa-funcionalidades.html', 'mapa-funcionalidades-detalhado.html'):
+    AGR.gravar_no_mapa(BASE + arq, [(nome, [n for n, _t in fs]) for _bi, nome, fs in MODS])
 
 
 def pct(n):
@@ -453,42 +429,63 @@ TIPO_ROTULO = {'l': u'Listagem', 'a': u'Ação', 'r': u'Risco/Inc.', 'g': u'Anal
                'p': u'Transversal'}
 
 
-def linha_expansivel(bi, i, n, novo, fx, pr=u''):
-    """D1/D2: a linha fechada e a de sempre; aberta, traz o porque e a historia da faixa."""
-    info = INFO[(bi, i)]
-    h = REV_INDEX.get((bi, i))
+def linha_expansivel(x):
+    """A linha fechada diz o nome e o tipo; aberta, traz a descricao, a historia da faixa e o PRD."""
+    info = INFO[(x['bi'], x['i'])]
+    mud = [h for h in x['hist'] if h['de'] != h['para']]
     rv = u''
-    if h and h['de'] != h['para']:
-        rv = (u' <span class="rev-tag" title="%s → %s · %s · %s">%s → %s</span>'
-              % (ROTULO[h['de']], ROTULO[h['para']], h['autor'], h['data'], ROTULO[h['de']], ROTULO[h['para']]))
-    nv = u' <span class="chip warn">Novo</span>' if novo else u''
-    if h and h['de'] != h['para']:
-        faixa = u'%s → %s · %s · %s' % (ROTULO[h['de']], ROTULO[h['para']], h['autor'], h['data'])
-    elif h:
-        faixa = u'%s, confirmada · %s · %s' % (ROTULO[fx], h['autor'], h['data'])
+    if mud:
+        rv = (u' <span class="rev-tag" title="%s">%s → %s</span>'
+              % (u' · '.join(u'%s → %s, %s, %s' % (ROTULO[h['de']], ROTULO[h['para']], h['autor'], h['data']) for h in mud),
+                 ROTULO[mud[-1]['de']], ROTULO[mud[-1]['para']]))
+    nv = u' <span class="chip warn">Novo</span>' if x['novo'] else u''
+    if x['hist']:
+        faixa = u'; '.join((u'%s → %s · %s · %s · %s' % (ROTULO[h['de']], ROTULO[h['para']], h['titulo'], h['autor'], h['data']))
+                           if h['de'] != h['para'] else (u'%s, confirmada · %s · %s' % (ROTULO[h['para']], h['autor'], h['data']))
+                           for h in x['hist'])
     else:
-        faixa = u'%s desde a proposta original' % ROTULO[fx]
-    meta = [u'<span><b>Tipo</b> %s</span>' % TIPO_ROTULO.get(info['t'], info['t']),
-            u'<span><b>Origem</b> %s</span>' % (u'Nova — ainda não existe no produto' if novo else u'Mapa'),
+        faixa = u'%s desde a proposta original' % ROTULO[x['fx']]
+    meta = [u'<span><b>Módulo</b> %s</span>' % x['mod'],
+            u'<span><b>Tipo</b> %s</span>' % TIPO_ROTULO.get(info['t'], info['t']),
+            u'<span><b>Origem</b> %s</span>' % (u'Nova — ainda não existe no produto' if x['novo'] else u'Mapa'),
             u'<span><b>Faixa</b> %s</span>' % faixa]
-    if pr:
-        meta.append(u'<span><b>Ordem de construção</b> %s</span>' % pr)
+    if x['pr']:
+        meta.append(u'<span><b>Ordem de construção</b> %s</span>' % x['pr'])
     v = info['v']
     if v['nivel'] in ('bloco', 'secao'):
         lk = (u'<a class="prd-link" href="%s" target="_blank" rel="noopener">Descrição completa no %s '
               u'<span class="fid">%s</span> %s ↗</a>' % (v['href'], v['rotulo'], v['fid'], v['destino']))
-    elif v['nivel'] == 'externo':
+    elif v['nivel'] == 'externo' or v['nivel'] == 'prd':
         lk = u'<a class="prd-link" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (v['href'], v['rotulo'])
     elif v['nivel'] == 'lacuna':
         lk = u'<span class="prd-sem">%s — <a href="%s" target="_blank" rel="noopener">abrir o PRD ↗</a></span>' % (
             v['rotulo'], v['href'])
     else:
-        lk = u'<span class="prd-sem">%s</span>' % (u'Sem PRD — ainda não especificada' if novo else u'Sem PRD')
-    prs = u'<span class="pr">%s</span>' % pr if pr else u''
+        lk = u'<span class="prd-sem">%s</span>' % (u'Sem PRD — ainda não especificada' if x['novo'] else u'Sem PRD')
+    prs = u'<span class="pr">%s</span>' % x['pr'] if x['pr'] else u''
     return (u'<li><details class="fd%s"><summary><span class="chev" aria-hidden="true">▶</span>'
-            u'<span class="fx">%s</span>%s<span class="nm">%s%s%s</span></summary>'
+            u'%s<span class="nm">%s%s%s</span><span class="fd-mod">%s</span></summary>'
             u'<div class="fd-body"><div class="fd-desc">%s</div><div class="fd-meta">%s</div>%s</div></details></li>'
-            % (' is-m0' if fx == 'M0' else '', chip(fx), prs, n, nv, rv, info['d'], u''.join(meta), lk))
+            % (' is-m0' if x['fx'] == 'M0' else '', prs, x['n'], nv, rv, x['mod'], info['d'], u''.join(meta), lk))
+
+
+def ancora(ag):
+    return ag.lower().replace('.', '-')
+
+
+def agregada(a):
+    """Uma funcionalidade agregada: a faixa e dela; os itens ficam dentro."""
+    n = len(AGR.itens(a))
+    lis = []
+    for g in a['grupos']:
+        if len(a['grupos']) > 1:
+            lis.append(u'<li class="ag-sub">%s</li>' % g['nome'])
+        lis += [linha_expansivel(ITEM[tuple(i)]) for i in g['itens']]
+    return (u'<details class="ag%s" id="%s"><summary><span class="chev" aria-hidden="true">▶</span>%s'
+            u'<span class="ag-id">%s</span><span class="ag-nm">%s</span><span class="ag-n">%d ite%s</span>'
+            u'<span class="ag-ent">%s</span></summary><ul class="fx-list">%s</ul></details>'
+            % (u' is-m0' if a['faixa'] == 'M0' else u'', ancora(a['id']), chip(a['faixa']), a['id'], a['nome'], n,
+               u'm' if n == 1 else u'ns', u' '.join(g['entrega'] for g in a['grupos']), u''.join(lis)))
 
 
 def chip(faixa):
@@ -557,6 +554,37 @@ EXTRA = u"""
 @media (max-width: 600px) { .fd-body { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .fd > summary .chev { transition: none; } }
 
+/* ── Tema, épico e agregada (v3.0) ── */
+.tema { margin: 30px 0 0; scroll-margin-top: 16px; }
+.tema-hdr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding-bottom: 8px; border-bottom: 2px solid var(--teal); }
+.tema-id { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: var(--teal); }
+.tema-nm { font-size: 16px; font-weight: 800; color: var(--txt1); }
+.tema-perg { font-size: 12.5px; color: var(--txt2); margin: 8px 0 0; }
+.mod-name .ag-id { margin-right: 6px; }
+.ag-id { flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; color: var(--txt3); }
+.ag { border-top: 1px solid var(--brd); scroll-margin-top: 16px; }
+.ag > summary { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 10px 18px; cursor: pointer; }
+.ag > summary::-webkit-details-marker { display: none; }
+.ag > summary:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.ag > summary .chev { width: 12px; color: var(--txt3); font-size: 10px; transition: transform .15s; }
+.ag[open] > summary .chev { transform: rotate(90deg); color: var(--teal); }
+.ag > summary .chip { min-width: 34px; text-align: center; }
+.ag-nm { flex: 1 1 200px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--txt2); }
+.ag.is-m0 .ag-nm { color: var(--txt1); font-weight: 700; }
+.ag > summary:hover .ag-nm { color: var(--teal); }
+.ag-n { font-size: 11px; font-weight: 600; color: var(--txt3); white-space: nowrap; }
+.ag-ent { flex-basis: 100%; padding-left: 66px; font-size: 12.5px; color: var(--txt2); }
+.ag > .fx-list { padding-left: 40px; background: var(--sur); }
+.fx-list > li.ag-sub { font-size: 11.5px; font-weight: 700; color: var(--txt2); padding: 12px 0 4px; }
+.fd-mod { flex-shrink: 0; font-size: 11px; color: var(--txt3); }
+.tot-l { font-weight: 700; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.rev-tab table { min-width: 720px; }
+.rev-tab td { word-break: normal; overflow-wrap: normal; }
+.rev-tab a { color: var(--teal); }
+@media (max-width: 600px) { .ag-ent { padding-left: 22px; } .ag > .fx-list { padding-left: 18px; } .fd-mod { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ag > summary .chev { transition: none; } }
+
 /* ── Revisão de faixa ── */
 .rev-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; vertical-align: 1px; }
 .rev-aut { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--txt2); background: var(--sur2); border: 1px solid var(--brd); border-radius: 20px; padding: 4px 12px; }
@@ -596,17 +624,18 @@ A(u'</head>\n<body>\n<div class="doc">')
 A(u'<a class="back" href="prds.html">← Hub de PRDs</a>')
 A(u'<div class="eyebrow">SplitHub <span class="eyebrow-sep">·</span> Produto <span class="eyebrow-sep">·</span> Proposta</div>')
 A(u'<h1>Priorização para o MVP</h1>')
-A(u'<p class="subtitle">As %d funcionalidades do produto distribuídas em quatro faixas de entrega, '
-  u'a partir de um único critério: a cadeia mínima que faz um crédito nascer, ser garantido e ser apropriado.</p>' % DO_MAPA)
+A(u'<p class="subtitle">As %d funcionalidades do produto, em %d temas e %d épicos, distribuídas em três faixas de entrega '
+  u'por um único critério: a cadeia mínima que faz um crédito nascer, ser garantido e ser apropriado.</p>'
+  % (TOTAL, len(AGR.TEMAS), len(AGR.EPICOS)))
 
 A(u'<div class="meta-bar">'
   u'<div class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">%s</span></div>'
   u'<div class="meta-pill"><span class="meta-label">Status</span><span class="chip ok">Aprovada · em implementação</span></div>'
   u'<div class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">%s</span></div>'
-  u'<div class="meta-pill"><span class="meta-label">Escopo</span><span class="meta-val">%d do mapa + %d novas · %d módulos</span></div>'
+  u'<div class="meta-pill"><span class="meta-label">Escopo</span><span class="meta-val">%d funcionalidades · %d épicos · %d temas</span></div>'
   u'<div class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">%s</span></div>'
   u'<div class="meta-pill" style="margin-left:auto"><a class="dl-pill" href="%s" download>↓ Planilha de revisão</a></div>'
-  u'</div>' % (VERSAO, BASE_MAPA, DO_MAPA, NOVAS_N, N_MODS, DATA, XLSX))
+  u'</div>' % (VERSAO, BASE_MAPA, TOTAL, len(AGR.EPICOS), len(AGR.TEMAS), DATA, XLSX))
 
 # 01 criterio
 A(u'<div class="section">')
@@ -637,9 +666,9 @@ A(u'</div>')
 
 # 02 faixas
 A(u'<div class="section">')
-A(u'<div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">As quatro faixas</span></div>')
+A(u'<div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">As três faixas</span></div>')
 A(u'<div class="faixa-bar">')
-for f, cls in (('M0', 'seg-m0'), ('M1', 'seg-m1'), ('M2', 'seg-m2'), ('X', 'seg-x')):
+for f, cls in (('M0', 'seg-m0'), ('M1', 'seg-m1'), ('M2', 'seg-m2')):
     A(u'<div class="faixa-seg %s" style="width:%d%%">%s</div>' % (cls, pct(tot[f]), ROTULO[f] if pct(tot[f]) > 4 else u''))
 A(u'</div>')
 A(u'<div class="table-wrap"><table><thead><tr><th>Faixa</th><th>Funcs.</th><th>%</th><th>O que é</th></tr></thead><tbody>')
@@ -647,43 +676,55 @@ FX = [
     ('M0', u'MVP', u'A cadeia do crédito, ponta a ponta, para uma operação e um time pequeno.'),
     ('M1', u'Escala', u'O que tira o operador do meio: orquestração, ERP, portal do fornecedor, automações, multiusuário.'),
     ('M2', u'Inteligência', u'Projeção, score e assistente — valor construído sobre a base que o M0 e o M1 produzem.'),
-    ('X',  u'Sem faixa', u'Qualidade de engenharia transversal. Entra junto com o que precisa dela, não como item de escopo.'),
 ]
 for f, nome, desc in FX:
     A(u'<tr><td>%s <strong>%s</strong></td><td><strong>%d</strong></td><td>%d%%</td><td>%s</td></tr>'
       % (chip(f), nome, tot[f], pct(tot[f]), desc))
 A(u'</tbody></table></div>')
-A(u'<div class="callout warn"><div class="callout-title">O que as decisões de 14/09 mudaram</div>'
-  u'<p>O corte original deixava o MVP em 71 funcionalidades (41%%). Com <strong>API</strong>, <strong>Portal do Fornecedor</strong> '
-  u'e <strong>SSO</strong> no M0, ele passa a <strong>%d</strong> (%d%%) — o MVP dobrou de peso e deixou de ser um subconjunto '
-  u'enxuto para virar a maior parte do produto.</p>'
-  u'<p style="margin-top:8px">Isso é uma escolha legítima: as três decisões trocam <em>tempo até o piloto</em> por '
-  u'<em>capacidade de rodar sem operador no meio</em>. Mas elas trazem junto duas dependências externas — o calendário do ERP '
-  u'e o do provedor de identidade — e nenhuma delas está sob o controle do time.</p></div>'
-  % (tot['M0'], pct(tot['M0'])))
+A(u'<div class="callout info"><div class="callout-title">Como ler a faixa</div>'
+  u'<p>A faixa é da funcionalidade, e uma funcionalidade reúne os itens de uma mesma seção de tela ou de um mesmo assunto. '
+  u'Se um item precisa estar no M0, a seção inteira entra; mudar de faixa é mudar a seção inteira. '
+  u'Cada item guarda a faixa que tinha antes.</p></div>')
 A(u'</div>')
 
-# 03 modulo a modulo
-A(u'<div class="section">')
-A(u'<div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Funcionalidade a funcionalidade</span></div>')
-A(u'<p class="sec-sub">Os %d módulos na ordem do Mapa de Funcionalidades. Em destaque, o que entra no M0. ' % N_MODS +
-  u'Clique numa funcionalidade para ver o que ela faz, a história da faixa e o link para a descrição completa no PRD '
-  u'do módulo.</p>')
-A(u'<div class="mod-tools" style="padding:4px 0 0"><button class="mini-btn" type="button" data-expandir="sec03" data-abrir="1">'
-  u'Expandir todas as %d</button><button class="mini-btn" type="button" data-expandir="sec03" data-abrir="0">Recolher todas</button></div>' % TOTAL)
+# 03 tema a tema
+A(u'<div class="section" id="s03">')
+A(u'<div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Tema, épico e funcionalidade</span></div>')
+A(u'<p class="sec-sub">Abra uma funcionalidade para ver os itens dela, e um item para ver a descrição, a história da faixa e '
+  u'o link do PRD. O módulo de cada item aparece à direita.</p>')
+A(u'<div class="table-wrap rev-tab"><table><thead><tr><th>Tema</th><th class="num">Épicos</th><th class="num">M0</th>'
+  u'<th class="num">M1</th><th class="num">M2</th><th class="num">Funcionalidades</th></tr></thead><tbody>')
+EPS_DE, AGS_DE = {}, {}
+for e in AGR.EPICOS:
+    EPS_DE.setdefault(e['tema'], []).append(e)
+for a in AGR.AGREGADAS:
+    AGS_DE.setdefault(a['epico'], []).append(a)
+for t in AGR.TEMAS:
+    ags = [a for e in EPS_DE[t['id']] for a in AGS_DE.get(e['id'], [])]
+    q = [sum(a['faixa'] == k for a in ags) for k in ('M0', 'M1', 'M2')]
+    A(u'<tr><td><a href="#%s">%s</a> <strong>%s</strong></td><td class="num">%d</td><td class="num"><strong>%d</strong></td>'
+      u'<td class="num">%d</td><td class="num">%d</td><td class="num">%d</td></tr>'
+      % (t['id'].lower(), t['id'], t['nome'], len(EPS_DE[t['id']]), q[0], q[1], q[2], len(ags)))
+A(u'<tr class="tot-l"><td>Total</td><td class="num">%d</td><td class="num">%d</td><td class="num">%d</td><td class="num">%d</td>'
+  u'<td class="num">%d</td></tr></tbody></table></div>' % (len(AGR.EPICOS), tot['M0'], tot['M1'], tot['M2'], TOTAL))
+A(u'<div class="mod-tools" style="padding:12px 0 0"><button class="mini-btn" type="button" data-expandir="sec03" data-abrir="1" '
+  u'data-que="details.ag">Abrir as %d funcionalidades</button><button class="mini-btn" type="button" data-expandir="sec03" '
+  u'data-abrir="0" data-que="details">Recolher tudo</button></div>' % TOTAL)
 A(u'<div id="sec03">')
-for bi, nome, fs, f, c, p in por_mod:
-    resumo = u' · '.join(u'%s %d' % (ROTULO[k], c[k]) for k in ('M0', 'M1', 'M2', 'X') if c[k])
-    A(u'<div class="mod">')
-    A(u'<div class="mod-hdr"><span class="mod-name">%s</span>%s<span class="mod-count">%s · %d no total</span></div>'
-      % (nome, chip('M0') if c['M0'] else u'', resumo, len(fs)))
-    A(u'<div class="mod-note">%s</div>' % NOTA[bi])
-    A(u'<div class="mod-tools"><button class="mini-btn" type="button" data-expandir="mod-%d" data-abrir="1">Expandir todas</button>'
-      u'<button class="mini-btn" type="button" data-expandir="mod-%d" data-abrir="0">Recolher</button></div>' % (bi, bi))
-    A(u'<ul class="fx-list" id="mod-%d">' % bi)
-    for i, ((n, t, novo), fx) in enumerate(zip(fs, f)):
-        A(linha_expansivel(bi, i, n, novo, fx, p[i] if p and i < len(p) and p[i] else u''))
-    A(u'</ul></div>')
+for t in AGR.TEMAS:
+    A(u'<div class="tema" id="%s"><div class="tema-hdr"><span class="tema-id">%s</span><span class="tema-nm">%s</span></div>'
+      u'<p class="tema-perg">%s</p>' % (t['id'].lower(), t['id'], t['nome'], t['pergunta']))
+    for e in EPS_DE[t['id']]:
+        ags = AGS_DE.get(e['id'], [])
+        c = u' · '.join(u'%s %d' % (k, sum(a['faixa'] == k for a in ags)) for k in ('M0', 'M1', 'M2')
+                        if any(a['faixa'] == k for a in ags))
+        A(u'<div class="mod" id="%s"><div class="mod-hdr"><span class="mod-name"><span class="ag-id">%s</span>%s</span>'
+          u'<span class="mod-count">%s</span></div><div class="mod-note" style="padding-bottom:12px">%s <strong>Faixa:</strong> %s</div>'
+          % (e['id'].lower(), e['id'], e['nome'], c or u'sem funcionalidade no mapa', e['objetivo'], e['nota']))
+        for a in ags:
+            A(agregada(a))
+        A(u'</div>')
+    A(u'</div>')
 A(u'</div>')
 
 # exportacao para revisao
@@ -691,156 +732,126 @@ A(u'<div class="dl-card">'
   u'<div class="dl-body">'
   u'<div class="dl-title">Revisar esta lista numa planilha</div>'
   u'<div class="dl-desc">A página é para ler; a planilha é para revisar. Cada uma das <strong>%d</strong> '
-  u'funcionalidades vira uma linha, com a faixa proposta ao lado de três colunas em branco — '
+  u'funcionalidades vira uma linha, com o tema, o épico e a faixa ao lado de três colunas em branco — '
   u'<em>faixa revisada</em>, <em>concorda?</em> e <em>comentário</em>. Sai da mesma execução que gera esta página, '
   u'então nunca descreve uma priorização diferente da que está acima.</div>'
   u'</div>'
   u'<a class="dl-big" href="%s" download>↓ Baixar .xlsx</a>'
   u'</div>' % (TOTAL, XLSX))
 A(u'<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Aba</th><th>O que traz</th></tr></thead><tbody>'
-  u'<tr><td><strong>Priorização</strong></td><td>Uma linha por funcionalidade: grupo, módulo, nome, tipo, origem '
-  u'(do mapa ou nova), faixa proposta e ordem de construção. Filtro em todas as colunas e cabeçalho fixo; '
-  u'as colunas de revisão têm lista de valores, para a resposta voltar padronizada</td></tr>'
-  u'<tr><td><strong>Resumo</strong></td><td>Os %d módulos com a contagem por faixa e a justificativa do corte — ' % N_MODS +
-  u'a mesma que aparece acima, em texto puro</td></tr>'
-  u'<tr><td><strong>Como revisar</strong></td><td>O critério, as quatro faixas, o que escrever em cada coluna, e '
+  u'<tr><td><strong>Priorização</strong></td><td>Uma linha por funcionalidade: tema, épico, nome, o que entrega, itens e faixa. '
+  u'Filtro em todas as colunas e cabeçalho fixo; as colunas de revisão têm lista de valores, para a resposta voltar padronizada</td></tr>'
+  u'<tr><td><strong>Itens</strong></td><td>Os itens de cada funcionalidade, com a descrição, o módulo, o link do PRD e a faixa que tinham antes</td></tr>'
+  u'<tr><td><strong>Resumo</strong></td><td>Os épicos com a contagem por faixa e o motivo do corte</td></tr>'
+  u'<tr><td><strong>Como revisar</strong></td><td>O critério, as três faixas, o que escrever em cada coluna, e '
   u'a ficha desta fotografia: versão, data e escopo</td></tr>'
   u'</tbody></table></div>')
 A(u'<p class="sec-sub" style="margin-top:10px">A planilha é <strong>entrada</strong> da revisão, nunca fonte da '
-  u'verdade: o que voltar preenchido é aplicado em <code>tools/gerar-priorizacao.py</code>, que regenera a página '
+  u'verdade: o que voltar preenchido é aplicado em <code>tools/agregadas.json</code>, e o gerador refaz a página '
   u'e a própria planilha.</p>')
 A(u'</div>')
 
 # 04 revisoes de faixa
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Revisões de faixa</span></div>')
-A(u'<p class="sec-sub">A atribuição da seção 03 é a original. Toda mudança posterior fica registrada aqui — '
-  u'de onde saiu, para onde foi, por quem e quando —, e é aplicada pelo gerador sobre a atribuição original. '
-  u'Nenhuma faixa é reescrita em silêncio.</p>')
-for titulo, autor, data, _itens in REVISOES:
-    hs = [h for h in REV_HIST if h['autor'] == autor and h['data'] == data]
+A(u'<p class="sec-sub">Toda mudança de faixa fica registrada aqui: de onde saiu, para onde foi, por quem e quando. '
+  u'A partir da v3.0 a faixa muda na funcionalidade inteira. As revisões anteriores foram item a item.</p>')
+
+
+def tabela_rev(titulo, autor, data, hs, aberta):
     mudou = [h for h in hs if h['de'] != h['para']]
-    confirmou = [h for h in hs if h['de'] == h['para']]
-    entrou = len([h for h in mudou if h['para'] == 'M0'])
-    saiu = len([h for h in mudou if h['de'] == 'M0'])
-    A(u'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 10px">'
-      u'<span class="rev-aut">Revisto por <b>%s</b></span>'
-      u'<span class="rev-aut">%s</span>'
-      u'<span class="rev-aut">%s · %s</span>'
-      u'<span class="rev-aut">M0 <span class="rev-de">%d</span> → <span class="rev-para sobe">%d</span></span>'
-      u'</div>' % (autor, data,
-                   u'%d mudança%s' % (len(mudou), u's' if len(mudou) != 1 else u''),
-                   u'%d confirmação%s' % (len(confirmou), u'ões' if len(confirmou) != 1 else u''),
-                   TOT_ORIG['M0'], tot['M0']))
-    A(u'<div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Funcionalidade</th><th>De</th><th>Para</th>'
-      u'<th>Revisor</th></tr></thead><tbody>')
+    conf = len(hs) - len(mudou)
+    entrou = sum(h['para'] == 'M0' for h in mudou)
+    saiu = sum(h['de'] == 'M0' for h in mudou)
+    txt = u'%d mudança%s' % (len(mudou), u's' if len(mudou) != 1 else u'')
+    if conf:
+        txt += u' · %d confirmaç%s' % (conf, u'ões' if conf != 1 else u'ão')
+    A(u'<details class="ag"%s><summary><span class="chev" aria-hidden="true">▶</span><span class="ag-nm">%s</span>'
+      u'<span class="ag-n">%s · %s</span><span class="ag-ent">%s. No M0, entram %d itens e saem %d.</span></summary>'
+      % (u' open' if aberta else u'', titulo, autor, data, txt, entrou, saiu))
+    A(u'<div class="table-wrap rev-tab" style="margin:0 18px 16px"><table><thead><tr><th>Módulo</th><th>Item</th><th>De</th><th>Para</th>'
+      u'<th>Funcionalidade</th></tr></thead><tbody>')
     for h in hs:
         if h['de'] == h['para']:
             mov = u'<span class="rev-para" style="color:var(--txt3)">mantida</span>'
         else:
-            sobe = ('M0', 'M1', 'M2', 'X').index(h['para']) < ('M0', 'M1', 'M2', 'X').index(h['de'])
+            sobe = ORDEM.index(h['para']) < ORDEM.index(h['de'])
             mov = u'<span class="rev-para %s">%s</span>' % ('sobe' if sobe else 'desce', ROTULO[h['para']])
-        A(u'<tr><td>%s</td><td>%s</td><td><span class="rev-de">%s</span></td><td>%s</td><td>%s · %s</td></tr>'
-          % (h['modulo'], h['func'], ROTULO[h['de']], mov, h['autor'], h['data']))
-    A(u'</tbody></table></div>')
-    A(u'<p class="sec-sub" style="margin-top:10px">Saldo da revisão: <strong>%d</strong> funcionalidades entraram no '
-      u'M0 e <strong>%d</strong> saíram. O MVP passa de %d para <strong>%d</strong> funcionalidades — '
-      u'%d%% do produto.</p>' % (entrou, saiu, TOT_ORIG['M0'], tot['M0'], pct(tot['M0'])))
-A(u'<div class="callout warn"><div class="callout-title">O que esta revisão muda no critério</div>'
-  u'<p>O corte original dizia que <strong>Inteligência explica o crédito e não o garante</strong>, e por isso ficava '
-  u'fora. Com o score de risco, o ranking e o mapa de bolhas no M0, o MVP passa a incluir a leitura de risco por '
-  u'fornecedor — que é o que diz <em>de quem cobrar primeiro</em>. É uma extensão legítima do critério, e vale '
-  u'registrá-la: não é mais só a cadeia mínima, é a cadeia mínima <strong>mais a priorização da cobrança</strong>.</p>'
-  u'<p style="margin-top:8px">Na direção contrária, <strong>Split Payment</strong> sai do M0 e vai para M2: dos três '
-  u'métodos de recolhimento, o piloto passa a cobrir RAD e Fornecedor. É a mudança de maior efeito sobre a seção 01 — '
-  u'a cadeia deixa de conhecer os três métodos desde o primeiro dia.</p></div>')
+        ag = AGR.DE_ITEM.get((h['modulo'], h['func']))
+        A(u'<tr><td>%s</td><td>%s</td><td><span class="rev-de">%s</span></td><td>%s</td><td><a href="#%s">%s</a> %s</td></tr>'
+          % (h['modulo'], h['func'], ROTULO[h['de']], mov, ancora(ag), ag, AGR.AG[ag]['nome']))
+    A(u'</tbody></table></div></details>')
+
+
+ORDEM = ('M0', 'M1', 'M2', 'X')
+MUDOU.sort(key=lambda h: [a['id'] for a in AGR.AGREGADAS].index(h['ag']))
+tabela_rev(TIT_AGR, AUT_AGR, DATA_AGR, MUDOU, False)
+for titulo, autor, data, _itens in reversed(REVISOES):
+    tabela_rev(titulo, autor, data, [h for h in REV_HIST if h['titulo'] == titulo and h['data'] == data], False)
 A(u'</div>')
 
-# 05 cortes que doem
+# 05 o novo M0
+lk = lambda i: u'<a href="#%s">%s</a> %s' % (ancora(i), i, AGR.AG[i]['nome'])
+SAIRAM = [
+    (['EP-23.1', 'EP-23.2'], u'Cobrar não garante o recolhimento. Quando o fornecedor não recolhe, a cadeia fecha com o recolhimento assumido, que fica no M0.',
+     u'D15, de 14/09: a régua no M0'),
+    (['EP-30.2'], u'Só executa a régua e os relatórios agendados, que estão em M1.', u'D15, que trouxe o motor junto com a régua'),
+    (['EP-24.1', 'EP-24.2'], u'Vem depois da apropriação, e o pagamento da competência já é M1. A divergência com o ente continua coberta pela Conciliação e pelas inconsistências.',
+     u'A entrada do PCONT no M0, em 29/10'),
+    (['EP-33.1'], u'Explica o risco, não garante o crédito, e a fórmula ainda está em decisão (D-AT-cad-16).', u'Revisão de 15/09, que subiu o score'),
+    (['EP-16.5'], u'Mede o atendimento, que funciona sem ele.', u'Recorte sem SLA, de 15/12'),
+    (['EP-18.4'], u'Encerramento automático, pesquisa e avisos melhoram o suporte; abrir, responder e fechar ficam no M0.', u'Recorte sem SLA, de 15/12'),
+]
+for ids, _m, _r in SAIRAM:
+    for i in ids:
+        assert AGR.AG[i]['faixa'] == 'M1', (u'secao 05 diz que saiu do M0', i)
 A(u'<div class="section">')
-A(u'<div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">O que foi decidido, e o corte que resta</span></div>')
-A(u'<p class="sec-sub">Quatro decisões já foram tomadas em 14/09/2026 e estão refletidas na atribuição acima.</p>')
-A(u'<div class="table-wrap"><table><thead><tr><th>Decisão</th><th>Efeito no M0</th><th>O que vem junto</th></tr></thead><tbody>')
-A(u'<tr><td><strong>API em três contextos</strong></td><td>Ingestão de DFs, RAD ↔ ERP e garantia de crédito, '
-  u'mais ingestão por API e entrega ao ERP</td>'
-  u'<td>O comprovante deixa de depender de upload manual, e o prazo do piloto passa a incluir o calendário do time '
-  u'de ERP do cliente</td></tr>')
-A(u'<tr><td><strong>Módulo de Integrações fora do M0</strong></td>'
-  u'<td>Catorze das 16 funcionalidades de gestão — conexões, credenciais, escopos, log de entregas — vão para M1. O catálogo dos contextos e os comprovantes recebidos do ERP voltaram ao M0 em 15/09</td>'
-  u'<td>No primeiro momento a configuração é por <strong>variável de ambiente</strong>. O vínculo da política de '
-  u'execução com a conexão de destino volta ao M1 junto: sem tela de conexões, não há o que vincular</td></tr>')
-A(u'<tr><td><strong>Portal do Fornecedor — <em>recortado</em></strong></td>'
-  u'<td>Quatro entregas: acesso por convite, painel inicial, listagem dos documentos contra o comprador e '
-  u'comprovantes de pagamento. As outras oito vão para M1 — ver seção 06</td>'
-  u'<td>Primeira superfície do produto exposta a quem não é do time. Com a revisão de 15/09 o fornecedor também <em>responde</em>: o envio de comprovante RAD/PIX entrou. Contestação e chat seguem para depois</td></tr>')
-A(u'<tr><td><strong>SSO corporativo</strong></td><td>Funcionalidade nova, que não existe no produto</td>'
-  u'<td>Substitui a senha de acesso hoje escrita no código, e encerra a iniciativa pausada em 11/09</td></tr>')
-A(u'<tr><td><strong>Fornecedor entra por convite</strong></td><td>Segunda funcionalidade nova, no núcleo do portal</td>'
-  u'<td>Convite por e-mail com senha própria, redefinição e revogação — mais barato que link assinado ou federação</td></tr>')
+A(u'<div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">O novo M0</span></div>')
+A(u'<p class="sec-sub">Decidido em 22/12/2026 (D-FA-08 e D-FA-09), com a seção inteira como unidade. O M0 fica com '
+  u'<strong>%d funcionalidades</strong>.</p>' % tot['M0'])
+A(u'<h3>O que saiu do M0 para o M1</h3>')
+A(u'<div class="table-wrap rev-tab"><table><thead><tr><th>Funcionalidade</th><th>Por que sai</th><th>O que revê</th></tr></thead><tbody>')
+for ids, m, rv in SAIRAM:
+    A(u'<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (u'<br>'.join(lk(i) for i in ids), m, rv))
 A(u'</tbody></table></div>')
-A(u'<div class="callout warn"><div class="callout-title">A decisão da régua é a única que exige software novo de '
-  u'infraestrutura</div>'
-  u'<p>Todas as outras recortam o que já existe. A régua em M0 exige <strong>motor de execução</strong> e '
-  u'<strong>envio de e-mail</strong> — duas peças que o produto nunca teve, e que nenhum outro item do MVP obriga a '
-  u'construir. Em compensação, o e-mail resolve junto o convite do fornecedor, hoje simulado na tela.</p></div>')
-A(u'<p class="sec-sub" style="margin-top:22px">Com elas resolvidas, resta <strong>um</strong> corte duro:</p>')
-A(u'<div class="info-card"><div class="info-card-title">Execução RAD — 7 de 15 no M0, depois da revisão de 15/09</div><ul>'
-  u'<li>É o módulo mais completo do protótipo e o que menos prova a tese.</li>'
-  u'<li>Entram: a política de execução, a janela, os critérios de inclusão, a listagem com o lote ao vivo, e — pela '
-  u'revisão de 15/09 — a orquestração por CNPJ, a orquestração por contrato e a auditoria com diff campo a campo.</li>'
-  u'<li>Ficam fora: a orquestração por faixa de valor, as quatro bases de comparação, a simulação e os alertas '
-  u'de sobreposição.</li>'
-  u'<li>Racional revisto: o MVP precisa saber <strong>de quem</strong> gerar a guia — por isso a orquestração por '
-  u'CNPJ e por contrato subiu. Decidir <em>quando</em>, com precisão, continua fora.</li>'
-  u'<li>Revisar se o piloto tiver volume alto de documentos por dia — aí a orquestração vira necessidade operacional.</li>'
-  u'</ul></div>')
+SUBIRAM = {}
+for h in MUDOU:
+    if h['para'] == 'M0':
+        SUBIRAM.setdefault(h['ag'], []).append(h['func'])
+A(u'<h3>O que subiu junto com a seção</h3>')
+A(u'<p class="sec-sub">Itens que estavam em M1 ou M2 e entram no M0 porque a seção deles é M0.</p>')
+A(u'<div class="table-wrap rev-tab"><table><thead><tr><th>Funcionalidade</th><th>Itens que subiram</th></tr></thead><tbody>')
+for i, ns in SUBIRAM.items():
+    A(u'<tr><td>%s</td><td>%s</td></tr>' % (lk(i), u'; '.join(ns)))
+A(u'</tbody></table></div>')
+A(u'<div class="callout warn"><div class="callout-title">O trabalho do M0 cresceu</div>'
+  u'<p>A lista ficou menor, mas o M0 passou de %d itens, já sem o repetido, para <strong>%d</strong>: entraram %d e saíram %d. '
+  u'As horas de dezembro precisam ser estimadas de novo, agora por funcionalidade, no '
+  u'<a href="roadmap-proposta-a.html">roadmap planejado</a>.</p></div>'
+  % (ITENS_M0_ANTES, ITENS_M0, sum(len(v) for v in SUBIRAM.values()), sum(h['de'] == 'M0' for h in MUDOU)))
+A(u'<div class="callout info"><div class="callout-title">O que ficou no M0 de propósito</div>'
+  u'<p>As políticas de execução RAD, porque sem elas a guia é gerada à mão. Os eventos fiscais, porque a ação da inconsistência '
+  u'depende da emissão. E o suporte básico, que já está construído.</p></div>')
 A(u'</div>')
 
-# 05 portal
+# 06 portal
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Dentro do Portal do Fornecedor</span></div>')
-A(u'<p class="sec-sub">O portal entrou inteiro no M0 em 14/09 e foi <strong>recortado no mesmo dia</strong>. '
-  u'O MVP entrega o mínimo para o fornecedor se virar sozinho: saber o que deve, ver os documentos contra o '
-  u'comprador, ter os comprovantes à mão e — pela revisão de 15/09 — enviar o próprio comprovante. O resto espera.</p>')
-
-_, pnome, pfs, pf, pc, pp = por_mod[11]
-_m0 = [(i, n, nv, fx) for i, ((n, t, nv), fx) in enumerate(zip(pfs, pf)) if fx == 'M0']
-_dep = [(i, n, nv, fx) for i, ((n, t, nv), fx) in enumerate(zip(pfs, pf)) if fx != 'M0']
-
-A(u'<div class="mod">')
-A(u'<div class="mod-hdr"><span class="mod-name">O que entra no MVP</span>%s'
-  u'<span class="mod-count">%d de %d</span></div>' % (chip('M0'), len(_m0), len(pfs)))
-A(u'<div class="mod-note">O fornecedor entra com credencial própria, abre um painel que responde “preciso fazer '
-  u'alguma coisa hoje?”, vê seus documentos contra o comprador, encontra o comprovante do que já foi recolhido '
-  u'e envia o seu quando recolheu. É a única ação que o portal aceita no MVP.</div>')
-A(u'<ul class="fx-list">')
-for i, n, nv, fx in _m0:
-    A(linha_expansivel(11, i, n, nv, fx))
-A(u'</ul></div>')
-
-A(u'<div class="mod">')
-A(u'<div class="mod-hdr"><span class="mod-name">Adiado</span>%s'
-  u'<span class="mod-count">%d de %d</span></div>' % (chip('M1'), len(_dep), len(pfs)))
-A(u'<div class="mod-note">O que faz o fornecedor <em>discutir</em> pelo portal — contestar, conversar — e o que faz ele entender '
-  u'contexto: grupo econômico, contratos, score. Enviar comprovante saiu desta lista em 15/09.</div>')
-A(u'<ul class="fx-list">')
-for i, n, nv, fx in _dep:
-    A(linha_expansivel(11, i, n, nv, fx))
-A(u'</ul></div>')
-
-A(u'<div class="callout red"><div class="callout-title">O que o recorte deixa de fora, e custa dinheiro</div>'
-  u'<p>O <strong>aviso de recolhimento assumido</strong> saiu do M0. É a marca que diz ao fornecedor '
-  u'<em>não recolha — o adquirente já recolheu este documento</em>. Sem ela, o fornecedor recolhe de novo: '
-  u'o excedente volta a ele em até três dias úteis (LC 214/2025, art. 36, § 3º, II), mas o caixa saiu duas vezes, '
-  u'e a conversa sobra para o adquirente.</p>'
-  u'<p style="margin-top:8px">Ela vive <strong>dentro da listagem que entra no M0</strong> — é uma marca na linha do '
-  u'documento, não uma tela nova. Trazer de volta custa pouco, e essa é a razão de o corte estar registrado aqui '
-  u'em vez de passar em silêncio.</p></div>')
+A(u'<p class="sec-sub">No M0, o fornecedor entra com credencial própria, vê o que deve, acompanha os documentos contra o comprador '
+  u'e troca comprovantes nos dois sentidos. O que faz ele discutir pelo portal, e a gestão da conta, espera.</p>')
+A(u'<div class="table-wrap rev-tab"><table><thead><tr><th>Faixa</th><th>Funcionalidade</th><th>O que entrega</th></tr></thead><tbody>')
+for a in AGS_DE['EP-22']:
+    A(u'<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (chip(a['faixa']), lk(a['id']), u' '.join(g['entrega'] for g in a['grupos'])))
+A(u'</tbody></table></div>')
+assert AGR.AG[AGR.DE_ITEM[(u'Portal Fornecedor', u'Aviso de recolhimento assumido pelo adquirente')]]['faixa'] == 'M1'
+A(u'<div class="callout red"><div class="callout-title">O que fica de fora, e custa dinheiro</div>'
+  u'<p>O <strong>aviso de recolhimento assumido</strong> dentro do portal continua em M1, com a contestação e a conversa. '
+  u'É a marca que diz ao fornecedor <em>não recolha, o adquirente já recolheu este documento</em>. Sem ela, o fornecedor pode recolher de novo: '
+  u'o excedente volta em até três dias úteis (LC 214/2025, art. 36, § 3º, II), mas o caixa saiu duas vezes. '
+  u'No M0, quem dá o recado é o e-mail de aviso do recolhimento (D-PAG-07).</p></div>')
 A(u'<div class="callout ok"><div class="callout-title">Como o fornecedor entra — decidido em 14/09</div>'
-  u'<p><strong>Convite por e-mail com senha própria.</strong> O SSO resolve o acesso do lado do cliente; o fornecedor '
-  u'externo entra por convite, define sua própria senha, e o adquirente revoga quando o contrato termina. '
-  u'Já está implementado, e permanece no M0: sem ele, nenhuma das outras três entregas do portal alcança quem '
-  u'deveria usá-las.</p></div>')
+  u'<p><strong>Convite por e-mail com senha própria.</strong> O fornecedor define a própria senha, e o adquirente revoga o acesso '
+  u'quando o contrato termina. Já está implementado.</p></div>')
 A(u'</div>')
 
 # 06 contextos da API
@@ -867,7 +878,7 @@ A(u'<p class="sec-sub" style="margin-top:18px">As funcionalidades de plataforma 
   u'exemplo da primeira chamada, log de entregas com payload, reenvio e teste de conexão — servem os três '
   u'contextos e ficam em M1. Elas não se multiplicam por contexto: o que o M1 adiciona é escopo, não '
   u'infraestrutura.</p>')
-A(u'<h3>6.1 As integrações externas, a desenvolver</h3>')
+A(u'<h3>7.1 As integrações externas, a desenvolver</h3>')
 A(u'<p>Os seis contextos acima são a API <em>do SplitHub</em> — como o ERP do cliente conversa com o produto. '
   u'Falta o outro lado: como o produto conversa com quem está fora dele. Quatro integrações, nenhuma existente hoje, '
   u'todas em <strong>M0</strong> por decisão de 14/09.</p>')
@@ -904,6 +915,18 @@ A(u'</div>')
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Decisões</span></div>')
 DEC = [
+    ('ok', u'D-FA-08 e D-FA-09 · O novo M0 e os ajustes de fronteira',
+     u'<strong>Decidido em 22/12/2026.</strong> Oito funcionalidades saem do M0 para o M1: a régua de cobrança (duas), o motor de automações, o PCONT (duas), o score, o dashboard de atendimento e o encerramento do suporte, '
+     u'além dos ajustes que mantêm fora o que já estava fora: Split Payment, SSO, gráficos do crédito e do Início. O motor aparecia no M0 na contagem da '
+     u'<a href="versoes/proposta-funcionalidades-agregadas-v1.1.html">proposta v1.1</a>, mas o texto da decisão o punha em M1 com a régua; vale o texto. Ver seção 05.'),
+    ('ok', u'D-FA-01 a D-FA-07 · Funcionalidades agregadas por seção',
+     u'<strong>Decidido em 22/12/2026</strong>, na <a href="proposta-funcionalidades-agregadas.html">proposta das agregadas</a>. Uma funcionalidade por seção de tela ou assunto (01); o total oficial é o das agregadas (02); '
+     u'as funcionalidades de antes viram itens, com a documentação de cada uma (03); o esforço se digita na agregada (04); mudar de faixa é mudar a agregada inteira (05). '
+     u'Dos cinco casos de repetição conferidos nos PRDs (06), cinco itens foram fundidos: o filtro de grupo econômico, a apropriação reconhecida pelo ente, a conciliação financeira do RAD e dois do comprovante recebido do ERP. '
+     u'Ficam separados os comprovantes rejeitados (F-16 de Integrações) e o multi-contratos do cadastro (F-05 do Fornecedor), que são funcionalidades diferentes.'),
+    ('ok', u'D-EP-01 a D-EP-08 · Temas de negócio e épicos',
+     u'<strong>Decidido em 21/12/2026</strong>, na <a href="proposta-temas-epicos.html">proposta de temas e épicos</a>. Três níveis: tema, épico e funcionalidade. O épico é a unidade do cartão do roadmap, um por épico e mês. '
+     u'O SLA fica dentro do épico de cada atendimento; o EP-17 foi extinto e o código não se reaproveita. Aplicado nesta versão, no roadmap e no mapa.'),
     ('ok', u'D-REC-00 · Recorte sem SLA na primeira entrega',
      u'<strong>Decidido em 15/12/2026.</strong> Atendimento, Inconsistências e Suporte Positivo entram, todos sem o SLA. Em Inconsistências, 28 funcionalidades sobem a M0 e tipos, regras e relógio de SLA descem a M1. '
      u'Ficam em aberto no <a href="prd-recorte-atendimento.html#s11">PRD do recorte</a> as D-REC-01 a 04; a priorização segue a recomendada da D-REC-04 (suspensão e prazo por família fora). Em 17/12/2026 (v2.25) o Suporte entra no mapa como módulo próprio: 16 funcionalidades em M0 e as três de SLA fora dele.'),
@@ -935,7 +958,7 @@ DEC = [
      u'duas pontas vinculadas, sem IBS e CBS quando correta, NF-e e CT-e juntos. Entra em Ingestão como nova, em M0: a cadeia começa no documento entrar, e a transferência era recusada sem aviso. Construída no Live do tax-rs em 21/12/2026 (<a href="taxrs-plano-transferencia.html">plano</a> v1.1): sai das novas e entra no mapa (v2.28).'),
     ('ab', u'D-AT-cad-16 · Fórmula do score do fornecedor',
      u'<strong>Em aberto desde 07/12/2026.</strong> A escala de 0 a 100, com verde a partir de 70 e âmbar a partir de 50, está decidida (D-AT-anl-01); a fórmula ainda precisa ser montada. '
-     u'As faixas do score em Inteligência e Fornecedores não mudam.'),
+     u'Desde 22/12/2026 o score está em M1 (D-FA-08), numa funcionalidade só, e deixa de prender o M0.'),
     ('ok', u'D-AT-conc-03 · Listagem por DF com a jornada na linha em M0',
      u'<strong>Decidido em 04/12/2026.</strong> A listagem com a jornada é a F-05 da Conciliação tornada explícita e entra em M0: é onde o analista vê, por DF, a etapa em que a jornada parou e o motivo. '
      u'Está no tax-rs (Demo e Live) desde 03/12/2026; não está no app. O M0 ganha uma.'),
@@ -972,10 +995,8 @@ DEC = [
      u'<strong>Decidido em 18/09/2026.</strong> Tudo o que o ressarcimento trouxe aos outros módulos entra em M1: o card do Início, '
      u'o painel do Crédito, o aviso do Débito, a família de inconsistências, o enquadramento na Organização e a saída para '
      u'ressarcimento na Apuração. O próprio módulo segue com 13 em M1 e 2 em M2. O M0 continua em 114.'),
-    ('?', u'D18 · Motor de compensação pela ordem do art. 53',
-     u'<strong>Em aberto.</strong> Na base, o crédito dado como compensado e o débito dado como extinto por compensação não se '
-     u'casam, e sobra crédito parado com débito do mesmo tributo em aberto. O motor casaria os dois lados por tributo e período. '
-     u'Se aprovado, entra em M1 ou depois — o M0 não muda. Ver a validação dos hubs, v1.1.'),
+    ('ok', u'D18 · Motor de compensação pela ordem do art. 53',
+     u'<strong>Fechada em 21/09/2026, na v2.6.</strong> O motor casa o crédito com o débito por tributo e período, na ordem do art. 53, e está em M1. O M0 não muda.'),
     ('ok', u'D16 · Ressarcimento fora do M0',
      u'<strong>Decidido em 18/09/2026.</strong> O módulo foi implementado no protótipo, em simulação 2026, e entra no mapa com '
      u'15 funcionalidades — nenhuma no M0: 13 em M1 e 2 em M2. Substitui a sugestão da proposta, que levava 8 ao M0. '
@@ -994,8 +1015,8 @@ DEC = [
      u'convite, painel inicial, listagem dos documentos contra o comprador e disponibilização dos comprovantes de '
      u'pagamento. As outras oito — envio de comprovante, contestação, chat, score, grupo econômico, contratos, '
      u'papéis e o aviso de recolhimento assumido — vão para M1.'),
-    ('ok', u'D15 · Régua de cobrança no M0',
-     u'<strong>Decidido em 14/09/2026.</strong> As seis funcionalidades de régua — pré e pós-vencimento, etapas, '
+    ('ok', u'D15 · Régua de cobrança no M0 — <em>revista pela D-FA-08</em>',
+     u'<strong>Decidido em 14/09/2026, revisto em 22/12/2026:</strong> a régua e o motor passam a M1; o e-mail fica no M0. As seis funcionalidades de régua — pré e pós-vencimento, etapas, '
      u'template, disparos e auditoria — entram no MVP; relatórios agendados e integração ITSM ficam em M1. '
      u'A decisão arrasta dois itens que <strong>não existem</strong>: o motor de execução e o envio de e-mail '
      u'transacional. Sem os dois, régua ativa é régua que não cobra ninguém.'),
@@ -1024,22 +1045,18 @@ for est, q, r in DEC:
       u'<div class="dec-q">%s</div><div class="dec-r">%s</div></div></div>'
       % (u'color:var(--green);background:var(--green-d)' if est == 'ok' else u'',
          u'✓' if est == 'ok' else u'?', q, r))
-A(u'<div class="callout ok"><div class="callout-title">Aprovada em 14/09/2026 · primeira parte implementada</div>'
-  u'<p>As seis decisões estão fechadas e o escopo do MVP é o desta versão: <strong>%d funcionalidades</strong> no M0, '
-  u'sendo %d do Mapa de Funcionalidades v2.1 e duas que ainda não existem — o SSO corporativo e o acesso do fornecedor '
-  u'por convite.</p>'
-  u'<p style="margin-top:8px"><strong>Já entregue:</strong> o acesso do fornecedor por convite e a importação em massa '
-  u'por CSV, com o grupo econômico no mesmo arquivo. São as onze funcionalidades que o mapa ganhou entre 172 e 183 — '
-  u'a única do M0 que ainda não existe em parte alguma é o SSO corporativo.</p>'
-  u'<p style="margin-top:8px">Passo seguinte: levar a faixa de cada funcionalidade para dentro do próprio '
-  u'<strong>Mapa de Funcionalidades</strong>, ao lado do tipo, para que a priorização e o inventário não voltem a '
-  u'divergir — como divergiram até setembro de 2026, quando cinco módulos existiam no produto e não constavam do mapa.</p></div>'
-  % (tot['M0'], tot['M0'] - NOVAS_N))
 A(u'</div>')
 
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v3.0</div><div class="ver-desc">'
+  u'22/12/2026 — Base: <strong>Mapa v2.24</strong>. A priorização passa a ser lida em <strong>Tema → Épico → Funcionalidade</strong>, e cada funcionalidade reúne os itens de uma seção '
+  u'(<a href="proposta-temas-epicos.html">D-EP-01 a 08</a> e <a href="proposta-funcionalidades-agregadas.html">D-FA-01 a 09</a>). As 441 de antes viram <strong>%d funcionalidades</strong>, com %d itens: '
+  u'cinco itens repetidos foram fundidos. A faixa passa a ser da funcionalidade: <strong>M0 %d</strong>, M1 %d e M2 %d. '
+  u'Em itens, o M0 vai de 204 para %d. As duas de engenharia que estavam sem faixa entram com a base visual, no M0. '
+  u'A nota de cada módulo dá lugar à de cada épico. <a href="versoes/priorizacao-mvp-v2.28.html">v2.28 arquivada</a>.</div></div>'
+  % (TOTAL, N_ITENS, tot['M0'], tot['M1'], tot['M2'], ITENS_M0))
 A(u'<div class="ver-row"><div class="ver-num">v2.28</div><div class="ver-desc">'
   u'21/12/2026 — Base: <strong>Mapa v2.23</strong>. A <strong>Transferência entre estabelecimentos</strong> foi construída no Live do tax-rs (<a href="taxrs-plano-transferencia.html">plano</a> v1.1, TR-0 a TR-5; <a href="prd-ingestao.html#f-09">PRD de Ingestão 2.9, F-09</a>): '
   u'sai das novas e entra no mapa, em Ingestão, com a mesma faixa, <strong>M0</strong>. O total e o M0 não mudam: a funcionalidade passa de nova a mapeada.</div></div>')
@@ -1184,15 +1201,15 @@ A(u'<div class="ver-row"><div class="ver-num">v2.2</div><div class="ver-desc">'
   u'15/09/2026 — Entra o <strong>aviso ao fornecedor do recolhimento</strong> (Pagamentos RAD), em <strong>M0</strong>: '
   u'paga a guia, o fornecedor recebe o comprovante e o recado que impede o pagamento em duplicidade. É a contrapartida '
   u'do que o recorte do portal tinha deixado de fora, e chega por e-mail em vez de exigir que ele entre no portal. '
-  u'O mapa vai de 183 para 184 funcionalidades; o M0, de 113 para %d.</div></div>' % tot['M0'])
+  u'O mapa vai de 183 para 184 funcionalidades; o M0, de 113 para 114.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.1</div><div class="ver-desc">'
   u'15/09/2026 — <strong>Revisão de faixa por Toshio:</strong> 22 mudanças e 1 confirmação, registradas uma a '
-  u'uma na seção 04, com a faixa anterior ao lado da nova. O M0 passa de 102 para %d. As entradas de maior '
+  u'uma na seção 04, com a faixa anterior ao lado da nova. O M0 passa de 102 para 113. As entradas de maior '
   u'efeito: <em>Inteligência</em> quase inteira (5 de 6), a orquestração de <em>Execução RAD</em> por CNPJ e por '
   u'contrato, <em>Conciliação</em> completa, e o envio de comprovante pelo portal. A saída de maior efeito: '
   u'<em>Split Payment</em> vai para M2, e o piloto passa a cobrir dois dos três métodos de recolhimento. '
   u'O gerador passa a aplicar as revisões sobre a atribuição original em vez de reescrevê-la, para que a faixa '
-  u'anterior, o autor e a data sobrevivam à próxima revisão.</div></div>' % tot['M0'])
+  u'anterior, o autor e a data sobrevivam à próxima revisão.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v2.0</div><div class="ver-desc">'
   u'15/09/2026 — <strong>A priorização passa a ser exportável para revisão.</strong> A mesma execução que gera esta '
   u'página grava <code>priorizacao-mvp.xlsx</code>: uma linha por funcionalidade, com a faixa proposta ao lado das '
@@ -1251,8 +1268,15 @@ document.addEventListener('click', function (e) {
   var alvo = document.getElementById(b.getAttribute('data-expandir'));
   if (!alvo) return;
   var abrir = b.getAttribute('data-abrir') === '1';
-  alvo.querySelectorAll('details.fd').forEach(function (d) { d.open = abrir; });
+  alvo.querySelectorAll(b.getAttribute('data-que') || 'details.fd').forEach(function (d) { d.open = abrir; });
 });
+/* link para uma funcionalidade abre a linha dela */
+function abrirAncora() {
+  var el = document.getElementById(location.hash.slice(1));
+  if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+}
+window.addEventListener('hashchange', abrirAncora);
+abrirAncora();
 </script>
 </body>
 </html>
@@ -1260,7 +1284,7 @@ document.addEventListener('click', function (e) {
 
 io.open(DEST, 'w', encoding='utf-8', newline='').write(head + u'\n'.join(B))
 print('gerado', DEST)
-print('M0=%d M1=%d M2=%d X=%d total=%d' % (tot['M0'], tot['M1'], tot['M2'], tot['X'], TOTAL))
+print('funcionalidades: M0=%d M1=%d M2=%d total=%d; itens: %d, no M0 %d (antes %d)' % (tot['M0'], tot['M1'], tot['M2'], TOTAL, N_ITENS, ITENS_M0, ITENS_M0_ANTES))
 
 # ── planilha de revisao ────────────────────────────────────────────────────
 # A pagina e para ler; a planilha e para revisar. As duas saem da mesma fonte
@@ -1278,8 +1302,6 @@ except ImportError:
 
 if priorizacao_xlsx:
     n = priorizacao_xlsx.gerar(
-        BASE + XLSX, por_mod, NOTA, GRUPO_DE,
-        {'tot': tot, 'total': TOTAL, 'do_mapa': DO_MAPA, 'novas': NOVAS_N,
-         'mods': len(MODS), 'versao': VERSAO, 'data': DATA, 'base': BASE_MAPA},
-        REV_INDEX, REV_HIST, INFO, URL_DOCS)
+        BASE + XLSX, AGR, ITEM, INFO, REV_HIST + MUDOU, URL_DOCS,
+        {'tot': tot, 'total': TOTAL, 'itens': N_ITENS, 'versao': VERSAO, 'data': DATA, 'base': BASE_MAPA})
     print('gerado', BASE + XLSX, '-', n, 'linhas')

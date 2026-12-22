@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Funcionalidades · SplitHub</title>
+<style>
+:root {
+  --bg: #F7F8FA; --sur: #FFFFFF; --sur2: #F0F2F6; --brd: #DDE1EA;
+  --txt1: #131720; --txt2: #4A5568; --txt3: #8A92A3;
+  --teal: #0E9E8E; --teal-d: rgba(14,158,142,.1);
+  --blue: #1D5FCC; --blue-d: rgba(29,95,204,.08);
+  --red: #D63A49; --red-d: rgba(214,58,73,.08);
+  --amber: #B97A10; --amber-d: rgba(185,122,16,.08);
+  --green: #1A7940; --green-d: rgba(26,121,64,.08);
+  --purple: #6D28D9; --purple-d: rgba(109,40,217,.08);
+  --cyan: #0891B2; --cyan-d: rgba(8,145,178,.08);
+  --orange: #C2410C; --orange-d: rgba(194,65,12,.08);
+  --mono: #EDF0F5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --brd: #262E3F;
+    --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+    --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+    --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+    --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+    --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+    --green: #22C55E; --green-d: rgba(34,197,94,.1);
+    --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+    --cyan: #22D3EE; --cyan-d: rgba(34,211,238,.1);
+    --orange: #FB923C; --orange-d: rgba(251,146,60,.1);
+    --mono: #1A2030;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --brd: #262E3F;
+  --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+  --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+  --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+  --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+  --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+  --green: #22C55E; --green-d: rgba(34,197,94,.1);
+  --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+  --cyan: #22D3EE; --cyan-d: rgba(34,211,238,.1);
+  --orange: #FB923C; --orange-d: rgba(251,146,60,.1);
+  --mono: #1A2030;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.6 'Segoe UI', system-ui, sans-serif; padding: 40px 20px 80px; }
+.doc { max-width: 960px; margin: 0 auto; }
+
+.doc-eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--teal); margin-bottom: 10px; }
+.doc-title { font-size: 28px; font-weight: 800; color: var(--txt1); line-height: 1.15; margin-bottom: 8px; }
+.doc-sub { font-size: 14px; color: var(--txt2); margin-bottom: 28px; line-height: 1.6; max-width: 680px; }
+
+.meta-row { display: flex; flex-wrap: wrap; gap: 20px; padding: 16px 20px; background: var(--sur2); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 36px; }
+.meta-item { font-size: 12px; }
+.meta-label { color: var(--txt3); margin-bottom: 2px; }
+.meta-val { color: var(--txt1); font-weight: 600; }
+
+/* ver-nav */
+.ver-nav { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+.ver-nav-label { font-size: 11px; font-weight: 700; color: var(--txt3); text-transform: uppercase; letter-spacing: .07em; margin-right: 4px; }
+.ver-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px; text-decoration: none; border: 1px solid var(--brd); color: var(--txt2); background: var(--sur); transition: border-color .12s; }
+.ver-btn:hover { border-color: var(--teal); color: var(--teal); }
+.ver-btn.active { background: var(--teal-d); border-color: var(--teal); color: var(--teal); }
+
+/* legenda de tipos */
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; padding: 12px 16px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; align-items: center; }
+.legend-label { font-size: 11px; font-weight: 700; color: var(--txt3); text-transform: uppercase; letter-spacing: .07em; margin-right: 4px; }
+.lt { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 4px; }
+.lt-l  { background: var(--blue-d);   color: var(--blue);   }
+.lt-a  { background: var(--green-d);  color: var(--green);  }
+.lt-r  { background: var(--red-d);    color: var(--red);    }
+.lt-g  { background: var(--purple-d); color: var(--purple); }
+.lt-c  { background: var(--amber-d);  color: var(--amber);  }
+.lt-p  { background: var(--teal-d);   color: var(--teal);   }
+
+/* módulos */
+.mod-section { margin-bottom: 28px; border: 1px solid var(--brd); border-radius: 10px; overflow: hidden; }
+.mod-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  border-left: 4px solid var(--mc);
+  background: var(--ml);
+}
+.mod-icon { font-size: 18px; }
+.mod-info { flex: 1; }
+.mod-name { font-size: 15px; font-weight: 800; color: var(--md); line-height: 1.2; }
+.mod-scope { font-size: 11px; color: var(--md); opacity: .7; margin-top: 2px; }
+.mod-count {
+  font-size: 11px; font-weight: 700;
+  background: var(--sur);
+  color: var(--md);
+  border: 1px solid var(--mc);
+  padding: 3px 10px; border-radius: 20px;
+  white-space: nowrap;
+  opacity: .8;
+}
+
+/* chips de funcionalidades */
+.feat-grid {
+  padding: 14px 16px;
+  display: flex; flex-wrap: wrap; gap: 8px;
+  background: var(--sur);
+  border-top: 1px solid var(--brd);
+}
+.feat-chip {
+  display: flex; align-items: stretch;
+  border: 1px solid var(--brd);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--sur2);
+  transition: border-color .12s, box-shadow .12s;
+}
+.feat-chip:hover { border-color: var(--mc); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.feat-chip-body {
+  padding: 6px 10px;
+  font-size: 12px; font-weight: 500; color: var(--txt1);
+  line-height: 1.3;
+}
+.feat-chip-type {
+  display: flex; align-items: center;
+  padding: 0 8px;
+  font-size: 10px; font-weight: 700;
+  border-left: 1px solid var(--brd);
+  white-space: nowrap;
+}
+/* type colors per chip */
+.fct-l .feat-chip-type { background: var(--blue-d);   color: var(--blue);   }
+.fct-a .feat-chip-type { background: var(--green-d);  color: var(--green);  }
+.fct-r .feat-chip-type { background: var(--red-d);    color: var(--red);    }
+.fct-g .feat-chip-type { background: var(--purple-d); color: var(--purple); }
+.fct-c .feat-chip-type { background: var(--amber-d);  color: var(--amber);  }
+.fct-p .feat-chip-type { background: var(--teal-d);   color: var(--teal);   }
+
+/* seção agrupadora */
+.group-hdr { margin: 32px 0 14px; }
+.group-hdr-inner { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--brd); }
+.group-num { font-size: 11px; font-weight: 700; color: var(--teal); background: var(--teal-d); border-radius: 4px; padding: 2px 7px; }
+.group-title { font-size: 15px; font-weight: 700; color: var(--txt1); }
+
+.back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--teal); text-decoration: none; margin-bottom: 20px; }
+.back-link:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid var(--brd); margin: 36px 0; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível — endpoint, chave,
+   JSON, ID — quebra dentro do próprio bloco em vez de empurrar a
+   página. Bloco largo rola dentro do seu container, nunca no body. */
+code, kbd, samp { overflow-wrap: anywhere; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { overflow-wrap: normal; }
+ul.plain li, ul.plain li > * { min-width: 0; overflow-wrap: anywhere; }
+img, svg { max-width: 100%; height: auto; }
+.twrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .doc, .section, .tr-left, .tr-desc, .tr-name { overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <a class="back-link" href="../prds.html">← Hub de PRDs</a>
+
+  <div class="doc-eyebrow">SplitHub · Produto</div>
+  <h1 class="doc-title">Mapa de Funcionalidades</h1>
+  <p class="doc-sub">Visão consolidada de todas as funcionalidades do SplitHub organizadas por módulo. Cada chip representa uma funcionalidade entregue, classificada por tipo de capacidade.</p>
+
+  <div class="meta-row">
+    <div class="meta-item"><div class="meta-label">Produto</div><div class="meta-val">SplitHub</div></div>
+    <div class="meta-item"><div class="meta-label">Módulos</div><div class="meta-val">25 módulos</div></div>
+    <div class="meta-item"><div class="meta-label">Funcionalidades</div><div class="meta-val" id="totalFeat">—</div></div>
+    <div class="meta-item"><div class="meta-label">Base legal</div><div class="meta-val">LC 214/2025</div></div>
+    <div class="meta-item"><div class="meta-label">Versão</div><div class="meta-val">v2.23</div></div>
+    <div class="meta-item"><div class="meta-label">Atualizado em</div><div class="meta-val">21/12/2026</div></div>
+  </div>
+
+  <div class="ver-nav">
+    <span class="ver-nav-label">Versão:</span>
+    <a class="ver-btn active" href="../mapa-funcionalidades.html">🗺️ Resumida (chips)</a>
+    <a class="ver-btn" href="../mapa-funcionalidades-detalhado.html">📋 Detalhada (com descrições)</a>
+  </div>
+
+  <div class="legend">
+    <span class="legend-label">Tipos:</span>
+    <span class="lt lt-l">Listagem</span>
+    <span class="lt lt-a">Ação</span>
+    <span class="lt lt-r">Risco / Inconsistência</span>
+    <span class="lt lt-g">Analítico</span>
+    <span class="lt lt-c">Configuração</span>
+    <span class="lt lt-p">Transversal</span>
+  </div>
+
+  <div id="root"></div>
+
+</div>
+<script>
+var TYPE_LABEL = { l:'Listagem', a:'Ação', r:'Risco/Inc.', g:'Analítico', c:'Config.', p:'Transversal' };
+var TYPE_CLASS = { l:'fct-l', a:'fct-a', r:'fct-r', g:'fct-g', c:'fct-c', p:'fct-p' };
+
+var GROUPS = [
+  {
+    num:'Operacional', title:'Gestão e operação fiscal',
+    mods:[0,1,2,3,4,5,15,16,21,22,20]
+  },
+  {
+    num:'Analítico', title:'Inteligência e planejamento',
+    mods:[6,7,17,23]
+  },
+  {
+    num:'Gestão', title:'Cadastros e organização',
+    mods:[8,9,10,13,14,18,19,24]
+  },
+  {
+    num:'Portais', title:'Acesso externo e infraestrutura',
+    mods:[11,12]
+  }
+];
+
+var MODS = [
+  /* 0 */ {
+    icon:'📊', name:'Dashboard', scope:'Cliente · Analítico',
+    mc:'#0E9E8E', ml:'rgba(14,158,142,.08)', md:'#065F46',
+    feats:[
+      {n:'KPIs de crédito em tempo real',            t:'g'},
+      {n:'Gráfico Evolução de Créditos',             t:'g'},
+      {n:'Forecast FCT em destaque',                 t:'g'},
+      {n:'Cockpit compacto — 3 colunas',             t:'g'},
+      {n:'Filtro Grupo Econômico global',            t:'p'},
+      {n:'Seletor de período multi-select',          t:'p'},
+      {n:'Card de saldo credor e ressarcimento', t:'g'},
+          {n:'Atalho para a execução de pagamento', t:'a'},
+]
+  },
+  /* 1 */ {
+    icon:'💳', name:'Créditos IBS/CBS', scope:'Cliente · Operacional + Analítico',
+    mc:'#1D5FCC', ml:'rgba(29,95,204,.07)', md:'#1E3A8A',
+    feats:[
+      {n:'Listagem DFs de entrada — RF Core 10 colunas', t:'l'},
+      {n:'Filtros avançados em todas as colunas',    t:'l'},
+      {n:'Coluna Inconsistências por DF',            t:'r'},
+      {n:'KPI Vencido (substitui CP / LP)',          t:'l'},
+      {n:'Calendário heatmap de vencimentos',        t:'g'},
+      {n:'Badge de método de extinção (4 métodos)',  t:'l'},
+      {n:'Gráficos extintos / vencidos / ageing',   t:'g'},
+      {n:'Top 5 e Top 10 fornecedores',              t:'g'},
+      {n:'Composição e método de extinção',          t:'g'},
+      {n:'Ciclo do crédito: apropriação, extinção e prazo', t:'r'},
+      {n:'Assumir recolhimento via RAD', t:'a'},
+      {n:'Visão por documento fiscal na aba DFs', t:'l'},
+      {n:'Reverter o recolhimento assumido', t:'a'},
+      {n:'Filtro por origem do método de pagamento', t:'l'},
+      {n:'Ressarcimento no ciclo do crédito', t:'g'},
+          {n:'Tratar a glosa pela ficha', t:'r'},
+      {n:'Totalizador de crédito glosado', t:'g'},
+      {n:'Compensação por documento no crédito', t:'l'},
+      {n:'Origem do crédito pela ingestão do documento', t:'p'},
+      {n:'Apropriação reconhecida pela apuração assistida', t:'r'},
+      {n:'Partição do crédito por tributo', t:'r'},
+      {n:'Selo por tributo no documento', t:'l'},
+      {n:'Detalhe do documento com as duas partições', t:'l'},
+      {n:'Histórico de movimentos de valor', t:'l'},
+      {n:'Detalhe do DF com abas no topo', t:'l'},
+      {n:'Aba Alertas do documento', t:'r'},
+      {n:'Aba Eventos e ajustes do documento', t:'l'},
+      {n:'Histórico do documento com a apuração por tributo', t:'l'},
+      {n:'Linha do tempo fiscal do documento', t:'l'},
+      {n:'Detalhe do DF no celular', t:'l'},
+      {n:'Detalhe do RF com abas no topo, de um tributo só', t:'l'},
+      {n:'Eventos e ajustes no RF', t:'l'},
+      {n:'Histórico e linha do tempo do RF por tributo', t:'l'},
+      {n:'Links do RF para o documento e o outro tributo', t:'a'},
+      {n:'Direito ao crédito e crédito esperado', t:'r'},
+      {n:'Visão Geral por valor de parcela', t:'g'},
+]
+  },
+  /* 2 */ {
+    icon:'🔻', name:'Débitos IBS/CBS', scope:'Cliente · Operacional',
+    mc:'#6D28D9', ml:'rgba(109,40,217,.07)', md:'#4C1D95',
+    feats:[
+      {n:'Listagem DFs de saída',                    t:'l'},
+      {n:'IBS e CBS separados por coluna',           t:'l'},
+      {n:'Status extinção por prioridade entre RFs', t:'r'},
+      {n:'3 abas: Visão Geral · RFs · DFs',          t:'l'},
+      {n:'Coluna Inconsistências por DF',            t:'r'},
+      {n:'Filtros multi-seleção',                    t:'l'},
+      {n:'Aviso da trava da intenção de ressarcimento', t:'r'},
+          {n:'Ciclo de vida separado das flags', t:'l'},
+      {n:'Créditos que abateram cada débito', t:'l'},
+      {n:'Extinção parcial no contrato de eventos', t:'r'},
+      {n:'Detalhe do documento e do registro de débito com abas', t:'l'},
+      {n:'Partição do débito por tributo, com suspensão e causa', t:'r'},
+]
+  },
+  /* 3 */ {
+    icon:'💰', name:'Pagamentos RAD', scope:'Cliente · Operacional',
+    mc:'#B97A10', ml:'rgba(185,122,16,.07)', md:'#78350F',
+    feats:[
+      {n:'Listagem de guias RAD',                    t:'l'},
+      {n:'St. Crédito · St. Registro · St. Pagamento independentes', t:'l'},
+      {n:'Upload de comprovante PIX/RAD',            t:'a'},
+      {n:'Filtros em Pagamentos Executados',         t:'l'},
+      {n:'Aba Execução Programada', t:'l'},
+      {n:'Barra de cobertura das políticas', t:'g'},
+      {n:'Listagem das guias represadas', t:'l'},
+      {n:'Coluna Origem — automática ou manual', t:'l'},
+      {n:'Coluna Entrega ao ERP', t:'r'},
+      {n:'Antecipação de execução', t:'a'},
+      {n:'Fila de erro de geração', t:'r'},
+      {n:'Gestão de colunas e exportação CSV', t:'a'},
+      {n:'Guias de recolhimento assumido', t:'l'},
+      {n:'Aviso ao fornecedor do recolhimento', t:'a'},
+          {n:'Comprovante recebido por integração', t:'a'},
+      {n:'Rastreamento do recolhimento na Receita', t:'l'},
+      {n:'Cancelar guia RAD', t:'a'},
+      {n:'A recuperar do fornecedor', t:'l'},
+      {n:'Cartões de situação das guias', t:'g'},
+      {n:'Abrir a guia emitida', t:'a'},
+]
+  },
+  /* 4 */ {
+    icon:'⚠️', name:'Inconsistências', scope:'Cliente · Operacional + Gestão',
+    mc:'#D63A49', ml:'rgba(214,58,73,.07)', md:'#7F1D1D',
+    feats:[
+      {n:'Cards DF-cêntricos (rfId opcional)',       t:'r'},
+      {n:'Múltiplas inconsistências por DF',         t:'r'},
+      {n:'Taxonomia CAPUR IBS/CBS por imposto',      t:'r'},
+      {n:'Taxonomia CFIN IBS/CBS por imposto',       t:'r'},
+      {n:'Kanban: Aberta → Resolvida / Glosada',     t:'a'},
+      {n:'Atribuição de responsável',                t:'a'},
+      {n:'Histórico de alterações',                  t:'a'},
+      {n:'Diagnóstico guiado — árvore de decisão',   t:'a'},
+      {n:'Filtros multiselect por tipo e DF',        t:'l'},
+      {n:'Família Ressarcimento de inconsistências', t:'r'},
+          {n:'Ocorrência de falha de integração com o ERP', t:'r'},
+      {n:'DF sem registro na apuração assistida', t:'r'},
+      {n:'Registro na apuração assistida sem DF', t:'r'},
+      {n:'Catálogo tipificado em sete famílias', t:'c'},
+      {n:'Prioridade calculada por valor em risco e prazo', t:'r'},
+      {n:'Suspensão do prazo quando depende de terceiro', t:'a'},
+      {n:'Reabertura pela reincidência da mesma causa', t:'a'},
+      {n:'Responsável e prazo por família de ocorrência', t:'c'},
+      {n:'Reenvio do evento a partir da ocorrência', t:'a'},
+      {n:'Volume financeiro em risco como indicador', t:'g'},
+      {n:'Filtro por família de inconsistência', t:'l'},
+      {n:'Coluna Família na listagem de ocorrências', t:'l'},
+      {n:'Filtro de família e de tipo no kanban', t:'l'},
+      {n:'Evento fiscal ou nota de ajuste como ação', t:'a'},
+      {n:'Prévia do efeito antes de pedir o evento', t:'g'},
+      {n:'Inconsistência acompanha a solicitação do evento', t:'r'},
+      {n:'Ocorrências da família I, uma por tributo', t:'r'},
+      {n:'Alertas de competência', t:'r'},
+      {n:'Cadastrar grupos de atendimento', t:'c'},
+      {n:'Gerir membros e disponibilidade', t:'c'},
+      {n:'Regras de roteamento', t:'c'},
+      {n:'Atribuição automática pela menor carga', t:'a'},
+      {n:'Grupo padrão e fila do grupo', t:'c'},
+      {n:'Kanban por grupo e responsável', t:'l'},
+      {n:'Assumir, reatribuir, transferir e devolver', t:'a'},
+      {n:'Testar uma combinação de roteamento', t:'c'},
+      {n:'Matriz de cobertura do roteamento', t:'g'},
+      {n:'Redistribuição de chamados', t:'a'},
+      {n:'Chamados sem regra de roteamento', t:'l'},
+      {n:'Exigência em cada passagem de estado', t:'a'},
+      {n:'Elegibilidade por perfil e escopo', t:'c'},
+      {n:'Ações para resolver no card', t:'a'},
+      {n:'Sugestão de classificação na ocorrência', t:'r'},
+      {n:'Entenda o problema e memória de cálculo', t:'r'},
+      {n:'Tipos de SLA', t:'c'},
+      {n:'Regras de SLA e SLA padrão por família', t:'c'},
+      {n:'Relógio de SLA na ocorrência', t:'r'},
+      {n:'Listagem com grupo e SLA', t:'l'},
+      {n:'Avisos de risco e estouro do SLA', t:'a'},
+      {n:'Dashboard de atendimento', t:'g'},
+      {n:'Ocorrência com grupo e SLA no detalhe do documento', t:'l'},
+      {n:'Indicadores por grupo', t:'g'},
+      {n:'Indicadores de SLA', t:'g'},
+      {n:'Teto do SLA pelo prazo do crédito', t:'c'},
+]
+  },
+  /* 5 */ {
+    icon:'📥', name:'Ingestão de DFs', scope:'Cliente · Operacional',
+    mc:'#1D5FCC', ml:'rgba(29,95,204,.07)', md:'#1E3A8A',
+    feats:[
+      {n:'Upload CSV posicional (NF-e · CT-e · NFS-e)', t:'a'},
+      {n:'Suporte a Entrada e Saída',                t:'a'},
+      {n:'Pré-visualização antes de confirmar',      t:'a'},
+      {n:'Validação binária: Importado / Inconsistência', t:'r'},
+      {n:'Stub DF para documentos rejeitados',       t:'r'},
+      {n:'Card de inconsistência automático',        t:'r'},
+      {n:'Ingestão por API com credencial própria', t:'c'},
+          {n:'Ingestão em lote de até 500 documentos', t:'a'},
+      {n:'Situação do documento na esteira', t:'l'},
+      {n:'Imutabilidade do documento concluído', t:'r'},
+      {n:'Vínculo ao contrato na entrada', t:'c'},
+      {n:'DF do Simples sem IBSCBSTot aceito com a marca', t:'r'},
+      {n:'Aviso do XSD da Receita Federal', t:'r'},
+      {n:'Importação de arquivos pela API com prévia', t:'a'},
+      {n:'Transferência entre estabelecimentos', t:'a'},
+]
+  },
+  /* 6 */ {
+    icon:'📈', name:'FCT — Fluxo de Caixa Tributário', scope:'Cliente · Analítico',
+    mc:'#0891B2', ml:'rgba(8,145,178,.07)', md:'#164E63',
+    feats:[
+      {n:'Forecast de Fluxo Fiscal',                 t:'g'},
+      {n:'Média móvel progressiva',                  t:'g'},
+      {n:'Corte realizado / projeção na data atual', t:'g'},
+      {n:'Forecast de Aproveitamento de Crédito',    t:'g'},
+      {n:'Insights: melhor mês · tendência · perda projetada', t:'g'},
+      {n:'Tabela mensal de aproveitamento',          t:'g'},
+      {n:'Retry automático de renderização',         t:'p'},
+          {n:'Fluxo mensal com compensação, guia e saldo credor', t:'g'},
+      {n:'Projeção pela ordem do art. 53', t:'g'},
+      {n:'Alíquota efetiva mensal', t:'g'},
+      {n:'Posição líquida — saldo credor mês a mês', t:'g'},
+      {n:'Créditos a apropriar por mês de origem', t:'g'},
+      {n:'Simulação por cenário de receita e de fornecedor', t:'g'},
+]
+  },
+  /* 7 */ {
+    icon:'🧠', name:'Inteligência', scope:'Cliente · Analítico',
+    mc:'#6D28D9', ml:'rgba(109,40,217,.07)', md:'#3B0764',
+    feats:[
+      {n:'Score de risco por fornecedor (0–100)',    t:'g'},
+      {n:'Critério: créditos em risco ÷ total',      t:'g'},
+      {n:'Score ≥ 70 → badge verde (baixo risco)',   t:'g'},
+      {n:'Ranking Top 5 Melhores e Top 5 Piores',   t:'g'},
+      {n:'Mapa de bolhas risco × volume',            t:'g'},
+      {n:'Tabela mensal de crédito por fornecedor',  t:'g'},
+          {n:'Volume financeiro de NFs sob RAD em 90 e 120 dias', t:'g'},
+      {n:'Alertas de vencimento, concentração, desvio e divergência', t:'r'},
+      {n:'Separação entre alerta e ocorrência', t:'r'},
+]
+  },
+  /* 8 */ {
+    icon:'📄', name:'Contratos', scope:'Cliente · Gestão',
+    mc:'#C2410C', ml:'rgba(194,65,12,.07)', md:'#7C2D12',
+    feats:[
+      {n:'Modelo RAD — adquirente recolhe o tributo', t:'c'},
+      {n:'Modelo Fornecedor — fornecedor recolhe',   t:'c'},
+      {n:'Multi-contratos por fornecedor',           t:'c'},
+      {n:'Vínculo contrato → obrigações de comprovante', t:'c'},
+      {n:'Listagem com filtros padronizados',        t:'l'},
+      {n:'Contrato como recorte de política RAD', t:'c'},
+      {n:'Modelo Split Payment — retenção na liquidação', t:'c'},
+          {n:'Elegibilidade do contrato ao RAD', t:'c'},
+      {n:'Chave do contrato no ERP', t:'c'},
+      {n:'Renovação automática do contrato', t:'c'},
+      {n:'Ajuste dos DFs em aberto ao trocar o método', t:'a'},
+]
+  },
+  /* 9 */ {
+    icon:'🏪', name:'Fornecedores', scope:'Cliente · Gestão',
+    mc:'#1A7940', ml:'rgba(26,121,64,.07)', md:'#14532D',
+    feats:[
+      {n:'Cadastro com razão social anonimizada',    t:'c'},
+      {n:'CNPJ formatado XX.XXX.XXX/XXXX-XX',       t:'c'},
+      {n:'Edição com trilha de auditoria',           t:'a'},
+      {n:'Multi-contratos no cadastro',              t:'c'},
+      {n:'Score de conformidade no cadastro',        t:'g'},
+      {n:'Aba Acessos no cadastro', t:'l'},
+      {n:'Convite, reenvio e cancelamento', t:'a'},
+      {n:'Revogação com motivo e trilha', t:'a'},
+      {n:'Importação de fornecedores e grupos por CSV', t:'a'},
+      {n:'Importação de status e de convites em massa', t:'a'},
+      {n:'Pré-visualização e relatório da importação', t:'r'},
+      {n:'Histórico de lotes de importação', t:'l'},
+          {n:'Representantes fiscais por CPF', t:'c'},
+      {n:'Cadastro recebido do ERP', t:'p'},
+      {n:'Regime: cadastro × observado nos DFs', t:'g'},
+      {n:'Pré-cadastro do fornecedor', t:'a'},
+]
+  },
+  /* 10 */ {
+    icon:'🏢', name:'Organização', scope:'Cliente · Gestão',
+    mc:'#B97A10', ml:'rgba(185,122,16,.07)', md:'#713F12',
+    feats:[
+      {n:'Hierarquia CNPJ: Matriz + Filiais',        t:'l'},
+      {n:'Status de conformidade por entidade',      t:'g'},
+      {n:'Apuração Assistida na sidebar',            t:'l'},
+      {n:'Filtro Grupo Econômico — sincroniza tudo', t:'p'},
+      {n:'Auditoria de alterações cadastrais',       t:'a'},
+      {n:'Enquadramento por órgão para o ressarcimento', t:'c'},
+      {n:'Situação das telas por cliente', t:'l'},
+      {n:'Ligar e desligar telas por cliente', t:'c'},
+      {n:'Tela desligada no portal do cliente', t:'a'},
+      {n:'Lista de clientes com recursos e telas desligadas', t:'l'},
+    ]
+  },
+  /* 11 */ {
+    icon:'🤝', name:'Portal Fornecedor', scope:'Fornecedor · Portal externo',
+    mc:'#0E9E8E', ml:'rgba(14,158,142,.08)', md:'#042F2E',
+    feats:[
+      {n:'DFs filtrados pelo CNPJ próprio',          t:'l'},
+      {n:'IBS e CBS separados por RF',               t:'l'},
+      {n:'Grupo econômico: Matriz + Filiais',        t:'l'},
+      {n:'Envio de comprovante RAD/PIX',             t:'a'},
+      {n:'Contestação de DFs vencidos',              t:'a'},
+      {n:'Chat com adquirente',                      t:'a'},
+      {n:'Score de conformidade próprio',            t:'g'},
+      {n:'Período multi-select',                     t:'p'},
+      {n:'Contratos globais visíveis',               t:'l'},
+      {n:'Aviso de recolhimento assumido pelo adquirente', t:'r'},
+      {n:'Convite e acesso por senha própria', t:'a'},
+      {n:'Papéis Responsável e Leitura', t:'c'},
+          {n:'Painel de abertura do fornecedor', t:'g'},
+      {n:'Edição restrita a contato e responsáveis', t:'a'},
+      {n:'Exportação registrada do recorte visível', t:'a'},
+]
+  },
+  /* 12 */ {
+    icon:'🔐', name:'Auth · Design System', scope:'Transversal',
+    mc:'#4A5568', ml:'rgba(74,85,104,.07)', md:'#1E293B',
+    feats:[
+      {n:'Tela de login',                            t:'a'},
+      {n:'Perfis: Cliente e Fornecedor',             t:'c'},
+      {n:'Tokens CSS globais + PALETTE JS',          t:'p'},
+      {n:'Sidebar teal colapsável + localStorage',   t:'p'},
+      {n:'Tema claro/escuro automático',             t:'p'},
+      {n:'shBuildFilterPanel — filtros padronizados',t:'p'},
+      {n:'RF Core — 10 colunas uniformes',           t:'p'},
+      {n:'ESC fecha qualquer modal',                 t:'p'},
+      {n:'Tooltip de coluna como padrão de projeto', t:'p'},
+      {n:'Documentação de produto dentro da aplicação', t:'p'},
+          {n:'Rotas diretas para telas e abas', t:'p'},
+      {n:'Contador de filtros ativos sempre visível', t:'p'},
+      {n:'Filtro aplicado só sob confirmação', t:'p'},
+      {n:'Paginação com retorno à primeira página', t:'p'},
+      {n:'Alcance da busca declarado por módulo', t:'p'},
+      {n:'Gerenciador de colunas com persistência por usuário', t:'p'},
+]
+  },
+  /* 13 */ {
+    icon:'⚙️', name:'Execução RAD', scope:'Cliente · Configuração',
+    mc:'#0E9E8E', ml:'rgba(14,158,142,.08)', md:'#065F46',
+    feats:[
+      {n:'Políticas de execução sem limite de quantidade',  t:'c'},
+      {n:'Orquestração por CNPJ',                           t:'c'},
+      {n:'Orquestração por contrato',                       t:'c'},
+      {n:'Orquestração por faixa de valor',                 t:'c'},
+      {n:'Quatro bases de comparação da faixa',             t:'c'},
+      {n:'Três modos de operação',                          t:'c'},
+      {n:'Janela de execução configurável',                 t:'c'},
+      {n:'Critérios de inclusão por valor e flag',          t:'c'},
+      {n:'Simulação da próxima execução',                   t:'g'},
+      {n:'Detecção de cobertura repetida',                  t:'r'},
+      {n:'Alerta de sobreposição entre modelos',            t:'r'},
+      {n:'Listagem de políticas com lote ao vivo',          t:'l'},
+      {n:'Ativação e pausa em massa',                       t:'a'},
+      {n:'Auditoria com diff campo a campo',                t:'p'},
+      {n:'Vínculo com a conexão de destino',                t:'c'},
+          {n:'Emissão da guia nos dois órgãos', t:'a'},
+      {n:'Comprovante de pagamento recebido do ERP', t:'a'},
+      {n:'Apropriação do crédito reconhecida pelo ente fiscal', t:'r'},
+      {n:'Conciliação financeira do recolhimento', t:'r'},
+]
+  },
+  /* 14 */ {
+    icon:'🔌', name:'Integrações', scope:'Cliente · Configuração',
+    mc:'#1D5FCC', ml:'rgba(29,95,204,.08)', md:'#1E3A8A',
+    feats:[
+      {n:'Catálogo dos seis contextos da API',         t:'c'},
+      {n:'Conexões nas duas direções',                 t:'c'},
+      {n:'Assistente de nova conexão em três passos',  t:'a'},
+      {n:'Emissão de credencial de API',               t:'a'},
+      {n:'Exibição única do segredo',                  t:'r'},
+      {n:'Escopos por contexto',                       t:'c'},
+      {n:'Rotação com janela de sobreposição',         t:'a'},
+      {n:'Exemplo da primeira chamada',                t:'p'},
+      {n:'Alcance por CNPJ',                           t:'c'},
+      {n:'Health check por conexão',                   t:'g'},
+      {n:'Sonda ativa e observação passiva',           t:'g'},
+      {n:'Histórico de incidentes',                    t:'r'},
+      {n:'Log de entregas com inspeção de payload',    t:'l'},
+      {n:'Reenvio de entrega',                         t:'a'},
+      {n:'Comprovantes recebidos do ERP',              t:'l'},
+      {n:'Teste de conexão',                           t:'a'},
+          {n:'Webhook do ciclo do crédito ao ERP', t:'p'},
+      {n:'Comprovante de recolhimento recebido do ERP', t:'a'},
+      {n:'Evento de mudança de estado do débito', t:'a'},
+      {n:'Eventos da guia de RAD ao ERP', t:'a'},
+      {n:'Evento de comprovante processado', t:'a'},
+      {n:'Inscrição do ERP nos eventos de automação', t:'c'},
+      {n:'Ambientes de teste e de produção', t:'c'},
+      {n:'Contexto Eventos fiscais na API', t:'c'},
+]
+  },
+  /* 15 */ {
+    icon:'⋈', name:'Conciliação', scope:'Cliente · Operacional',
+    mc:'#0891B2', ml:'rgba(8,145,178,.07)', md:'#164E63',
+    feats:[
+      {n:'Painel unificado da jornada do documento', t:'g'},
+      {n:'Confronto com a Apuração Assistida', t:'r'},
+      {n:'Conciliação financeira pela apropriação do ente', t:'r'},
+      {n:'Sequenciamento das duas conciliações', t:'r'},
+      {n:'Próxima ação sugerida por documento', t:'a'},
+      {n:'Listagem por DF com a jornada na linha', t:'l'},
+      {n:'Propagação do resultado para documento e registros', t:'r'},
+      {n:'Recorte por múltiplos períodos', t:'p'},
+          {n:'Situação tributária por tributo na conciliação', t:'l'},
+      {n:'Cálculo oficial como etapa 1 da CAPUR', t:'r'},
+      {n:'Link e status da inconsistência na CAPUR', t:'p'},
+      {n:'Roteamento por regime do Simples na etapa 1', t:'r'},
+      {n:'Configuração da conferência de cálculo', t:'c'},
+      {n:'Reprocessamento da etapa 1 por lista de DFs', t:'a'},
+      {n:'Pausa da CAPUR até resolver a inconsistência da etapa 1', t:'r'},
+      {n:'Crédito sobre alíquota do Simples não conferida', t:'g'},
+      {n:'Conciliação parcela a parcela por tributo', t:'r'},
+]
+  },
+  /* 16 */ {
+    icon:'🧮', name:'Apuração IBS/CBS', scope:'Cliente · Operacional',
+    mc:'#1A7940', ml:'rgba(26,121,64,.07)', md:'#14532D',
+    feats:[
+      {n:'Resumo por tributo na competência', t:'l'},
+      {n:'Posição detalhada de créditos e débitos', t:'g'},
+      {n:'Cálculo da competência', t:'a'},
+      {n:'Conclusão e reabertura da apuração', t:'a'},
+      {n:'Abas Resumo, Créditos e Débitos', t:'l'},
+      {n:'Navegação entre competências', t:'l'},
+      {n:'Exportação da apuração', t:'a'},
+      {n:'Saída para ressarcimento no transporte do saldo', t:'a'},
+          {n:'Uso do crédito na ordem do art. 53', t:'p'},
+      {n:'Saldo credor transportado entre períodos', t:'g'},
+      {n:'Compensação parcial com vínculo dos dois lados', t:'l'},
+      {n:'Devolução de deferimento parcial', t:'a'},
+      {n:'Reabertura restrita, com justificativa e trilha', t:'r'},
+      {n:'Bloqueio da reabertura com pedido de ressarcimento em análise', t:'r'},
+      {n:'Crédito a apropriar como medida de risco da cadeia', t:'g'},
+]
+  },
+  /* 17 */ {
+    icon:'💬', name:'Assistente Tributário', scope:'Cliente · Analítico',
+    mc:'#6D28D9', ml:'rgba(109,40,217,.07)', md:'#3B0764',
+    feats:[
+      {n:'Chat livre sobre a legislação', t:'a'},
+      {n:'Diagnóstico guiado por árvore de decisão', t:'a'},
+      {n:'Fontes indexadas com link para a norma', t:'l'},
+      {n:'Histórico de conversas', t:'l'},
+          {n:'Consulta por RAG nos dados da empresa', t:'g'},
+]
+  },
+  /* 18 */ {
+    icon:'🤖', name:'Automações', scope:'Cliente · Configuração',
+    mc:'#C2410C', ml:'rgba(194,65,12,.07)', md:'#7C2D12',
+    feats:[
+      {n:'Relatórios agendados por módulo', t:'c'},
+      {n:'Ativação, edição e exclusão de agendamento', t:'a'},
+      {n:'Integração ITSM por evento', t:'c'},
+      {n:'Mapeamento dos campos do chamado', t:'c'},
+      {n:'Histórico de chamados abertos', t:'l'},
+      {n:'Régua de cobrança pré-vencimento', t:'c'},
+      {n:'Régua de cobrança pós-vencimento', t:'c'},
+      {n:'Etapas da régua com canal e condição', t:'c'},
+      {n:'Template de mensagem com variáveis', t:'c'},
+      {n:'Disparos por fornecedor e etapa', t:'l'},
+      {n:'Auditoria da régua com motivo', t:'p'},
+          {n:'Evento de automação executada e de falha', t:'a'},
+      {n:'Visão geral das automações', t:'g'},
+      {n:'Histórico unificado de execuções e auditoria', t:'l'},
+      {n:'Escopo por filtro estruturado', t:'c'},
+      {n:'Recorrência com dia útil e destinatários por perfil', t:'c'},
+      {n:'Prévia, envio de teste e envio condicional do relatório', t:'a'},
+      {n:'Conexão com o ITSM em assistente com teste', t:'a'},
+      {n:'Prévia do chamado, reenvio e status na inconsistência', t:'a'},
+      {n:'Várias réguas com escopo e sobreposição decidida', t:'c'},
+      {n:'Editor low code da linha do tempo', t:'c'},
+      {n:'Mensagem com aprovação de outro Administrador', t:'a'},
+      {n:'Simulação da régua por data', t:'g'},
+      {n:'Acompanhamento da cobrança por fornecedor', t:'l'},
+      {n:'RAD corretivo com fila de aprovação', t:'a'},
+]
+  },
+  /* 19 */ {
+    icon:'👥', name:'Usuários e Acessos', scope:'Cliente · Gestão',
+    mc:'#4A5568', ml:'rgba(74,85,104,.07)', md:'#1E293B',
+    feats:[
+      {n:'Listagem de membros da organização', t:'l'},
+      {n:'Perfis de acesso', t:'c'},
+      {n:'Convite de usuário', t:'a'},
+      {n:'Revogação e reativação de acesso', t:'a'},
+      {n:'Filtro por situação do acesso', t:'l'},
+      {n:'Painel de acessos externos', t:'l'},
+          {n:'Catálogo de perfis com o que cada um pode', t:'c'},
+      {n:'Revogação que derruba a sessão aberta', t:'a'},
+      {n:'Acesso de fornecedor por pessoa e CNPJ', t:'c'},
+      {n:'Encerramento programado do acesso', t:'a'},
+      {n:'Histórico do usuário', t:'l'},
+      {n:'Redefinição de senha pelo administrador', t:'a'},
+      {n:'Escopo por CNPJ do usuário', t:'c'},
+]
+  },
+  /* 20 */ {
+    icon:'💰', name:'Ressarcimento', scope:'Cliente · Fiscal',
+    mc:'#6B3FA0', ml:'rgba(107,63,160,.07)', md:'#2E1065',
+    feats:[
+      {n:'Saldo credor por período e tributo', t:'l'},
+      {n:'Comparar compensar e ressarcir', t:'g'},
+      {n:'Declarar e cancelar a intenção', t:'a'},
+      {n:'Montar o pedido de CBS por documento', t:'a'},
+      {n:'Registrar o pedido de CBS (PER/DCOMP)', t:'a'},
+      {n:'Listagem de pedidos do tributo', t:'l'},
+      {n:'Acompanhar análise e fiscalização', t:'r'},
+      {n:'Registrar decisão e cancelamento', t:'a'},
+      {n:'Conciliar o recebimento com Selic', t:'a'},
+      {n:'Previsão de entrada de caixa por tributo', t:'g'},
+      {n:'Alertas de prazo do ressarcimento', t:'c'},
+      {n:'Conferência do saldo com a Receita (CBS)', t:'r'},
+      {n:'Trilha de auditoria do pedido', t:'l'},
+      {n:'Impedimentos do IBS', t:'r'},
+      {n:'Registrar o pedido de IBS (protocolo)', t:'a'},
+    ]
+  },
+  /* 21 */ {
+    icon:'🧾', name:'PCONT', scope:'Cliente · Fiscal',
+    mc:'#B97A10', ml:'rgba(185,122,16,.07)', md:'#78350F',
+    feats:[
+      {n:'Empresa do grupo econômico', t:'c'},
+      {n:'Competências com a etapa e o prazo do ente', t:'l'},
+      {n:'Visão consolidada sem somar tributos', t:'g'},
+      {n:'Desembolso da competência', t:'g'},
+      {n:'Demonstrativo SplitHub × ente', t:'l'},
+      {n:'Detalhamento até o conta corrente da operação', t:'l'},
+      {n:'Recalcular, fechar e reabrir por tributo', t:'a'},
+      {n:'Linha do tempo da competência por ente', t:'l'},
+      {n:'Divergências por tributo e natureza, com chamado', t:'r'},
+      {n:'Decisão registrada por divergência', t:'a'},
+      {n:'Emissão do DARF da CBS', t:'a'},
+      {n:'Guia do IBS registrada do portal', t:'a'},
+      {n:'Simulação de pagamento parcial', t:'g'},
+      {n:'Envio ao ERP e comprovante de volta', t:'a'},
+      {n:'Acompanhamento até a extinção', t:'a'},
+      {n:'Encargos simulados de atraso', t:'g'},
+      {n:'Histórico com retrato do demonstrativo', t:'l'},
+      {n:'Exportação do demonstrativo', t:'a'},
+      {n:'Painel executivo do grupo econômico', t:'g'},
+      {n:'Auditoria das ações', t:'l'},
+    ]
+  },
+  /* 22 */ {
+    icon:'🧾', name:'Eventos fiscais', scope:'Cliente · Fiscal',
+    mc:'var(--cyan)', ml:'var(--cyan-d)', md:'var(--txt1)',
+    feats:[
+      {n:'Esteira de eventos fiscais', t:'l'},
+      {n:'Estado por tributo, sem somar CBS e IBS', t:'r'},
+      {n:'Filtros e busca da esteira', t:'l'},
+      {n:'Detalhe do evento em quatro fases', t:'l'},
+      {n:'Confirmação por órgão', t:'r'},
+      {n:'Divergência sem valor aplicado', t:'r'},
+      {n:'Ausências do evento esperado', t:'r'},
+      {n:'Cancelamento e eventos de atributo', t:'a'},
+      {n:'Payload, revisão e exportação do evento', t:'a'},
+      {n:'Pedido de evento no detalhe do documento', t:'a'},
+      {n:'Emissão pelo ERP por webhook', t:'c'},
+      {n:'Nota de ajuste com aceite, rejeição e cancelamento', t:'a'},
+      {n:'Ajuste na trilha e na decomposição de valores', t:'l'},
+      {n:'Configuração de eventos fiscais', t:'c'},
+      {n:'Transmissão direta à SEFAZ', t:'c'},
+      {n:'Importação de eventos por CSV', t:'a'},
+      {n:'Eventos e linha do tempo fiscal no documento', t:'l'},
+      {n:'Variação não atribuível', t:'r'},
+      {n:'Reversão do evento já executado', t:'a'},
+      {n:'Fila de órfãos', t:'r'},
+      {n:'Solicitações da inconsistência na esteira', t:'l'},
+    ]
+  },
+  /* 23 */ {
+    icon:'🧰', name:'Ferramentas fiscais', scope:'Cliente · Consulta',
+    mc:'var(--green)', ml:'var(--green-d)', md:'var(--txt1)',
+    feats:[
+      {n:'Consulta das tabelas oficiais', t:'l'},
+      {n:'Painel da cClassTrib na data', t:'g'},
+      {n:'Validador de DF-e', t:'a'},
+    ]
+  },
+  /* 24 */ {
+    icon:'🛟', name:'Suporte SplitHub', scope:'Cliente · Suporte',
+    mc:'var(--blue)', ml:'var(--blue-d)', md:'var(--txt1)',
+    feats:[
+      {n:'Visão geral dos chamados do cliente', t:'g'},
+      {n:'Kanban do cliente com colunas fixas', t:'l'},
+      {n:'Lista de chamados com busca e filtros', t:'l'},
+      {n:'Detalhe do chamado com conversa, aceite e reabertura', t:'a'},
+      {n:'Abrir chamado com categoria, módulo e severidade', t:'a'},
+      {n:'Isolamento por cliente e permissões dos chamados', t:'p'},
+      {n:'Anexos com limite e antivírus', t:'p'},
+      {n:'Sincronização com o ITSM e fila de envio', t:'p'},
+      {n:'Central multiclientes do suporte', t:'g'},
+      {n:'Fila e kanban de todos os clientes', t:'l'},
+      {n:'Resposta pública, nota interna e reclassificação', t:'a'},
+      {n:'Incidentes que agrupam chamados', t:'a'},
+      {n:'Clientes e estado da integração', t:'c'},
+      {n:'Encerramento automático configurável', t:'c'},
+      {n:'Pesquisa de satisfação ao encerrar', t:'a'},
+      {n:'Contato e e-mail a cada resposta', t:'a'},
+      {n:'Contrato de SLA por cliente e severidade', t:'c'},
+      {n:'Relógios de SLA no chamado', t:'r'},
+      {n:'Indicadores de SLA dos chamados', t:'g'},
+    ]
+  },
+];
+
+function buildPage() {
+  var root = document.getElementById('root');
+  var total = 0;
+  MODS.forEach(function(m){ total += m.feats.length; });
+  document.getElementById('totalFeat').textContent = total + ' funcionalidades';
+
+  GROUPS.forEach(function(g) {
+    var ghdr = document.createElement('div');
+    ghdr.className = 'group-hdr';
+    ghdr.innerHTML = '<div class="group-hdr-inner"><span class="group-num">'+g.num+'</span><span class="group-title">'+g.title+'</span></div>';
+    root.appendChild(ghdr);
+
+    g.mods.forEach(function(idx) {
+      var m = MODS[idx];
+      var sec = document.createElement('div');
+      sec.className = 'mod-section';
+
+      // head
+      var head = document.createElement('div');
+      head.className = 'mod-head';
+      head.style.cssText = '--mc:'+m.mc+';--ml:'+m.ml+';--md:'+m.md+';border-left-color:'+m.mc+';background:'+m.ml+';';
+      head.innerHTML =
+        '<span class="mod-icon">'+m.icon+'</span>' +
+        '<div class="mod-info">' +
+          '<div class="mod-name" style="color:'+m.md+'">'+m.name+'</div>' +
+          '<div class="mod-scope" style="color:'+m.md+'">'+m.scope+'</div>' +
+        '</div>' +
+        '<span class="mod-count" style="color:'+m.md+';border-color:'+m.mc+'">'+m.feats.length+' funcionalidades</span>';
+      sec.appendChild(head);
+
+      // chips
+      var grid = document.createElement('div');
+      grid.className = 'feat-grid';
+      m.feats.forEach(function(f) {
+        var chip = document.createElement('div');
+        chip.className = 'feat-chip ' + TYPE_CLASS[f.t];
+        chip.style.setProperty('--mc', m.mc);
+        chip.innerHTML =
+          '<div class="feat-chip-body">'+f.n+'</div>' +
+          '<div class="feat-chip-type">'+TYPE_LABEL[f.t]+'</div>';
+        grid.appendChild(chip);
+      });
+      sec.appendChild(grid);
+      root.appendChild(sec);
+    });
+  });
+}
+
+buildPage();
+</script>
+</body>
+</html>
