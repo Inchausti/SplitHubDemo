@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lacunas do fato gerador · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1040px; margin: 0 auto; }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 800px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.red { background: var(--red-d); color: var(--red); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.teal { background: var(--teal-d); color: var(--teal); }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+h3 { font-size: 14px; font-weight: 700; margin: 24px 0 8px; }
+ul.plain, ol.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li, ol.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong, ol.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.ok { border-color: var(--green); background: var(--green-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout.red { border-color: var(--red); background: var(--red-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+tbody tr:last-child td { border-bottom: none; }
+td.grp { background: var(--sur2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); }
+td.id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--txt3); white-space: nowrap; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+pre { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); color: var(--txt1); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 10px 0 14px; line-height: 1.55; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.kpi-v { font-size: 22px; font-weight: 800; color: var(--txt1); line-height: 1.2; }
+.kpi-l { font-size: 11.5px; color: var(--txt3); }
+.kpi.ok .kpi-v { color: var(--green); } .kpi.warn .kpi-v { color: var(--amber); }
+.kpi.info .kpi-v { color: var(--blue); } .kpi.red .kpi-v { color: var(--red); }
+.ondas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 14px 0; }
+.onda { background: var(--sur); border: 1px solid var(--brd); border-left: 3px solid var(--teal); border-radius: 8px; padding: 14px 16px; min-width: 0; scroll-margin-top: 20px; }
+.onda.crit { border-left-color: var(--red); }
+.onda.dep { border-left-color: var(--gray); }
+.onda-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin-bottom: 6px; }
+.onda-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--teal); }
+.onda.crit .onda-n { color: var(--red); }
+.onda.dep .onda-n { color: var(--gray); }
+.onda-t { font-size: 14px; font-weight: 700; color: var(--txt1); }
+.onda-q { font-size: 11px; color: var(--txt3); margin-left: auto; }
+.onda-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
+@media (max-width: 760px) { .onda-g { grid-template-columns: minmax(0, 1fr); } }
+.onda-g > div { min-width: 0; }
+.onda .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); margin-top: 8px; }
+.onda ul.plain { margin-left: 16px; margin-top: 4px; }
+.onda ul.plain li { font-size: 12.5px; }
+.onda .pronto { font-size: 12px; color: var(--txt2); border-top: 1px dashed var(--brd); margin-top: 10px; padding-top: 8px; }
+.passos { counter-reset: passo; list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.passos > li { counter-increment: passo; position: relative; padding: 10px 14px 10px 46px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; font-size: 13px; color: var(--txt2); min-width: 0; }
+.passos > li::before { content: counter(passo); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--teal-d); color: var(--teal); font: 700 11px/22px 'JetBrains Mono', monospace; text-align: center; }
+.passos > li strong { color: var(--txt1); }
+.fluxo { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px 16px; margin: 12px 0; min-width: 0; }
+.fluxo-t { font-size: 13.5px; font-weight: 700; color: var(--txt1); margin-bottom: 4px; }
+.fluxo ol.plain li { font-size: 12.5px; }
+.lado { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 4px; white-space: nowrap; }
+.lado.be { background: var(--blue-d); color: var(--blue); }
+.lado.fe { background: var(--teal-d); color: var(--teal); }
+.lado.job { background: var(--amber-d); color: var(--amber); }
+.diagram { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.diagram text { font-family: 'Inter', system-ui, sans-serif; fill: var(--txt1); }
+.diagram .sub { fill: var(--txt3); font-size: 10.5px; }
+.diagram .box { fill: var(--sur2); stroke: var(--brd); }
+.diagram .box-be { fill: var(--blue-d); stroke: var(--blue); }
+.diagram .box-fe { fill: var(--teal-d); stroke: var(--teal); }
+.diagram .box-ext { fill: var(--gray-d); stroke: var(--gray); stroke-dasharray: 4 3; }
+.diagram .seta { stroke: var(--txt3); stroke-width: 1.3; fill: none; marker-end: url(#ponta); }
+.diagram #ponta path { fill: var(--txt3); }
+.check { list-style: none; display: flex; flex-direction: column; gap: 5px; margin: 8px 0 12px; }
+.check li { font-size: 12.5px; color: var(--txt2); padding-left: 22px; position: relative; }
+.check li::before { content: "☐"; position: absolute; left: 2px; color: var(--teal); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<a class="back" href="prds.html#sec-taxrs">← Hub de PRDs</a>
+<div class="eyebrow">SplitHub · tax-rs · Fato gerador</div>
+<h1>Lacunas do fato gerador</h1>
+<p class="subtitle">Faltam 13 alterações para o SplitHub tratar o fato gerador do IBS e da CBS. Nove não têm especificação completa em nenhum PRD do hub; quatro já estão especificadas, mas sem código no Live.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">22/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="meta-val">Em elaboração</span> <span class="chip warn">4 pontos em aberto</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">documentos do hub e telas do tax-rs; código não lido</span></span>
+</div>
+
+<nav class="toc">
+  <div class="toc-title">Conteúdo</div>
+  <ul class="toc-list">
+    <li><a href="#s1"><span class="toc-num">1</span>Resumo</a></li>
+    <li><a href="#s2"><span class="toc-num">2</span>O que o produto já cobre</a></li>
+    <li><a href="#s3"><span class="toc-num">3</span>Alterações não cobertas</a></li>
+    <li><a href="#s4"><span class="toc-num">4</span>Critérios de aceite</a></li>
+    <li><a href="#s5"><span class="toc-num">5</span>Ordem de entrega</a></li>
+    <li><a href="#s6"><span class="toc-num">6</span>Decisões</a></li>
+    <li><a href="#s7"><span class="toc-num">7</span>Origem do campo indFG</a></li>
+    <li><a href="#s8"><span class="toc-num">8</span>Pontos em aberto</a></li>
+    <li><a href="#s9"><span class="toc-num">9</span>Limites da verificação</a></li>
+  </ul>
+</nav>
+
+<div class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">1</span><span class="sec-title">Resumo</span></div>
+  <p>A causa comum é a regra RN-ING-03 do <a href="prd-ingestao.html">PRD de Ingestão</a>: "a data de emissão é o fato gerador". Dela saem a competência, os prazos, os filtros e a guia. O tax-rs não tem campo próprio para a data do fato gerador.</p>
+  <p>Três alterações vêm primeiro:</p>
+  <ul class="plain">
+    <li><strong>Data e competência próprias (LF-01):</strong> quase todas as outras dependem delas.</li>
+    <li><strong>Motor de classificação (LF-11):</strong> hoje devolução e remessa viram débito ou crédito como se fossem venda ou compra. É P0 no <a href="taxrs-eldorado-comparacao.html">relatório de avaliação do tax-rs</a>.</li>
+    <li><strong>Evento 112150 no Live (LF-12):</strong> a nova previsão de entrega muda a competência e mantém o valor da nota, inclusive na virada de ano.</li>
+  </ul>
+</div>
+
+<div class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">2</span><span class="sec-title">O que o produto já cobre</span></div>
+  <p>O produto cobre a transferência entre estabelecimentos e parte do caminho dos eventos. Esses pontos ficam fora deste PRD.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tema</th><th>Situação</th><th>Fonte</th></tr></thead>
+    <tbody>
+      <tr><td>Transferência entre estabelecimentos da mesma raiz de CNPJ</td><td>No Live desde 21/12/2026, sem gerar registro fiscal</td><td><a href="prd-ingestao.html">PRD de Ingestão</a>, F-09</td></tr>
+      <tr><td>Data de competência na NFCom e na NFS-e</td><td>Recebida e guardada, mas nenhum prazo a usa</td><td><a href="taxrs-eldorado-comparacao.html">Avaliação do tax-rs</a>, FG-03-13</td></tr>
+      <tr><td>Evento 112150</td><td>O Demo recebe o evento e registra a nova data; a competência não muda</td><td><a href="taxrs-eventos-rtc.html">Jornada dos eventos</a></td></tr>
+      <tr><td>Fase do crédito e coluna Fato gerador</td><td>No protótipo, em avaliação; a data ainda repete a emissão</td><td><a href="prd-eventos-fiscais.html">PRD de Eventos fiscais</a>, F-29</td></tr>
+      <tr><td>Filtro "Origem fato gerador"</td><td>No Live, filtrando pela data de emissão</td><td><a href="prd-credito.html">PRD de Crédito</a>, F-01</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">3</span><span class="sec-title">Alterações não cobertas</span></div>
+  <p>As prioridades são propostas deste PRD, salvo a do motor de classificação, que já é P0 na avaliação do tax-rs. O número LF-06 foi retirado com a decisão sobre a virada de ano (<a href="#s6">seção 6</a>).</p>
+  <h3>Sem especificação completa no hub</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Alteração</th><th>Como é hoje</th><th>Prioridade</th></tr></thead>
+    <tbody>
+      <tr><td class="id">LF-01</td><td>Guardar em cada registro fiscal a data do fato gerador, a competência e o gatilho que as definiu, com histórico de cada mudança. Revisa a RN-ING-03</td><td>Só existe a data de emissão</td><td>P0</td></tr>
+      <tr><td class="id">LF-02</td><td>Definir a data por documento. NF-e: previsão de entrega, depois saída, depois emissão. NFS-e: término do serviço. CT-e e BP-e: início do transporte. NF3-e e NFCom: vencimento. Serviço contínuo: emissão</td><td>Tudo usa a emissão. A ordem da NF-e consta só na Jornada dos eventos</td><td>P1</td></tr>
+      <tr><td class="id">LF-03</td><td>Receber do ERP as datas de entrega, término, vencimento e pagamento, inclusive depois do documento e sem reenviá-lo</td><td>Não há envio só da data</td><td>P1</td></tr>
+      <tr><td class="id">LF-04</td><td>Compra governamental: marcar o adquirente público e manter o débito pendente até o pagamento</td><td>O hub só trata a conferência de cálculo, que fica "não conferido"</td><td>P2</td></tr>
+      <tr><td class="id">LF-05</td><td>Pagamento antecipado: débito em cada recebimento, abatido no fornecimento e estornado pelo 112140</td><td>A Jornada dos eventos prevê a nota de débito, sem o ajuste entre parcelas</td><td>P2</td></tr>
+      <tr><td class="id">LF-07</td><td>Levar a nova competência ao crédito já apropriado, ao vencimento, à prescrição e à guia RAD</td><td>O impacto na guia está descrito, sem requisito de construção</td><td>P1</td></tr>
+      <tr><td class="id">LF-08</td><td>Filtrar, agrupar e exportar por competência do fato gerador em Início, Crédito, Débito, Pagamentos, Conciliação e PCONT, com colunas de data e gatilho</td><td>Filtros e totais usam a emissão</td><td>P1</td></tr>
+      <tr><td class="id">LF-09</td><td>Alertar, em dezembro, sobre documentos com entrega ou término previstos para janeiro</td><td>Não existe</td><td>P1</td></tr>
+      <tr><td class="id">LF-10</td><td>Preencher o histórico com a data de emissão, marcado como "fato gerador presumido", e reprocessar o que tiver evento</td><td>Não existe</td><td>P1</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Especificadas, sem código no Live</h3>
+  <p>Estas quatro continuam nos PRDs de origem. Aqui entram só para ordenar a entrega.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Alteração</th><th>PRD de origem</th><th>Efeito de não ter</th><th>Prioridade</th></tr></thead>
+    <tbody>
+      <tr><td class="id">LF-11</td><td>Motor que classifica o documento com ou sem fato gerador, com configuração, exceções por CNPJ e revisão manual</td><td><a href="prd-classificacao-fg.html">Classificação de Fato Gerador</a>, RF-FG-01 a 07</td><td>Devolução vira débito novo; nota de entrada própria vira débito em vez de crédito</td><td>P0</td></tr>
+      <tr><td class="id">LF-12</td><td>O 112150 move débito e crédito para o mês da nova entrega, sem recalcular o valor, mesmo quando muda o ano. O 110001 desfaz. Mês fechado gera alerta e não reabre</td><td><a href="taxrs-eventos-rtc.html">Jornada dos eventos</a> v1.2, RN-EVR-07, 11 e 12</td><td>Competência errada quando a entrega muda de mês</td><td>P1</td></tr>
+      <tr><td class="id">LF-13</td><td>Importação de bens com fato gerador no desembaraço</td><td><a href="prd-classificacao-fg.html">Classificação de Fato Gerador</a>, regra FG-03-12</td><td>O crédito de importação não é registrado</td><td>P1</td></tr>
+      <tr><td class="id">LF-14</td><td>Ocorrências de documento sem regra, competência divergente e fato gerador diferente do apurado pelo órgão</td><td><a href="catalogo-inconsistencias.html">Catálogo de inconsistências</a>, INC-FG-01 a 03</td><td>Diferença de data aparece como diferença de valor</td><td>P2</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">4</span><span class="sec-title">Critérios de aceite</span></div>
+  <p>Cada alteração está pronta quando o teste da sua linha passa. Os testes ainda não foram executados, e as datas são ilustrativas.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Teste</th><th>Resultado esperado</th></tr></thead>
+    <tbody>
+      <tr><td class="id">LF-01</td><td>Abrir um registro cuja data foi alterada</td><td>Mostra emissão, fato gerador, competência, gatilho e o histórico da mudança</td></tr>
+      <tr><td class="id">LF-02</td><td>NF-e emitida em 28/08/2026 com previsão de entrega em 02/09/2026</td><td>Competência set/2026, gatilho "entrega"</td></tr>
+      <tr><td class="id">LF-03</td><td>ERP envia só a data de término de uma NFS-e já importada</td><td>A competência é recalculada, sem duplicar o documento</td></tr>
+      <tr><td class="id">LF-04</td><td>Venda a órgão público em 15/06/2027, paga em 20/08/2027</td><td>Débito pendente em junho e julho; entra em ago/2027</td></tr>
+      <tr><td class="id">LF-05</td><td>30% pagos em jul/2027 e entrega em set/2027</td><td>30% do débito em julho e o restante em setembro</td></tr>
+      <tr><td class="id">LF-07</td><td>Competência muda depois de a guia RAD ser gerada</td><td>A guia é sinalizada, e vencimento e prescrição são recalculados</td></tr>
+      <tr><td class="id">LF-08</td><td>Filtrar set/2026 em Crédito, Débito e PCONT</td><td>Os três usam a mesma competência, e o CSV traz as novas colunas</td></tr>
+      <tr><td class="id">LF-09</td><td>Consultar o alerta em dezembro</td><td>Lista os documentos com entrega ou término em janeiro</td></tr>
+      <tr><td class="id">LF-10</td><td>Migrar a base existente</td><td>Todo registro tem data preenchida, e os totais por mês não mudam antes do reprocessamento</td></tr>
+      <tr><td class="id">LF-11</td><td>Importar uma devolução e uma remessa para conserto</td><td>A devolução estorna o original; a remessa fica registrada sem débito nem crédito</td></tr>
+      <tr><td class="id">LF-12</td><td>Registrar dois 112150 e cancelar o mais recente</td><td>Vale o de <code>dhEvento</code> mais recente; após o cancelamento, volta a data anterior</td></tr>
+      <tr><td class="id">LF-12</td><td>NF-e emitida em 28/12/2026; o 112150 leva a entrega para 05/01/2027</td><td>Competência jan/2027, com os mesmos valores de IBS e CBS do XML</td></tr>
+      <tr><td class="id">LF-13</td><td>Importar uma NF-e de importação com data de desembaraço</td><td>Crédito na competência do desembaraço</td></tr>
+      <tr><td class="id">LF-14</td><td>Órgão apura o documento em outro mês, com o mesmo valor</td><td>Abre ocorrência de data, não de valor</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">5</span><span class="sec-title">Ordem de entrega</span></div>
+  <p>A LF-01 abre o caminho, porque sem o campo próprio não há onde gravar o resultado das demais. Prazos e responsáveis ainda não foram definidos.</p>
+  <ol class="plain">
+    <li><strong>Contingência, antes de 01/01/2027:</strong> levantar à mão as notas de dezembro com entrega ou término em janeiro, até a LF-09 e a LF-12 existirem.</li>
+    <li><strong>Base:</strong> LF-01, LF-10 e LF-11.</li>
+    <li><strong>Entrega e virada de ano:</strong> LF-02, LF-03, LF-09 e LF-12.</li>
+    <li><strong>Reflexo nos módulos:</strong> LF-07, LF-08, LF-13 e LF-14.</li>
+    <li><strong>Casos por pagamento:</strong> LF-04 e LF-05, que dependem da LF-03 para receber a data do pagamento.</li>
+  </ol>
+</div>
+
+<div class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">6</span><span class="sec-title">Decisões</span></div>
+  <p>Quatro questões foram decididas em 22/12/2026. Os ajustes nos outros documentos do hub ainda não foram feitos, salvo o da Jornada dos eventos.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tema</th><th>Decisão</th><th>O que ajustar no hub</th></tr></thead>
+    <tbody>
+      <tr><td>Energia e telecom</td><td>A data do fato gerador é o vencimento</td><td>A <a href="proposta-eventos-fiscais.html">referência de eventos</a>, que usa o início do ciclo</td></tr>
+      <tr><td>Virada de ano</td><td>A competência muda e o valor da nota não é recalculado</td><td>Nada: a Jornada dos eventos já move a competência sem mudar o valor</td></tr>
+      <tr><td>Serviço contínuo</td><td>Conta a data de emissão</td><td>A regra FG-03-13 do <a href="prd-classificacao-fg.html">PRD de Classificação</a>, que usa a data do contrato. Resolve o conflito LC-22</td></tr>
+      <tr><td>Jornada dos eventos</td><td>Aprovada, para levar ao Live</td><td>Feito na <a href="taxrs-eventos-rtc.html">v1.2</a></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">7</span><span class="sec-title">Origem do campo indFG</span></div>
+  <p>O <code>indFG</code> não existe no leiaute da NF-e: ele não aparece nas versões 1.53 e 1.61 da <a href="https://www.cgibs.gov.br/upload/arquivos/202612/18063654-acesse-a-nt-2025-002-v1-61-rtc-nf-e-ibs-cbs-is-atc-16-cgibs-e-rfb-1.pdf">NT 2025.002-RTC</a>. No hub, a origem é o <a href="prd-classificacao-fg.html">PRD de Classificação de Fato Gerador</a>, que o atribui à NT 2024.001, item 4.5. Essa nota não foi localizada para conferência.</p>
+  <p>O dado oficial mais próximo é o <code>ind_gIBSCBS</code>, da tabela de indicadores do CST. Ele diz se o CST do item exige ou proíbe o grupo de valores de IBS e CBS. Não vem no XML: é consultado pelo CST informado em cada item.</p>
+  <div class="callout"><div class="ct">Proposta para a LF-11</div><p>Trocar o <code>indFG</code> pelo CST e pelo <code>cClassTrib</code> do item, consultando o <code>ind_gIBSCBS</code>, e combinar com <code>finNFe</code>, <code>tpNF</code> e CFOP. O indicador sozinho não basta, porque a nota técnica abre exceções, como a devolução.</p></div>
+</div>
+
+<div class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">8</span><span class="sec-title">Pontos em aberto</span></div>
+  <ul class="plain">
+    <li><strong>Campo <code>indFG</code>:</strong> confirmar com o autor do PRD de Classificação de onde ele saiu e aprovar a troca proposta.</li>
+    <li><strong>Jornada dos eventos:</strong> fechar as quatro decisões que seguem em aberto depois da aprovação, <a href="taxrs-eventos-rtc.html#s12">D-EVR-08, 09, 10 e 12</a>.</li>
+    <li><strong>Entrada de eventos no Live:</strong> definir como será. A Jornada diz que ela exige o serviço de eventos no backend e a API, hoje em stand-by.</li>
+    <li><strong>Virada de ano sem recálculo:</strong> validar com o time fiscal, já que o valor da nota segue a alíquota do ano de emissão.</li>
+  </ul>
+</div>
+
+<div class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">9</span><span class="sec-title">Limites da verificação</span></div>
+  <p>A situação do produto vem dos documentos do hub lidos em 22/12/2026 e das telas vistas em 21/12/2026. O código do tax-rs não foi lido. A avaliação regra a regra usa a versão de 17/12/2026 ou anterior, então algo entregue depois pode não aparecer aqui.</p>
+  <p>Na NT 2025.002-RTC, só a busca pelo <code>indFG</code> e as regras do indicador de CST foram conferidas. As demais regras fiscais não foram conferidas no texto da lei nem nas notas técnicas.</p>
+</div>
+
+<div class="foot">SplitHub · tax-rs · Lacunas do fato gerador · v1.0 · 22/12/2026</div>
+</div>
+</body>
+</html>
