@@ -9428,7 +9428,7 @@ window._orgCnpjs = [
   { id:8, cnpj:'67.432.109/0001-73', razao:'Systec Digital Ltda.',      ie:'SY-0001',    uf:'SP', tipo:'Matriz', status:'ativo',   grupoId:'g-induspar', grupoNome:'Grupo Induspar' },
   { id:9, cnpj:'67.432.109/0002-54', razao:'Systec Digital Ltda.',      ie:'SY-0002',    uf:'PR', tipo:'Filial', status:'ativo',   grupoId:'g-induspar', grupoNome:'Grupo Induspar' },
 ];
-window._orgNextId = 8;
+window._orgNextId = 10;
 window._orgEditId = null;
 
 window.orgRenderTabela = function() {
@@ -9645,14 +9645,14 @@ window.orgSalvar = function() {
       if (old.uf !== uf)       alteracoes.uf    = {de: old.uf,    para: uf};
       if (old.tipo !== tipo)   alteracoes.tipo  = {de: old.tipo,  para: tipo};
       if (old.status !== status) alteracoes.status = {de: old.status, para: status};
-      window._orgCnpjs[idx] = {id:id, cnpj:cnpj, razao:razao, ie:ie, uf:uf, tipo:tipo, status:status};
+      window._orgCnpjs[idx] = {id:id, cnpj:cnpj, razao:razao, ie:ie, uf:uf, tipo:tipo, status:status, grupoId:old.grupoId, grupoNome:old.grupoNome};
       var key = 'org_' + id;
       if (!window._orgAudit[key]) window._orgAudit[key] = [];
       window._orgAudit[key].push({acao:'Cadastro editado', data:ts, usuario:'Usuário atual', campos:alteracoes});
     }
   } else {
     var newId = window._orgNextId++;
-    window._orgCnpjs.push({id:newId, cnpj:cnpj, razao:razao, ie:ie, uf:uf, tipo:tipo, status:status});
+    window._orgCnpjs.push({id:newId, cnpj:cnpj, razao:razao, ie:ie, uf:uf, tipo:tipo, status:status, grupoId:'g-induspar', grupoNome:'Grupo Induspar'});
     var key2 = 'org_' + newId;
     window._orgAudit[key2] = [{acao:'Cadastro criado', data:ts, usuario:'Usuário atual', campos:{cnpj:cnpj, razao:razao, ie:ie, uf:uf, tipo:tipo, status:status}}];
   }

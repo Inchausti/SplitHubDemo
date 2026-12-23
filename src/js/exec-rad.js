@@ -91,8 +91,75 @@
   window.RAD_BASES_VALOR = BASES_VALOR;
   window.radBaseCfg = baseCfg;
 
+  /* Subgrupo econômico (pacote AV-SG, js/subgrupos.js). Com a flag desligada,
+     SG() é nulo e nada do que segue muda: nem modelo, nem prioridade. */
+  function SG() { var x = window.shSubgrupos; return x && x.on('subgrupos_rad') ? x : null; }
+  var ORQ_SUB = { v: 'subgrupo', label: 'Por subgrupo econômico', cor: 'var(--teal)', rgb: 'var(--teal-rgb)',
+    desc: 'A política cobre as guias dos CNPJs compradores de um ou mais subgrupos.',
+    hint: 'A composição é lida a cada execução: CNPJ que entra no subgrupo passa a valer da próxima em diante.' };
+  function orquestracoes() { return SG() ? ORQUESTRACOES.concat([ORQ_SUB]) : ORQUESTRACOES; }
+  function nomesSub(ids) { return ids.map(function (id) { return SG().nome(id); }).join(', '); }
+  function condicaoSub(p) {
+    if (!SG()) return '';
+    return [(p.subEm || []).length ? 'em ' + nomesSub(p.subEm) : '', (p.subFora || []).length ? 'exceto ' + nomesSub(p.subFora) : ''].filter(Boolean).join(' \u00b7 ');
+  }
+  function noSubgrupo(p, cnpj) {
+    if (!SG()) return p.orquestracao !== 'subgrupo';
+    function algum(ids) { return (ids || []).some(function (id) { return SG().contem(id, cnpj); }); }
+    if (p.orquestracao === 'subgrupo' && !(p.subEm || []).length) return false;
+    return (!(p.subEm || []).length || algum(p.subEm)) && !algum(p.subFora);
+  }
+  // menor número vence; no empate, a política mais antiga (o id)
+  function antes(a, b) { return (a.prioridade || 99) - (b.prioridade || 99) || (a.id < b.id ? -1 : 1); }
+  function motorAtivas() {
+    var l = (window._radPoliticas || []).filter(function (p) { return p.ativo && p.modo !== 'manual'; });
+    return SG() ? l.sort(antes) : l;
+  }
+  // cada guia sai por uma política só: tira as que outra, de prioridade menor, já leva
+  function semAsDeOutra(pol, eleg) {
+    if (!SG() || !eleg.length) return eleg;
+    var tomadas = {};
+    motorAtivas().forEach(function (o) {
+      if (o.id !== pol.id && antes(o, pol) < 0) selecionarElegiveis(o).forEach(function (r) { tomadas[r.rfId] = 1; });
+    });
+    return eleg.filter(function (r) { return !tomadas[r.rfId]; });
+  }
+  // sementes do pacote, chamadas por js/subgrupos.js
+  window.radSemearSubgrupos = function () {
+    if (!SG() || politicaPorId('POL-0004')) return;
+    [['POL-0001', 20], ['POL-0002', 10], ['POL-0003', 30]].forEach(function (x) { var p = politicaPorId(x[0]); if (p) p.prioridade = x[1]; });
+    politicaPorId('POL-0001').subAprova = ['SG-02'];
+    window._radPoliticas.push({ id: 'POL-0004', nome: 'Filiais de Minas e Rio', orquestracao: 'subgrupo',
+      cnpjs: [], contratos: [], faixaMin: 0, faixaMax: null, subEm: ['SG-03'], subFora: [], subAprova: [], prioridade: 40,
+      modo: 'automatico', diasExecucao: [10, 25], horaExecucao: '06:00', antecedencia: 5, valorMinimo: 0, excluirFlags: ['glosado'],
+      integracaoId: 'INT-0001', ativo: true, ultimaExecucao: '\u2014', historico: [] });
+    invalidarIndice();
+  };
+  /* Efeito de uma mudança de composição, antes de salvar: as guias que entram e
+     saem de cada política ativa, com CBS e IBS separados. Olha a base inteira,
+     não o recorte do cabeçalho. */
+  window.radImpactoSubgrupo = function (id, rascunho) {
+    var ant = window.nfListaFiltradaGlobal;
+    window.nfListaFiltradaGlobal = window._nfListaCompleta || ant;
+    function foto() {
+      var o = {};
+      motorAtivas().forEach(function (p) { o[p.id] = {}; montarLote(p).incluidos.forEach(function (r) { o[p.id][r.rfId] = r; }); });
+      return o;
+    }
+    function soma(a, b) {
+      var s = { n: 0, cbs: 0, ibs: 0 };
+      Object.keys(a).forEach(function (k) { if (!b[k]) { s.n++; s[a[k].trib] += a[k].valor; } });
+      return s;
+    }
+    try {
+      var a = foto(), d = SG().comComposicao(rascunho, foto);
+      return motorAtivas().map(function (p) { return { id: p.id, nome: p.nome, entram: soma(d[p.id], a[p.id]), saem: soma(a[p.id], d[p.id]) }; })
+        .filter(function (x) { return x.entram.n || x.saem.n; });
+    } finally { window.nfListaFiltradaGlobal = ant; }
+  };
+
   function orqCfg(v) {
-    return ORQUESTRACOES.filter(function (o) { return o.v === v; })[0] || ORQUESTRACOES[0];
+    return orquestracoes().filter(function (o) { return o.v === v; })[0] || ORQUESTRACOES[0];
   }
   window.RAD_ORQUESTRACOES = ORQUESTRACOES;
   window.radOrqCfg = orqCfg;
@@ -262,6 +329,11 @@
 
   // O que a política cobre, em uma linha, conforme a orquestração.
   function coberturaTexto(p) {
+    var s = condicaoSub(p);
+    if (p.orquestracao === 'subgrupo') return s || 'nenhum subgrupo';
+    return coberturaModelo(p) + (s ? ' \u00b7 ' + s : '');
+  }
+  function coberturaModelo(p) {
     if (p.orquestracao === 'contrato') {
       var n = (p.contratos || []).length;
       return n ? n + ' contrato' + (n > 1 ? 's' : '') + ' \u00b7 ' + p.contratos.join(', ') : 'nenhum contrato';
@@ -278,8 +350,21 @@
   /* Conflito dentro do mesmo modelo: o mesmo CNPJ ou o mesmo contrato em
      duas políticas, ou faixas de valor que se cruzam. Barra o salvamento
      — é duplicidade certa, não um risco. */
+  /* Com prioridade (pacote AV-SG), só condições iguais barram: a de menor
+     prioridade nunca pegaria nada. Cruzamento parcial salva, e a prioridade
+     decide guia a guia (PRD v2.6, D-EXR-20). */
+  function mesmasCondicoes(a, b) {
+    function k(l) { return (l || []).slice().sort().join(); }
+    if (a.orquestracao !== b.orquestracao || k(a.subEm) !== k(b.subEm) || k(a.subFora) !== k(b.subFora)) return false;
+    if (a.orquestracao === 'cnpj') return k(a.cnpjs) === k(b.cnpjs);
+    if (a.orquestracao === 'contrato') return k(a.contratos) === k(b.contratos);
+    if (a.orquestracao === 'subgrupo') return true;
+    return (a.baseValor || 'cbs_ibs') === (b.baseValor || 'cbs_ibs') && (a.faixaMin || 0) === (b.faixaMin || 0) && (a.faixaMax || 0) === (b.faixaMax || 0);
+  }
   function conflitoCobertura(p, ignorarId) {
     var out = [];
+    if (SG()) return (window._radPoliticas || []).filter(function (o) { return o.id !== ignorarId && mesmasCondicoes(o, p); })
+      .map(function (o) { return { politica: o, item: 'as condições são as mesmas, e a de menor prioridade nunca pegaria nada' }; });
     (window._radPoliticas || []).forEach(function (o) {
       if (o.id === ignorarId || o.orquestracao !== p.orquestracao) return;
       if (p.orquestracao === 'cnpj') {
@@ -325,12 +410,13 @@
   /* Qual política reivindica cada RF. O índice é construído sob demanda
      e invalidado a cada mudança de política — sem ele, responder isso por
      linha de tabela custaria uma varredura completa por linha. */
-  var _idxPolRF = null;
+  var _idxPolRF = null, _idxBase = null;
   function indicePoliticaPorRF() {
-    if (_idxPolRF) return _idxPolRF;
+    // o filtro do cabeçalho troca a base: um índice da base anterior daria guia coberta como descoberta
+    if (_idxPolRF && _idxBase === window.nfListaFiltradaGlobal) return _idxPolRF;
+    _idxBase = window.nfListaFiltradaGlobal;
     var idx = {};
-    (window._radPoliticas || [])
-      .filter(function (p) { return p.ativo && p.modo !== 'manual'; })
+    motorAtivas()
       .forEach(function (p) {
         selecionarElegiveis(p).forEach(function (r) {
           if (!idx[r.rfId]) idx[r.rfId] = p.id;
@@ -354,7 +440,7 @@
         var pago = (rf.dataPagamento && rf.dataPagamento !== '—') ||
                    rf.statusCredito === 'apropriado' || rf.statusCredito === 'utilizado';
         if (pago || idx[rf.id]) return;
-        fora.push({ rfId: rf.id, valor: rf.valor || 0, cnpjComprador: nf.cnpjComprador || '',
+        fora.push({ rfId: rf.id, valor: rf.valor || 0, trib: rf.tipoFiscal === 'ibs' ? 'ibs' : 'cbs', cnpjComprador: nf.cnpjComprador || '',
                     forn: rf.entidade || nf.entidade || '—' });
       });
     });
@@ -421,6 +507,8 @@
      orquestração. É o único ponto que conhece os três modelos — o resto
      do motor trabalha sobre o resultado. */
   function dentroDaCobertura(pol, nf, rf, valor) {
+    if (!noSubgrupo(pol, nf.cnpjComprador)) return false;
+    if (pol.orquestracao === 'subgrupo') return true;
     if (pol.orquestracao === 'contrato') {
       var ct = rf.contratoId || nf.contratoId || null;
       return !!ct && (pol.contratos || []).indexOf(ct) >= 0;
@@ -466,6 +554,7 @@
           contratoId: rf.contratoId || nf.contratoId || null,
           statusCredito: rf.statusCredito || '',
           nfNumero: nf.numero, forn: rf.entidade || nf.entidade || '—',
+          trib: rf.tipoFiscal === 'ibs' ? 'ibs' : 'cbs',
           tipoFiscal: rf.tipoFiscal === 'ibs' ? 'Guia IBS' : 'DARF CBS',
           valor: v, dataRF: rf.data || '', bloqueado: bloqueado,
           motivoBloqueio: bloqueado ? FLAG_LABEL[atingidas[0]] || atingidas[0] : null
@@ -480,29 +569,36 @@
      retido. A separação é o que permite T-04 §2 tratar o lote que aguarda
      decisão e as notas retidas como filas distintas, com donos distintos:
      uma pede aprovação, a outra pede resolver a causa. */
-  function montarLote(pol) {
-    var eleg = selecionarElegiveis(pol);
+  function montarLote(pol, parte) {
+    var eleg = semAsDeOutra(pol, selecionarElegiveis(pol));
+    if (parte) eleg = eleg.filter(function (r) { return pedeAprovacao(pol, r) === (parte === 'aprovacao'); });
     var incluidos = eleg.filter(function (r) { return !r.bloqueado; });
     var bloqueados = eleg.filter(function (r) { return r.bloqueado; });
     var total = incluidos.reduce(function (s, r) { return s + r.valor; }, 0);
     return {
-      politicaId: pol.id, politicaNome: pol.nome || pol.id,
+      politicaId: pol.id, politicaNome: pol.nome || pol.id, aprovaSub: parte === 'aprovacao' ? nomesSub(pol.subAprova) : '',
       orquestracao: pol.orquestracao, cobertura: coberturaTexto(pol),
       cnpjs: incluidos.concat(bloqueados).map(function (r) { return r.cnpjComprador; })
         .filter(function (c, i, a) { return c && a.indexOf(c) === i; }),
       incluidos: incluidos, bloqueados: bloqueados,
       qtd: incluidos.length, total: total,
       status: bloqueados.length && !incluidos.length ? 'bloqueado'
-            : pol.modo === 'assistido' ? 'aguardando_aprovacao'
+            : pol.modo === 'assistido' || parte === 'aprovacao' ? 'aguardando_aprovacao'
             : 'programado'
     };
   }
   window.radMontarLote = montarLote;
 
+  /* Aprovação por subgrupo: numa política automática, as guias destes CNPJs
+     formam um lote à parte, que espera decisão; as demais seguem direto. */
+  function pedeAprovacao(pol, r) { return pol.subAprova.some(function (id) { return SG().contem(id, r.cnpjComprador); }); }
   function lotesDeTodasPoliticas() {
-    return (window._radPoliticas || [])
-      .filter(function (p) { return p.ativo && p.modo !== 'manual'; })
-      .map(montarLote);
+    var out = [];
+    motorAtivas().forEach(function (p) {
+      if (!SG() || p.modo !== 'automatico' || !(p.subAprova || []).length) return out.push(montarLote(p));
+      [montarLote(p, 'direto'), montarLote(p, 'aprovacao')].forEach(function (l, i) { if (l.qtd || l.bloqueados.length || !i) out.push(l); });
+    });
+    return out;
   }
   window.radLotes = lotesDeTodasPoliticas;
 
@@ -551,8 +647,10 @@
     var fIntg = (el('rad-filtro-integracao') || {}).value || '';
     var busca = ((el('rad-busca') || {}).value || '').trim().toLowerCase();
 
-    var todas = window._radPoliticas || [];
+    var todas = window._radPoliticas || [], fSubs = SG() ? window._radPolSubs || [] : [];
     var linhas = todas.filter(function (p) {
+      if (fSubs.length && !(p.subEm || []).concat(p.subAprova || []).some(function (id) { return fSubs.indexOf(id) >= 0; }) &&
+          !selecionarElegiveis(p).some(function (r) { return SG().casa([r.cnpjComprador], fSubs); })) return false;
       if (fModo && p.modo !== fModo) return false;
       if (fOrq && p.orquestracao !== fOrq) return false;
       if (fIntg && p.integracaoId !== fIntg) return false;
@@ -596,9 +694,11 @@
           '" onclick="event.stopPropagation()" onchange="radAtualizarSelecao()" style="cursor:pointer;width:14px;height:14px"></td>' +
         '<td><div style="font-weight:600">' + (p.nome || p.id) + '</div>' +
           '<div style="font-size:10px;color:var(--txt3);font-family:var(--font-mono)">' + p.id +
+          (SG() && p.prioridade ? ' · prioridade ' + p.prioridade : '') +
           (lote ? ' · ' + lote.qtd + ' guia(s) na próxima janela' : '') + '</div></td>' +
         '<td>' + badge(o.label, o.cor, o.rgb) + '</td>' +
-        '<td style="font-size:11.5px;color:var(--txt2);max-width:230px">' + coberturaTexto(p) + '</td>' +
+        '<td style="font-size:11.5px;color:var(--txt2);max-width:230px">' + coberturaTexto(p) +
+          (SG() && (p.subAprova || []).length ? '<div class="sg-sub">aprovação: ' + nomesSub(p.subAprova) + '</div>' : '') + '</td>' +
         '<td>' + badge(m.label, m.cor, m.rgb) + '</td>' +
         '<td style="font-size:12px;white-space:nowrap">' + janelaTexto(p) + '</td>' +
         '<td style="font-size:12px;white-space:nowrap">D-' + p.antecedencia + '</td>' +
@@ -618,6 +718,7 @@
     var cnt = el('rad-contagem');
     if (cnt) cnt.textContent = linhas.length + ' de ' + todas.length + ' políticas';
     radAlertaSobreposicao();
+    radFiltroSubs();
     if (window.ShColMgr && ShColMgr.afterRender) { try { ShColMgr.afterRender('rad-politicas'); } catch (e) {} }
     window.radAtualizarSelecao();
   };
@@ -625,6 +726,21 @@
   /* Duas políticas ativas reivindicando o mesmo RF geram a guia duas
      vezes. Entre modelos diferentes isso só aparece no resultado, então
      a listagem mede e avisa em vez de fingir que não acontece. */
+  function radFiltroSubs() {
+    var tb = el('rad-politicas-toolbar');
+    if (!SG() || !tb) return;
+    var sel = el('rad-filtro-orq');
+    if (sel && !sel.querySelector('option[value="subgrupo"]')) { var o = document.createElement('option'); o.value = 'subgrupo'; o.textContent = ORQ_SUB.label; sel.appendChild(o); }
+    var b = el('rad-pol-subs');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'rad-pol-subs';
+      b.onclick = function () { SG().abrirSeletor(b, window._radPolSubs || [], function (v) { window._radPolSubs = v; window.radPoliticasRenderTabela(); }); };
+      tb.style.flexWrap = 'wrap';
+      tb.insertBefore(b, tb.firstChild);
+    }
+    b.className = 'sh-cm-btn sg-filtro' + ((window._radPolSubs || []).length ? ' sh-cm-btn-active' : '');
+    b.textContent = SG().rotuloFiltro(window._radPolSubs);
+  }
   window.radAlertaSobreposicao = function () {
     var box = el('rad-sobreposicao'); if (!box) return;
     var dupes = sobreposicaoRFs();
@@ -633,6 +749,8 @@
     dupes.forEach(function (d) { pares[d.politicas.slice().sort().join(' + ')] = true; });
     box.style.display = 'flex';
     el('rad-sobreposicao-txt').innerHTML =
+      SG() ? '<strong>' + dupes.length + ' guia(s) cabem em mais de uma política ativa</strong> — ' +
+        Object.keys(pares).join(', ') + '. Cada uma sai uma vez só, pela política de menor prioridade.' :
       '<strong>' + dupes.length + ' guia(s) reivindicada(s) por mais de uma política ativa</strong> — ' +
       Object.keys(pares).join(', ') + '. ' +
       'Sem ajuste, a mesma guia sai duas vezes e a segunda volta do ERP como erro.';
@@ -737,6 +855,10 @@
       { k: 'baseValor', label: 'Valor comparado', fmt: function (v) { return baseCfg(v).label; } },
       { k: 'faixaMin', label: 'Faixa — mínimo', fmt: fmtBRL },
       { k: 'faixaMax', label: 'Faixa — máximo', fmt: function (v) { return v === null || v === undefined ? 'sem teto' : fmtBRL(v); } },
+      { k: 'subEm', label: 'Subgrupo comprador — em', fmt: function (v) { return SG() && (v || []).length ? nomesSub(v) : '—'; } },
+      { k: 'subFora', label: 'Subgrupo comprador — exceto', fmt: function (v) { return SG() && (v || []).length ? nomesSub(v) : '—'; } },
+      { k: 'subAprova', label: 'Aprovação por subgrupo', fmt: function (v) { return SG() && (v || []).length ? nomesSub(v) : '—'; } },
+      { k: 'prioridade', label: 'Prioridade', fmt: function (v) { return v || '—'; } },
       { k: 'modo', label: 'Modo', fmt: function (v) { return modoCfg(v).label; } },
       { k: 'diasExecucao', label: 'Dias de execução', fmt: function (v) { return (v || []).join(', '); } },
       { k: 'horaExecucao', label: 'Hora', fmt: function (v) { return v; } },
@@ -746,7 +868,7 @@
     ];
     var out = [];
     campos.forEach(function (c) {
-      if (String(antes[c.k]) !== String(depois[c.k])) {
+      if (String(antes[c.k] === undefined ? '' : antes[c.k]) !== String(depois[c.k] === undefined ? '' : depois[c.k])) {
         out.push({ campo: c.label, de: c.fmt(antes[c.k]), para: c.fmt(depois[c.k]) });
       }
     });
@@ -796,7 +918,20 @@
 
   /* O seletor de cobertura muda com o modelo de orquestração, então vive
      fora da montagem do editor — trocar o modelo redesenha só este bloco. */
+  function subEditorHtml(pol) {
+    if (!SG()) return '';
+    function grupo(rot, campo, nota) {
+      return '<div class="sg-lbl">' + rot + '</div><div onchange="radEdCobertura(\'' + campo + '\',event.target.getAttribute(\'data-' + campo.toLowerCase() + '\'),event.target.checked)">' +
+        SG().marcadores(pol[campo], 'data-' + campo.toLowerCase()) + '</div>' + (nota ? '<p class="sg-nota">' + nota + '</p>' : '');
+    }
+    return grupo('Subgrupo comprador — em', 'subEm', pol.orquestracao === 'subgrupo' ? 'Marque ao menos um. A composição é a do dia de cada execução.' : 'Condição a mais, opcional: a guia precisa caber no modelo acima e estar em um destes subgrupos.') +
+      grupo('Subgrupo comprador — exceto', 'subFora', '') +
+      grupo('Exigir aprovação das guias de', 'subAprova', 'Vale no modo automático: estas guias formam um lote à parte, que espera aprovação. No modo assistido, todo lote já espera.') +
+      '<div class="sg-campo sg-mt"><label for="rad-ed-prio">Prioridade</label><input id="rad-ed-prio" class="sg-in" type="number" min="1" max="99" value="' + (pol.prioridade || 50) + '" oninput="radEditorPrevia()">' +
+      '<p class="sg-nota">Se a guia couber em mais de uma política ativa, sai pela de menor número. No empate, pela mais antiga.</p></div>';
+  }
   function coberturaEditorHtml(pol) {
+    if (pol.orquestracao === 'subgrupo') return '';
     var caixa = 'max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:7px;padding:8px 10px;background:var(--bg)';
     var inp = 'width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 11px;color:var(--txt1);font-size:13px;font-family:inherit;box-sizing:border-box;outline:none';
     var nota = 'font-size:10.5px;color:var(--txt3);margin-top:6px;line-height:1.5';
@@ -810,7 +945,7 @@
       return '<div style="' + caixa + '">' + cts.map(function (ct) {
         var on = (pol.contratos || []).indexOf(ct.id) >= 0;
         var dono = (window._radPoliticas || []).filter(function (o) {
-          return o.id !== pol.id && o.orquestracao === 'contrato' && (o.contratos || []).indexOf(ct.id) >= 0;
+          return !SG() && o.id !== pol.id && o.orquestracao === 'contrato' && (o.contratos || []).indexOf(ct.id) >= 0;
         })[0];
         return '<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;' +
           (dono ? 'opacity:.5;cursor:not-allowed' : 'cursor:pointer') + '">' +
@@ -854,7 +989,7 @@
         '<div style="' + nota + '">Deixe o máximo vazio para “acima de”.' +
         (outras.length ? '<br>Outras faixas sobre ' + baseAtual.curto + ': ' + outras.map(function (o) {
           return o.id + ' (' + fmtFaixa(o) + ')';
-        }).join(', ') + '. Faixas que se cruzam sobre a mesma base não podem coexistir.' : '') + '</div>';
+        }).join(', ') + '. ' + (SG() ? 'Onde as faixas se cruzam, vale a prioridade.' : 'Faixas que se cruzam sobre a mesma base não podem coexistir.') : '') + '</div>';
     }
 
     var orgs = window._orgCnpjs || [];
@@ -862,7 +997,7 @@
     return '<div style="' + caixa + '">' + orgs.map(function (o) {
       var on = (pol.cnpjs || []).indexOf(o.cnpj) >= 0;
       var dono = (window._radPoliticas || []).filter(function (x) {
-        return x.id !== pol.id && x.orquestracao === 'cnpj' && (x.cnpjs || []).indexOf(o.cnpj) >= 0;
+        return !SG() && x.id !== pol.id && x.orquestracao === 'cnpj' && (x.cnpjs || []).indexOf(o.cnpj) >= 0;
       })[0];
       return '<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;' +
         (dono ? 'opacity:.5;cursor:not-allowed' : 'cursor:pointer') + '">' +
@@ -873,7 +1008,8 @@
         (dono ? ' · <span style="color:var(--amber);font-family:var(--font-body)">já em ' + dono.id + '</span>' : '') +
         '</div></span></label>';
     }).join('') + '</div>' +
-    '<div style="' + nota + '">Um CNPJ só pode estar em uma política por CNPJ — em duas, a mesma guia sairia duplicada.</div>';
+    '<div style="' + nota + '">' + (SG() ? 'Um CNPJ pode estar em mais de uma política: a guia sai uma vez só, pela de menor prioridade.'
+      : 'Um CNPJ só pode estar em uma política por CNPJ — em duas, a mesma guia sairia duplicada.') + '</div>';
   }
 
   /* Aceita o id da política, um CNPJ (atalho vindo da Organização) ou
@@ -899,6 +1035,7 @@
     window._radPolEditando = novo ? pol : JSON.parse(JSON.stringify(pol));
     window._radPolNova = novo;
     pol = window._radPolEditando;
+    if (SG()) { ['subEm', 'subFora', 'subAprova'].forEach(function (k) { pol[k] = pol[k] || []; }); pol.prioridade = pol.prioridade || 50; }
 
     var cs = getComputedStyle(document.documentElement), cv = function (n) { return cs.getPropertyValue(n).trim(); };
     var c = { bg: cv('--bg'), card: cv('--card'), brd: cv('--border'), txt1: cv('--txt1'),
@@ -919,7 +1056,7 @@
 
     /* Orquestração — o critério de cobertura. Ortogonal ao modo: um
        diz O QUE a política alcança, o outro QUANTA decisão humana existe. */
-    var orqHtml = ORQUESTRACOES.map(function (o) {
+    var orqHtml = orquestracoes().map(function (o) {
       var sel = pol.orquestracao === o.v;
       return '<label class="rad-orq-card" data-orq="' + o.v + '" ' +
         'style="display:block;padding:10px 12px;border-radius:7px;cursor:pointer;margin-bottom:7px;' +
@@ -991,6 +1128,7 @@
           'aparece na listagem, na fila de execução e no histórico')) +
       bloco('Modelo de orquestração', orqHtml +
         '<div id="rad-ed-cobertura" style="margin-top:12px">' + coberturaEditorHtml(pol) + '</div>') +
+      (SG() ? bloco('Subgrupo econômico e prioridade', '<div id="rad-ed-sub">' + subEditorHtml(pol) + '</div>') : '') +
       bloco('Modo de operação', modosHtml) +
       bloco('Janela de execução',
         campo('Dias do mês', diasHtml) +
@@ -1063,6 +1201,7 @@
     });
     var box = el('rad-ed-cobertura');
     if (box) box.innerHTML = coberturaEditorHtml(p);
+    if (el('rad-ed-sub')) el('rad-ed-sub').innerHTML = subEditorHtml(p);
     var vm = el('rad-ed-vmin-wrap');
     if (vm) vm.style.display = v === 'valor' ? 'none' : 'block';
     radEditorPrevia();
@@ -1112,12 +1251,20 @@
   /* Simulação — converte a política de promessa em número conferível.
      Sem isso o usuário configura no escuro e descobre o efeito quando
      já virou dinheiro. */
+  function previaSub(p) {
+    if (!SG()) return '';
+    var h = '', toda = selecionarElegiveis(p).length, fica = semAsDeOutra(p, selecionarElegiveis(p)).length;
+    if (toda > fica) h += '<br>' + (toda - fica) + ' guia(s) que também caberiam aqui saem por outra política, de prioridade menor.';
+    if (p.modo === 'automatico' && p.subAprova.length) { var a = montarLote(p, 'aprovacao'); h += '<br>' + a.qtd + ' guia(s), ' + fmtBRL(a.total) + ', esperariam aprovação: ' + nomesSub(p.subAprova) + '.'; }
+    return h;
+  }
   window.radEditorPrevia = function () {
     var p = window._radPolEditando; if (!p) return;
     var prev = el('rad-ed-previa'); if (!prev) return;
 
     p.horaExecucao = (el('rad-ed-hora') || {}).value || p.horaExecucao;
     p.antecedencia = parseInt((el('rad-ed-antec') || {}).value, 10) || 0;
+    if (el('rad-ed-prio')) p.prioridade = Math.max(1, parseInt(el('rad-ed-prio').value, 10) || 99);
     p.valorMinimo = parseFloat((el('rad-ed-vmin') || {}).value) || 0;
     if (p.orquestracao === 'valor') {
       p.baseValor = (el('rad-ed-base') || {}).value || p.baseValor || 'cbs_ibs';
@@ -1131,6 +1278,7 @@
 
     var _vazia = p.orquestracao === 'cnpj' ? !(p.cnpjs || []).length
                : p.orquestracao === 'contrato' ? !(p.contratos || []).length
+               : p.orquestracao === 'subgrupo' ? !(p.subEm || []).length
                : false;
 
     if (p.modo === 'manual') {
@@ -1140,6 +1288,7 @@
     } else if (_vazia) {
       prev.innerHTML = p.orquestracao === 'cnpj'
         ? 'Selecione ao menos um CNPJ para a política cobrir.'
+        : p.orquestracao === 'subgrupo' ? 'Selecione ao menos um subgrupo para a política cobrir.'
         : 'Selecione ao menos um contrato para a política cobrir.';
       prev.style.color = 'var(--red)';
     } else if (!p.diasExecucao.length) {
@@ -1154,7 +1303,7 @@
         ', incluindo guias que vencem em até ' + p.antecedencia + ' dias.<br>' +
         'Hoje isso produziria <strong>' + lote.qtd + ' guia(s)</strong> somando <strong>' + fmtBRL(lote.total) + '</strong>' + _destino +
         (lote.bloqueados.length ? '<br><span style="color:var(--amber)">' + lote.bloqueados.length +
-          ' retida(s) por flag de exclusão</span>' : '');
+          ' retida(s) por flag de exclusão</span>' : '') + previaSub(p);
       prev.style.color = 'var(--teal)';
     }
 
@@ -1185,6 +1334,9 @@
     }
     if (p.orquestracao === 'contrato' && !(p.contratos || []).length) {
       return setMsg('Orquestração por contrato: selecione ao menos um contrato.', 'var(--red)');
+    }
+    if (p.orquestracao === 'subgrupo' && !(p.subEm || []).length) {
+      return setMsg('Orquestração por subgrupo: selecione ao menos um subgrupo.', 'var(--red)');
     }
     if (p.orquestracao === 'valor') {
       if (p.faixaMax !== null && p.faixaMax !== undefined && p.faixaMax <= (p.faixaMin || 0)) {

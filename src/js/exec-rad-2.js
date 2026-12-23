@@ -244,6 +244,9 @@
 
   window.radExecRender = function () {
     var lotes = window.radLotes ? window.radLotes() : [];
+    window._radLotesTodos = lotes;
+    var sg = window.shSubgrupos, fs = window._radExecSubs || [];
+    if (sg && sg.on('subgrupos_rad') && fs.length) lotes = lotes.filter(function (l) { return l.cnpjs.some(function (c) { return sg.casa([c], fs); }); });
     window._radLotesCache = lotes;
     radExecProximaRender(lotes);
     radExecAprovacaoRender(lotes);
@@ -252,7 +255,34 @@
 
   /* Quanto do universo de guias RAD pendentes está sob alguma política.
      É a pergunta que a listagem por política deixou de responder sozinha. */
+  /* Cobertura por subgrupo econômico (AV-SG): CBS e IBS separados, porque quem
+     paga é a mesma guia, mas o destino do dinheiro não é. */
+  function coberturaPorSubgrupo(lotes, fora) {
+    var sg = window.shSubgrupos;
+    if (!sg || !sg.on('subgrupos_rad')) return '';
+    var dentro = [];
+    lotes.forEach(function (l) { dentro = dentro.concat(l.incluidos, l.bloqueados); });
+    function lin(rot, f) {
+      function s(a, t) { return a.filter(function (r) { return f(r.cnpjComprador); }).reduce(function (n, r) { return n + (!t ? 1 : r.trib === t ? r.valor : 0); }, 0); }
+      var d = s(dentro), tot = d + s(fora);
+      return '<tr><td>' + rot + '</td><td class="r">' + d + ' de ' + tot + (tot ? ' · ' + Math.round(d / tot * 100) + '%' : '') + '</td><td class="r">' + fmtBRL(s(dentro, 'cbs')) + '</td><td class="r">' + fmtBRL(s(fora, 'cbs')) +
+        '</td><td class="r">' + fmtBRL(s(dentro, 'ibs')) + '</td><td class="r">' + fmtBRL(s(fora, 'ibs')) + '</td></tr>';
+    }
+    var fs = window._radExecSubs || [];
+    return '<div class="tcrd" style="margin-bottom:16px"><div class="tcrd-hdr sg-hdr"><div class="sechdr sg-min0"><h2>Cobertura por subgrupo econômico</h2><p>Guias RAD pendentes, pelo CNPJ comprador.</p></div>' +
+      '<button type="button" class="sh-cm-btn sg-filtro' + (fs.length ? ' sh-cm-btn-active' : '') + '" onclick="radExecFiltroSubs(this)" title="Mostra só os lotes com guia do subgrupo">' + sg.rotuloFiltro(fs) + '</button></div>' +
+      '<div class="twrap"><table><thead><tr><th>Subgrupo</th><th class="r">Guias cobertas</th><th class="r">CBS coberta</th><th class="r">CBS fora</th><th class="r">IBS coberto</th><th class="r">IBS fora</th></tr></thead><tbody>' +
+      sg.ativos().map(function (g) { return lin(sg.etiquetasIds([g.id]), function (c) { return sg.contem(g.id, c); }); }).join('') +
+      lin('<i>Sem subgrupo</i>', function (c) { return !sg.doCnpj(c).length; }) +
+      lin('<b>Total, cada guia uma vez</b>', function () { return true; }) + '</tbody></table></div>' +
+      (sg.sobrepostos().length ? '<p class="sg-nota sg-pad">' + sg.avisoSoma() + '</p>' : '') + '</div>';
+  }
+  window.radExecFiltroSubs = function (b) {
+    window.shSubgrupos.abrirSeletor(b, window._radExecSubs || [], function (v) { window._radExecSubs = v; window.radExecRender(); });
+  };
+
   function barraCobertura(lotes) {
+    lotes = window._radLotesTodos || lotes;   // a cobertura é do todo, não dos lotes filtrados
     var fora = window.radRFsDescobertos ? window.radRFsDescobertos() : [];
     var cobertas = lotes.reduce(function (a, l) { return a + l.qtd + l.bloqueados.length; }, 0);
     var total = cobertas + fora.length;
@@ -284,7 +314,7 @@
           'font-size:11px;color:var(--txt2);line-height:1.55">' +
           'Continuam dependendo de geração manual na aba <strong>Guias RAD</strong>: ' + lista + '.</div>'
         : '') +
-      '</div>';
+      '</div>' + coberturaPorSubgrupo(lotes, fora);
   }
 
   // ── Seção 1: próxima execução ──
@@ -301,7 +331,8 @@
       return;
     }
 
-    wrap.innerHTML = barraCobertura(lotes) + programados.map(function (l, idx) {
+    wrap.innerHTML = barraCobertura(lotes) + programados.map(function (l) {
+      var idx = lotes.indexOf(l);   // o índice é o do cache, que os botões consultam
       var pol = (window._radPoliticas || []).find(function (p) { return p.id === l.politicaId; });
       var m = window.radModoCfg(pol.modo);
       var o = window.radOrqCfg(pol.orquestracao);
@@ -324,7 +355,8 @@
         '</div></div>' +
         (l.status === 'aguardando_aprovacao' ? '<div style="margin-top:10px;padding:8px 12px;background:rgba(var(--status-amber-rgb),.08);' +
           'border-left:2px solid var(--amber);border-radius:0 5px 5px 0;font-size:11.5px;color:var(--txt2)">' +
-          'Política em modo assistido — o lote aguarda aprovação a cada janela.</div>' : '') +
+          (l.aprovaSub ? 'Guias de ' + l.aprovaSub + ' — a política exige aprovação deste subgrupo a cada janela.'
+                       : 'Política em modo assistido — o lote aguarda aprovação a cada janela.') + '</div>' : '') +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid var(--border)">' +
         '<button class="btn" style="font-size:11px;padding:5px 12px" onclick="radExecExpandir(' + idx + ')">Ver as ' + l.qtd + ' nota(s)</button>' +
         '<button class="btn btn-t" style="font-size:11px;padding:5px 12px" onclick="radExecAntecipar(' + idx + ')">Antecipar execução</button>' +
@@ -385,7 +417,7 @@
     if (!confirm('Executar a janela agora, fora do calendário?\n\n' +
                  l.qtd + ' guia(s) · ' + fmtBRL(l.total) +
                  (l.status === 'aguardando_aprovacao'
-                   ? '\n\nPolítica em modo assistido: o lote irá para aprovação.'
+                   ? (l.aprovaSub ? '\n\nGuias de ' + l.aprovaSub + ': o lote irá para aprovação.' : '\n\nPolítica em modo assistido: o lote irá para aprovação.')
                    : '\n\nSerá gerado e enviado ao ERP.'))) return;
     if (pol) {
       window.radRegistrarEvento(pol, 'execucao',
@@ -460,7 +492,7 @@
         '<span style="font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em">' +
         'Aguardando aprovação — ' + aguard.length + '</span></div>' +
         '<div style="font-size:11px;color:var(--txt3);margin-bottom:10px;line-height:1.5">' +
-        'Lotes de políticas em <strong>modo assistido</strong>, que exige aprovação a cada janela. ' +
+        'Lotes de políticas em <strong>modo assistido</strong>' + (aguard.some(function (l) { return l.aprovaSub; }) ? ' ou de subgrupos que pedem aprovação' : '') + ', que exige aprovação a cada janela. ' +
         'Em modo automático a guia segue ao ERP sozinha — as réguas de pagamento são aplicadas lá.</div>';
       h += aguard.map(function (l, i) {
         var pol = (window._radPoliticas || []).find(function (p) { return p.id === l.politicaId; });
@@ -469,7 +501,7 @@
           '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
           '<div><div style="font-size:13px;font-weight:700;color:var(--txt1)">' + l.politicaNome + '</div>' +
           '<div style="font-size:11px;color:var(--txt2);margin-top:4px">' + l.qtd + ' guia(s) · <strong style="color:var(--txt1)">' +
-            fmtBRL(l.total) + '</strong> · ' + l.cobertura + '</div>' +
+            fmtBRL(l.total) + '</strong> · ' + (l.aprovaSub ? 'aprovação de ' + l.aprovaSub : l.cobertura) + '</div>' +
           '<div style="font-size:10.5px;color:var(--amber);margin-top:4px">Na fila há 2 dias · janela dias ' +
             pol.diasExecucao.join(', ') + ' às ' + pol.horaExecucao + '</div></div>' +
           '<div style="display:flex;gap:8px;align-items:flex-start">' +

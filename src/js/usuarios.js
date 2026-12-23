@@ -314,6 +314,7 @@
       + op('org', 'Toda a organização', 'Todos os CNPJs, inclusive os cadastrados depois.', todos)
       + op('sel', 'CNPJs selecionados', 'Só os marcados. CNPJ novo precisa ser acrescentado.', !todos)
       + '</div><div id="' + pref + '-esc-lista" class="usu-esc-lista"' + (todos ? ' hidden' : '') + '>'
+      + (window.shSubgrupos && window.shSubgrupos.on() ? window.shSubgrupos.atalho(pref + '-cnpj') : '')
       + empresas().map(function (e) {
         return '<div class="usu-esc-emp"><label class="usu-esc-h"><input type="checkbox" data-emp="' + e.raiz + '" onchange="shUsu.marcarEmpresa(this, \'' + pref + '\');' + onchange + '">'
           + '<b>' + esc(e.nome) + '</b><span class="usu-sub">empresa inteira · ' + e.cnpjs.length + ' CNPJs</span></label>'

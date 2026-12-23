@@ -14,6 +14,8 @@
   function view(id) { return clicar('#sidebar [onclick^="showView(\'' + id + '\',this)"]'); }
   function sub(ns, id) { return clicar('.stab[onclick^="showSub(\'' + ns + '\',\'' + id + '\',this)"]'); }
   function admin(id) { return clicar('#subnav-admin-' + id); }
+  // abas da Organização: CNPJs e, com o pacote AV-SG, Subgrupos (js/subgrupos.js)
+  function abaOrg(a) { if (window.shSubgrupos && window.shSubgrupos.on()) window.shSubgrupos.aba(a); }
 
   var ROTAS = {
     'inicio':                   function () { view('dashboard'); },
@@ -21,7 +23,8 @@
     'ingestao/lista':           function () { admin('ingestao'); setTimeout(function () { sub('ingv', 'lista'); }, 60); },
     'contratos':                function () { admin('contratos'); },
     'fornecedores':             function () { admin('fornecedores'); },
-    'organizacao':              function () { admin('organizacao'); },
+    'organizacao':              function () { admin('organizacao'); abaOrg('cnpjs'); },
+    'organizacao/subgrupos':    function () { admin('organizacao'); abaOrg('subgrupos'); },
     'integracoes':              function () { admin('integracoes'); },
     'eventos-fiscais':          function () { admin('eventos'); },
     'automacoes':               function () { admin('automacoes'); },

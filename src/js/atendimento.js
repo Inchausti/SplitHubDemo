@@ -85,13 +85,21 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     return '<span class="at-av ' + (u ? PERFIL_CLS[u.perfil] || 'off' : 'off') + (cls ? ' ' + cls : '') + '" title="' + esc(u ? u.nome : 'Sem responsável') + '">'
       + esc(u ? iniciais(u.nome) : '—') + '</span>';
   }
+  /* Subgrupo econômico como critério (pacote AV-SG, js/subgrupos.js). Com a flag
+     desligada, SG() é nulo e o critério não conta: a regra fica como era. */
+  function SG() { var x = window.shSubgrupos; return x && x.on('subgrupos_atendimento') ? x : null; }
+  function subsDe(r) { return SG() ? r.subs || [] : []; }
   function vendo() { return pessoa(AT.viewer) || usuarios()[0] || null; }
 
   /* ── Estabelecimento, tipo de DF e tributo do chamado ────────────────────── */
   var DFS = ['NF-e', 'NFC-e', 'NFCom', 'NF3-e', 'NFS-e', 'CT-e', 'NFAg', 'NFGás', 'NF-e ABI', 'BP-e'];
   function cnpjsAtivos() { return (window._orgCnpjs || []).filter(function (c) { return c.status === 'ativo'; }); }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  function estab(inc) { var l = cnpjsAtivos(); return l.length ? l[hash(inc.id + '|' + (inc.nfNumero || '')) % l.length].cnpj : null; }
+  function estab(inc) {
+    var x = SG(), c = x ? x.doNumero(inc.nfNumero || inc.dfNum)[0] : null;   // o CNPJ do documento, quando ele está na base
+    return c || estabSorteado(inc);
+  }
+  function estabSorteado(inc) { var l = cnpjsAtivos(); return l.length ? l[hash(inc.id + '|' + (inc.nfNumero || '')) % l.length].cnpj : null; }
   function estabRot(cnpj) {
     var c = (window._orgCnpjs || []).filter(function (x) { return x.cnpj === cnpj; })[0];
     return c ? c.cnpj + ' · ' + c.razao.split(' ')[0] + ' ' + c.uf : (cnpj || '—');
@@ -114,7 +122,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
   /* ── Estado ──────────────────────────────────────────────────────────────── */
   var AT = window._atState = {
     grupos: [], regras: [], padraoId: null, ch: {}, viewer: null,
-    recorte: 'meus', fGrupo: '', fTrib: '', soFila: false, soSemRegra: false,
+    recorte: 'meus', fGrupo: '', fTrib: '', soFila: false, soSemRegra: false, fSubs: [],
     aba: 'grupos', seqG: 0, seqR: 0, semeado: false, ativado: false, p: null
   };
   var ROT = { aberta: 'Aberta', em_analise: 'Em análise', aguardando_emitente: 'Aguardando terceiro', resolvida: 'Resolvida', glosada: 'Glosada' };
@@ -154,13 +162,18 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     var g4 = g('Fiscal — Ciclo do crédito', 'Glosa total e parcial do crédito', M, [m(M), m(R)]);
     var g5 = g('Serviços tomados', 'Tudo o que é serviço tomado, na NFS-e', J, [m(R, maisDias(8))]);
     g('Fila geral', 'Recebe o que nenhuma regra cobre', M, [m(M), m(J)], true);
-    function r(gr, o) { AT.regras.push({ id: 'R-' + pad(++AT.seqR), grupoId: gr.id, familias: o.f || [], tipos: o.t || [], dfs: o.d || [], ativa: true }); }
+    function r(gr, o) { AT.regras.push({ id: 'R-' + pad(++AT.seqR), grupoId: gr.id, familias: o.f || [], tipos: o.t || [], dfs: o.d || [], subs: o.s || [], ativa: true }); }
     r(g4, { t: ['glosa_credito', 'glosa_parcial'] });
     r(g5, { d: ['NFS-e'] });
     r(g1, { f: ['fisco'] });
     r(g2, { f: ['financeiro'] });
     r(g3, { f: ['documento'] });
     r(g1, { f: ['fisco'], d: ['NFS-e'] });
+    if (SG()) {
+      var g7 = g('Fiscal — São Paulo', 'Ocorrências dos CNPJs do subgrupo Operação SP', M, [m(M), m(J)]);
+      r(g7, { f: ['fisco'], s: ['SG-02'] });
+      r(g3, { d: ['CT-e'], s: ['SG-01'] });
+    }
     AT.viewer = J || us[0].id;
     AT.semeado = true;
     return true;
@@ -168,16 +181,23 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
 
   /* ── Roteamento (D-03) ───────────────────────────────────────────────────── */
   function temTipo(r) { return r.familias.length > 0 || r.tipos.length > 0; }
-  function nCrit(r) { return (temTipo(r) ? 1 : 0) + (r.dfs.length ? 1 : 0); }
-  function casa(r, fam, tipo, df) {
-    if (!nCrit(r)) return false;
+  function nCrit(r) { return (temTipo(r) ? 1 : 0) + (r.dfs.length ? 1 : 0) + (subsDe(r).length ? 1 : 0); }
+  // onde: o CNPJ do documento, ou a lista de subgrupos de uma combinação hipotética
+  function noSubgrupo(r, onde) {
+    var ids = subsDe(r);
+    if (!ids.length) return true;
+    if (Array.isArray(onde)) return ids.some(function (id) { return onde.indexOf(id) >= 0; });
+    return !!onde && ids.some(function (id) { return SG().contem(id, onde); });
+  }
+  function casa(r, fam, tipo, df, onde) {
+    if (!nCrit(r) || !noSubgrupo(r, onde)) return false;
     if (temTipo(r) && r.familias.indexOf(fam) < 0 && r.tipos.indexOf(tipo) < 0) return false;
     if (r.dfs.length && df && r.dfs.indexOf(df) < 0) return false;
     if (r.dfs.length && !df) return false;
     return true;
   }
-  function rotear(fam, tipo, df) {
-    var casam = AT.regras.filter(function (r) { var g = grupo(r.grupoId); return r.ativa && g && g.ativo && casa(r, fam, tipo, df); });
+  function rotear(fam, tipo, df, onde) {
+    var casam = AT.regras.filter(function (r) { var g = grupo(r.grupoId); return r.ativa && g && g.ativo && casa(r, fam, tipo, df, onde); });
     var venc = casam.slice().sort(function (a, b) { return nCrit(b) - nCrit(a) || AT.regras.indexOf(a) - AT.regras.indexOf(b); })[0] || null;
     return { casam: casam, regra: venc, grupoId: venc ? venc.grupoId : AT.padraoId };
   }
@@ -185,11 +205,12 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     var p = [];
     if (temTipo(r)) p.push(r.familias.length ? 'família' : (r.tipos.length > 1 ? 'tipos' : 'tipo'));
     if (r.dfs.length) p.push('DF');
-    return p.join(' e ');
+    if (subsDe(r).length) p.push('subgrupo');
+    return lista(p);
   }
   function rotCrit(r) {
     var a = r.familias.map(function (f) { return 'família ' + letra(f); }).concat(r.tipos.map(tipoLabel));
-    return (a.length ? a.join(', ') : '') + (r.dfs.length ? (a.length ? ' · ' : '') + r.dfs.join(', ') : '');
+    return [a.join(', '), r.dfs.join(', '), subsDe(r).map(function (id) { return SG().nome(id); }).join(', ')].filter(Boolean).join(' · ');
   }
   function porQueVenceu(res) {
     if (!res.regra) return 'nenhuma regra casou';
@@ -264,7 +285,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
   function criar(inc, ativacao) {
     var c = { id: inc.id, familia: inc.familia, tipo: inc.tipo, df: tipoDF(inc), tributo: trib(inc), cnpj: estab(inc),
       hist: [], terceiro: null, resposta: '', desfecho: '', efeito: '', ficha: '', transferido: false };
-    var r = rotear(c.familia, c.tipo, c.df);
+    var r = rotear(c.familia, c.tipo, c.df, c.cnpj);
     c.grupoId = r.grupoId;
     c.regraId = r.regra ? r.regra.id : null;
     c.semRegra = !r.regra;
@@ -355,6 +376,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     if (AT.fGrupo && c.grupoId !== AT.fGrupo) return false;
     if (AT.fTrib && c.tributo !== AT.fTrib) return false;
     if (AT.soFila && c.respId) return false;
+    if (SG() && !SG().casa(c.cnpj ? [c.cnpj] : [], AT.fSubs)) return false;
     if (AT.soSemRegra && !c.semRegra) return false;
     return true;
   }
@@ -381,6 +403,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
       + '<div class="at-seg" role="group" aria-label="Recorte do kanban">' + segs + '</div>'
       + '<select class="at-sel" aria-label="Filtrar por grupo" onchange="shAt.filtro(\'fGrupo\',this.value)">' + gopts + '</select>'
       + '<select class="at-sel" aria-label="Filtrar por tributo" onchange="shAt.filtro(\'fTrib\',this.value)">' + topts + '</select>'
+      + (SG() ? '<button type="button" class="at-sel" onclick="shAt.filtroSubs(this)">' + esc(SG().rotuloFiltro(AT.fSubs)) + '</button>' : '')
       + '<label class="at-ck"><input type="checkbox"' + (AT.soFila ? ' checked' : '') + ' onchange="shAt.filtro(\'soFila\',this.checked)"> Na fila do grupo</label>'
       + '<label class="at-ck"><input type="checkbox"' + (AT.soSemRegra ? ' checked' : '') + ' onchange="shAt.filtro(\'soSemRegra\',this.checked)"> Sem regra</label>'
       + '</div><div class="at-barra-r"><label class="at-vercomo">Ver como <select class="at-sel" onchange="shAt.verComo(this.value)">' + vopts + '</select></label>'
@@ -403,6 +426,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
         + (c.tributo !== '—' ? '<span class="at-chip ' + c.tributo.toLowerCase() + '">' + c.tributo + '</span>' : '')
         + '<span class="at-card-grp">' + esc(g ? g.nome : '—') + '</span>'
         + (c.semRegra && !c.transferido ? '<span class="at-chip amb">sem regra</span>' : '')
+        + (SG() && c.cnpj && SG().doCnpj(c.cnpj).length ? SG().etiquetas([c.cnpj]) : '')
         + (u ? av(u, 'sm') : '<span class="at-nafila">na fila</span>')
         + '</div>');
     });
@@ -830,6 +854,53 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
   }
   function elegAgora(g) { return g.membros.filter(function (m) { return podeSerMembro(pessoa(m.usuarioId)) && !ausente(m); }).length; }
 
+  /* ── Indicadores por subgrupo (AV-SG, RN-GRP-10) ─────────────────────────── */
+  function indicadores() {
+    var v = el('inc-visao'), x = SG();
+    if (!v || !x || !garantir()) return;
+    var box = el('at-ind-sg');
+    if (!box) { box = document.createElement('div'); box.id = 'at-ind-sg'; box.className = 'tcrd'; v.insertBefore(box, v.querySelector('.shg2')); }
+    var u = vendo(), hoje = Date.now();
+    var ab = (window._inconsistenciasGlobal || []).map(function (i) { return { i: i, c: AT.ch[i.id] }; })
+      .filter(function (o) { return o.c && aberto(o.c.id) && noEscopo(u, o.c) && x.casa(o.c.cnpj ? [o.c.cnpj] : [], AT.fSubs); });
+    function brl(n) { return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function lin(rot, f) {
+      var l = ab.filter(function (o) { return f(o.c.cnpj); }), dias = 0, nd = 0, cbs = 0, ibs = 0;
+      l.forEach(function (o) {
+        var d = o.i.dataISO ? new Date(o.i.dataISO + 'T00:00:00').getTime() : NaN;
+        if (!isNaN(d)) { dias += Math.max(0, Math.floor((hoje - d) / 864e5)); nd++; }
+        if (o.i.tipoFluxo === 'saida') return;   // débito não é crédito em risco
+        if (o.c.tributo === 'CBS') cbs += o.i.valor || 0; else if (o.c.tributo === 'IBS') ibs += o.i.valor || 0;
+      });
+      return '<tr><td>' + rot + '</td><td class="r">' + l.length + '</td><td class="r">' + l.filter(function (o) { return !o.c.respId; }).length + '</td><td class="r">' + (nd ? plural(Math.round(dias / nd), 'dia', 'dias') : '—')
+        + '</td><td class="r">' + brl(cbs) + '</td><td class="r">' + brl(ibs) + '</td></tr>';
+    }
+    box.innerHTML = '<div class="tcrd-hdr sg-hdr"><div class="sechdr sg-min0"><h2>Ocorrências abertas por subgrupo</h2><p>Pelo CNPJ do documento. Crédito em risco é o valor das ocorrências de entrada ainda abertas.</p></div>'
+      + '<button type="button" class="sh-cm-btn sg-filtro' + (AT.fSubs.length ? ' sh-cm-btn-active' : '') + '" onclick="shAt.filtroSubs(this)">' + esc(x.rotuloFiltro(AT.fSubs)) + '</button></div>'
+      + '<div class="twrap"><table><thead><tr><th>Subgrupo</th><th class="r">Abertas</th><th class="r">Sem responsável</th><th class="r">Idade média</th><th class="r">CBS em risco</th><th class="r">IBS em risco</th></tr></thead><tbody>'
+      + x.ativos().map(function (g) { return lin(x.etiquetasIds([g.id]), function (c) { return x.contem(g.id, c); }); }).join('')
+      + lin('<i>Sem subgrupo</i>', function (c) { return !x.doCnpj(c).length; })
+      + lin('<b>Total, cada ocorrência uma vez</b>', function () { return true; }) + '</tbody></table></div>'
+      + (x.sobrepostos().length ? '<p class="sg-nota sg-pad">' + x.avisoSoma() + '</p>' : '');
+    box.style.marginBottom = '14px';
+  }
+  // composição mudou: só as abertas sem responsável podem ser roteadas de novo (RN-GRP-09)
+  function aRerotear() {
+    return chamados().filter(function (c) { return aberto(c.id) && !c.respId && !c.transferido; }).map(function (c) {
+      return { c: c, r: rotear(c.familia, c.tipo, c.df, c.cnpj) };
+    }).filter(function (o) { return o.r.grupoId !== o.c.grupoId; });
+  }
+  function rerotear() {
+    var l = aRerotear();
+    l.forEach(function (o) {
+      var c = o.c, de = grupo(c.grupoId);
+      c.grupoId = o.r.grupoId; c.regraId = o.r.regra ? o.r.regra.id : null; c.semRegra = !o.r.regra;
+      sortearDeNovo(c, 'redistribuicao', 'Roteado de novo — a composição do subgrupo mudou · ' + (de ? de.nome : '—') + ' → ' + grupo(c.grupoId).nome + (c.regraId ? ' pela ' + c.regraId : ', o grupo padrão'), (vendo() || {}).nome);
+    });
+    menuAviso(); redesenhar();
+    return l.length;
+  }
+
   function render() {
     var root = el('at-root');
     if (!root || !on()) return;
@@ -905,16 +976,17 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
         + '<td class="at-nowrap"><button type="button" class="at-ord" aria-label="Subir ' + r.id + '"' + (i ? '' : ' disabled') + ' onclick="shAt.moverRegra(\'' + r.id + '\',-1)">↑</button>'
         + '<button type="button" class="at-ord" aria-label="Descer ' + r.id + '"' + (i < AT.regras.length - 1 ? '' : ' disabled') + ' onclick="shAt.moverRegra(\'' + r.id + '\',1)">↓</button></td>'
         + '<td>' + celFamTipo(r) + '</td><td>' + (r.dfs.length ? esc(r.dfs.join(', ')) : '<span class="at-sub">qualquer</span>') + '</td>'
+        + (SG() ? '<td>' + (subsDe(r).length ? SG().etiquetasIds(subsDe(r)) : '<span class="at-sub">qualquer</span>') + '</td>' : '')
         + '<td>' + nCrit(r) + ' — ' + descCrit(r) + '</td><td>' + esc(g ? g.nome : '—') + (g && !g.ativo ? ' <span class="at-sub">grupo inativo</span>' : '') + '</td>'
         + '<td class="r">' + (cont[r.id] || 0) + '</td><td>' + (r.ativa ? '<span class="at-sit ok">Ativa</span>' : '<span class="at-sit off">Inativa</span>') + '</td>'
         + '<td class="r"><button type="button" class="btn at-btn" onclick="shAt.editarRegra(\'' + r.id + '\')">Editar</button></td></tr>';
     }).join('');
     var semR = chamados().filter(function (c) { return c.semRegra; }).length;
-    linhas += '<tr class="at-tr-padrao"><td>—</td><td></td><td colspan="3">Nenhuma regra casou</td><td>' + esc(pad0 ? pad0.nome : '—') + '</td><td class="r">' + semR + '</td><td><span class="at-sit">Padrão</span></td><td></td></tr>';
-    return '<div class="at-tool"><p>Ordem de avaliação: a regra mais específica vence — dois critérios ganham de um —; no empate, vence a que está antes na lista (D-03). Escolher a família inteira inclui os tipos que o catálogo ganhar depois.</p>'
+    linhas += '<tr class="at-tr-padrao"><td>—</td><td></td><td colspan="' + (SG() ? 4 : 3) + '">Nenhuma regra casou</td><td>' + esc(pad0 ? pad0.nome : '—') + '</td><td class="r">' + semR + '</td><td><span class="at-sit">Padrão</span></td><td></td></tr>';
+    return '<div class="at-tool"><p>Ordem de avaliação: a regra mais específica vence — ' + (SG() ? 'a que usa mais critérios, contando família ou tipo, tipo de DF e subgrupo com o mesmo peso' : 'dois critérios ganham de um') + ' —; no empate, vence a que está antes na lista (D-03). Escolher a família inteira inclui os tipos que o catálogo ganhar depois.</p>'
       + '<button type="button" class="btn btn-t at-btn" onclick="shAt.editarRegra(\'\')">+ Nova regra</button></div>'
       + testeHtml()
-      + '<div class="twrap"><table><thead><tr><th>#</th><th>Ordem</th><th>Família ou tipo</th><th>Tipo de DF</th><th>Critérios</th><th>Grupo</th><th class="r">Chamados</th><th>Situação</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table></div>'
+      + '<div class="twrap"><table><thead><tr><th>#</th><th>Ordem</th><th>Família ou tipo</th><th>Tipo de DF</th>' + (SG() ? '<th>Subgrupo</th>' : '') + '<th>Critérios</th><th>Grupo</th><th class="r">Chamados</th><th>Situação</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table></div>'
       + '<p class="at-nota">“Chamados” conta os que a regra roteou desde a ativação. Regra que nunca casa é candidata a sair. Tributo e órgão não são critério: entram como filtro no kanban (D-20).</p>';
   }
   function opcoesTipo(sel) {
@@ -930,15 +1002,16 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     var t = AT.tTipo || 'capur_ibs_divergente', d = AT.tDF || 'NFS-e';
     return '<div class="at-teste"><div class="at-lbl">Testar uma combinação</div><div class="at-teste-f">'
       + '<select class="at-sel" aria-label="Tipo de inconsistência" onchange="shAt.teste(\'tTipo\',this.value)">' + opcoesTipo(t) + '</select>'
-      + '<select class="at-sel" aria-label="Tipo de DF" onchange="shAt.teste(\'tDF\',this.value)">' + DFS.map(function (x) { return '<option' + (x === d ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>'
+      + '<select class="at-sel" aria-label="Tipo de DF" onchange="shAt.teste(\'tDF\',this.value)">' + DFS.map(function (x) { return '<option' + (x === d ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'
+      + (SG() ? '<select class="at-sel" aria-label="CNPJ do documento" onchange="shAt.teste(\'tCnpj\',this.value)"><option value="">CNPJ sem subgrupo</option>' + cnpjsAtivos().filter(function (c) { return SG().doCnpj(c.cnpj).length; }).map(function (c) { return '<option value="' + c.cnpj + '"' + (AT.tCnpj === c.cnpj ? ' selected' : '') + '>' + esc(estabRot(c.cnpj) + ' — ' + SG().texto([c.cnpj])) + '</option>'; }).join('') + '</select>' : '') + '</div>'
       + '<div class="at-teste-res" id="at-teste-res">' + resultadoTeste(t, d) + '</div></div>';
   }
   function resultadoTeste(t, d) {
-    var f = K() ? K().familia(t) : null, r = rotear(f, t, d), g = grupo(r.grupoId);
+    var f = K() ? K().familia(t) : null, r = rotear(f, t, d, AT.tCnpj || []), g = grupo(r.grupoId);
     var txt = r.casam.length
       ? 'Casa' + (r.casam.length > 1 ? 'm ' : ' ') + lista(r.casam.map(function (x) { return x.id + ' (' + descCrit(x) + ')'; })) + '. Vence <b>' + r.regra.id + '</b>, ' + porQueVenceu(r) + ' → <b>' + esc(g.nome) + '</b>.'
       : 'Nenhuma regra casa → <b>' + esc(g ? g.nome : '—') + '</b>, o grupo padrão, com a marca sem regra.';
-    var hip = { familia: f, cnpj: null };
+    var hip = { familia: f, cnpj: (SG() && AT.tCnpj) || null };
     var e = elegiveis(g, hip), cg = e.ok.map(function (u) { return { u: u, n: carga(u.id) }; });
     var min = cg.length ? Math.min.apply(null, cg.map(function (x) { return x.n; })) : 0;
     var menores = cg.filter(function (x) { return x.n === min; });
@@ -951,15 +1024,16 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     var por = {};
     chamados().forEach(function (c) {
       if (!c.semRegra) return;
-      var key = c.tipo + '|' + c.df;
-      var x = por[key] = por[key] || { tipo: c.tipo, familia: c.familia, df: c.df, n: 0, ab: 0, ult: null, grupos: {} };
+      var ss = SG() ? SG().doCnpj(c.cnpj).map(function (g) { return g.id; }) : [];
+      var key = c.tipo + '|' + c.df + '|' + ss.join();
+      var x = por[key] = por[key] || { tipo: c.tipo, familia: c.familia, df: c.df, subs: ss, n: 0, ab: 0, ult: null, grupos: {} };
       x.n++;
       if (aberto(c.id)) x.ab++;
       var inc = incPorId(c.id) || {};
       if (!x.ult || String(inc.dataISO || '') > String(x.ult.dataISO || '')) x.ult = inc;
       x.grupos[c.grupoId] = 1;
     });
-    return Object.keys(por).map(function (k1) { return por[k1]; }).filter(function (x) { return !rotear(x.familia, x.tipo, x.df).regra; })
+    return Object.keys(por).map(function (k1) { return por[k1]; }).filter(function (x) { return !rotear(x.familia, x.tipo, x.df, x.subs).regra; })
       .sort(function (a, b) { return b.ab - a.ab || b.n - a.n; });
   }
   function abaSemRegra() {
@@ -972,25 +1046,26 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     }).join('');
     var linhas = cs.map(function (x) {
       var ult = x.ult || {};
-      return '<tr><td><span class="at-chip fam">' + letra(x.familia) + '</span> ' + esc(tipoLabel(x.tipo)) + '</td><td>' + x.df + '</td><td class="r">' + x.n + '</td><td class="r">' + x.ab + '</td>'
+      return '<tr><td><span class="at-chip fam">' + letra(x.familia) + '</span> ' + esc(tipoLabel(x.tipo)) + '</td><td>' + x.df + '</td>' + (SG() ? '<td>' + (x.subs.length ? SG().etiquetasIds(x.subs) : '<span class="at-sub">sem subgrupo</span>') + '</td>' : '') + '<td class="r">' + x.n + '</td><td class="r">' + x.ab + '</td>'
         + '<td>' + (ult.data ? esc(String(ult.data).slice(0, 5)) + ' · ' : '') + esc(ult.dfNum || '—') + '</td>'
         + '<td>' + Object.keys(x.grupos).map(function (id) { return esc(grupo(id).nome); }).join(', ') + '</td>'
         + '<td class="r"><button type="button" class="btn at-btn" onclick="shAt.editarRegra(\'\',\'' + x.tipo + '\',\'' + x.df + '\')">Criar regra</button></td></tr>';
-    }).join('') || '<tr><td colspan="7" class="at-vazio">Nenhuma combinação descoberta: toda combinação que já gerou chamado tem regra.</td></tr>';
+    }).join('') || '<tr><td colspan="' + (SG() ? 8 : 7) + '" class="at-vazio">Nenhuma combinação descoberta: toda combinação que já gerou chamado tem regra.</td></tr>';
     return '<div class="shg3 at-mini">'
       + '<div class="at-minik"><span>Chamados sem regra</span><b>' + sem.length + '</b><small>' + nAbertos(ab) + '</small></div>'
-      + '<div class="at-minik"><span>Combinações descobertas</span><b>' + cs.length + '</b><small>tipo × DF sem nenhuma regra</small></div>'
+      + '<div class="at-minik"><span>Combinações descobertas</span><b>' + cs.length + '</b><small>tipo × DF' + (SG() ? ' × subgrupo' : '') + ' sem nenhuma regra</small></div>'
       + '<div class="at-minik"><span>Parcela do total</span><b>' + pct + '%</b><small>' + sem.length + ' de ' + todos.length + ' chamados</small></div></div>'
       + '<div class="at-padrao"><label for="at-padrao-sel"><b>Grupo padrão</b><small>Recebe o que nenhuma regra cobre. A troca vale para os próximos chamados (D-02).</small></label>'
       + '<select id="at-padrao-sel" class="at-sel" onchange="shAt.padrao(this.value)">' + gopts + '</select>'
       + '<span class="at-sub">Distribuição: sorteio entre os elegíveis de menor carga</span></div>'
       + (nc.length ? '<div class="at-caixa amb"><b>Tipos do catálogo que nenhuma regra cobre</b> — o aviso fica no menu Atendimento até alguém criar a regra: '
         + nc.map(function (x) { return letra(x.f) + ' · ' + esc(famLabel(x.f)) + (x.toda ? ' — família inteira (' + x.tipos.length + ')' : ': ' + esc(x.tipos.map(tipoLabel).join(', '))); }).join('; ') + '.</div>' : '')
-      + '<div class="twrap"><table><thead><tr><th>Tipo de inconsistência</th><th>Tipo de DF</th><th class="r">Chamados</th><th class="r">Abertos</th><th>Último</th><th>Foi para</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table></div>'
+      + '<div class="twrap"><table><thead><tr><th>Tipo de inconsistência</th><th>Tipo de DF</th>' + (SG() ? '<th>Subgrupo</th>' : '') + '<th class="r">Chamados</th><th class="r">Abertos</th><th>Último</th><th>Foi para</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table></div>'
       + '<p class="at-nota">“Criar regra” abre o editor com o tipo e o tipo de DF da linha preenchidos — falta escolher o grupo. A linha some quando uma regra passa a cobrir a combinação; os chamados já criados ficam onde estão, com a marca sem regra.</p>';
   }
 
   function abaMatriz() {
+    var ms = SG() && AT.mSub ? [AT.mSub] : [];
     var usados = {};
     AT.regras.forEach(function (r) { r.dfs.forEach(function (d) { usados[d] = 1; }); });
     var cols = ['NF-e', 'CT-e', 'NFS-e'];
@@ -1001,7 +1076,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     var corpo = familias().map(function (f) {
       var tipos = tiposDaFamilia(f), grp = {};
       tipos.forEach(function (t) {
-        var sig = colsAll.map(function (d) { var r = rotear(f, t, d); return r.grupoId + (r.regra ? '' : '*'); }).join('|');
+        var sig = colsAll.map(function (d) { var r = rotear(f, t, d, ms); return r.grupoId + (r.regra ? '' : '*'); }).join('|');
         (grp[sig] = grp[sig] || []).push(t);
       });
       var sigs = Object.keys(grp);
@@ -1016,6 +1091,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
         }).join('');
     }).join('');
     return '<p class="at-p">Para onde vai cada chamado, família × tipo de DF, resultado das regras ativas. Células em amarelo caem no grupo padrão por falta de regra — clicar nelas cria a regra. A coluna “Demais DF” vale para os tipos de DF que nenhuma regra cita.</p>'
+      + (SG() ? '<p class="at-p"><label class="at-ck">Documento de <select class="at-sel" onchange="shAt.matrizDe(this.value)"><option value="">CNPJ sem subgrupo</option>' + SG().ativos().map(function (g) { return '<option value="' + g.id + '"' + (AT.mSub === g.id ? ' selected' : '') + '>' + esc(g.nome) + '</option>'; }).join('') + '</select></label></p>' : '')
       + '<div class="twrap"><table class="at-matriz"><thead>' + head + '</thead><tbody>' + corpo + '</tbody></table></div>';
   }
 
@@ -1129,7 +1205,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
   /* ── Editar regra ────────────────────────────────────────────────────────── */
   function editarRegra(rid, tipo, df) {
     var r = regra(rid);
-    AT.dr = r ? JSON.parse(JSON.stringify(r)) : { id: null, grupoId: '', familias: [], tipos: tipo ? [tipo] : [], dfs: df ? [df] : [], ativa: true };
+    AT.dr = r ? JSON.parse(JSON.stringify(r)) : { id: null, grupoId: '', familias: [], tipos: tipo ? [tipo] : [], dfs: df ? [df] : [], subs: [], ativa: true };
     var d = AT.dr;
     var fams = familias().map(function (f) {
       var toda = d.familias.indexOf(f) >= 0;
@@ -1141,11 +1217,12 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     var corpo = '<div class="at-lbl">Família ou tipo de inconsistência <span class="at-sub">— vazio é “qualquer”</span></div>' + fams
       + '<div class="at-lbl at-campo">Tipo de DF <span class="at-sub">— vazio é “qualquer”</span></div><div class="shg at-rdfs" style="--shg-min:96px">'
       + DFS.map(function (x) { return '<label class="at-ck"><input type="checkbox" data-df="' + x + '"' + (d.dfs.indexOf(x) >= 0 ? ' checked' : '') + ' onchange="shAt.validarRegra()"> ' + x + '</label>'; }).join('') + '</div>'
+      + (SG() ? '<div class="at-lbl at-campo">Subgrupo econômico <span class="at-sub">— vazio é “qualquer” · vale o CNPJ do documento</span></div>' + SG().marcadores(d.subs, 'data-sub', 'shAt.validarRegra()') : '')
       + '<div class="shg2 at-g2"><div class="at-campo"><label for="at-r-gr">Grupo</label><select id="at-r-gr" class="at-in" onchange="shAt.validarRegra()"><option value="">Escolha…</option>'
       + AT.grupos.filter(function (g) { return g.ativo; }).map(function (g) { return '<option value="' + g.id + '"' + (d.grupoId === g.id ? ' selected' : '') + '>' + esc(g.nome) + '</option>'; }).join('') + '</select></div>'
       + '<label class="at-ck at-campo at-ck-fim"><input type="checkbox" id="at-r-ativa"' + (d.ativa ? ' checked' : '') + '> Regra ativa</label></div>'
       + '<div class="at-teste-res" id="at-r-prev"></div>';
-    modal(d.id ? 'Editar regra ' + d.id : 'Nova regra de roteamento', 'Pelo menos um critério; os dois vazios não são permitidos', corpo, 'Salvar regra', 720);
+    modal(d.id ? 'Editar regra ' + d.id : 'Nova regra de roteamento', 'Pelo menos um critério; ' + (SG() ? 'todos vazios não é permitido' : 'os dois vazios não são permitidos'), corpo, 'Salvar regra', 720);
     el('at-ok').onclick = salvarRegra;
     validarRegra();
   }
@@ -1154,6 +1231,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     d.familias = [].slice.call(document.querySelectorAll('#at-modal input[data-fam]:checked')).map(function (x) { return x.getAttribute('data-fam'); });
     d.tipos = [].slice.call(document.querySelectorAll('#at-modal input[data-tipo]:checked:not(:disabled)')).map(function (x) { return x.getAttribute('data-tipo'); });
     d.dfs = [].slice.call(document.querySelectorAll('#at-modal input[data-df]:checked')).map(function (x) { return x.getAttribute('data-df'); });
+    if (SG()) d.subs = [].slice.call(document.querySelectorAll('#at-modal input[data-sub]:checked')).map(function (x) { return x.getAttribute('data-sub'); });
     d.grupoId = val('at-r-gr');
     d.ativa = !!(el('at-r-ativa') || {}).checked;
   }
@@ -1167,13 +1245,13 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
   function validarRegra() {
     lerRegra();
     var d = AT.dr, f = [];
-    if (!d.familias.length && !d.tipos.length && !d.dfs.length) f.push('pelo menos um critério');
+    if (!nCrit(d)) f.push('pelo menos um critério');
     if (!d.grupoId) f.push('grupo');
     var st = el('at-falta'), ok = el('at-ok'), pv = el('at-r-prev');
     if (st) { st.textContent = f.length ? 'Falta: ' + lista(f) + '.' : 'Pode salvar. Vale para os próximos chamados.'; st.className = 'at-falta' + (f.length ? '' : ' ok'); }
     if (ok) ok.disabled = f.length > 0;
     if (pv) {
-      var n = chamados().filter(function (c) { return casa(d, c.familia, c.tipo, c.df); }).length;
+      var n = chamados().filter(function (c) { return casa(d, c.familia, c.tipo, c.df, c.cnpj); }).length;
       pv.textContent = f.length ? '' : 'Critérios: ' + nCrit(d) + ' — ' + descCrit(d) + '. Dos chamados de hoje, ' + plural(n, 'casaria', 'casariam') + ' com ela — eles ficam onde estão.';
     }
   }
@@ -1183,7 +1261,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     if (el('at-ok') && el('at-ok').disabled) return;
     var r = d.id ? regra(d.id) : null;
     if (!r) { r = { id: 'R-' + pad(++AT.seqR) }; AT.regras.push(r); }
-    r.grupoId = d.grupoId; r.familias = d.familias; r.tipos = d.tipos; r.dfs = d.dfs; r.ativa = d.ativa;
+    r.grupoId = d.grupoId; r.familias = d.familias; r.tipos = d.tipos; r.dfs = d.dfs; r.subs = d.subs || []; r.ativa = d.ativa;
     fechar('at-modal');
     AT.dr = null;
     toast('Regra ' + r.id + ' salva → ' + grupo(r.grupoId).nome + '.');
@@ -1248,6 +1326,12 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
     devolver: devolver,
     aba: function (a) { AT.aba = a; render(); },
     teste: function (k1, v) { AT[k1] = v; var r = el('at-teste-res'); if (r) r.innerHTML = resultadoTeste(AT.tTipo || 'capur_ibs_divergente', AT.tDF || 'NFS-e'); },
+    matrizDe: function (id) { AT.mSub = id; render(); },
+    filtroSubs: function (b) { SG().abrirSeletor(b, AT.fSubs, function (v) {
+      AT.fSubs = v; window.renderizarKanbanInconsistencias(); indicadores();
+    }); },
+    indicadores: indicadores, rerotear: rerotear,
+    simularRerotear: function () { return aRerotear().map(function (o) { return { id: o.c.id, de: (grupo(o.c.grupoId) || {}).nome, para: (grupo(o.r.grupoId) || {}).nome }; }); },
     padrao: function (gid) { var g = grupo(gid); if (!g) return; AT.padraoId = gid; toast('Grupo padrão: ' + g.nome + '. Vale para os próximos chamados.'); render(); },
     editarGrupo: editarGrupo, validarGrupo: validarGrupo, dgAus: dgAus, dgVolta: dgVolta, dgRemover: dgRemover, dgAdd: dgAdd,
     editarRegra: editarRegra, validarRegra: validarRegra, drFam: drFam, moverRegra: moverRegra
