@@ -627,7 +627,7 @@ window.renderizarListaNFs = function() {
     'NFCom':  ['16,185,129','#10B981'], 'NF3-e':  ['20,184,166','#14B8A6'],
     'NFS-e':  ['29,158,117','#1d9e75'], 'CT-e':   ['186,117,23','#ba7517'],
     'NFAg':   ['132,204,22','#84CC16'],'NFGás':  ['234,179,8','#EAB308'],
-    'MDF-e':  ['168,85,247','#A855F7'],'BP-e':   ['29,158,117','var(--teal)']
+    'NF-e ABI':['168,85,247','#A855F7'],'BP-e':   ['29,158,117','var(--teal)']
   };
 
   var h = '';
@@ -8893,8 +8893,8 @@ document.addEventListener('DOMContentLoaded', function() {
         window._rfIdCounter = 0;
 
         // Geradores locais de Tipo DF e Chave DF (espelham index.html para o path de fallback)
-        var _dfTiposLoc=['NF-e','NF-e','NF-e','NFC-e','NFCom','NF3-e','NFS-e','CT-e','CT-e','NFAg','NFGás','MDF-e','BP-e'];
-        var _dfModLoc={'NF-e':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'01','NFGás':'59','MDF-e':'58','BP-e':'63'};
+        var _dfTiposLoc=['NF-e','NF-e','NF-e','NFC-e','NFCom','NF3-e','NFS-e','CT-e','CT-e','NFAg','NFGás','NF-e','BP-e'];
+        var _dfModLoc={'NF-e':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'75','NFGás':'76','BP-e':'63','NF-e ABI':'77'};
         function _getTipoDFLoc(numero){var n=parseInt(numero,10)||1;return _dfTiposLoc[n%_dfTiposLoc.length];}
         function _gerarChaveDFLoc(tipoDF,cnpj,numero,data){
           var cnpjD=(cnpj||'').replace(/\D/g,'').padEnd(14,'0').slice(0,14);
@@ -9042,7 +9042,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var _statusSaida   = ['extinto','extinto','extinto','extinto','extinto','nao_extinto','nao_extinto','nao_extinto','vencido','inconsistencia'];
         var _metodosSaida  = ['RAD','RAD','Compensacao'];
         // Tipos de DF válidos para saída (Decreto 7.212/2010, LC 214/2025)
-        var _tiposDFSaida  = ['NF-e','NF-e','NF-e','NFC-e','CT-e','CT-e','NFCom','NF3-e','BP-e','MDF-e'];
+        var _tiposDFSaida  = ['NF-e','NF-e','NF-e','NFC-e','CT-e','CT-e','NFCom','NF3-e','BP-e','NF-e'];
 
         // Pré-calcular vliq base com variação pseudo-aleatória, depois escalar para sum(valorTotal)=575M
         // Entrada total ≈ R$500M; saída = entrada × 1.15 = R$575M
@@ -10120,7 +10120,7 @@ window.downloadGuiaDARF = function() {
     { nome: 'Cimentar Indústrias S.A.', cnpj: '15.283.640/0001-62' }
   ];
 
-  var _tipos = ['NF-e Entrada', 'NF-e Entrada', 'NF-e Entrada', 'NF-e Saída', 'NF-e Saída', 'NFC-e', 'NFCom', 'NF3-e', 'NFS-e', 'CT-e', 'CT-e', 'NFAg', 'NFGás', 'MDF-e', 'BP-e'];
+  var _tipos = ['NF-e Entrada', 'NF-e Entrada', 'NF-e Entrada', 'NF-e Saída', 'NF-e Saída', 'NFC-e', 'NFCom', 'NF3-e', 'NFS-e', 'CT-e', 'CT-e', 'NFAg', 'NFGás', 'NF-e Entrada', 'BP-e'];
   var _cfops = ['1101', '1102', '1201', '1401', '2101', '5101', '5102', '5201', '6101', '7101'];
   var _statusDist = [
     'importado','importado','importado','importado','importado','importado','importado','importado','importado',
@@ -10144,7 +10144,7 @@ window.downloadGuiaDARF = function() {
     return p[2] + '/' + p[1] + '/' + p[0];
   }
 
-  var _ingModCodes = {'NF-e Entrada':'55','NF-e Saída':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'01','NFGás':'59','MDF-e':'58','BP-e':'63'};
+  var _ingModCodes = {'NF-e Entrada':'55','NF-e Saída':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'75','NFGás':'76','BP-e':'63','NF-e ABI':'77'};
 
   function _chave(rnd, emit, seq, tipo) {
     var cnpj = emit.cnpj.replace(/\D/g, '');
@@ -10375,7 +10375,7 @@ window.downloadGuiaDARF = function() {
       'CT-e':        ['rgba(var(--amber-rgb),.12)','#ba7517'],
       'NFAg':        ['rgba(132,204,22,.12)','#84CC16'],
       'NFGás':       ['rgba(234,179,8,.12)','#EAB308'],
-      'MDF-e':       ['rgba(168,85,247,.12)','#A855F7'],
+      'NF-e ABI':    ['rgba(168,85,247,.12)','#A855F7'],
       'BP-e':        ['rgba(var(--teal-alt-rgb),.12)','var(--teal)']
     };
     var key = tipo; // try exact match first
@@ -10457,7 +10457,7 @@ window.downloadGuiaDARF = function() {
     var _tipoCorMap = {
       'NF-e':'#185fa5','NFC-e':'#6366F1','NFCom':'#10B981','NF3-e':'#14B8A6',
       'CT-e':'#ba7517','NFS-e':'#8B5CF6','NFAg':'#1d9e75','NFGás':'#0EA5E9',
-      'MDF-e':'#8A92A3','BP-e':'#EC4899'
+      'NF-e ABI':'#8A92A3','BP-e':'#EC4899'
     };
     var html = '';
     slice.forEach(function(d) {
@@ -10653,7 +10653,7 @@ window.downloadGuiaDARF = function() {
     _set('ing-modal-chave-full', d.chave || '—');
 
     // Botão visualizar — label dinâmico por tipo
-    var docAuxLabels = { 'NF-e':'DANFE','NFC-e':'DANFCE','CT-e':'DACTE','NFS-e':'Nota Fiscal de Serviços','NFCom':'DANFCOM','NF3-e':'DANF3e','MDF-e':'DAMDFE','NFAg':'DANFAg','NFGás':'DANFGÁS' };
+    var docAuxLabels = { 'NF-e':'DANFE','NFC-e':'DANFCE','CT-e':'DACTE','NFS-e':'Nota Fiscal de Serviços','NFCom':'DANFCOM','NF3-e':'DANF3e','NFAg':'DANFAg','NFGás':'DANFGÁS' };
     var lblBtn = document.getElementById('ing-modal-btn-visualizar-lbl');
     if (lblBtn) lblBtn.textContent = 'Visualizar ' + (docAuxLabels[tipoBase] || 'Documento');
 
@@ -10883,7 +10883,6 @@ window.downloadGuiaDARF = function() {
       'NFS-e':  { titulo:'NFS-e',    sub:'Nota Fiscal de Serviços Eletrônica',              cor:'#6d28d9' },
       'NFCom':  { titulo:'DANFCOM',  sub:'Documento Auxiliar da Nota Fiscal de Comunicação',cor:'#047857' },
       'NF3-e':  { titulo:'DANF3e',   sub:'Documento Auxiliar da NF de Energia Elétrica',   cor:'#b45309' },
-      'MDF-e':  { titulo:'DAMDFE',   sub:'Documento Auxiliar do Manifesto de Documentos',   cor:'#475569' },
       'NFAg':   { titulo:'DANFAg',   sub:'Documento Auxiliar da NF Agropecuária',           cor:'#15803d' }
     };
     var dl = docLabels[tipoBase] || { titulo:'DANFE', sub:'Documento Auxiliar da Nota Fiscal Eletrônica', cor:'#1a56c4' };

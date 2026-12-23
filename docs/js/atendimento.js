@@ -88,7 +88,7 @@ window.shFeature && shFeature.registrar({"id": "AV-GS", "nome": "Atendimento das
   function vendo() { return pessoa(AT.viewer) || usuarios()[0] || null; }
 
   /* ── Estabelecimento, tipo de DF e tributo do chamado ────────────────────── */
-  var DFS = ['NF-e', 'NFC-e', 'NFCom', 'NF3-e', 'NFS-e', 'CT-e', 'NFAg', 'NFGás', 'MDF-e', 'BP-e'];
+  var DFS = ['NF-e', 'NFC-e', 'NFCom', 'NF3-e', 'NFS-e', 'CT-e', 'NFAg', 'NFGás', 'NF-e ABI', 'BP-e'];
   function cnpjsAtivos() { return (window._orgCnpjs || []).filter(function (c) { return c.status === 'ativo'; }); }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   function estab(inc) { var l = cnpjsAtivos(); return l.length ? l[hash(inc.id + '|' + (inc.nfNumero || '')) % l.length].cnpj : null; }
