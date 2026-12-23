@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Protótipo · Automações no Demo do tax-rs · v1.5.3</title>
+<title>Protótipo · Automações no Demo do tax-rs · v1.6</title>
 <style>
 :root { --bg:#F4F6F8; --sur:#FFFFFF; --sur2:#EEF1F5; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
   --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
@@ -308,6 +308,26 @@ pre { background: var(--sur2); border-radius: 8px; padding: 10px; font-family: v
 .lc-cfg { border: 1px solid var(--brd); border-radius: 9px; padding: 10px 12px; background: var(--sur2); min-width: 0; }
 .lc-cfg input[type=number].dia { width: 72px; font-size: 12px; padding: 4px 6px; border: 1px solid var(--brd); border-radius: 6px; background: var(--sur); }
 .rg-pr { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 20px; border-radius: 10px; background: var(--txt1); color: var(--bg); font-size: 10.5px; font-weight: 800; padding: 0 6px; }
+/* tela de escolha da automação — D-AU-21 */
+.esc-h { margin: 6px 0 12px; }
+.esc-h h2 { font-size: 16px; font-weight: 700; }
+.esc-h p { font-size: 12.5px; color: var(--txt2); }
+.esc { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.esc h3 { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 700; }
+.esc h3 a { color: var(--txt1); text-decoration: none; } .esc h3 a:hover { color: var(--teal); }
+.esc > p { font-size: 12.5px; color: var(--txt2); }
+.esc dl { border-top: 1px solid var(--brd); padding-top: 8px; font-size: 12px; }
+.esc dl div { display: flex; gap: 10px; justify-content: space-between; padding: 3px 0; min-width: 0; }
+.esc dt { color: var(--txt3); flex-shrink: 0; } .esc dd { font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.esc dd.red { color: var(--red); } .esc dd.amb { color: var(--amber); }
+.esc .bts { margin-top: auto; padding-top: 4px; }
+.esc a.btn, .esc-vg a.btn { text-decoration: none; } .esc a.btn.pri { color: var(--on-accent); }
+.esc-vg { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: 10px; }
+.esc-vg p { font-size: 12px; color: var(--txt2); }
+.esc-vg a.btn { color: var(--txt1); }
+.volta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; min-width: 0; }
+.volta label { font-size: 12px; color: var(--txt3); display: flex; gap: 6px; align-items: center; }
+.volta select { color: var(--txt1); font-size: 12.5px; font-weight: 600; padding: 5px 8px; border: 1px solid var(--brd); border-radius: 7px; background: var(--sur); max-width: 100%; }
 /* ══ Responsivo — padrão de projeto (skill responsividade) ══ */
 code, kbd, samp { overflow-wrap: anywhere; }
 pre code { overflow-wrap: normal; }
@@ -315,7 +335,7 @@ img, svg { max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
-<div class="faixa"><span>Protótipo clicável (v1.5.3) da proposta v1.5.2 · wizard A3/A1 e régua B1/B2 · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
+<div class="faixa"><span>Protótipo clicável (v1.6) da proposta v1.6 · tela de escolha da automação · nada sai do navegador · a configuração fica guardada neste navegador</span><a href="taxrs-automacoes-demo.html">← Voltar à proposta</a></div>
 <div class="top">
   <span class="lg">S</span>
   <span class="ge">Grupo Econômico ▾</span>
@@ -963,30 +983,55 @@ function chipSt(st) { return { ok: '<span class="chip ok">Executada</span>', fal
 function li(cor, t, s, r, extra) { return '<div class="li' + (extra || '') + '"><i class="pt ' + cor + '"></i><div class="c"><b>' + t + '</b><span>' + (s || '') + '</span></div>' + (r != null ? '<div class="r">' + r + '</div>' : '') + '</div>'; }
 function rota() { return (location.hash || '#/').slice(1).split('/').filter(Boolean).map(decodeURIComponent); }
 
+var NOMES = { relatorios: 'Relatórios agendados', itsm: 'Chamados no ITSM do cliente', regua: 'Régua de cobrança', visao: 'Visão geral' };
 function render() {
   WZ_SIDE = null;
-  var r = rota(), sec = r[0] || 'visao';
+  var r = rota(), sec = r[0] || 'escolha';
+  if (!NOMES[sec]) sec = 'escolha';
   document.getElementById('perfil').value = S.perfil;
-  var navs = [['visao', '#/', 'Visão geral'], ['relatorios', '#/relatorios', 'Relatórios agendados'], ['itsm', '#/itsm', 'Chamados no ITSM do cliente'], ['regua', '#/regua', 'Régua de cobrança']];
-  var falhas = S.falhas.filter(function (f) { return !f.ok; }).length + conflitosAbertos().length;
-  var html = '<div class="crumb">Configurações › <b>Automações</b></div>' +
-    '<div class="ph"><div><h1>Automações</h1><p>O que acontece sem ninguém lembrar. ' + (admin() ? '' : '<span class="chip amb">Perfil Fiscal · só leitura</span>') + '</p></div>' +
-    '<div class="clock"><span class="d">Hoje no Demo: ' + fmt(S.hoje) + ' <small>' + SEM[wd(S.hoje)] + '</small></span>' +
-    '<button class="btn sm" data-act="avancar">Avançar um dia</button><button class="btn sm" data-act="proxima">Ir para a próxima execução</button><button class="btn sm pri" data-act="agora">Executar agora</button><button class="btn sm" data-act="restaurar" title="Volta ao exemplo inicial">↺</button></div></div>' +
-    '<div class="nav">' + navs.map(function (n) { return '<a href="' + n[1] + '" class="' + (sec === n[0] ? 'on' : '') + '">' + n[2] + (n[0] === 'visao' && falhas ? ' <span class="chip red">' + falhas + '</span>' : '') + '</a>'; }).join('') + '</div>';
-  if (sec === 'relatorios') html += vRelatorios(r);
-  else if (sec === 'itsm') html += vItsm(r);
-  else if (sec === 'regua') html += vRegua(r);
-  else html += vVisao(r);
+  var leitura = admin() ? '' : '<span class="chip amb">Perfil Fiscal · só leitura</span>';
+  var relogio = '<div class="clock"><span class="d">Hoje no Demo: ' + fmt(S.hoje) + ' <small>' + SEM[wd(S.hoje)] + '</small></span>' +
+    '<button class="btn sm" data-act="avancar">Avançar um dia</button><button class="btn sm" data-act="proxima">Ir para a próxima execução</button><button class="btn sm pri" data-act="agora">Executar agora</button><button class="btn sm" data-act="restaurar" title="Volta ao exemplo inicial" aria-label="Restaurar exemplo">↺</button></div>';
+  var html;
+  if (sec === 'escolha') html = '<div class="crumb">Configurações › <b>Automações</b></div><div class="ph"><div><h1>Automações</h1><p>O que acontece sem ninguém lembrar. ' + leitura + '</p></div>' + relogio + '</div>' + vEscolha();
+  else {
+    html = '<div class="crumb">Configurações › <a href="#/">Automações</a> › <b>' + NOMES[sec] + '</b></div>' +
+      '<div class="ph"><div class="volta"><a href="#/">← Todas as automações</a><label>Ir para <select id="troca" aria-label="Trocar de automação">' + Object.keys(NOMES).map(function (k) { return '<option value="' + k + '"' + (k === sec ? ' selected' : '') + '>' + NOMES[k] + '</option>'; }).join('') + '</select></label>' + leitura + '</div>' + relogio + '</div>';
+    html += { relatorios: vRelatorios, itsm: vItsm, regua: vRegua, visao: vVisao }[sec](r);
+  }
   app.innerHTML = html;
   var lcs = document.getElementById('lc-scroll'); if (lcs) lcs.scrollLeft = S.ui.lcScroll != null ? S.ui.lcScroll : ((S.ui.reg && S.ui.reg.tipo === 'depois') ? 27 : 15) * LC.PX;
   salvar();
 }
 
+// ── tela de escolha da automação (D-AU-21) ────────────────────────────
+function proxDia(f) { for (var n = S.hoje + 1; n < S.hoje + 90; n++) if (f(n).length) return fmt(n); return 'nada previsto'; }
+function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+function vEscolha() {
+  var ativos = S.rels.filter(function (x) { return x.ativo; }).length, gat = S.itsm.gat.filter(function (g) { return g.ativo; }).length, rAt = S.reguas.filter(function (R) { return R.ativa; }).length;
+  var fal = S.falhas.filter(function (f) { return !f.ok; }), falI = fal.filter(function (f) { return f.tipo === 'itsm'; }).length, falR = fal.length - falI, cfl = conflitosAbertos().length;
+  var radP = S.radFila.filter(function (q) { return q.st === 'pendente'; }).length, ec = emCobranca(S.hoje);
+  var tot = ec.reduce(function (t, x) { return t + x.cbs + x.ibs; }, 0);
+  var penR = [falR ? plural(falR, 'contato a corrigir', 'contatos a corrigir') : '', cfl ? plural(cfl, 'escopo cruzado', 'escopos cruzados') : '', radP ? radP + ' RAD a aprovar' : ''].filter(Boolean);
+  function cartao(k, ic, frase, linhas, novo) {
+    return '<section class="crd esc" aria-labelledby="esc-' + k + '"><h3 id="esc-' + k + '"><span aria-hidden="true">' + ic + '</span><a href="#/' + k + '">' + NOMES[k] + '</a></h3><p>' + frase + '</p>' +
+      '<dl>' + linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd class="' + (l[2] || '') + '">' + l[1] + '</dd></div>'; }).join('') + '</dl>' +
+      '<div class="bts"><a class="btn pri" href="#/' + k + '" aria-label="Abrir ' + NOMES[k] + '">Abrir</a><button class="btn" data-act="' + novo[0] + '"' + dis() + '>+ ' + novo[1] + '</button></div></section>';
+  }
+  return '<div class="esc-h"><h2>Qual automação você quer usar?</h2></div><div class="g3">' +
+    cartao('relatorios', '📧', 'Manda créditos, vencimentos e inconsistências por e-mail, no dia e para quem você escolher.', [
+      ['Ligados', ativos + ' de ' + S.rels.length], ['Próximo envio', proxDia(function (n) { return planRels(n).filter(function (p) { return p.envia; }); })], ['Pede atenção', 'nada']], ['relNovo', 'Novo relatório']) +
+    cartao('itsm', '🔗', 'Abre um chamado no sistema do seu time quando algo precisa de alguém, como um crédito prestes a vencer.', [
+      ['Ligados', gat + ' de ' + plural(S.itsm.gat.length, 'gatilho', 'gatilhos')], ['Conexão', S.itsm.con.ok ? S.itsm.con.sistema : 'categoria a mapear', S.itsm.con.ok ? '' : 'amb'], ['Pede atenção', falI ? plural(falI, 'chamado recusado', 'chamados recusados') : 'nada', falI ? 'red' : '']], ['gatNovo', 'Novo gatilho']) +
+    cartao('regua', '🔔', 'Cobra o fornecedor que ainda não recolheu e para sozinha quando o crédito é apropriado.', [
+      ['Ligadas', rAt + ' de ' + plural(S.reguas.length, 'régua', 'réguas')], ['Em cobrança', ec.length ? brl(tot) + ' · ' + plural(ec.length, 'fornecedor', 'fornecedores') : 'ninguém hoje'], ['Pede atenção', penR.length ? penR.join(' · ') : 'nada', penR.length ? 'red' : '']], ['reguaNova', 'Nova régua']) +
+    '</div><div class="crd esc-vg"><p><b>Ver tudo junto:</b> agenda dos próximos 7 dias, falhas a tratar, o que saiu e o histórico das três.</p><a class="btn" href="#/visao">Abrir a visão geral</a></div>';
+}
+
 // ── visão geral ───────────────────────────────────────────────────────
 function vVisao(r) {
   var aba = r[1] || 'painel';
-  var h = '<div class="tabs">' + [['painel', 'Painel'], ['saida', 'Caixa de saída simulada'], ['exec', 'Execuções'], ['auditoria', 'Auditoria']].map(function (t) { return '<a href="#/visao/' + t[0] + '" class="' + (aba === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</div>';
+  var h = '<div class="ph" style="margin-top:0"><div><h1 style="font-size:16px">Visão geral</h1><p>As três automações juntas: o que vai rodar, o que falhou e o que saiu.</p></div></div><div class="tabs">' + [['painel', 'Painel'], ['saida', 'Caixa de saída simulada'], ['exec', 'Execuções'], ['auditoria', 'Auditoria']].map(function (t) { return '<a href="#/visao/' + t[0] + '" class="' + (aba === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</div>';
   if (aba === 'saida') return h + vSaida(r[2]);
   if (aba === 'exec') return h + vExec();
   if (aba === 'auditoria') return h + vAudit(null);
@@ -1009,12 +1054,6 @@ function vVisao(r) {
     }).join('') : (cfls.length ? '' : '<div class="vazio">Nenhuma falha aberta.</div>')) +
     cfls.map(function (c) { return li('red', 'Escopos se cruzam sem regra · ' + c.a + ' × ' + c.b, c.dfs.length + ' DF(s) em comum; até resolver, ficam na ' + c.a, '<button class="btn sm" data-act="spResolver" data-id="' + c.a + '"' + dis() + '>Resolver</button>'); }).join('') +
     (radP ? li('amb', radP + ' RAD corretivo aguardando aprovação', 'A régua nunca executa sozinha', '<a class="btn sm" href="#/regua/rad">Abrir fila</a>') : '') + '</div></div>';
-  var prox = S.rels.map(proximoEnvio).filter(Boolean).sort(function (a, b) { return a - b; })[0];
-  var hm = S.itsm.hist.filter(function (x) { return dObj(x.dia).getUTCMonth() === dObj(S.hoje).getUTCMonth(); });
-  h += '<div class="g3" style="margin-top:10px">' +
-    '<div class="crd click" data-go="#/relatorios"><div class="crd-t">📧 Relatórios agendados <small>›</small></div><div class="dica">' + ativos + ' ativos de ' + S.rels.length + ' · próximo em ' + (prox ? fmt(prox) : '—') + '</div></div>' +
-    '<div class="crd click" data-go="#/itsm"><div class="crd-t">🔗 Chamados no ITSM do cliente <small>›</small></div><div class="dica">' + (S.itsm.con.ok ? 'Conectado' : 'Conectado · categoria a mapear') + ' · ' + gat + ' gatilhos · ' + hm.filter(function (x) { return x.resp === 201; }).length + ' chamados no mês · ' + hm.filter(function (x) { return x.resp !== 201; }).length + ' falha(s)</div></div>' +
-    '<div class="crd click" data-go="#/regua"><div class="crd-t">🔔 Régua de cobrança <small>›</small></div><div class="dica">' + rAt + ' de ' + S.reguas.length + ' réguas ativas · ' + ec.length + ' fornecedores · ' + brl(tot) + ' em cobrança</div></div></div>';
   return h;
 }
 function vSaida(sel) {
@@ -1848,11 +1887,12 @@ window.addEventListener('hashchange', render);
 
 // roteiro
 var ROT = [
-  ['#/', 'Painel: o que roda nos próximos 7 dias e as falhas a tratar.'],
+  ['#/', 'Tela de escolha: as três automações, com o que está ligado e o que pede atenção.'],
+  ['#/visao', 'Visão geral: o que roda nos próximos 7 dias e as falhas a tratar.'],
   ['#/regua/simular', 'Régua › Simular por data: arraste o dia e veja quem receberia o quê.'],
   [null, 'Clique “Ir para a próxima execução” (21/12): a régua manda o D-10 e o e-mail da Celupar volta.'],
   ['#/visao/saida', 'Caixa de saída: o e-mail que o fornecedor recebe, com os DFs.'],
-  ['#/', 'Painel › Falhas: corrija o contato da Celupar.'],
+  ['#/visao', 'Visão geral › Falhas: corrija o contato da Celupar.'],
   [null, 'Avance até 28/12 e abra a Ferroplex na régua: a Receita Federal apropriou a CBS e só o IBS segue.'],
   ['#/itsm/conexao', 'ITSM › Conexão, passo 4: mapeie a categoria e reenvie o chamado recusado.'],
   ['#/relatorios', 'Relatórios: crie um relatório novo com prévia e envio de teste.'],
@@ -1861,7 +1901,8 @@ var ROT = [
   [null, 'Troque o perfil para Fiscal: tudo fica só leitura e o payload some.']
 ];
 var rp = document.getElementById('roteiro');
-rp.innerHTML = '<div class="crd-t">Roteiro de apresentação <small>10 passos</small></div><ol>' + ROT.map(function (r) { return '<li>' + (r[0] ? '<a href="' + r[0] + '">' + r[1] + '</a>' : r[1]) + '</li>'; }).join('') + '</ol><div class="ro" style="margin-top:8px">↺ no relógio volta ao exemplo inicial.</div>';
+rp.innerHTML = '<div class="crd-t">Roteiro de apresentação <small>' + ROT.length + ' passos</small></div><ol>' + ROT.map(function (r) { return '<li>' + (r[0] ? '<a href="' + r[0] + '">' + r[1] + '</a>' : r[1]) + '</li>'; }).join('') + '</ol><div class="ro" style="margin-top:8px">↺ no relógio volta ao exemplo inicial.</div>';
+document.addEventListener('change', function (e) { if (e.target.id === 'troca') location.hash = '#/' + e.target.value; });
 document.getElementById('rot-btn').addEventListener('click', function () { rp.hidden = !rp.hidden; });
 
 render();
