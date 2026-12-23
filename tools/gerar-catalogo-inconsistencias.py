@@ -31,15 +31,17 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.8'
-DATA = '20/12/2026'
+VERSAO = '1.9'
+DATA = '23/12/2026'
 
 # ---------------------------------------------------------------- familias --
 FAMILIAS = {
     'documento':    ('A', 'Documento', '--red',
-                     u'O documento n&atilde;o passou na entrada. Sem registro fiscal, o cr&eacute;dito n&atilde;o chega a existir.', 'vivo'),
+                     u'O documento n&atilde;o passou na entrada e, sem registro fiscal, o cr&eacute;dito n&atilde;o chega a existir; ou '
+                     u'entrou com um erro que s&oacute; o emitente corrige.', 'vivo'),
     'cadastro':     ('G', 'Cadastro e v&iacute;nculo', '--amber',
-                     u'O documento est&aacute; certo, mas aquilo contra o que ele resolve &mdash; estabelecimento, fornecedor, contrato, acesso &mdash; n&atilde;o est&aacute;. Fam&iacute;lia proposta.', 'proposto'),
+                     u'O documento est&aacute; certo, mas aquilo contra o que ele resolve &mdash; estabelecimento, fornecedor, contrato, acesso &mdash; n&atilde;o est&aacute;. '
+                     u'Existe no Live e no Demo do tax-rs desde 21/12/2026 (D110, D116); o app ainda n&atilde;o a tem.', 'live'),
     'fg':           ('H', 'Fato gerador e compet&ecirc;ncia', '--purple',
                      u'A data ou a regra que define quando o fato ocorreu n&atilde;o fecha. Fam&iacute;lia proposta.', 'proposto'),
     'fisco':        ('B', 'Confronto com o &oacute;rg&atilde;o', '--amber',
@@ -77,9 +79,9 @@ ONDE = {
 # (chave, titulo, prd, abertura)
 MODULOS = [
     ('ING', u'Ingest&atilde;o', 'prd-ingestao.html',
-     u'A porta de entrada. Toda ocorr&ecirc;ncia daqui tem a mesma consequ&ecirc;ncia: '
+     u'A porta de entrada. Quase toda ocorr&ecirc;ncia daqui tem a mesma consequ&ecirc;ncia: '
      u'o registro fiscal n&atilde;o nasce, e sem registro fiscal n&atilde;o h&aacute; cr&eacute;dito a apropriar '
-     u'(RN-ING-02). &Eacute; a fam&iacute;lia mais barata de resolver e a mais cara de ignorar.'),
+     u'(RN-ING-02). A exce&ccedil;&atilde;o &eacute; o DF sem CBS ou sem IBS destacado (INC-ING-10 e 11): ele entra, e falta o tributo. &Eacute; a fam&iacute;lia mais barata de resolver e a mais cara de ignorar.'),
     ('CAD', u'Cadastro &mdash; organiza&ccedil;&atilde;o, fornecedor e contrato',
      'prd-organizacao.html',
      u'O documento chega correto e mesmo assim n&atilde;o encontra onde pousar. '
@@ -153,14 +155,16 @@ add('INC-ING-01', u'Chave de acesso inv&aacute;lida', 'documento',
     'misto', 'vivo', 'chave_invalida')
 
 add('INC-ING-02', u'Chave repetida &mdash; documento j&aacute; existente', 'documento',
-    u'A chave de acesso j&aacute; est&aacute; registrada sob outro documento do mesmo cliente. Aceitar contaria o mesmo '
+    u'A chave de acesso j&aacute; est&aacute; registrada no mesmo cliente, e o documento que chega com ela &eacute; outro. Aceitar contaria o mesmo '
     u'cr&eacute;dito duas vezes. Em outro cliente a chave entra: a mesma nota &eacute; sa&iacute;da de um e entrada de outro.',
     'RN-ING-01, RF-ING-010',
-    u'Chave j&aacute; registrada no mesmo cliente com outro identificador de entrada (D-AT-cad-17). A ocorr&ecirc;ncia aponta o DF que j&aacute; tem a '
+    u'Chave j&aacute; registrada no mesmo cliente e documento diferente do gravado em emitente, destinat&aacute;rio, n&uacute;mero, '
+    u'data de emiss&atilde;o ou valor total. O reenvio do mesmo documento tamb&eacute;m &eacute; recusado, mas n&atilde;o abre ocorr&ecirc;ncia, '
+    u'nem com outro identificador de entrada (tax-rs, D112, PR #135). A ocorr&ecirc;ncia aponta o DF que j&aacute; tem a '
     u'chave, uma por chave.',
     'critica',
-    u'Descartar a reimporta&ccedil;&atilde;o. Se os dois documentos tiverem valores diferentes, '
-    u'&eacute; o ERP que est&aacute; emitindo chave duplicada &mdash; escalar ao time t&eacute;cnico do cliente.',
+    u'Conferir qual dos dois documentos &eacute; o certo e descartar o outro. '
+    u'Se o ERP est&aacute; emitindo chave duplicada, escalar ao time t&eacute;cnico do cliente.',
     'misto', 'vivo', 'duplicidade_rf')
 
 add('INC-ING-03', u'Leiaute ilegível ou fora do esquema', 'documento',
@@ -219,24 +223,53 @@ add('INC-ING-07', u'Data de emiss&atilde;o ausente ou n&atilde;o interpret&aacut
     'misto')
 
 add('INC-ING-08', u'Documento sem os dois registros fiscais esperados', 'documento',
-    u'Um DF gera tipicamente um RF de IBS e um de CBS. Sair com um s&oacute; significa '
-    u'tributo n&atilde;o reconhecido no documento ou falha de gera&ccedil;&atilde;o.',
-    'RN-ING-06',
-    u'Contagem de RFs por DF ao final da ingest&atilde;o.',
+    u'Um DF gera tipicamente um RF de IBS e um de CBS. Sair com um s&oacute; &eacute; falha de gera&ccedil;&atilde;o do registro. '
+    u'O tributo que o emitente n&atilde;o destacou n&atilde;o cai aqui: &eacute; a INC-ING-10 ou a INC-ING-11.',
+    'RN-ING-06, RN-ING-10',
+    u'Contagem de RFs por DF ao final da ingest&atilde;o. A transfer&ecirc;ncia entre estabelecimentos fica fora: sem '
+    u'tributo, ela n&atilde;o gera RF.',
     'alta',
-    u'Conferir os grupos de IBS e CBS no XML. Documento leg&iacute;timo com um tributo s&oacute; '
-    u'(imunidade, suspens&atilde;o) precisa ser marcado como tal, n&atilde;o tratado como falha.',
+    u'Reprocessar a ingest&atilde;o do documento. Se faltar o destaque no XML, seguir a INC-ING-10 ou a INC-ING-11.',
     'dentro')
 
 add('INC-ING-09', u'Documento recusado na verifica&ccedil;&atilde;o fiscal', 'documento',
     u'Alguma verifica&ccedil;&atilde;o de conte&uacute;do reprovou &mdash; CST inv&aacute;lido, base incompat&iacute;vel '
-    u'com al&iacute;quota, tributo ausente onde &eacute; obrigat&oacute;rio.',
+    u'com al&iacute;quota. O tributo n&atilde;o destacado n&atilde;o &eacute; recusa: o DF entra e abre a INC-ING-10 ou a INC-ING-11.',
     'RN-ING-02, RN-ING-07',
     u'Bateria de verifica&ccedil;&otilde;es de conte&uacute;do, antes de gerar o RF.',
     'critica',
     u'A corre&ccedil;&atilde;o &eacute; do emitente: carta de corre&ccedil;&atilde;o quando cab&iacute;vel, substitui&ccedil;&atilde;o '
     u'quando n&atilde;o. O SplitHub s&oacute; registra o motivo e cobra pela r&eacute;gua de automa&ccedil;&atilde;o.',
     'fora')
+
+# No Live e no Demo do tax-rs (D107, PR #127; D129, PR #148; D133, PR #159). O app ainda nao abre.
+add('INC-ING-10', u'DF sem CBS destacada', 'documento',
+    u'O DF entrou e o emitente n&atilde;o destacou a CBS: o grupo do IBS e da CBS n&atilde;o veio no XML; o total da CBS &eacute; zero '
+    u'com algum item zerado sem justificativa, ou com item que destaca a CBS; ou o total &eacute; maior que zero e algum item est&aacute; '
+    u'zerado sem justificativa. Justificam o zero do item, nesta ordem: CST 410 (imunidade ou n&atilde;o incid&ecirc;ncia), '
+    u'CST 620 (tributa&ccedil;&atilde;o monof&aacute;sica), redu&ccedil;&atilde;o de 100% da al&iacute;quota e arredondamento da al&iacute;quota de '
+    u'teste de 2026 (0,9% sobre base menor que R$ 0,56). Total zero com todos os itens justificados &eacute; s&oacute; alerta (se&ccedil;&atilde;o 04).',
+    'RN-ING-16, RN-ING-06; tax-rs D107, D129 e D133',
+    u'Na entrada do DF, pelos itens do XML; sem os itens, pelo total e pela base. Uma por RF, com o valor da CBS do RF e a '
+    u'data em que o sistema processou o DF. N&atilde;o julga a transfer&ecirc;ncia entre estabelecimentos (vale a INC-TR-01) nem o '
+    u'DF do Simples Nacional aceito sem o grupo de totais. A redu&ccedil;&atilde;o parcial com al&iacute;quota zerada segue abrindo. '
+    u'Limite: o DF recebido em JSON n&atilde;o traz o grupo da redu&ccedil;&atilde;o, e o CST 200 zerado abre a ocorr&ecirc;ncia. '
+    u'No Live e no Demo do tax-rs; o app ainda n&atilde;o abre.',
+    'critica',
+    u'Pedir ao emitente a corre&ccedil;&atilde;o ou a substitui&ccedil;&atilde;o do DF, ou confirmar a isen&ccedil;&atilde;o, a imunidade ou a '
+    u'n&atilde;o incid&ecirc;ncia (5 dias &uacute;teis). No tax-rs fecha sozinha quando a causa some: &ldquo;Documento substitu&iacute;do&rdquo; '
+    u'quando o DF sai, &ldquo;Causa sanada na origem&rdquo; quando o zero passa a ser justificado.',
+    'misto', 'live', 'df_sem_cbs_destacada')
+
+add('INC-ING-11', u'DF sem IBS destacado', 'documento',
+    u'Mesma falha no IBS, com a mesma ordem de justificativas. A redu&ccedil;&atilde;o de 100% precisa valer nas duas esferas, ou '
+    u'numa delas com a outra sem al&iacute;quota. No arredondamento da al&iacute;quota de teste, a base &eacute; menor que R$ 5,00 (0,1%).',
+    'RN-ING-16, RN-ING-06; tax-rs D107, D129 e D133',
+    u'Como a INC-ING-10, com o valor do IBS do RF. O zero s&oacute; por arredondamento &eacute; o caso mais comum no IBS e fica no '
+    u'alerta. No Live e no Demo do tax-rs; o app ainda n&atilde;o abre.',
+    'critica',
+    u'Id&ecirc;ntico &agrave; CBS (5 dias &uacute;teis). Sem os dois tributos, abrem duas ocorr&ecirc;ncias, uma por tributo.',
+    'misto', 'live', 'df_sem_ibs_destacado')
 
 # ---- CAD -------------------------------------------------------------------
 add('INC-CAD-01', u'Vig&ecirc;ncias de contrato sobrepostas, ou DF sem contrato nomeado com multi-contratos', 'cadastro',
@@ -362,7 +395,8 @@ add('INC-FG-03', u'Fato gerador divergente do apurado pelo &oacute;rg&atilde;o',
     u'O documento aparece na apura&ccedil;&atilde;o assistida de outra compet&ecirc;ncia. '
     u'Aparenta diverg&ecirc;ncia de valor e &eacute; diverg&ecirc;ncia de data.',
     'RN-CONC-01, RN-ING-03',
-    u'Confronto de compet&ecirc;ncia no extrato do &oacute;rg&atilde;o.',
+    u'Confronto de compet&ecirc;ncia no extrato do &oacute;rg&atilde;o. Na CBS, o tax-rs j&aacute; confere o per&iacute;odo do arquivo '
+    u'da Receita Federal com o m&ecirc;s da emiss&atilde;o: &eacute; a INC-CONC-25.',
     'alta',
     u'Corrigir a classifica&ccedil;&atilde;o local quando o &oacute;rg&atilde;o estiver certo. '
     u'Quando o &oacute;rg&atilde;o estiver errado, o caminho &eacute; a impugna&ccedil;&atilde;o &mdash; fora do produto.',
@@ -414,10 +448,15 @@ add('INC-CONC-04', u'Al&iacute;quota de CBS incorreta', 'fisco',
 
 add('INC-CONC-05', u'DF sem registro na apura&ccedil;&atilde;o assistida', 'fisco',
     u'O documento existe na plataforma e n&atilde;o aparece no extrato do &oacute;rg&atilde;o. '
-    u'S&oacute; vira ocorr&ecirc;ncia 30 dias depois da emiss&atilde;o. No documento de sa&iacute;da, o d&eacute;bito '
+    u'S&oacute; vira ocorr&ecirc;ncia 30 dias depois da emiss&atilde;o; com dados reais, 30 dias contados da data mais recente '
+    u'entre a emiss&atilde;o e a chegada do primeiro arquivo da raiz do CNPJ e do tributo. No documento de sa&iacute;da, o d&eacute;bito '
     u'fica em <em>Em an&aacute;lise pelo &oacute;rg&atilde;o</em>, pela estimativa do SplitHub, at&eacute; o &oacute;rg&atilde;o registr&aacute;-lo (RN-DEB-10).',
-    'RN-INC-07, RN-DEB-10, art. 46',
-    u'Confronto CAPUR por aus&ecirc;ncia, com carência de 30 dias.',
+    'RN-INC-07, RN-DEB-10, RN-CONC-31, art. 46; tax-rs D106',
+    u'Confronto CAPUR por aus&ecirc;ncia, com carência de 30 dias. No Live do tax-rs com dados reais, enquanto n&atilde;o chega o '
+    u'primeiro arquivo da apura&ccedil;&atilde;o daquela raiz e daquele tributo, a CAPUR fica pendente, <em>Aguardando o arquivo</em> da '
+    u'Receita Federal (CBS) ou do Comit&ecirc; Gestor (IBS), e nada abre; a ocorr&ecirc;ncia que j&aacute; estava aberta fecha. '
+    u'Ainda n&atilde;o h&aacute; importa&ccedil;&atilde;o do IBS, ent&atilde;o todo DF com IBS espera. Aguardar &eacute; o padr&atilde;o de cada cliente; ainda n&atilde;o h&aacute; tela para '
+    u'mudar. No Simulado vale s&oacute; a car&ecirc;ncia da emiss&atilde;o.',
     'critica',
     u'Conferir se o documento foi efetivamente transmitido. '
     u'Documento n&atilde;o transmitido n&atilde;o gera cr&eacute;dito &mdash; a a&ccedil;&atilde;o &eacute; do emitente.',
@@ -427,7 +466,8 @@ add('INC-CONC-06', u'Registro na apura&ccedil;&atilde;o assistida sem DF', 'fisc
     u'O &oacute;rg&atilde;o apurou um documento que a plataforma n&atilde;o tem. '
     u'&Eacute; cr&eacute;dito dispon&iacute;vel que ningu&eacute;m est&aacute; aproveitando.',
     'RN-CONC-06',
-    u'Confronto CAPUR reverso, a partir do extrato.',
+    u'Confronto CAPUR reverso, a partir do extrato. A importa&ccedil;&atilde;o dos arquivos da CBS no tax-rs n&atilde;o abre este tipo: o '
+    u'registro sem DF no cliente &eacute; s&oacute; contado e ignorado (RN-CONC-29, D105).',
     'alta',
     u'Importar o documento faltante. Se o ERP n&atilde;o o tem, a origem &eacute; uma '
     u'opera&ccedil;&atilde;o fora do fluxo &mdash; investigar antes de importar manualmente.',
@@ -482,7 +522,7 @@ add('INC-CONC-11', u'IBS sem confer&ecirc;ncia autom&aacute;tica dispon&iacute;v
     'alta',
     u'Conferir manualmente pelo portal do Comit&ecirc; Gestor at&eacute; a integra&ccedil;&atilde;o entrar. '
     u'O MOC v1.10 j&aacute; publicou as APIs &mdash; ver '
-    u'<a href="integracao-apis-reforma.html#f">cronograma</a>.',
+    u'<a href="integracao-apis-reforma.html#f1">cronograma</a>.',
     'fora')
 
 add('INC-CONC-12', u'Movimento n&atilde;o refletido pelo &oacute;rg&atilde;o', 'fisco',
@@ -594,6 +634,58 @@ add('INC-CONC-21', u'Dados do Simples inconsistentes no DF', 'documento',
     'media',
     u'O emitente substitui o documento (5 dias &uacute;teis).',
     'fora', 'live', 'capur_simples', desligado=True)
+
+# ---- CONC . campos do arquivo da apuracao assistida da CBS -----------------
+# No Live do tax-rs desde a D105 (PRs #125 e #127); o Demo tem um cartao de cada. O app ainda nao abre.
+_ARQ = (u'Na importa&ccedil;&atilde;o do arquivo da apura&ccedil;&atilde;o assistida da CBS, da Receita Federal. Uma por chave, tributo e tipo; '
+        u'nova importa&ccedil;&atilde;o n&atilde;o reabre. No Live e no Demo do tax-rs; o app ainda n&atilde;o abre.')
+_ARQ_FIM = (u' N&atilde;o fecha sozinha: uma pessoa resolve com o desfecho (15 dias &uacute;teis).')
+
+add('INC-CONC-22', u'Registro da apura&ccedil;&atilde;o no sentido contr&aacute;rio ao DF', 'fisco',
+    u'A Receita Federal trouxe um registro de cr&eacute;dito para um DF de sa&iacute;da, ou de d&eacute;bito para um DF de entrada. '
+    u'O registro n&atilde;o move nenhum valor.',
+    'RN-CONC-32, RN-CONC-01; tax-rs D105',
+    _ARQ + u' Com o sentido trocado, os outros campos n&atilde;o s&atilde;o comparados.',
+    'critica',
+    u'Conferir o sentido do DF na apura&ccedil;&atilde;o da Receita Federal ou pedir ao emitente a corre&ccedil;&atilde;o do documento.' + _ARQ_FIM,
+    'misto', 'live', 'apur_sentido_trocado')
+
+add('INC-CONC-23', u'Modelo do DF diferente na apura&ccedil;&atilde;o assistida', 'fisco',
+    u'O modelo do documento no registro da Receita Federal n&atilde;o &eacute; o do DF. Os valores do registro seguem para o RF, '
+    u'e o status da CAPUR continua decidido s&oacute; pelo valor.',
+    'RN-CONC-32, RN-CONC-01; tax-rs D105',
+    _ARQ,
+    'media',
+    u'Conferir o modelo na apura&ccedil;&atilde;o da Receita Federal ou pedir ao emitente a corre&ccedil;&atilde;o ou a substitui&ccedil;&atilde;o.' + _ARQ_FIM,
+    'misto', 'live', 'apur_modelo_divergente')
+
+add('INC-CONC-24', u'Data de emiss&atilde;o do DF diferente na apura&ccedil;&atilde;o assistida', 'fisco',
+    u'A data e hora de emiss&atilde;o no registro da Receita Federal n&atilde;o &eacute; a do DF. O mesmo instante escrito em outro fuso '
+    u'n&atilde;o diverge. Os valores seguem para o RF, e o status da CAPUR n&atilde;o muda.',
+    'RN-CONC-32, RN-ING-03; tax-rs D105',
+    _ARQ,
+    'media',
+    u'Conferir a data na apura&ccedil;&atilde;o da Receita Federal ou pedir ao emitente a corre&ccedil;&atilde;o ou a substitui&ccedil;&atilde;o.' + _ARQ_FIM,
+    'misto', 'live', 'apur_emissao_divergente')
+
+add('INC-CONC-25', u'Per&iacute;odo da apura&ccedil;&atilde;o assistida incompat&iacute;vel com a emiss&atilde;o do DF', 'fisco',
+    u'No d&eacute;bito, o per&iacute;odo de apura&ccedil;&atilde;o tem de ser o m&ecirc;s da emiss&atilde;o. No cr&eacute;dito, s&oacute; diverge o per&iacute;odo '
+    u'<strong>anterior</strong> &agrave; emiss&atilde;o: o posterior &eacute; apropria&ccedil;&atilde;o leg&iacute;tima. Os valores seguem para o RF, e o '
+    u'status da CAPUR n&atilde;o muda.',
+    'RN-CONC-32, RN-ING-03; tax-rs D105',
+    _ARQ + u' &Eacute; a parte da INC-FG-03 que o tax-rs j&aacute; confere, s&oacute; na CBS.',
+    'media',
+    u'Conferir o per&iacute;odo na apura&ccedil;&atilde;o da Receita Federal ou pedir ao emitente a corre&ccedil;&atilde;o ou a substitui&ccedil;&atilde;o.' + _ARQ_FIM,
+    'misto', 'live', 'apur_periodo_divergente')
+
+add('INC-CONC-26', u'Contribuinte da apura&ccedil;&atilde;o assistida diferente do DF', 'fisco',
+    u'A raiz do CNPJ da apura&ccedil;&atilde;o n&atilde;o &eacute; a da empresa no DF: o destinat&aacute;rio na entrada, o emitente na sa&iacute;da. '
+    u'O registro n&atilde;o move nenhum valor.',
+    'RN-CONC-32, RN-CONC-01; tax-rs D105',
+    _ARQ + u' Com o contribuinte diferente, os outros campos n&atilde;o s&atilde;o comparados.',
+    'critica',
+    u'Conferir o contribuinte na apura&ccedil;&atilde;o da Receita Federal ou pedir ao emitente a corre&ccedil;&atilde;o ou a substitui&ccedil;&atilde;o.' + _ARQ_FIM,
+    'misto', 'live', 'apur_contribuinte_divergente')
 
 # ---- CRE -------------------------------------------------------------------
 add('INC-CRE-01', u'Glosa total do cr&eacute;dito', 'ciclo',
@@ -728,8 +820,9 @@ add('INC-DEB-02', u'D&eacute;bito extinto sem m&eacute;todo ou data registrados'
 
 add('INC-DEB-03', u'Documento de sa&iacute;da sem registro de d&eacute;bito', 'documento',
     u'Documento de sa&iacute;da importado que n&atilde;o gerou registro de d&eacute;bito.',
-    'RN-DEB-01, RN-ING-06',
-    u'Contagem de registros por DF de sa&iacute;da.',
+    'RN-DEB-01, RN-DEB-11, RN-ING-06',
+    u'Contagem de registros por DF de sa&iacute;da. A sa&iacute;da por transfer&ecirc;ncia entre estabelecimentos, sem destaque, n&atilde;o '
+    u'gera d&eacute;bito e fica fora.',
     'alta',
     u'Reprocessar a ingest&atilde;o. Sa&iacute;da sem d&eacute;bito subdeclara a apura&ccedil;&atilde;o do per&iacute;odo &mdash; '
     u'o erro aparece como saldo a recolher menor do que o devido.',
@@ -746,44 +839,55 @@ add('INC-DEB-04', u'D&eacute;bito retido por inconsist&ecirc;ncia aberta', 'cicl
     'dentro')
 
 # ---- TR --------------------------------------------------------------------
-# Proposta da NF de transferencia v1.1 (20/12/2026, D-TR-06). Nada no produto ainda.
+# Proposta da NF de transferencia v1.1 (20/12/2026, D-TR-06). No Live do tax-rs desde 21/12/2026
+# (D110, PR #131; D120, PR #162) e no Demo, um cartao de cada (D116, PR #138). O app ainda nao abre.
+_TR = (u' Uma vez por documento, julgada na entrada: n&atilde;o reabre depois de resolvida. No Live e no Demo do tax-rs; o app '
+       u'ainda n&atilde;o abre.')
 add('INC-TR-01', u'Transfer&ecirc;ncia com IBS ou CBS destacado', 'documento',
     u'Nota entre estabelecimentos da mesma raiz com valor de IBS ou CBS. A apura&ccedil;&atilde;o assistida lan&ccedil;a o '
     u'd&eacute;bito na sa&iacute;da e o cr&eacute;dito na entrada; o cr&eacute;dito de opera&ccedil;&atilde;o sem incid&ecirc;ncia fica sujeito a glosa '
     u'e o d&eacute;bito precisa ser extinto.',
     'RN-ING-09, RN-ING-10, RN-CRE-35, RN-DEB-11, LC 214 art. 6&ordm; II',
-    u'Na ingest&atilde;o: emitente e destinat&aacute;rio da mesma raiz e total de IBS ou CBS maior que zero. Uma por tributo.',
+    u'Na ingest&atilde;o: emitente e destinat&aacute;rio da mesma raiz e total de IBS ou CBS maior que zero. Uma por tributo, com o '
+    u'valor destacado.' + _TR + u' Limite no Live: s&oacute; os RFs da origem ganham a marca de inconsistente.',
     'alta',
     u'O emitente faz a nota de ajuste, ou cancela e reemite com CST 410 e 410002. At&eacute; l&aacute;, os registros '
-    u'seguem como a apura&ccedil;&atilde;o assistida.',
-    'misto')
+    u'seguem como a apura&ccedil;&atilde;o assistida. Fecha sozinha se o DF sai (&ldquo;Documento substitu&iacute;do&rdquo;).',
+    'misto', 'live', 'transf_tributo_destacado')
 
 add('INC-TR-02', u'Classifica&ccedil;&atilde;o de transfer&ecirc;ncia entre ra&iacute;zes diferentes', 'documento',
     u'Itens com CST 410 e 410002, mas emitente e destinat&aacute;rio s&atilde;o contribuintes diferentes, mesmo do '
     u'mesmo grupo. &Eacute; opera&ccedil;&atilde;o tributada sem destaque: falta o d&eacute;bito de quem vende e o cr&eacute;dito de quem compra.',
     'RN-ING-09, LC 214 art. 6&ordm; II',
-    u'Na ingest&atilde;o: classifica&ccedil;&atilde;o 410002 em algum item e ra&iacute;zes de CNPJ diferentes.',
+    u'Na ingest&atilde;o: CST 410 com 410002 em algum item e ra&iacute;zes de CNPJ diferentes, ou destinat&aacute;rio CPF. Sem os itens, '
+    u'n&atilde;o &eacute; julgada.' + _TR,
     'alta',
-    u'O emitente faz a nota de ajuste com o imposto, ou o cliente registra a justificativa.',
-    'misto')
+    u'O emitente faz a nota de ajuste com o imposto, ou o cliente registra a justificativa. Fecha sozinha se o DF sai '
+    u'(&ldquo;Documento substitu&iacute;do&rdquo;).',
+    'misto', 'live', 'transf_raizes_diferentes')
 
 add('INC-TR-03', u'Transfer&ecirc;ncia sem a classifica&ccedil;&atilde;o 410002', 'documento',
     u'Nota entre estabelecimentos da mesma raiz, sem destaque, com itens em outra classifica&ccedil;&atilde;o. O efeito '
     u'fiscal &eacute; o mesmo, mas o documento descreve outra opera&ccedil;&atilde;o.',
     'RN-ING-09',
-    u'Na ingest&atilde;o: mesma raiz, IBS e CBS zero e algum item sem CST 410 com 410002.',
+    u'Na ingest&atilde;o: mesma raiz, IBS e CBS zero e algum item sem CST 410 com 410002. Sem os itens, n&atilde;o &eacute; '
+    u'julgada.' + _TR,
     'media',
-    u'Corrigir a classifica&ccedil;&atilde;o no ERP do emitente, ou registrar a justificativa.',
-    'misto')
+    u'Corrigir a classifica&ccedil;&atilde;o no ERP do emitente, ou registrar a justificativa. Fecha sozinha se o DF sai '
+    u'(&ldquo;Documento substitu&iacute;do&rdquo;).',
+    'misto', 'live', 'transf_sem_410002')
 
 add('INC-TR-04', u'Estabelecimento da mesma raiz n&atilde;o cadastrado', 'cadastro',
-    u'Uma das pontas da transfer&ecirc;ncia &eacute; um CNPJ do cliente que n&atilde;o est&aacute; no cadastro de estabelecimentos. '
+    u'Uma das pontas da transfer&ecirc;ncia &eacute; um CNPJ da raiz do cliente que n&atilde;o est&aacute; no cadastro de estabelecimentos. '
     u'A ponta fica registrada &ldquo;a cadastrar&rdquo;.',
     'RN-ING-11',
-    u'Na ingest&atilde;o: CNPJ da mesma raiz do outro lado, fora do cadastro.',
+    u'Na ingest&atilde;o: CNPJ da mesma raiz do outro lado, fora do cadastro.' + _TR,
     'media',
-    u'Cadastrar o estabelecimento. A ponta passa a ele e a ocorr&ecirc;ncia fecha sozinha.',
-    'dentro')
+    u'Cadastrar o estabelecimento. A ponta passa a ele e a ocorr&ecirc;ncia fecha sozinha, com o desfecho &ldquo;Estabelecimento '
+    u'cadastrado&rdquo; (no Live do tax-rs, D120). Limite: a ponta de um CNPJ cadastrado antes dessa mudan&ccedil;a s&oacute; passa quando o '
+    u'cadastro &eacute; gravado de novo. Se o CNPJ n&atilde;o &eacute; do cliente, resolver com o desfecho &ldquo;CNPJ n&atilde;o &eacute; estabelecimento '
+    u'do cliente&rdquo;.',
+    'dentro', 'live', 'transf_estab_nao_cadastrado')
 
 # ---- APU -------------------------------------------------------------------
 add('INC-APU-01', u'Cr&eacute;dito compensado antes do per&iacute;odo de apropria&ccedil;&atilde;o', 'ciclo',
@@ -1535,7 +1639,7 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   precisa resolver&rdquo;, virou uma linha do cat&aacute;logo.</p>
   <p>O resultado s&atilde;o <strong>%(tot)d ocorr&ecirc;ncias</strong>, das quais %(vivos)d j&aacute; existem no
   produto (app), %(live)d s&atilde;o detectadas s&oacute; no Live do tax-rs (%(live_desl)d delas
-  dependem de um recurso hoje desligado) e <strong>%(prop)d s&atilde;o propostas</strong>. Nenhuma das propostas &eacute; especula&ccedil;&atilde;o:
+  dependem de um recurso hoje desligado; o Demo mostra exemplos de parte delas) e <strong>%(prop)d s&atilde;o propostas</strong>. Nenhuma das propostas &eacute; especula&ccedil;&atilde;o:
   cada uma cita a regra que a sustenta.</p>
   <div class="callout info">
     <div class="ct">O crit&eacute;rio que ordena tudo</div>
@@ -1549,15 +1653,17 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
 <div class="section" id="s02">
   <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Taxonomia: as fam&iacute;lias</span></div>
   <p>A fam&iacute;lia responde <strong>de onde a falha veio</strong>, e por consequ&ecirc;ncia quem a resolve.
-  Seis fam&iacute;lias j&aacute; existem no produto. A leitura dos PRDs mostrou duas lacunas, propostas aqui.
-  E uma terceira, a dos <strong>eventos fiscais</strong>, foi aprovada em 30/09/2026 pela D-13, com cat&aacute;logo pr&oacute;prio.</p>
+  Seis fam&iacute;lias j&aacute; existem no produto. A leitura dos PRDs mostrou duas lacunas: a G, que o tax-rs j&aacute; tem e o
+  app ainda n&atilde;o, e a H, que segue proposta. E uma terceira, a dos <strong>eventos fiscais</strong>, foi aprovada em 30/09/2026 pela D-13, com cat&aacute;logo pr&oacute;prio.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Letra</th><th>Fam&iacute;lia</th><th>O que re&uacute;ne</th><th>Ocorr&ecirc;ncias</th><th>Estado</th>
   </tr></thead><tbody>%(famtab)s</tbody></table></div>
   <div class="callout warn">
     <div class="ct">Duas fam&iacute;lias novas, e por qu&ecirc;</div>
-    <p><strong>G &mdash; Cadastro e v&iacute;nculo</strong> re&uacute;ne %(g)d ocorr&ecirc;ncias que hoje n&atilde;o t&ecirc;m
-    onde morar. O documento chega perfeito e mesmo assim n&atilde;o produz cr&eacute;dito, porque o
+    <p><strong>G &mdash; Cadastro e v&iacute;nculo</strong> re&uacute;ne %(g)d ocorr&ecirc;ncias que no app n&atilde;o t&ecirc;m
+    onde morar. No tax-rs a fam&iacute;lia existe desde 21/12/2026 (D110) e abre %(g_live)d delas, a
+    <a href="#INC-TR-04">INC-TR-04</a>. O dono (Administrador do cliente, com o time fiscal) e o prazo de 5 dias &uacute;teis
+    s&atilde;o hip&oacute;tese do tax-rs, a confirmar na DC-04, e a fam&iacute;lia ainda n&atilde;o entra na matriz do Atendimento. O documento chega perfeito e mesmo assim n&atilde;o produz cr&eacute;dito, porque o
     estabelecimento n&atilde;o est&aacute; cadastrado, o contrato venceu ou duas vig&ecirc;ncias se sobrep&otilde;em.
     N&atilde;o &eacute; falha de documento &mdash; for&ccedil;&aacute;-las na fam&iacute;lia A faria o time fiscal procurar
     o erro no XML, onde ele n&atilde;o est&aacute;.</p>
@@ -1611,8 +1717,8 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
 <div class="section" id="s04">
   <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">A fronteira: o que n&atilde;o vira ocorr&ecirc;ncia</span></div>
   <p>Nem toda regra violada produz uma inconsist&ecirc;ncia. Tr&ecirc;s categorias de regra foram lidas e
-  deliberadamente deixadas fora do cat&aacute;logo &mdash; e sab&ecirc;-lo &eacute; t&atilde;o &uacute;til quanto a lista. Uma quarta
-  categoria veio de uma decis&atilde;o, e n&atilde;o de uma regra: o alerta de compet&ecirc;ncia (D-14).</p>
+  deliberadamente deixadas fora do cat&aacute;logo &mdash; e sab&ecirc;-lo &eacute; t&atilde;o &uacute;til quanto a lista. Outras duas
+  vieram de decis&otilde;es: o alerta de compet&ecirc;ncia (D-14) e o alerta informativo do destaque zero justificado (tax-rs, D107).</p>
   <div class="flow">
     <div class="flow-step"><div class="flow-k">n&atilde;o entra</div><div class="flow-t">Valida&ccedil;&atilde;o bloqueante</div>
       <div class="flow-d">O produto recusa no salvamento. N&atilde;o h&aacute; estado inconsistente para registrar.</div></div>
@@ -1622,6 +1728,8 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       <div class="flow-d">O fato existe e ainda n&atilde;o &eacute; ocorr&ecirc;ncia. S&oacute; vira depois do prazo.</div></div>
     <div class="flow-step"><div class="flow-k">n&atilde;o entra</div><div class="flow-t">Alerta de compet&ecirc;ncia</div>
       <div class="flow-d">O dado est&aacute; certo; o per&iacute;odo &eacute; que j&aacute; fechou. Pede decis&atilde;o, n&atilde;o corre&ccedil;&atilde;o.</div></div>
+    <div class="flow-step"><div class="flow-k">n&atilde;o entra</div><div class="flow-t">Alerta informativo</div>
+      <div class="flow-d">O dado est&aacute; certo e chama a aten&ccedil;&atilde;o. O detalhe mostra o motivo; n&atilde;o h&aacute; o que resolver.</div></div>
   </div>
   <div class="table-wrap"><table><thead><tr>
     <th>Regra</th><th>Por que n&atilde;o vira ocorr&ecirc;ncia</th><th>Categoria</th>
@@ -1646,6 +1754,16 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       remetente e n&atilde;o h&aacute; registro para conferir. A chave no formato que n&atilde;o confere com o documento
       &eacute; a INC-ING-01.</td>
       <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">RF-ING-010</td>
+      <td><strong>Reenvio do mesmo documento</strong>: a chave j&aacute; est&aacute; no cliente e emitente, destinat&aacute;rio, n&uacute;mero, data
+      de emiss&atilde;o e valor total s&atilde;o os gravados. &Eacute; recusado, sem ocorr&ecirc;ncia (tax-rs, D112). Se algum deles
+      for diferente, &eacute; a <a href="#INC-ING-02">INC-ING-02</a>.</td>
+      <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">RN-ING-16</td>
+      <td>CBS ou IBS zero com <strong>todos os itens justificados</strong> &mdash; CST 410, CST 620 (monof&aacute;sica), redu&ccedil;&atilde;o de
+      100%% da al&iacute;quota ou arredondamento da al&iacute;quota de teste &mdash; fica s&oacute; como alerta na aba Alertas do DF e do RF, com o motivo.
+      Sem justificativa em algum item, &eacute; a <a href="#INC-ING-10">INC-ING-10</a> ou a <a href="#INC-ING-11">INC-ING-11</a>.</td>
+      <td>Alerta informativo</td></tr>
     <tr><td class="mono">RN-ORG-13<br>RN-ORG-14</td>
       <td>Nas funcionalidades por cliente do painel da plataforma, o salvamento que desliga o In&iacute;cio, passa de 64
       rotas ou traz rota fora do formato <strong>&eacute; recusado inteiro</strong>.</td>
@@ -1667,7 +1785,7 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       <td>D&eacute;bito de documento de sa&iacute;da que o &oacute;rg&atilde;o ainda n&atilde;o registrou (sem o D01 da CBS ou o
       IBS-02 do IBS) fica na parcela <strong>Em an&aacute;lise pelo &oacute;rg&atilde;o</strong>, pela estimativa do SplitHub.
       A parcela &eacute; derivada da aus&ecirc;ncia do registro e zera quando ele chega; fica fora do art. 53 e dos vencidos.
-      O registro que n&atilde;o chega em 30 dias &eacute; a <a href="#INC-CONC-05">INC-CONC-05</a>; o valor registrado
+      O registro que n&atilde;o chega em 30 dias, contados como na RN-CONC-31, &eacute; a <a href="#INC-CONC-05">INC-CONC-05</a>; o valor registrado
       diferente da estimativa &eacute; a <a href="#INC-CONC-01">INC-CONC-01</a> ou a <a href="#INC-CONC-02">INC-CONC-02</a>;
       o que passa do apurado &eacute; o n&atilde;o processado da RN-CONC-28.</td>
       <td>Car&ecirc;ncia declarada</td></tr>
@@ -1701,9 +1819,12 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       d&eacute;bito s&atilde;o <strong>derivados na leitura, nunca armazenados</strong>. N&atilde;o existe um segundo
       valor com que possam divergir.</td>
       <td>Estado derivado</td></tr>
-    <tr><td class="mono">RN-INC-07</td>
+    <tr><td class="mono">RN-INC-07<br>RN-CONC-31</td>
       <td>DF sem registro na apura&ccedil;&atilde;o assistida <strong>s&oacute; vira ocorr&ecirc;ncia 30 dias depois da
-      emiss&atilde;o</strong>. Antes disso, a aus&ecirc;ncia &eacute; esperada &mdash; o &oacute;rg&atilde;o ainda est&aacute; processando.</td>
+      emiss&atilde;o</strong>. Antes disso, a aus&ecirc;ncia &eacute; esperada &mdash; o &oacute;rg&atilde;o ainda est&aacute; processando.
+      Com dados reais no tax-rs (D106), sem o primeiro arquivo da raiz do CNPJ e do tributo a CAPUR fica
+      <em>Aguardando o arquivo</em>, sem prazo; quando ele chega, os 30 dias contam da data mais recente entre a emiss&atilde;o e
+      essa chegada.</td>
       <td>Car&ecirc;ncia declarada</td></tr>
     <tr><td class="mono">RN-INC-08</td>
       <td>Falha de integra&ccedil;&atilde;o <strong>s&oacute; vira ocorr&ecirc;ncia depois de esgotada a retentativa</strong>.
@@ -1735,7 +1856,7 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
 
 <div class="section" id="s05">
   <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Cat&aacute;logo por m&oacute;dulo</span></div>
-  <p>Treze blocos, na ordem do pipeline: o documento entra, encontra o cadastro, ganha
+  <p>Quatorze blocos, na ordem do pipeline: o documento entra, encontra o cadastro, ganha
   compet&ecirc;ncia, &eacute; confrontado com o &oacute;rg&atilde;o, vira cr&eacute;dito e d&eacute;bito, apura, paga, ressarce.
   Cada linha tem uma &acirc;ncora est&aacute;vel &mdash; <code>#INC-CONC-05</code> abre direto na ocorr&ecirc;ncia.</p>
   %(blocos)s
@@ -1784,9 +1905,9 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
     <p><strong>%(n_crit)d ocorr&ecirc;ncias s&atilde;o de tipo cr&iacute;tico e %(n_alta)d de tipo alto</strong> &mdash;
     juntas, %(pct_ca)d%% do cat&aacute;logo toca saldo ou prazo. A cobertura atual do produto se
     concentra em tr&ecirc;s fam&iacute;lias, B, E e D, que s&atilde;o exatamente as que a base sint&eacute;tica j&aacute;
-    produz. As fam&iacute;lias <strong>G (cadastro) e H (fato gerador) t&ecirc;m cobertura zero</strong>:
-    s&atilde;o %(gh)d ocorr&ecirc;ncias reais, com regra de neg&oacute;cio escrita, que hoje ningu&eacute;m v&ecirc; porque
-    nenhum m&oacute;dulo as abre.</p>
+    produz. As fam&iacute;lias <strong>G (cadastro) e H (fato gerador) t&ecirc;m cobertura zero no app</strong>:
+    s&atilde;o %(gh)d ocorr&ecirc;ncias reais, com regra de neg&oacute;cio escrita. O Live do tax-rs abre %(g_live)d da G, a INC-TR-04,
+    e nenhuma da H; as outras hoje ningu&eacute;m v&ecirc;, porque nenhum m&oacute;dulo as abre.</p>
   </div>
 </div>
 
@@ -1829,11 +1950,11 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
     <th>#</th><th>Decis&atilde;o</th><th>Por que precisa ser decidida</th><th>Trava</th>
   </tr></thead><tbody>
     <tr><td class="mono">DC-01</td>
-      <td>Criar as fam&iacute;lias <strong>G &mdash; Cadastro e v&iacute;nculo</strong> e
-      <strong>H &mdash; Fato gerador e compet&ecirc;ncia</strong> em <code>inc-catalogo.js</code>?</td>
-      <td>S&atilde;o %(gh)d ocorr&ecirc;ncias sem casa. For&ccedil;&aacute;-las nas fam&iacute;lias existentes manda o operador
+      <td>Criar a fam&iacute;lia <strong>H &mdash; Fato gerador e compet&ecirc;ncia</strong>? A G &mdash; Cadastro e v&iacute;nculo foi
+      decidida em 21/12/2026 (tax-rs, D110): existe no tax-rs, e falta lev&aacute;-la a <code>inc-catalogo.js</code>.</td>
+      <td>S&atilde;o %(h)d ocorr&ecirc;ncias sem casa. For&ccedil;&aacute;-las nas fam&iacute;lias existentes manda o operador
       procurar o erro no lugar errado.</td>
-      <td class="mono">%(gh)d tipos</td></tr>
+      <td class="mono">%(h)d tipos</td></tr>
     <tr><td class="mono">DC-02</td>
       <td>Qual subconjunto das %(prop)d propostas entra na pr&oacute;xima vers&atilde;o?</td>
       <td>Implementar todas de uma vez encheria a fila de ocorr&ecirc;ncias que ningu&eacute;m tem
@@ -1848,7 +1969,8 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
     <tr><td class="mono">DC-04</td>
       <td>Os prazos por fam&iacute;lia da
       <a href="prd-inconsistencias.html#resp">se&ccedil;&atilde;o 05 do PRD</a> foram estendidos &agrave;s seis
-      fam&iacute;lias vivas nesta revis&atilde;o. Falta decidir o prazo das duas propostas, G e H.</td>
+      fam&iacute;lias vivas. Falta confirmar o dono e o prazo da G &mdash; o tax-rs usa, como hip&oacute;tese, o Administrador do
+      cliente com o time fiscal e 5 dias &uacute;teis (D110) &mdash; e decidir os da H.</td>
       <td>G e H s&atilde;o de resolu&ccedil;&atilde;o interna e quase sempre r&aacute;pidas &mdash; mas travam documentos
       inteiros enquanto duram. Um prazo longo demais esconde cr&eacute;dito que nem chegou &agrave; base.</td>
       <td class="mono">2 fam&iacute;lias</td></tr>
@@ -1899,7 +2021,18 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.8</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.9</td><td class="mono">%(data)s</td>
+      <td><strong>O que o tax-rs passou a abrir em dezembro.</strong> Sete tipos novos, no Live e no Demo do tax-rs e ainda fora do
+      app: <strong>INC-ING-10 e 11</strong>, DF sem CBS e sem IBS destacado, com as justificativas do zero que ficam s&oacute; em alerta
+      (D107, D129 e D133; PRs #127, #148 e #159), e <strong>INC-CONC-22 a 26</strong>, os cinco campos do arquivo da
+      apura&ccedil;&atilde;o assistida da CBS conferidos com o DF (D105; PRs #125 e #127). INC-ING-08 e 09 deixam de tratar o tributo
+      n&atilde;o destacado. <strong>INC-TR-01 a 04</strong> passam a <em>no Live do tax-rs</em>, com a chave (D110 e D116; PRs #131 e
+      #138), e a INC-TR-04 fecha com o cadastro do estabelecimento (D120, PR #162). A <strong>fam&iacute;lia G</strong> existe no
+      tax-rs: a DC-01 fica s&oacute; com a H, e o dono e o prazo da G seguem hip&oacute;tese na DC-04. <strong>INC-CONC-05</strong> espera o
+      primeiro arquivo da raiz do CNPJ e do tributo (D106, PR #127). <strong>INC-ING-02</strong> s&oacute; abre quando o documento
+      reenviado &eacute; diferente do gravado (D112, PR #135). A fronteira ganha o reenvio do mesmo documento e o alerta do
+      destaque zero justificado. Acompanha Ingest&atilde;o 2.10 e Concilia&ccedil;&atilde;o 3.11. Vers&atilde;o anterior: <a href="versoes/catalogo-inconsistencias-v1.8.html">v1.8</a>.</td></tr>
+    <tr><td class="mono">v1.8</td><td class="mono">20/12/2026</td>
       <td><strong>Transfer&ecirc;ncia entre estabelecimentos</strong> (Ingest&atilde;o 2.8, RN-ING-09 a 12; Cr&eacute;dito 3.6.2;
       D&eacute;bito 1.7.3). Bloco novo, <strong>TR</strong>, com quatro tipos propostos, da
       <a href="proposta-nf-transferencia.html">proposta da NF de transfer&ecirc;ncia</a> v1.1 (D-TR-06): destaque indevido
@@ -1956,11 +2089,14 @@ for k in FAM_ORDEM:
     letra, nome, cor, desc, est = FAMILIAS[k]
     n = POR_FAM.get(k, 0)
     nv = sum(1 for e in C if e['fam'] == k and e['estado'] == 'vivo')
+    nl = sum(1 for e in C if e['fam'] == k and e['estado'] == 'live')
     tag = {'vivo': u'<span class="tag ok">no produto</span>',
+           'live': u'<span class="tag live">no Live do tax-rs</span>',
            'aprovado': u'<span class="tag ok">aprovada &middot; a implementar</span>'}.get(
         est, u'<span class="tag pend">proposta</span>')
     qtd = (u'39<div class="cel-reg">no dossi&ecirc;</div>' if k == 'eventos'
-           else u'%d<div class="cel-reg">%d no produto</div>' % (n, nv))
+           else u'%d<div class="cel-reg">%d no produto%s</div>'
+           % (n, nv, (u' &middot; %d s&oacute; no Live do tax-rs' % nl) if nl else ''))
     famtab.append(u'<tr><td>%s</td><td><strong>%s</strong></td><td>%s</td>'
                   u'<td class="mono">%s</td><td>%s</td></tr>'
                   % (chip(letra, cor), nome, desc, qtd, tag))
@@ -1974,6 +2110,7 @@ saida = HTML % dict(
     cob=int(round(VIVOS * 100.0 / TOT)),
     famtab='\n'.join(famtab),
     g=POR_FAM.get('cadastro', 0), h=POR_FAM.get('fg', 0),
+    g_live=sum(1 for e in C if e['fam'] == 'cadastro' and e['estado'] == 'live'),
     gh=POR_FAM.get('cadastro', 0) + POR_FAM.get('fg', 0),
     c_crit=chip(CRIT['critica'][0], CRIT['critica'][1]),
     c_alta=chip(CRIT['alta'][0], CRIT['alta'][1]),

@@ -29,8 +29,8 @@ import agregadas as AGR  # noqa: E402  temas, epicos e agregadas (tools/agregada
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v3.0'
-DATA = u'22/12/2026'
+VERSAO = u'v3.1'
+DATA = u'23/12/2026'
 BASE_MAPA = u'Mapa de Funcionalidades v2.24'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
@@ -171,14 +171,16 @@ FAIXAS = {
         'M1',
          'M1'],   # v2.19: regime cadastro x observado
     10: ['M0','M2','M0','M1','M1',
-         'M1','M1','M1','M1'],   # v2.20: funcionalidades por cliente (D-AT-cad-01)
+         'M1','M1','M1','M1',   # v2.20: funcionalidades por cliente (D-AT-cad-01)
+         'M1'],   # v3.1: limpeza do movimento do cliente (D104 do tax-rs)
     11: ['M0','M0','M1','M1','M1','M1','M1','M0','M1','M1','M0','M1','M1','M1','M2'],
     12: ['M0','M0','M0','M0','M0','M0','M0','M0','X','X','M1','M1','M2','M2','M1','M2'],
     13: ['M0','M1','M1','M1','M1','M1','M0','M0','M1','M1','M1','M0','M1','M1','M1','M1',],
     14: ['M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1'],
     15: ['M0','M0','M0','M0','M1','M0','M0','M1','M1',   # v2.20: na posicao 6, a listagem com a jornada (D-AT-conc-03) no lugar da F-06 retirada (D-AT-conc-04)
          'M1','M1','M1','M1','M1','M1','M1',   # v2.19: etapa 1 da CAPUR (calculadora); pausa pela D-AT-calc-05
-         'M1'],   # v2.20: conciliacao parcela a parcela por tributo
+         'M1',   # v2.20: conciliacao parcela a parcela por tributo
+         'M0'],   # v3.1: importacao do arquivo da apuracao assistida da CBS (D105 do tax-rs)
     16: ['M0','M1','M0','M0','M0','M0','M1','M1','M1','M1','M1','M1','M1','M1','M1'],
     17: ['M2','M2','M2','M2','M2'],
     18: ['M1','M1','M1','M1','M1','M0','M0','M0','M0','M0','M0','M1',
@@ -1050,13 +1052,19 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v3.1</div><div class="ver-desc">'
+  u'23/12/2026 — Base: <strong>Mapa v2.25</strong>, com os PRDs em dia com o tax-rs de 22/12/2026. Entram dois itens já construídos no tax-rs. '
+  u'A <a href="prd-conciliacao.html#f-14">importação do arquivo da apuração assistida da CBS</a> vai para “Confronto com a apuração assistida” (EP-06.2), em M0: sem a leitura do ente a cadeia não fecha. '
+  u'A <a href="prd-organizacao.html#f-12">limpeza do movimento do cliente</a> é funcionalidade nova (EP-28.4), em M1, a faixa das outras ferramentas do painel da plataforma. '
+  u'O total vai de 100 para %d funcionalidades (M0 %d, M1 %d, M2 %d) e de 436 para %d itens; nenhuma faixa anterior muda. <a href="versoes/priorizacao-mvp-v3.0.html">v3.0 arquivada</a>.</div></div>'
+  % (TOTAL, tot['M0'], tot['M1'], tot['M2'], N_ITENS))
 A(u'<div class="ver-row"><div class="ver-num">v3.0</div><div class="ver-desc">'
   u'22/12/2026 — Base: <strong>Mapa v2.24</strong>. A priorização passa a ser lida em <strong>Tema → Épico → Funcionalidade</strong>, e cada funcionalidade reúne os itens de uma seção '
   u'(<a href="proposta-temas-epicos.html">D-EP-01 a 08</a> e <a href="proposta-funcionalidades-agregadas.html">D-FA-01 a 09</a>). As 441 de antes viram <strong>%d funcionalidades</strong>, com %d itens: '
   u'cinco itens repetidos foram fundidos. A faixa passa a ser da funcionalidade: <strong>M0 %d</strong>, M1 %d e M2 %d. '
   u'Em itens, o M0 vai de 204 para %d. As duas de engenharia que estavam sem faixa entram com a base visual, no M0. '
   u'A nota de cada módulo dá lugar à de cada épico. <a href="versoes/priorizacao-mvp-v2.28.html">v2.28 arquivada</a>.</div></div>'
-  % (TOTAL, N_ITENS, tot['M0'], tot['M1'], tot['M2'], ITENS_M0))
+  % (100, 436, 53, 39, 8, 236))   # números da v3.0, congelados
 A(u'<div class="ver-row"><div class="ver-num">v2.28</div><div class="ver-desc">'
   u'21/12/2026 — Base: <strong>Mapa v2.23</strong>. A <strong>Transferência entre estabelecimentos</strong> foi construída no Live do tax-rs (<a href="taxrs-plano-transferencia.html">plano</a> v1.1, TR-0 a TR-5; <a href="prd-ingestao.html#f-09">PRD de Ingestão 2.9, F-09</a>): '
   u'sai das novas e entra no mapa, em Ingestão, com a mesma faixa, <strong>M0</strong>. O total e o M0 não mudam: a funcionalidade passa de nova a mapeada.</div></div>')
