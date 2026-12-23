@@ -51,7 +51,7 @@
         { v: 'dfs:manage', label: 'Corrigir e remover', desc: 'PATCH em pending/error e DELETE' }
       ],
       notas: [
-        '14 tipos de DF-e aceitos (NF-e, NFC-e, CT-e, MDF-e, NFCom, NFS-e…).',
+        'Aceita os DF-e com IBS/CBS (NF-e, NFC-e, CT-e, NFCom, NFS-e, NF-e ABI…). MDF-e, CF-e e GTV-e não são aceitos.',
         'XML assinado ou JSON equivalente aos grupos da NF-e 4.0.',
         'Grupo <code>items[].tax.ibs_cbs</code> obrigatório desde 01/01/2026.',
         'Lote de até 500 documentos; acima disso retorna 400.',
