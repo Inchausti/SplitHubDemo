@@ -29,7 +29,7 @@ import agregadas as AGR  # noqa: E402  temas, epicos e agregadas (tools/agregada
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v3.1'
+VERSAO = u'v3.2'
 DATA = u'23/12/2026'
 BASE_MAPA = u'Mapa de Funcionalidades v2.24'
 
@@ -315,6 +315,25 @@ ROTULO = {'M0': 'M0', 'M1': 'M1', 'M2': 'M2', 'X': 'Fora'}
 
 # funcionalidades que NAO existem no produto e entram na priorizacao mesmo assim
 NOVAS = {
+    10: [
+        (u'Subgrupos econômicos', 'c', 'M1', None,
+         u'Conjuntos nomeados de CNPJs do mesmo grupo econômico, por região, unidade ou atividade. Evitam marcar CNPJ a '
+         u'CNPJ em cada tela e acompanham os CNPJs que entram depois.'),
+        (u'Subgrupo no filtro global do cabeçalho', 'p', 'M1', None,
+         u'O seletor do cabeçalho passa a Grupo, Subgrupo e CNPJ, e recorta todas as telas à parte do grupo que a pessoa cuida.'),
+        (u'Coluna e filtro de subgrupo nas listagens', 'p', 'M1', None,
+         u'Toda listagem com CNPJ mostra e filtra o subgrupo econômico, com a opção dos CNPJs que não estão em nenhum.'),
+    ],
+    4: [
+        (u'Roteamento e fila por subgrupo econômico', 'c', 'M1', None,
+         u'O subgrupo vira critério da regra que escolhe o grupo de atendimento, e a fila e os indicadores podem ser vistos '
+         u'por subgrupo. Cada unidade recebe as ocorrências das suas empresas.'),
+    ],
+    13: [
+        (u'Subgrupo econômico na política RAD', 'c', 'M1', None,
+         u'O subgrupo do comprador vira condição da política, para o alcance e para a aprovação, e a cobertura aparece por '
+         u'subgrupo. Cada unidade tem a própria régua de recolhimento.'),
+    ],
     18: [
         (u'Motor de execução das automações', 'c', 'M0', None,
          u'O que faz a régua disparar: avaliação diária dos registros contra as etapas, respeito ao teto de envios e '
@@ -356,6 +375,11 @@ NOVAS = {
 
 # vinculo com o PRD das funcionalidades que ainda nao existem
 NOVAS_PRD = {
+    u'Subgrupos econômicos': 'prd-organizacao.html#f-13',
+    u'Subgrupo no filtro global do cabeçalho': 'prd-organizacao.html#f-14',
+    u'Coluna e filtro de subgrupo nas listagens': 'prd-organizacao.html#f-15',
+    u'Roteamento e fila por subgrupo econômico': 'prd-inconsistencias.html#f-41',
+    u'Subgrupo econômico na política RAD': 'prd-execucao-rad.html#f-22',
     u'Login próprio por e-mail e senha': 'prd-organizacao.html#s15',
     u'Login via SSO corporativo': 'prd-organizacao.html#s15',
 }
@@ -1052,12 +1076,17 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v3.2</div><div class="ver-desc">'
+  u'23/12/2026 — Entra a funcionalidade <strong>Subgrupos econômicos</strong> (EP-28.5), com cinco itens novos, da <a href="proposta-subgrupos-economicos.html">proposta</a> aprovada nesta data: '
+  u'cadastro, filtro global, coluna e filtro nas listagens, roteamento e fila, e política RAD. Fica em <strong>M1</strong>: tira o operador de marcar CNPJ a CNPJ, e a cadeia do crédito fecha sem ela. '
+  u'São %d funcionalidades e %d itens; o <strong>M0 não muda</strong> (%d). O mapa só muda quando forem construídos. <a href="versoes/priorizacao-mvp-v3.1.html">v3.1 arquivada</a>.</div></div>'
+  % (TOTAL, N_ITENS, tot['M0']))
 A(u'<div class="ver-row"><div class="ver-num">v3.1</div><div class="ver-desc">'
   u'23/12/2026 — Base: <strong>Mapa v2.25</strong>, com os PRDs em dia com o tax-rs de 22/12/2026. Entram dois itens já construídos no tax-rs. '
   u'A <a href="prd-conciliacao.html#f-14">importação do arquivo da apuração assistida da CBS</a> vai para “Confronto com a apuração assistida” (EP-06.2), em M0: sem a leitura do ente a cadeia não fecha. '
   u'A <a href="prd-organizacao.html#f-12">limpeza do movimento do cliente</a> é funcionalidade nova (EP-28.4), em M1, a faixa das outras ferramentas do painel da plataforma. '
   u'O total vai de 100 para %d funcionalidades (M0 %d, M1 %d, M2 %d) e de 436 para %d itens; nenhuma faixa anterior muda. <a href="versoes/priorizacao-mvp-v3.0.html">v3.0 arquivada</a>.</div></div>'
-  % (TOTAL, tot['M0'], tot['M1'], tot['M2'], N_ITENS))
+  % (101, 53, 40, 8, 438))   # números da v3.1, congelados
 A(u'<div class="ver-row"><div class="ver-num">v3.0</div><div class="ver-desc">'
   u'22/12/2026 — Base: <strong>Mapa v2.24</strong>. A priorização passa a ser lida em <strong>Tema → Épico → Funcionalidade</strong>, e cada funcionalidade reúne os itens de uma seção '
   u'(<a href="proposta-temas-epicos.html">D-EP-01 a 08</a> e <a href="proposta-funcionalidades-agregadas.html">D-FA-01 a 09</a>). As 441 de antes viram <strong>%d funcionalidades</strong>, com %d itens: '

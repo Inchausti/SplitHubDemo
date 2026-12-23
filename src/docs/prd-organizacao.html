@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD — Organização · SplitHub v2.8</title>
+<title>PRD — Organização · SplitHub v2.9</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
@@ -195,14 +195,14 @@ img, svg { max-width: 100%; height: auto; }
   <p class="subtitle">Mantém o cadastro dos estabelecimentos que compõem o grupo econômico <strong>comprador</strong> — os destinatários dos documentos fiscais de entrada. Sem o CNPJ ativo aqui, o DF ingerido não é associado ao grupo e o crédito de IBS/CBS não é apurado.</p>
 
   <div class="meta-bar">
-    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.8</span></div>
+    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.9</span></div>
     <div class="meta-pill"><span class="meta-label">Módulo</span>&nbsp;<span class="meta-val">Admin → Organização</span></div>
     <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Dez/2026</span></div>
     <div class="meta-pill"><span class="meta-label">View</span>&nbsp;<span class="meta-val">#admin-organizacao</span></div>
     <div class="meta-pill"><span class="meta-label">Base legal</span>&nbsp;<span class="meta-val">LC 214/2025</span></div>
     <div class="meta-pill"><span class="meta-label">Norma</span>&nbsp;<span class="meta-val">IN RFB 2.240/2025</span></div>
     <div class="meta-pill" style="margin-left:auto">
-      <span class="chip ok">Publicado</span>&nbsp;<span class="chip warn">v2.8</span>
+      <span class="chip ok">Publicado</span>&nbsp;<span class="chip warn">v2.9</span>
     </div>
   </div>
 
@@ -227,6 +227,7 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td><a class="xref" href="#f-10">F-10</a> Tela desligada no portal do cliente</td><td><span class="chip info">tax-rs · Live</span> <span class="chip teal">tax-rs · Demo</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs desde 30/11/2026, pelo PR #63. Vale no portal dos clientes Live e Demo.</td></tr>
           <tr><td><a class="xref" href="#f-11">F-11</a> Lista de clientes com recursos e telas desligadas</td><td><span class="chip info">tax-rs · Live</span> <span class="chip teal">tax-rs · Demo</span> <span class="chip gray">Não está no app</span></td><td>Na main do tax-rs desde 30/11/2026: a coluna Recursos e o filtro pelo PR #61; a coluna Telas desligadas pelo PR #63.</td></tr>
           <tr><td><a class="xref" href="#f-12">F-12</a> Limpar o movimento do cliente</td><td><span class="chip info">tax-rs · Live</span> <span class="chip teal">tax-rs · Demo</span> <span class="chip gray">Não está no app</span></td><td>No Live, na main desde 18/12/2026, pelo PR #125: aba Limpar movimento do cliente, no painel da plataforma; a limpeza só roda fora da produção. No Demo, desde 20/12/2026, pelo PR #127: Configurações › Limpar movimento, só para o perfil Administrador; recarregar a página desfaz.</td></tr>
+        <tr><td><a class="xref" href="#f-13">F-13</a> a <a class="xref" href="#f-15">F-15</a> Subgrupos econômicos</td><td><span class="chip gray">Não está no app</span></td><td>Aprovadas em 23/12/2026. App e Demo do tax-rs primeiro; no Live, depois que o cliente gerir a própria Organização (DEF-13, D-SG-07).</td></tr>
         </tbody>
       </table>
     </div>
@@ -381,6 +382,18 @@ img, svg { max-width: 100%; height: auto; }
     (<code>grupoId</code> e <code>grupoNome</code>). A listagem o reconstrói agrupando as linhas e contando
     as raízes distintas de cada grupo.</p>
 
+    <h3 id="subgrupo">4.4 Subgrupo econômico</h3>
+    <p>Diferente do grupo, o subgrupo é uma entidade cadastrada: um conjunto nomeado de estabelecimentos do mesmo grupo econômico. Vem da <a class="xref" href="proposta-subgrupos-economicos.html">proposta de Subgrupos econômicos</a>, aprovada em 23/12/2026.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Campo</th><th>Conteúdo</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code> · <code>grupoId</code></td><td>Identificador do subgrupo e o grupo econômico a que pertence</td></tr>
+        <tr><td><code>nome</code> · <code>descricao</code></td><td>Nome único no grupo; descrição opcional</td></tr>
+        <tr><td><code>membros[]</code></td><td>Cada membro é um CNPJ ou uma empresa inteira (a raiz). A empresa inteira inclui os CNPJs que entrarem depois nela</td></tr>
+        <tr><td><code>situacao</code></td><td><code>ativo</code> ou <code>arquivado</code></td></tr>
+      </tbody>
+    </table></div>
+
   </div>
 
   <!-- ══ 05 ══ -->
@@ -392,6 +405,14 @@ img, svg { max-width: 100%; height: auto; }
         <span class="state-desc">Habilitado a receber documentos fiscais e gerar crédito. É o estado que faz o CNPJ existir para o resto da plataforma.</span></div>
       <div class="state-row"><span class="state-name sn-amber">inativo</span>
         <span class="state-desc">Mantido no cadastro por histórico, mas fora da apuração. Documento novo endereçado a ele não é associado ao grupo.</span></div>
+    </div>
+
+    <h3>Situação do subgrupo</h3>
+    <div class="state-grid">
+      <div class="state-row"><span class="state-name sn-green">ativo</span>
+        <span class="state-desc">Aparece em todas as escolhas: cabeçalho, filtros, automações, regras de roteamento e políticas RAD.</span></div>
+      <div class="state-row"><span class="state-name sn-amber">arquivado</span>
+        <span class="state-desc">Some das escolhas novas e continua valendo, com o selo “Arquivado”, onde já é usado. Pode ser reativado. Excluir só é possível sem uso.</span></div>
     </div>
 
     <h3>5.2 Tipo</h3>
@@ -430,7 +451,7 @@ img, svg { max-width: 100%; height: auto; }
   <!-- ══ 07 ══ -->
   <div class="section" id="s07">
     <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Funcionalidades detalhadas</span></div>
-    <p class="sec-sub">Sete funcionalidades compõem o cadastro de estabelecimentos. As cinco da administração pela plataforma, F-08 a F-12, ficam na <a class="xref" href="#s16">seção 16</a>.</p>
+    <p class="sec-sub">Dez funcionalidades nesta seção: F-01 a F-07, do cadastro de estabelecimentos, e F-13 a F-15, dos subgrupos econômicos, aprovadas em 23/12/2026 e ainda não construídas. As cinco da administração pela plataforma, F-08 a F-12, ficam na <a class="xref" href="#s16">seção 16</a>.</p>
     <div class="feat" id="f-01">
       <div class="feat-hdr">
         <span class="feat-id">F-01</span>
@@ -558,6 +579,28 @@ img, svg { max-width: 100%; height: auto; }
     </div>
       </div>
     </div>
+
+<div class="feat" id="f-13"><div class="feat-hdr"><span class="feat-id">F-13</span><span class="feat-name">Subgrupos econômicos</span><span class="chip gray">Não está no app</span><span class="feat-loc">aba Subgrupos</span></div><div class="feat-body">
+<p>Nova aba <strong>Subgrupos</strong>, ao lado da listagem dos CNPJs. Reúne CNPJs do mesmo grupo sob um nome (uma região, uma unidade de negócio, uma atividade), para que ninguém precise marcar CNPJ a CNPJ em cada tela.</p>
+<ul class="plain">
+<li><span><strong>Listagem:</strong> subgrupo, CNPJs, empresas (raiz) e “Usado em”, com link para cada régua, relatório, gatilho do ITSM, filtro salvo, regra de roteamento e política RAD. O filtro “Mostrar arquivados” traz os arquivados.</span></li>
+<li><span><strong>Criar e editar:</strong> nome, descrição e a multiseleção de empresas e CNPJs, com busca e agrupada pela raiz, com a opção “empresa inteira”.</span></li>
+<li><span><strong>Efeito antes de salvar:</strong> quantos usos mudam de alcance. Quando há política RAD ativa, mostra também as guias que entram e saem e os valores, com a CBS e o IBS separados, e pede confirmação (RN-ORG-31).</span></li>
+<li><span><strong>Arquivar, reativar e excluir:</strong> em uso, arquiva; sem uso, pode excluir.</span></li>
+</ul>
+<p>A listagem dos CNPJs ganha a coluna <strong>Subgrupos</strong>.</p>
+</div></div>
+
+<div class="feat" id="f-14"><div class="feat-hdr"><span class="feat-id">F-14</span><span class="feat-name">Subgrupo no filtro global do cabeçalho</span><span class="chip gray">Não está no app</span><span class="feat-loc">cabeçalho</span></div><div class="feat-body">
+<p>O seletor passa a ter três níveis: <strong>Grupo ▸ Subgrupo ▸ CNPJ</strong>. Escolher um subgrupo recorta todas as telas aos CNPJs dele, até ser trocado, e o cabeçalho mostra o nome escolhido.</p>
+<p>A lista tem busca e traz só os subgrupos ativos com algum CNPJ no escopo do usuário. Nas telas por empresa (raiz), como Apuração e Ressarcimento, mostra as empresas com algum CNPJ no subgrupo e avisa que o valor é da empresa inteira.</p>
+</div></div>
+
+<div class="feat" id="f-15"><div class="feat-hdr"><span class="feat-id">F-15</span><span class="feat-name">Coluna e filtro de subgrupo nas listagens</span><span class="chip gray">Não está no app</span><span class="feat-loc">todas as listagens com CNPJ</span></div><div class="feat-body">
+<p>Toda listagem com CNPJ ganha a coluna e o filtro <strong>Subgrupo econômico</strong>. O filtro aceita um ou mais subgrupos, tem busca e a opção “Sem subgrupo”. Quando o CNPJ está em vários, a coluna mostra todos, como etiquetas.</p>
+<div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Onde</th><th>Coluna: qual CNPJ vale</th></tr></thead><tbody><tr><td>Organização</td><td>CNPJs do grupo</td><td>Sim</td></tr><tr><td>Crédito e Conciliação</td><td>Documentos e registros de entrada</td><td>CNPJ comprador; na transferência, também o remetente</td></tr><tr><td>Débito e Conciliação</td><td>Documentos e registros de saída</td><td>CNPJ emitente; na transferência, também o destinatário</td></tr><tr><td>Inconsistências</td><td>Kanban, Listagem e Visão Geral</td><td>CNPJ do documento</td></tr><tr><td>Eventos fiscais</td><td>Eventos e lotes</td><td>CNPJ do grupo no documento</td></tr><tr><td>Pagamentos e Execução RAD</td><td>Guias, Execução Programada e políticas</td><td>CNPJ comprador; na política, os subgrupos da condição</td></tr><tr><td>Contratos</td><td>Contratos RAD</td><td>CNPJ comprador</td></tr><tr><td>Apuração e Ressarcimento</td><td>Por empresa (raiz)</td><td>Sem coluna; o filtro mostra as empresas com algum CNPJ no subgrupo</td></tr><tr><td>Analytics</td><td>Painéis e exportações</td><td>Como dimensão, com o aviso da RN-ORG-25</td></tr></tbody></table></div>
+<p>Usuários e acessos não entram: o escopo do usuário por subgrupo ficou para uma proposta futura (D-SG-03). Na lista de CNPJs do usuário, “Marcar subgrupo” só marca os CNPJs de hoje.</p>
+</div></div>
     <h3>Mapa de implementação</h3>
     <p>Todo elemento acionável da view, com o identificador que o implementa. A tabela é gerada a partir da própria tela: um controle novo sem descrição não passa na geração.</p>
     <div class="table-wrap">
@@ -675,6 +718,11 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td class="rid">RF-ORG-033</td><td>A limpeza deve apagar o movimento de um cliente só e manter o cadastro e a configuração dele.</td><td>Ao fim, a tela diz quantas linhas e quantos arquivos foram apagados, e a prévia seguinte diz “Nenhum movimento: o cliente já está limpo”. Os outros clientes não mudam.</td><td>M</td></tr>
           <tr><td class="rid">RF-ORG-034</td><td>Toda limpeza, completa ou interrompida, deve entrar no Histórico do cliente.</td><td>O Histórico mostra “Movimento do cliente limpo” ou “Limpeza do movimento interrompida”, só com contagens e, na interrompida, o erro. A consulta à prévia também fica registrada.</td><td>M</td></tr>
           <tr><td class="rid">RF-ORG-035</td><td>No Demo, a limpeza deve ficar em Configurações › Limpar movimento, só para o perfil Administrador do cliente.</td><td>Os outros perfis veem “Acesso restrito ao perfil Administrador”. A tela avisa que a limpeza vale só para aquela aba do navegador e que recarregar a página traz os dados de volta. No Live, a tela não aparece no portal do cliente.</td><td>S</td></tr>
+<tr><td class="rid">RF-ORG-036</td><td>O sistema deve permitir criar, editar, arquivar, reativar e excluir subgrupos econômicos.</td><td>Nome repetido no grupo, subgrupo sem CNPJ ou com CNPJ de outro grupo não é salvo. Subgrupo em uso não oferece Excluir, só Arquivar.</td><td>M</td></tr>
+<tr><td class="rid">RF-ORG-037</td><td>A multiseleção deve aceitar CNPJ e empresa inteira.</td><td>Um CNPJ novo da raiz marcada como empresa inteira entra sozinho no subgrupo; na raiz marcada CNPJ a CNPJ, não.</td><td>M</td></tr>
+<tr><td class="rid">RF-ORG-038</td><td>A aba deve mostrar onde cada subgrupo é usado e o efeito da mudança antes de salvar.</td><td>Cada uso tem link. Editar um subgrupo de política RAD ativa mostra as guias e os valores que entram e saem e só salva com a confirmação.</td><td>M</td></tr>
+<tr><td class="rid">RF-ORG-039</td><td>O filtro global deve ter os níveis Grupo, Subgrupo e CNPJ.</td><td>Escolher “Operação SP” recorta todas as telas aos CNPJs do subgrupo que estão no escopo do usuário.</td><td>M</td></tr>
+<tr><td class="rid">RF-ORG-040</td><td>Toda listagem com CNPJ deve ter coluna e filtro de subgrupo.</td><td>Com dois subgrupos escolhidos, o registro de um CNPJ que está nos dois aparece e é contado uma vez. O CSV sai com a coluna e o mesmo recorte.</td><td>M</td></tr>
         </tbody>
       </table>
     </div>
@@ -709,6 +757,16 @@ img, svg { max-width: 100%; height: auto; }
           <tr><td class="rid">RN-ORG-19</td><td>Limpar o movimento apaga todo o dado transacional de um cliente e mantém o cadastro e a configuração, como lista a <a class="xref" href="#f-12">F-12</a>. No Live, só o administrador da plataforma limpa (D104 do tax-rs).</td><td>Serve para recarregar um cliente de teste ou de homologação com documentos novos, sem refazer a implantação.</td></tr>
           <tr><td class="rid">RN-ORG-20</td><td><span class="chip purple">Validação</span> A limpeza é recusada em produção; com a fonte dos entes diferente de desligada (cliente sem fonte definida conta como simulada); e com trabalho em andamento para o cliente: lote do emulador, reprocessamento da calculadora, lote do validador, importação de arquivo ou captura na SEFAZ. Trabalho parado há mais de 60 minutos conta como perdido e não impede. Sem o identificador do cliente digitado, a limpeza também é recusada.</td><td>Em produção, o movimento é a prova do crédito. Fora dela, um processo em andamento gravaria dados novos no meio da limpeza.</td></tr>
           <tr><td class="rid">RN-ORG-21</td><td>A limpeza roda serviço a serviço. Se um falhar, o que já foi apagado continua apagado, a limpeza fica parcial e registrada como interrompida, e rodar de novo a completa.</td><td>Não há transação única entre os serviços; repetir a limpeza é seguro e chega ao mesmo fim.</td></tr>
+<tr><td class="rid">RN-ORG-22</td><td>Subgrupo é recorte de visão e de operação, nunca de cálculo. Apuração, saldo credor, ressarcimento e guia continuam por empresa ou CNPJ, com a Receita Federal (CBS) e o Comitê Gestor (IBS) (RN-SG-01).</td><td>O tributo é apurado na raiz do CNPJ; um valor “por subgrupo” não existe para nenhum dos dois órgãos.</td></tr>
+<tr><td class="rid">RN-ORG-23</td><td>Todo CNPJ do subgrupo pertence ao mesmo grupo econômico, e o subgrupo tem ao menos um CNPJ. Inativar um CNPJ não o tira do subgrupo (RN-SG-02 e 03).</td><td>O recorte vazio ou entre grupos não teria leitura em nenhuma tela.</td></tr>
+<tr><td class="rid">RN-ORG-24</td><td>Um CNPJ pode estar em mais de um subgrupo. Não há subgrupo dentro de subgrupo (D-SG-01 e 06).</td><td>Região, unidade e atividade são recortes que se cruzam.</td></tr>
+<tr><td class="rid">RN-ORG-25</td><td>Totais agrupados por subgrupo não somam o total do grupo quando um CNPJ está em mais de um, e a tela avisa (RN-SG-04).</td><td>Sem o aviso, o mesmo crédito pareceria existir duas vezes.</td></tr>
+<tr><td class="rid">RN-ORG-26</td><td>Filtro, listagem, automação, roteamento e política RAD leem a composição do dia em que rodam. Relatório já gerado guarda a da sua data (RN-SG-05).</td><td>A lista de CNPJs marcada à mão envelhece; o subgrupo, não.</td></tr>
+<tr><td class="rid">RN-ORG-27</td><td>Só o Administrador cria, edita, arquiva, reativa e exclui subgrupos, sempre com auditoria do antes e do depois (RN-SG-06).</td><td>A composição decide quem atende a ocorrência e qual política gera a guia.</td></tr>
+<tr><td class="rid">RN-ORG-28</td><td>O usuário só vê os subgrupos com algum CNPJ no escopo dele, e só os CNPJs do escopo. O subgrupo não amplia o acesso (RN-SG-07).</td><td>O recorte não pode revelar o que está fora do acesso.</td></tr>
+<tr><td class="rid">RN-ORG-29</td><td>Subgrupo em uso é arquivado, não excluído: some das escolhas novas e continua valendo onde já é usado (RN-SG-08).</td><td>Excluir mudaria sem aviso o alcance de réguas, regras e políticas.</td></tr>
+<tr><td class="rid">RN-ORG-30</td><td>O filtro global soma-se ao da tela e é só visão: não muda o que automações, roteamento e políticas RAD alcançam. No filtro da tela, vários subgrupos valem como “qualquer um deles” (RN-SG-09 e 10).</td><td>Quem olha uma parte do grupo não pode, sem querer, mudar o que é cobrado ou pago.</td></tr>
+<tr><td class="rid">RN-ORG-31</td><td>Mudar a composição de um subgrupo usado em política RAD ativa exige confirmação com as guias e os valores afetados. Vale da próxima execução em diante; o lote já montado não muda (RN-SG-17).</td><td>A mudança altera o que será pago.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1062,7 +1120,8 @@ img, svg { max-width: 100%; height: auto; }
 
 <div class="section" id="s17">
 <div class="sec-hdr"><span class="sec-num">17</span><span class="sec-title">Hist&oacute;rico de vers&otilde;es</span></div>
-        <div class="ver-row"><div class="ver-num">v2.8</div><div class="ver-desc"><strong>23/12/2026</strong> &mdash; <strong>Limpar o movimento do cliente e o SLA como recurso à parte.</strong> Funcionalidade nova <a class="xref" href="#f-12">F-12</a>, no painel da plataforma e, no Demo, em Configurações: o que apaga, o que mantém, a prévia só com contagens, a confirmação e a limpeza parcial (D104 do tax-rs, PRs #125 e #127). Requisitos novos RF-ORG-031 a RF-ORG-035 e regras novas RN-ORG-19 a RN-ORG-21, com a RN-ORG-20 de validação. A <a class="xref" href="#s16-3">16.3</a> ganha o recurso SLA do atendimento, desligado por padrão e só com efeito junto do Atendimento, com a RN-ORG-18; a linha do Atendimento perde o SLA, e a RN-ORG-10 deixa de dizer que liberar um recurso nunca ativa nada (D128 do tax-rs, PR #157). O parágrafo dos demais recursos da aba é corrigido, e o glossário ganha Movimento. v2.7.1 em <a class="xref" href="versoes/prd-organizacao-v2.7.1.html">versoes/</a>.</div></div>
+        <div class="ver-row"><div class="ver-num">v2.9</div><div class="ver-desc"><strong>23/12/2026</strong> — Subgrupos econômicos, da <a class="xref" href="proposta-subgrupos-economicos.html">proposta de Subgrupos econômicos</a> v1.4, aprovada nesta data: 4.4 e situação do subgrupo, F-13 (gestão), F-14 (filtro global) e F-15 (coluna e filtro nas listagens), RF-ORG-036 a 040 e RN-ORG-22 a 31. Nada construído ainda. A v2.8 foi para <a class="xref" href="versoes/prd-organizacao-v2.8.html">versões</a>.</div></div>
+<div class="ver-row"><div class="ver-num">v2.8</div><div class="ver-desc"><strong>23/12/2026</strong> &mdash; <strong>Limpar o movimento do cliente e o SLA como recurso à parte.</strong> Funcionalidade nova <a class="xref" href="#f-12">F-12</a>, no painel da plataforma e, no Demo, em Configurações: o que apaga, o que mantém, a prévia só com contagens, a confirmação e a limpeza parcial (D104 do tax-rs, PRs #125 e #127). Requisitos novos RF-ORG-031 a RF-ORG-035 e regras novas RN-ORG-19 a RN-ORG-21, com a RN-ORG-20 de validação. A <a class="xref" href="#s16-3">16.3</a> ganha o recurso SLA do atendimento, desligado por padrão e só com efeito junto do Atendimento, com a RN-ORG-18; a linha do Atendimento perde o SLA, e a RN-ORG-10 deixa de dizer que liberar um recurso nunca ativa nada (D128 do tax-rs, PR #157). O parágrafo dos demais recursos da aba é corrigido, e o glossário ganha Movimento. v2.7.1 em <a class="xref" href="versoes/prd-organizacao-v2.7.1.html">versoes/</a>.</div></div>
         <div class="ver-row"><div class="ver-num">v2.7.1</div><div class="ver-desc"><strong>17/12/2026</strong> &mdash; <strong>Estado do Live.</strong> DEF-07 resolvido no tax-rs em 02/12/2026 (D76): o CNPJ inativo n&atilde;o recebe mais DF. Nenhuma regra nova. Fonte: valida&ccedil;&atilde;o do relat&oacute;rio <a class="xref" href="taxrs-demo-live.html#s10">Demo &times; Live do tax-rs</a> v1.3. v2.7 em <a class="xref" href="versoes/prd-organizacao-v2.7.html">versoes/</a>.</div></div>
         <div class="ver-row"><div class="ver-num">v2.7</div><div class="ver-desc"><strong>07/12/2026</strong> &mdash; <strong>Estado do tax-rs no cadastro e em Usu&aacute;rios e acessos.</strong> Quadro &ldquo;Onde j&aacute; existe&rdquo; com as F-01 a F-07 e a &sect;15: as F-01, F-02, F-04, F-06 e F-07 s&oacute; no Demo; a <a class="xref" href="#f-03">F-03</a> Parcial, porque no Live s&oacute; a SplitHub cadastra os CNPJs e o M0 exige o cadastro pelo cliente (D-AT-cad-09); a <a class="xref" href="#f-05">F-05</a> Parcial. A &sect;15 ganha numera&ccedil;&atilde;o (15.1 a 15.9), a matriz de permiss&otilde;es ver/operar/administrar (15.2), as regras do diret&oacute;rio (RN-ORG-15 e RN-ORG-16, de valida&ccedil;&atilde;o), a regra do escopo por CNPJ nos n&uacute;meros derivados (<a class="xref" href="#escopo-cnpj">15.7</a> e RN-ORG-17: &ldquo;n&atilde;o informado&rdquo; e contraparte da compensa&ccedil;&atilde;o oculta, D-AT-cad-18, como a D53 do tax-rs) e o estado do Live (<a class="xref" href="#s15-live">15.9</a>), com Minha conta e o filtro global de grupo econ&ocirc;mico. O provedor de identidade gerenciado &eacute; mantido (D-AT-cad-08); o login pr&oacute;prio do Live vira o DEF-12. Nova subse&ccedil;&atilde;o 12.1 com as diverg&ecirc;ncias do tax-rs, DEF-07 a DEF-13, todas com o tax-rs corrigindo. O callout de Integra&ccedil;&otilde;es remete &agrave; emiss&atilde;o da credencial pela SplitHub (D-AT-cad-11). Fonte: valida&ccedil;&atilde;o do tax-rs na main 2757caa (PR #114), D53 do tax-rs e decis&otilde;es de 07/12/2026. v2.6 em <a class="xref" href="versoes/prd-organizacao-v2.6.html">versoes/</a>.</div></div>
         <div class="ver-row"><div class="ver-num">v2.6</div><div class="ver-desc"><strong>04/12/2026</strong> &mdash; <strong>Funcionalidades por cliente.</strong> Seção 16 nova, com o painel da plataforma do tax-rs (D-AT-cad-01, que cumpre a D-PF-04): a aba Funcionalidades com a situação de cada tela por cliente (<a class="xref" href="#f-08">F-08</a>), o interruptor por tela com confirmação (<a class="xref" href="#f-09">F-09</a>), a página &ldquo;Desligada&rdquo; no portal (<a class="xref" href="#f-10">F-10</a>) e as colunas Recursos e Telas desligadas na lista de clientes (<a class="xref" href="#f-11">F-11</a>), mais os recursos Atendimento e Calculadora. A D-FN-03, sem flag de entrega no Live, entra como contexto (D-AT-cad-03). Requisitos novos RF-ORG-021 a RF-ORG-030 (9.5), regras novas RN-ORG-07 a RN-ORG-14, com a RN-ORG-13 e a RN-ORG-14 marcadas como valida&ccedil;&atilde;o, e o RNF-ORG-06. Na &sect;15, a Tesouraria opera Inconsist&ecirc;ncias (D-LI-10) e s&oacute; consulta a fila de aprova&ccedil;&atilde;o da Execu&ccedil;&atilde;o RAD (D63 do tax-rs). Quadro &ldquo;Onde j&aacute; existe&rdquo; no topo. O Hist&oacute;rico passa a ser a se&ccedil;&atilde;o 17. Fonte: <a class="xref" href="taxrs-funcionalidades-cliente.html">proposta de funcionalidades por cliente</a> v1.3, <a class="xref" href="taxrs-plano-funcionalidades.html">plano</a> v1.3 e PRs #60, #61, #63, #88, #91 e #93 do tax-rs. v2.5 em <a class="xref" href="versoes/prd-organizacao-v2.5.html">versoes/</a>.</div></div>

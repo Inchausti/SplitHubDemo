@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD — Eventos fiscais · SplitHub v1.6.1</title>
+<title>PRD — Eventos fiscais · SplitHub v1.7</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
@@ -194,7 +194,7 @@ img, svg { max-width: 100%; height: auto; }
 <h1>Eventos fiscais — o que mudou no documento depois da emissão, por tributo</h1>
 <p class="subtitle">Depois de autorizado, o documento fiscal ainda muda: recebe aceite de nota de crédito, perecimento, crédito presumido, cancelamento. O módulo recebe esses eventos pela API ou por CSV, calcula o efeito no crédito e no débito, espera a Receita Federal confirmar a CBS e o Comitê Gestor confirmar o IBS, e só então aplica o valor. Pela inconsistência ou pelo documento, também prepara o evento que falta e o pede ao ERP, ou o transmite à SEFAZ.</p>
 <div class="meta-bar">
-<div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">1.6.1</span></div>
+<div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">1.7</span></div>
 <div class="meta-pill"><span class="meta-label">Módulo</span>&nbsp;<span class="meta-val">Apuração Assistida → Eventos fiscais</span></div>
 <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">11/12/2026</span></div>
 <div class="meta-pill"><span class="meta-label">Rotas</span>&nbsp;<span class="meta-val">#/eventos · #/eventos-fiscais</span></div>
@@ -560,6 +560,7 @@ img, svg { max-width: 100%; height: auto; }
 <tr><td><span class="rid">RF-EVF-31</span></td><td>A conciliação mostra as três pontas e a causa.</td><td>Uma linha por documento e tributo, com ERP, evento e apuração; indicadores por causa que filtram.</td></tr>
 <tr><td><span class="rid">RF-EVF-32</span></td><td>O 112110 bloqueia assumir o RAD.</td><td>O botão bloqueado mostra o protocolo e a data; a exceção pede justificativa de 20 caracteres e ciência, e fica na trilha do evento.</td></tr>
 <tr><td><span class="rid">RF-EVF-33</span></td><td>Com o RAD já assumido, o 112110 suspende a cobrança ou aponta a duplicidade.</td><td>Guia emitida e não paga: cobrança suspensa com a ação de cancelar a guia. Guia paga: duplicidade, com restituição ou compensação.</td></tr>
+<tr><td><span class="rid">RF-EVF-34</span></td><td>A esteira de eventos e a de lotes devem ter coluna e filtro de subgrupo econômico, pelo CNPJ do grupo no documento. Regra na <a class="xref" href="prd-organizacao.html#f-15">F-15 do PRD de Organização</a>. <em>Novo na v1.7.</em></td><td>Filtrar um subgrupo traz só os eventos dos documentos dos CNPJs dele. Lote com CNPJs de vários subgrupos mostra todos.</td></tr>
 </tbody></table></div>
 <h3>11.4 O evento como ação (AV-EV)</h3>
 <p>Os 24 requisitos da proposta aprovada, sem mudança. Prioridade: M obrigatório, S desejável, F futuro.</p>
@@ -797,6 +798,7 @@ img, svg { max-width: 100%; height: auto; }
 
 <div class="section" id="s17">
 <div class="sec-hdr"><span class="sec-num">17</span><span class="sec-title">Histórico de versões</span></div>
+<div class="ver-row"><div class="ver-num">v1.7</div><div class="ver-desc"><strong>23/12/2026</strong> — Subgrupo econômico, da <a class="xref" href="proposta-subgrupos-economicos.html">proposta de Subgrupos econômicos</a> v1.4, aprovada nesta data: coluna e filtro nas listagens de eventos e lotes (RF-EVF-34), conforme a <a class="xref" href="prd-organizacao.html#f-15">F-15 do PRD de Organização</a>. Nenhuma outra regra muda. Nada construído ainda. A v1.6.1 foi para <a class="xref" href="versoes/prd-eventos-fiscais-v1.6.1.html">versões</a>.</div></div>
 <div class="ver-row"><div class="ver-num">v1.6.1</div><div class="ver-desc"><strong>11/12/2026</strong> — Correção. Na tabela de documentos, a <a class="xref" href="proposta-api-eventos-fiscais.html">API de eventos fiscais</a> passa de 1.5 para 2.1: entrada só em lote, 32 eventos, sem webhook e sem desfazer evento. Nenhuma regra deste PRD muda. A v1.6 foi para <a class="xref" href="versoes/prd-eventos-fiscais-v1.6.html">versões</a>.</div></div>
 <div class="ver-row"><div class="ver-num">v1.6</div><div class="ver-desc"><strong>07/12/2026</strong> — Estado no tax-rs e três decisões de 07/12. <ul class="plain"><li><span>Aviso "No tax-rs": lotes 1 e 2 só no modo Demo, conferidos contra o app; lote 3 não portado; no Live, "Em breve", sem <code>/v1/fiscal-events</code>, escopos <code>fiscal_events:*</code> nem webhooks <code>fiscal_event.*</code>.</span></li><li><span>Seções 2.2, 9.2 e 13: os webhooks <code>credit.*</code> e <code>debit.*</code> já saem no Live do tax-rs para os movimentos do crédito e do débito; o disparo a partir de um evento fiscal espera o módulo no Live.</span></li><li><span>RN-EVF-01 com a ressalva da captura de NF-e da Ingestão, que lê a distribuição nacional fora deste módulo.</span></li><li><span>D-AT-evf-01 (A-04): o modo direto usa um certificado por raiz de CNPJ, o mesmo da captura de NF-e (8.1, F-15, RF-EVA-021).</span></li><li><span>D-AT-evf-02 (A-03): competência fechada é a fechada no PCONT, por tributo; sai o dia 3 simulado (RN-EVF-15, 14.3; resolve a DA-02).</span></li><li><span>D-AT-evf-03 (A-05): os webhooks do ERP ficam em Integrações; a aba Webhooks lista as entregas e leva para lá (seção 8, F-14).</span></li><li><span>O app ainda segue o texto anterior nas três; o Demo do tax-rs já segue o PRD. Title corrigido (dizia v1.0). F-28 a F-33 sem mudança.</span></li></ul>Fonte: validação do grupo C × tax-rs (main 2757caa) e plano de atualização dos documentos. v1.5.1 em <a class="xref" href="versoes/prd-eventos-fiscais-v1.5.1.html">versoes/</a>.</div></div>
 <div class="ver-row"><div class="ver-num">v1.5.1</div><div class="ver-desc"><strong>02/12/2026</strong> — Correção. A F-20 registra o AV-HU, no app desde 02/12: as abas de apuração do detalhe do DF e do RF entram no <em>Histórico</em>, e os eventos seguem em <em>Eventos e ajustes</em>. Nenhuma regra muda. v1.5 em <a class="xref" href="versoes/prd-eventos-fiscais-v1.5.html">versoes/</a>.</div></div>

@@ -31,7 +31,7 @@ import re
 import html as H
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = '1.9'
+VERSAO = '1.10'
 DATA = '23/12/2026'
 
 # ---------------------------------------------------------------- familias --
@@ -1835,6 +1835,15 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
       o registro est&aacute; aguardando guia, n&atilde;o em falta. &Eacute; a &uacute;nica supress&atilde;o expl&iacute;cita
       declarada em PRD.</td>
       <td>Car&ecirc;ncia declarada</td></tr>
+    <tr><td class="mono">RN-ORG-23, 29 e 31</td>
+      <td>Subgrupo sem CNPJ, com CNPJ de outro grupo econ&ocirc;mico ou com nome repetido n&atilde;o &eacute; salvo. Subgrupo em uso
+      n&atilde;o &eacute; exclu&iacute;do, s&oacute; arquivado, e mudar a composi&ccedil;&atilde;o de um usado em pol&iacute;tica RAD ativa exige
+      confirma&ccedil;&atilde;o.</td>
+      <td>Valida&ccedil;&atilde;o bloqueante</td></tr>
+    <tr><td class="mono">RN-ORG-26</td>
+      <td>A composi&ccedil;&atilde;o do subgrupo &eacute; lida no dia em que o filtro, o roteamento ou a pol&iacute;tica rodam. N&atilde;o h&aacute;
+      c&oacute;pia para divergir.</td>
+      <td>Estado derivado</td></tr>
     <tr><td class="mono">RN-AUT-01</td>
       <td>Automa&ccedil;&atilde;o notifica e nunca decide. Nenhuma r&eacute;gua altera documento, m&eacute;todo ou valor &mdash;
       logo, nenhuma r&eacute;gua pode produzir diverg&ecirc;ncia fiscal. As ocorr&ecirc;ncias do bloco AUT s&atilde;o
@@ -2021,7 +2030,11 @@ acontece &mdash; que nem sempre &eacute; dentro do produto.</p>
   <div class="table-wrap"><table><thead><tr>
     <th>Vers&atilde;o</th><th>Data</th><th>Mudan&ccedil;a</th>
   </tr></thead><tbody>
-    <tr><td class="mono">v1.9</td><td class="mono">%(data)s</td>
+    <tr><td class="mono">v1.10</td><td class="mono">%(data)s</td>
+      <td><strong>Subgrupos econ&ocirc;micos</strong> (Organiza&ccedil;&atilde;o 2.9, RN-ORG-22 a 31; Inconsist&ecirc;ncias 1.12,
+      RN-GRP-08 a 10; Execu&ccedil;&atilde;o RAD 2.4, RN-EXR-34 a 36). Nenhum tipo novo: o subgrupo &eacute; recorte, n&atilde;o
+      dado fiscal. A fronteira ganha duas linhas, o cadastro inv&aacute;lido e a composi&ccedil;&atilde;o lida no dia.</td></tr>
+    <tr><td class="mono">v1.9</td><td class="mono">23/12/2026</td>
       <td><strong>O que o tax-rs passou a abrir em dezembro.</strong> Sete tipos novos, no Live e no Demo do tax-rs e ainda fora do
       app: <strong>INC-ING-10 e 11</strong>, DF sem CBS e sem IBS destacado, com as justificativas do zero que ficam s&oacute; em alerta
       (D107, D129 e D133; PRs #127, #148 e #159), e <strong>INC-CONC-22 a 26</strong>, os cinco campos do arquivo da
