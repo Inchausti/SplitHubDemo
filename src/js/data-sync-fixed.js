@@ -11138,9 +11138,19 @@ window.ingUploadArquivo = function(file) {
   reader.readAsText(file, 'UTF-8');
 };
 
+// PRD Remoção de MDF-e, CF-e e GTV-e (RF-01): modelos sem IBS/CBS não entram.
+// Reconhece pelo tipo_df informado ou pelo modelo da chave de acesso (posições 21–22).
+var _ING_MODELOS_SEM_IBS_CBS = { '58': 'MDF-e', '59': 'CF-e SAT', '64': 'GTV-e' };
+window.ingModeloSemIbsCbs = function(tipoDF, chave) {
+  var t = String(tipoDF || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (/^(mdfe|cfe|cfesat|gtve)$/.test(t)) return true;
+  var k = String(chave || '').replace(/\D/g, '');
+  return k.length === 44 && Object.prototype.hasOwnProperty.call(_ING_MODELOS_SEM_IBS_CBS, k.substring(20, 22));
+};
+
 window.ingUploadParsear = function(text) {
   var linhas = text.split(/\r?\n/).filter(function(l) { return l.trim().length > 0; });
-  var detalhe = [], erros = [];
+  var detalhe = [], erros = [], recusados = [];
   // col indices: chave(0) tipo_df(1) cnpj_emit(2) ie_emit(3) uf_emit(4) nome_emit(5)
   //              cnpj_dest(6) nome_dest(7) cfop(8) serie(9) numero(10) nat_op(11)
   //              valor_total(12) valor_ibs(13) valor_cbs(14) data_emissao(15)
@@ -11164,6 +11174,10 @@ window.ingUploadParsear = function(text) {
     var ibsStr       = (cols[13] || '').trim().replace('.', '').replace(',', '.');
     var cbsStr       = (cols[14] || '').trim().replace('.', '').replace(',', '.');
     var dataRaw      = (cols[15] || '').trim();
+    if (window.ingModeloSemIbsCbs(tipoDF, chave)) {
+      recusados.push({ linha: i + 1, tipoDF: tipoDF, emitente: emitente, cfop: cfop, motivo: 'Modelo sem IBS/CBS' });
+      return;
+    }
     var valor = parseFloat(valorStr);
     if (isNaN(valor) || valor <= 0) { erros.push('Linha ' + (i+1) + ': valor_total inválido ("' + cols[12] + '")'); return; }
     // data DD/MM/AAAA → AAAA-MM-DD
@@ -11182,7 +11196,7 @@ window.ingUploadParsear = function(text) {
   });
 
   var errEl = document.getElementById('ing-upload-error');
-  if (detalhe.length === 0) {
+  if (detalhe.length === 0 && recusados.length === 0) {
     errEl.textContent = erros.length ? erros.join(' · ') : 'Nenhum registro de detalhe (tipo 2) encontrado no arquivo.';
     errEl.style.display = '';
     return;
@@ -11205,14 +11219,27 @@ window.ingUploadParsear = function(text) {
       + '<td style="padding:7px 12px"><span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(var(--teal-rgb),.1);color:var(--green);border:1px solid rgba(var(--teal-rgb),.2)">Importado</span></td>'
       + '</tr>';
   });
+  recusados.forEach(function(r) {
+    rows += '<tr style="border-bottom:1px solid var(--border);opacity:.75" title="Linha ' + r.linha + ' do arquivo: ' + r.motivo + '">'
+      + '<td style="padding:7px 12px;color:var(--txt3);font-size:11px">—</td>'
+      + '<td style="padding:7px 12px;font-weight:600;font-size:12px">' + r.tipoDF + '</td>'
+      + '<td style="padding:7px 12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">' + r.emitente + '</td>'
+      + '<td style="padding:7px 12px;font-family:monospace;font-size:11px">' + (r.cfop || '—') + '</td>'
+      + '<td style="padding:7px 12px;font-size:12px;color:var(--txt3)" colspan="2">' + r.motivo + '</td>'
+      + '<td style="padding:7px 12px"><span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.2)">Não utilizável</span></td>'
+      + '</tr>';
+  });
   tbody.innerHTML = rows;
 
   document.getElementById('ing-upload-count').textContent = detalhe.length + ' registro' + (detalhe.length !== 1 ? 's' : '') + ' encontrado' + (detalhe.length !== 1 ? 's' : '');
   document.getElementById('ing-upload-preview').style.display = '';
 
   var badge = document.getElementById('ing-upload-erros-badge');
-  if (erros.length > 0) {
-    badge.textContent = erros.length + ' linha' + (erros.length > 1 ? 's' : '') + ' com erro ignorada' + (erros.length > 1 ? 's' : '');
+  if (erros.length > 0 || recusados.length > 0) {
+    var avisos = [];
+    if (erros.length) avisos.push(erros.length + ' linha' + (erros.length > 1 ? 's' : '') + ' com erro ignorada' + (erros.length > 1 ? 's' : ''));
+    if (recusados.length) avisos.push(recusados.length + ' não utilizáve' + (recusados.length > 1 ? 'is' : 'l') + ' (modelo sem IBS/CBS)');
+    badge.textContent = avisos.join(' · ');
     badge.style.display = '';
   } else {
     badge.style.display = 'none';
@@ -11220,7 +11247,7 @@ window.ingUploadParsear = function(text) {
 
   var btnConf = document.getElementById('ing-upload-confirmar');
   btnConf.textContent = 'Importar ' + detalhe.length + ' DF' + (detalhe.length > 1 ? 's' : '');
-  btnConf.style.display = '';
+  btnConf.style.display = detalhe.length ? '' : 'none';
 };
 
 // Patch showView para garantir que atualizarInteligencia seja chamada
