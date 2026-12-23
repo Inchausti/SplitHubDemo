@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD — Políticas de execução do RAD · SplitHub v2.4</title>
+<title>PRD — Políticas de execução do RAD · SplitHub v2.5</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root {
@@ -195,14 +195,14 @@ img, svg { max-width: 100%; height: auto; }
   <p class="subtitle">Configura <strong>o que, quando e como</strong> a empresa gera as guias de IBS e CBS dos Registros Fiscais sob RAD — <strong>Recolhimento pelo Adquirente</strong> — e as entrega ao ERP sem ação assistida. O contrato define <em>quem</em> recolhe, por CNPJ fornecedor; a política define a régua de execução do lado do comprador: a quem se aplica, quando roda, quanto recolhe, quem aprova e o que fazer na exceção.</p>
 
   <div class="meta-bar">
-    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.4</span></div>
+    <div class="meta-pill"><span class="meta-label">Versão</span>&nbsp;<span class="meta-val">2.5</span></div>
     <div class="meta-pill"><span class="meta-label">Módulo</span>&nbsp;<span class="meta-val">Admin → Execução RAD</span></div>
     <div class="meta-pill"><span class="meta-label">Data</span>&nbsp;<span class="meta-val">Dez/2026</span></div>
     <div class="meta-pill"><span class="meta-label">View</span>&nbsp;<span class="meta-val">#admin-exec-rad</span></div>
     <div class="meta-pill"><span class="meta-label">Base legal</span>&nbsp;<span class="meta-val">LC 214/2025</span></div>
     <div class="meta-pill"><span class="meta-label">API</span>&nbsp;<span class="meta-val">rad.html</span></div>
     <div class="meta-pill" style="margin-left:auto">
-      <span class="chip warn">Em decisão</span>&nbsp;<span class="chip warn">v2.4</span>
+      <span class="chip warn">Em decisão</span>&nbsp;<span class="chip warn">v2.5</span>
     </div>
   </div>
 
@@ -211,7 +211,7 @@ img, svg { max-width: 100%; height: auto; }
 <div class="callout ok"><div class="ct">Decisão D-01 fechada em 05/10/2026</div><p>Os eventos do ciclo seguem <strong>um evento por fato</strong> — <code>credit.appropriated</code>, <code>credit.utilized</code>, <code>debit.settled</code> e os demais —, cada um com o registro completo e o saldo partido por situação. Contrato publicado no docs da plataforma v1.2.0. Ver a <a href="proposta-eventos-credito-debito.html" style="color:var(--blue);font-weight:700">proposta de eventos de crédito e débito</a>.</p></div>
 <div class="callout red" style="margin:18px 0"><div class="ct">Quem controla o estado do ciclo</div><p><strong>N&atilde;o &eacute; o SplitHub.</strong> O estado do ciclo de vida do cr&eacute;dito e do d&eacute;bito pertence aos <strong>entes fiscais</strong> &mdash; apura&ccedil;&atilde;o assistida da Receita Federal na CBS, Comit&ecirc; Gestor no IBS. O produto <strong>recebe</strong> esse estado por integra&ccedil;&atilde;o, <strong>concilia</strong> com o que tem, <strong>evidencia</strong> a diverg&ecirc;ncia como inconsist&ecirc;ncia e <strong>segue</strong> o que est&aacute; na apura&ccedil;&atilde;o assistida. Emitir e pagar a guia &eacute; <strong>fato</strong>. A apropria&ccedil;&atilde;o do cr&eacute;dito pelo comprador vem do reconhecimento do ente fiscal &mdash; decis&atilde;o D-03 &mdash;, e o comprovante do ERP serve &agrave; concilia&ccedil;&atilde;o financeira.</p><p style="margin-top:8px;font-size:12px;color:var(--txt3)">Princ&iacute;pio completo em <a href="proposta-ciclo-vida.html#s10" style="color:var(--blue);font-weight:700">Ciclo de vida, se&ccedil;&atilde;o 10</a>.</p></div>
   <div class="callout info" id="onde-existe" style="margin:18px 0">
-    <div class="ct">v2.3 · o que muda e o que já existe</div>
+    <div class="ct">v2.5 · o que muda e o que já existe</div>
     <p>A política deixa de escolher <strong>um</strong> critério entre três e passa a combinar condições, com prioridade definida pelo cliente, gatilho sobre o vencimento do tributo ou do fornecedor, aprovação por condição e tratamento por exceção. A base é o War Room de 16/12/2026; a ata registra discussões, quase nenhuma decisão, e por isso cada item traz a origem: <span class="chip info">Ata</span> discutido na reunião, <span class="chip gray">Hub</span> regra que já valia, <span class="chip warn">Proposta</span> desenho deste PRD.</p>
     <p><strong>As quatro decisões que travavam o desenvolvimento foram tomadas em 17/12/2026</strong>; sete seguem em aberto, sem travar o início (<a class="xref" href="#s16">seção 16</a>).</p>
     <p><strong>Nada da v2.0 em diante existe no app nem no tax-rs.</strong> Até o desenvolvimento, o que está implementado segue a <a class="xref" href="versoes/prd-execucao-rad-v1.9.html">v1.9</a>. O estado do Live está na <a class="xref" href="#s15">seção 15</a>.</p>
@@ -428,8 +428,9 @@ politica === donaDoRF(rf)                          <span class="c">// a de maior
   },
 
   corretivo: {                        <span class="c">// proposta (4.9); ausente = desligado</span>
-    apos_vencimento: { acao: "pedir_aprovacao" | "gerar" | "avisar", ate_dias: 60 },
-    diferenca:       { acao: "pedir_aprovacao" | "gerar" | "avisar", minimo: 10.00 }
+    apos_vencimento: { acao: "pedir_aprovacao" | "avisar", ate_dias: 60 },
+    diferenca:       { acao: "pedir_aprovacao" | "avisar", minimo: 10.00 },
+    tetos:           { por_documento: null, por_dia: null }   <span class="c">// obrigatórios para ligar</span>
   },
 
   integracaoId: "INT-0001" | null,    <span class="c">// null = só plataforma</span>
@@ -529,7 +530,7 @@ politica === donaDoRF(rf)                          <span class="c">// a de maior
     <div class="code-block"><code>{
   execucaoId, politicaId, politicaVersao: 3, executadoEm,
   incluidos: [ { rfId, tributo, saldo, valorRecolhido, guiaId,
-                origem: "regular" | "conversao" | "corretivo_vencido" | "corretivo_diferenca",
+                origem: "regular" | "conversao" | "corretivo_vencido" | "corretivo_diferenca" | "regua",
                 guiaOriginalId } ],   <span class="c">// no corretivo, a guia que ele corrige</span>
   retidos:   [ { rfId, situacao, acao } ],
   aprovadoPor, aprovadoEm,           <span class="c">// null quando não pediu aprovação</span>
@@ -564,7 +565,7 @@ politica === donaDoRF(rf)                          <span class="c">// a de maior
     <p>A conversão fica na política, e não na régua de cobrança. A régua só avisa (RF-AUT-017 de Automações). Se esta proposta for aprovada, ela responde à proposta da seção 13 de Automações, de 11/09/2026.</p>
 
     <h3>4.9 RAD corretivo <span class="chip warn">Proposta</span></h3>
-    <p>O RAD corretivo recolhe o que faltou. Hoje a política só olha para frente: a guia vencida fica aberta, com a reserva, e nada novo sai sozinho (RN-PAG-19); a diferença de valor não gera guia, e o recolhimento parcial é feito uma vez só (RF-EXR-059). O crédito vencido ainda é recuperável até prescrever (<a class="xref" href="prd-credito.html">Crédito</a>), mas só por ação manual. <strong>Nada desta seção está decidido nem existe no app.</strong></p>
+    <p>O RAD corretivo recolhe o que faltou. Hoje a política só olha para frente: a guia vencida fica aberta, com a reserva, e nada novo sai sozinho (RN-PAG-19); a diferença de valor não gera guia, e o recolhimento parcial é feito uma vez só (RF-EXR-059). O crédito vencido ainda é recuperável até prescrever (<a class="xref" href="prd-credito.html">Crédito</a>), mas só por ação manual. <strong>Na política, tudo aqui é proposta e nada existe no app.</strong> Só três pontos já foram decididos, em Automações, para o corretivo que nasce na régua: a aprovação obrigatória, os tetos e a passagem pela fila da Execução RAD. No tax-rs, a fila da régua existe só no Demo.</p>
     <div class="table-wrap"><table>
 <thead><tr><th>Caso</th><th>Quando acontece</th><th>O que a política faz</th><th>Padrão</th></tr></thead>
 <tbody>
@@ -572,7 +573,9 @@ politica === donaDoRF(rf)                          <span class="c">// a de maior
 <tr><td><strong>Pela diferença</strong></td><td>Sobrou saldo depois do recolhimento: nota de ajuste ou complementar aumentou o tributo, o fornecedor recolheu só parte, ou o órgão reconheceu menos que o pago pela guia</td><td>Propõe uma guia complementar pelo saldo restante, ligada à guia original, quando a diferença passa do mínimo (<a class="xref" href="#s16">D-EXR-18</a>)</td><td>Pedir aprovação</td></tr>
 </tbody></table></div>
 
-    <p><strong>Por que pedir aprovação por padrão.</strong> O corretivo move dinheiro que ninguém planejou, e depois do vencimento pode custar juros e multa. O cliente pode trocar para <em>gerar</em> ou para <em>só avisar</em>, por caso.</p>
+    <p><strong>Sempre com aprovação.</strong> O corretivo move dinheiro que ninguém planejou, e depois do vencimento pode custar juros e multa. Ele só segue depois que o Administrador aprova na fila (D-AU-06, de 17/12/2026, e D-AL-12, de 23/12/2026). O cliente pode trocar para <em>só avisar</em>, por caso; gerar sem aprovação não é opção.</p>
+    <p><strong>Dois tetos.</strong> Por documento e por dia, e sem os dois o corretivo não liga. O documento acima do teto dele não é proposto e vira aviso; o que passa do teto do dia espera o dia seguinte (<a class="xref" href="#s16">D-EXR-21</a>).</p>
+    <p><strong>Duas origens, uma fila de guias.</strong> A régua de cobrança também propõe o RAD corretivo, para o documento que ela está cobrando (<a class="xref" href="prd-automacoes.html#f-26">F-26 de Automações</a>). Decisão de 23/12/2026 (D-AL-09): aprovada a proposta na régua, a guia entra num lote com origem <code>regua</code>, que passa pela aprovação da Execução RAD antes de emitir. O corretivo proposto pela política tem só essa segunda aprovação. O documento de método Fornecedor passa antes pela assunção do recolhimento. Um RF nunca tem dois corretivos abertos (RN-EXR-38).</p>
     <p><strong>O que nunca vira corretivo:</strong> o crédito glosado, que é crédito negado e não tributo em aberto; o RF já recolhido a mais, que segue a recuperação junto ao fornecedor (RN-PAG-20); e o RF de recolhimento parcial cujo resto ainda depende da <a class="xref" href="#s16">D-EXR-03</a>.</p>
     <p><strong>Até quando.</strong> Depois do vencimento, o corretivo vale por um número de dias configurável. Passado esse prazo, só avisa, porque o caminho passa a ser processo administrativo (<a class="xref" href="#s16">D-EXR-17</a>).</p>
 
@@ -587,7 +590,7 @@ politica === donaDoRF(rf)                          <span class="c">// a de maior
 <tr><td>4</td><td>Exceção <code>vencido</code> (5.3)</td><td>Ação padrão <em>seguir</em>, e a guia sai no lote comum</td><td>Sai das exceções: o RF vencido é tratado pelo corretivo</td></tr>
 <tr><td>5</td><td>Recolhimento parcial (RF-EXR-059)</td><td>Uma vez por RF; o resto fica em aberto</td><td>Igual. O resto só vira corretivo se a D-EXR-03 decidir que o adquirente o paga</td></tr>
 <tr><td>6</td><td>Cancelamento (RN-EXR-25)</td><td>Nenhuma política cancela guia sozinha</td><td>Igual. O corretivo de guia vencida pede que uma pessoa cancele a antiga na mesma aprovação</td></tr>
-<tr><td>7</td><td>Aprovação (5.1)</td><td>Pelo modo e pelas condições</td><td>Conversão e corretivo ganham ação própria, com aprovação por padrão no corretivo</td></tr>
+<tr><td>7</td><td>Aprovação (5.1)</td><td>Pelo modo e pelas condições</td><td>Conversão e corretivo ganham ação própria, com aprovação obrigatória no corretivo</td></tr>
 <tr><td>8</td><td>Lote executado (4.6)</td><td>Incluídos e retidos</td><td>Cada guia diz a origem (regular, conversão, corretivo vencido ou corretivo pela diferença) e, no corretivo, a guia que corrige</td></tr>
 <tr><td>9</td><td>Cobertura (F-11)</td><td>Pendente, coberto, sem cobertura</td><td>Mais: convertidos, corretivos propostos e acréscimos pagos no período</td></tr>
 <tr><td>10</td><td>Migração (16.2)</td><td>As políticas atuais mantêm o comportamento da v1.9</td><td>Desligados. Nenhuma política migrada converte nem corrige sem alguém ligar</td></tr>
@@ -678,7 +681,8 @@ caso contrário                          → <span class="s">"programado"</span>
     </div>
 
     <h3>6.1 Colunas da listagem</h3>
-    <p>Prioridade · Política · Condições · Gatilho · Aprovação · Integração · Última execução · Situação. A lista abre na ordem de prioridade, e arrastar a linha muda a ordem.</p>
+    <p>Prioridade · Política · Condições · Gatilho · Modo e aprovação · Próximo lote · Integração · Última execução · Situação. A lista abre na ordem de prioridade, e arrastar a linha muda a ordem.</p>
+    <p>A coluna <strong>Próximo lote</strong> traz a data da próxima execução, a quantidade de guias e o valor, calculados ao abrir a tela (RF-EXR-082).</p>
     <p>A coluna <strong>Condições</strong> resolve a política em texto: <em>“Filial SP · exceto CT-0015 · guia acima de R$ 100.000,00”</em>.</p>
 
     <h3>6.2 Blocos do editor</h3>
@@ -707,7 +711,7 @@ caso contrário                          → <span class="s">"programado"</span>
   <!-- ══ 07 ══ -->
   <div class="section" id="s07">
     <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Funcionalidades detalhadas</span></div>
-    <p class="sec-sub">Vinte e uma funcionalidades: quatro novas na v2.0 e duas propostas, na v2.2 e na v2.3. Cada bloco descreve comportamento, elementos de interface e pontos de integração.</p>
+    <p class="sec-sub">Vinte e duas funcionalidades: quatro novas na v2.0, duas propostas, na v2.2 e na v2.3, e o subgrupo econômico, na v2.4. Cada bloco descreve comportamento, elementos de interface e pontos de integração.</p>
     <div class="feat" id="f-01">
       <div class="feat-hdr">
         <span class="feat-id">F-01</span>
@@ -715,13 +719,13 @@ caso contrário                          → <span class="s">"programado"</span>
         <span class="feat-loc">#t-rad-politicas</span>
       </div>
       <div class="feat-body">
-        <p>Uma linha por política, com nome, modelo de orquestração, o que a política alcança em texto,
-        modo, janela, antecedência, conexão de destino, última execução e situação.</p>
+        <p>Uma linha por política, com prioridade, nome, condições em texto, gatilho, modo,
+        próximo lote, conexão de destino, última execução e situação (6.1).</p>
         <p>Cada linha traz também quantas guias a política produziria na próxima janela, calculado ao vivo
         pelo motor — a listagem não é um cadastro estático, é uma previsão.</p>
         <h4>Filtros</h4>
         <ul class="plain">
-          <li>Orquestração, modo e integração vinculada</li>
+          <li>Campo usado nas condições, modo e integração vinculada</li>
           <li>Busca livre sobre nome, ID, CNPJ e número de contrato — o usuário procura pelo que conhece,
           não pelo que a política chama de si mesma</li>
         </ul>
@@ -736,9 +740,9 @@ caso contrário                          → <span class="s">"programado"</span>
       <div class="feat-body">
         <p>A listagem calcula quais RFs são reivindicados por mais de uma política ativa e nomeia o par.</p>
     <div class="callout warn">
-      <div class="ct">É o único ponto onde a colisão entre modelos aparece</div>
-      <p>Dentro do mesmo modelo a duplicidade é determinística e barrada na configuração. Entre modelos diferentes — uma política por CNPJ e outra por valor — só existe sobre notas concretas, e não há como decidir no momento do salvamento.</p>
-      <p>A guia não sai duas vezes: quando duas políticas alcançam o mesmo RF, ele pertence a uma só, pela precedência da RN-EXR-18. O aviso explica <strong>qual política ficou com o RF</strong> e por quê, para que o time fiscal confira se é a que esperava. <em>Revisto na v1.9 (D-PAG-04).</em></p>
+      <div class="ct">O que barra e o que só avisa</div>
+      <p>Duas políticas com as mesmas condições são barradas ao salvar, porque a de menor prioridade nunca pegaria nada (RF-EXR-087, proposta). Quando as condições só se cruzam em parte, a colisão existe sobre notas concretas: salva, avisa e mede aqui.</p>
+      <p>A guia não sai duas vezes: quando duas políticas alcançam o mesmo RF, ele pertence a uma só, pela prioridade (RN-EXR-19). O aviso explica <strong>qual política ficou com o RF</strong> e por quê, para que o time fiscal confira se é a que esperava. <em>Revisto na v2.5.</em></p>
     </div>
       </div>
     </div>
@@ -821,6 +825,8 @@ Hoje isso produziria <span class="n">4</span> guia(s) somando <span class="n">R$
           <li>Ao menos uma condição. Para cobrir tudo, marca-se <em>todas as guias RAD</em>, de propósito</li>
           <li>Nenhuma condição sem valor; na faixa, máximo maior que mínimo quando informado</li>
           <li>Prioridade única entre as políticas</li>
+          <li>Condições diferentes das de qualquer outra política ativa; a mensagem nomeia a dona (RF-EXR-087) <span class="chip warn">Proposta</span></li>
+          <li>Corretivo ligado só com os dois tetos preenchidos (4.9) <span class="chip warn">Proposta</span></li>
           <li>Ao menos um dia na agenda, exceto em <em>todo dia</em>, <em>no recebimento da nota</em> e no modo manual</li>
           <li>Percentual acima de 0 e até 100; valor fixo acima de 0</li>
           <li><strong>Avisa, sem barrar:</strong> agenda que só alcança a guia pela RN-EXR-21, sobreposição com outra política, condição que hoje não alcança nenhum RF e política sem conexão</li>
@@ -834,7 +840,7 @@ Hoje isso produziria <span class="n">4</span> guia(s) somando <span class="n">R$
         <span class="feat-loc">drawer · timeline</span>
       </div>
       <div class="feat-body">
-        <p>Timeline com autor, momento e diff campo a campo — mesmo padrão implementado em Contratos.
+        <p>Criação, edição, ativação, pausa e execução antecipada, com autor, momento e diff campo a campo — mesmo padrão implementado em Contratos.
         O diff cobre nome, orquestração, CNPJs, contratos, base e faixa, além de modo, janela, antecedência,
         valor mínimo e integração.</p>
         <p>Numa criação, o próprio evento é o começo do histórico; o marcador de “carga inicial” só existe
@@ -902,8 +908,8 @@ Hoje isso produziria <span class="n">4</span> guia(s) somando <span class="n">R$
         <span class="feat-loc">#rad-exec-aprov-lista</span>
       </div>
       <div class="feat-body">
-        <p>Só políticas em <strong>modo assistido</strong> chegam aqui: o modo é o único eixo que retém
-        lote. Cada lote abre a tabela das guias retidas, ordenada por valor decrescente, com o peso de cada
+        <p>Chegam aqui os lotes de política em <strong>modo assistido</strong>, as guias que pediram aprovação por
+        condição (5.1) e, na proposta, os corretivos (4.9). Cada lote abre a tabela das guias retidas, ordenada por valor decrescente, com o peso de cada
         uma no total.</p>
         <p>Acima da tabela, a concentração: quantos CNPJs, quantos contratos e qual é a maior guia.
         <strong>Aberta por padrão</strong> — quem precisa decidir sobre um lote precisa ver o que está
@@ -986,7 +992,7 @@ Hoje isso produziria <span class="n">4</span> guia(s) somando <span class="n">R$
         <span class="feat-loc">proposta na v2.3</span>
       </div>
       <div class="feat-body">
-        <p>Na fila de decisão, cada corretivo mostra o caso, o saldo, os acréscimos, a guia que ele corrige e o prazo que resta. Aprovar o corretivo de guia vencida cancela a antiga e emite a nova no mesmo passo. Recusar registra o motivo e não volta a propor o mesmo saldo.</p>
+        <p>Na fila de decisão, cada corretivo mostra o caso, o saldo, os acréscimos, a guia que ele corrige e o prazo que resta. Aprovar o corretivo de guia vencida cancela a antiga e emite a nova no mesmo passo. Recusar registra o motivo e não volta a propor o mesmo saldo. A fila mostra a origem, política ou régua de cobrança, e quanto do teto do dia já foi usado. Só o Administrador decide (RN-EXR-37).</p>
       </div>
     </div>
 
@@ -1200,6 +1206,14 @@ Hoje isso produziria <span class="n">4</span> guia(s) somando <span class="n">R$
 <tr><td class="rid">RF-EXR-079</td><td>A política deve aceitar o subgrupo econômico do comprador como condição de alcance e como condição que pede aprovação.</td><td>“Operação SP e guia acima de R$ 100.000,00” inclui só o RF que atende às duas. Subgrupo arquivado não aparece para escolher e continua valendo na política que já o usa.</td><td>S</td></tr>
 <tr><td class="rid">RF-EXR-080</td><td>A mudança de composição de um subgrupo usado em política ativa deve pedir confirmação com as guias que entram e saem e os valores.</td><td>CBS e IBS separados. Sem confirmar, a composição não muda. A confirmação aparece na auditoria da política.</td><td>S</td></tr>
 <tr><td class="rid">RF-EXR-081</td><td>A cobertura deve poder ser vista por subgrupo.</td><td>Mostra quantidade e valor das guias sem política em cada subgrupo e avisa quando as linhas não somam o total.</td><td>C</td></tr>
+<tr><td class="rid">RF-EXR-082</td><td>A listagem deve mostrar, por política, as condições em texto, o modo, o gatilho e o próximo lote, com data, quantidade e valor.</td><td>Pagar uma guia do lote e reabrir a tela reduz a quantidade e o valor, sem editar a política.</td><td>M</td></tr>
+<tr><td class="rid">RF-EXR-083</td><td>Os cartões da seção 08 devem usar o mesmo motor da listagem.</td><td>Guias na próxima janela é igual à soma da coluna Próximo lote das políticas ativas.</td><td>M</td></tr>
+<tr><td class="rid">RF-EXR-084</td><td>O sistema deve permitir criar, consultar, editar, ativar e pausar políticas. Política não se exclui: pausa-se.</td><td>Não existe ação de excluir; a política pausada continua na lista, com histórico e execuções. No Live já é assim (D57).</td><td>M</td></tr>
+<tr><td class="rid">RF-EXR-085</td><td>O motor deve rodar cada política na data e hora programadas, no horário de Brasília, uma única vez por janela.</td><td>A mesma janela disparada duas vezes gera um lote só; depois de uma parada, o motor roda uma vez e inclui o que ficou para trás.</td><td>M</td></tr>
+<tr><td class="rid">RF-EXR-086</td><td>A guia que volta com erro deve ir à fila de erro em Histórico e falhas, agrupada por <code>return_code</code>, sem travar as demais do lote.</td><td>Lote de 4 com 1 <code>DFE_NAO_ENCONTRADO</code>: 3 seguem e 1 fica na fila, com o código. O RF volta à janela seguinte quando a causa é resolvida.</td><td>M</td></tr>
+<tr><td class="rid">RF-EXR-087</td><td>Salvar uma política com as mesmas condições de outra política ativa deve ser barrado, nomeando a dona. <span class="chip warn">Proposta</span></td><td>Mesmo CNPJ e mesma faixa da POL-0001: não salva e cita a POL-0001. Faixas que só se cruzam salvam com aviso.</td><td>S</td></tr>
+<tr><td class="rid">RF-EXR-088</td><td>O corretivo deve respeitar um teto por documento e um por dia. <span class="chip warn">Proposta</span></td><td>Teto do dia de R$ 100.000,00 com R$ 90.000,00 já propostos: um saldo de R$ 20.000,00 fica para o dia seguinte.</td><td>S</td></tr>
+<tr><td class="rid">RF-EXR-089</td><td>O lote de corretivo vindo da régua deve passar pela fila da Execução RAD com a origem à vista. <span class="chip warn">Proposta</span></td><td>O lote novo de uma política não substitui o lote pendente da régua.</td><td>S</td></tr>
 </tbody></table></div>
 
     <h3>9.10 Cenários de exceção a testar</h3>
@@ -1224,6 +1238,9 @@ Hoje isso produziria <span class="n">4</span> guia(s) somando <span class="n">R$
 <tr><td>15</td><td>Nota de ajuste aumenta o tributo depois da guia paga <span class="chip warn">Proposta</span></td><td>Complementar pela diferença, ligada à original</td></tr>
 <tr><td>16</td><td>O órgão reconhece menos do que a guia pagou <span class="chip warn">Proposta</span></td><td>Complementar pela diferença; a conciliação mostra as duas guias</td></tr>
 <tr><td>17</td><td>O prazo do corretivo passou <span class="chip warn">Proposta</span></td><td>Só aviso; o caminho é processo administrativo</td></tr>
+<tr><td>18</td><td>Uma guia do lote volta com erro do órgão</td><td>As outras seguem; ela vai à fila de erro, com o código</td></tr>
+<tr><td>19</td><td>O corretivo passa do teto por documento <span class="chip warn">Proposta</span></td><td>Não é proposto; fica o aviso</td></tr>
+<tr><td>20</td><td>A régua e a política alcançam o mesmo RF vencido <span class="chip warn">Proposta</span></td><td>Um corretivo só, o que foi proposto primeiro</td></tr>
 </tbody></table></div>
 
   </div>
@@ -1271,6 +1288,8 @@ Hoje isso produziria <span class="n">4</span> guia(s) somando <span class="n">R$
 <tr><td class="rid">RN-EXR-34</td><td>O subgrupo é condição pelo CNPJ comprador, lida na composição do dia da execução. Com o CNPJ em dois subgrupos, a prioridade decide a dona do RF (RN-SG-13).</td><td>É a mesma regra das outras condições: um RF, uma guia.</td></tr>
 <tr><td class="rid">RN-EXR-35</td><td>A guia continua por CNPJ comprador e por tributo. Nenhuma guia junta CNPJs por serem do mesmo subgrupo (RN-SG-14).</td><td>A CBS vai à Receita Federal e o IBS ao Comitê Gestor, sempre em nome do CNPJ que recolhe.</td></tr>
 <tr><td class="rid">RN-EXR-36</td><td>Mudança de composição confirmada vale da próxima execução em diante; o lote já montado não muda (RN-SG-17, D-SG-10).</td><td>O lote pode já ter sido conferido ou aprovado.</td></tr>
+          <tr><td class="rid">RN-EXR-37</td><td><strong>Proposta.</strong> Todo corretivo pede aprovação, e só o Administrador decide.</td><td>Segue o que já foi decidido em Automações (D-AU-06 e D-AL-12). A Tesouraria consulta, como no resto da fila (RF-EXR-051).</td></tr>
+          <tr><td class="rid">RN-EXR-38</td><td><strong>Proposta.</strong> Um RF tem no máximo um corretivo aberto, venha da política ou da régua de cobrança.</td><td>Duas propostas para o mesmo saldo pagariam o tributo duas vezes.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1422,7 +1441,7 @@ POST {webhookUrl}
 <div class="section" id="s16">
 <div class="sec-hdr"><span class="sec-num">16</span><span class="sec-title">Decisões da v2.0 e migração</span></div>
 <h3>16.1 Decisões</h3>
-<p>Quatro de dezenove decididas, em 17/12/2026. Nenhuma das abertas segura o início do desenvolvimento. As D-EXR-12 a 15 são da conversão automática e as 16 a 19, do RAD corretivo: só contam se as propostas forem aprovadas; nelas, o texto depois da situação é a recomendação deste PRD.</p>
+<p>Quatro de vinte e uma decididas, em 17/12/2026. Nenhuma das abertas segura o início do desenvolvimento. As D-EXR-12 a 15 são da conversão automática e as 16 a 19 e a 21, do RAD corretivo: só contam se as propostas forem aprovadas; nelas, o texto depois da situação é a recomendação deste PRD.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>ID</th><th>Pergunta</th><th>Situação</th><th>Quem decide</th></tr></thead>
 <tbody>
@@ -1445,6 +1464,8 @@ POST {webhookUrl}
 <tr><td class="rid">D-EXR-17</td><td>Até quantos dias depois do vencimento o corretivo ainda é proposto?</td><td><span class="chip warn">Em aberto</span> 60 dias. Depois, só aviso e processo administrativo</td><td>Fiscal</td></tr>
 <tr><td class="rid">D-EXR-18</td><td>Qual a diferença mínima para uma guia complementar?</td><td><span class="chip warn">Em aberto</span> R$ 10,00 por tributo, configurável</td><td>Fiscal</td></tr>
 <tr><td class="rid">D-EXR-19</td><td>O órgão aceita guia complementar para o mesmo documento, ou a correção exige cancelar e reemitir?</td><td><span class="chip warn">Em aberto</span> Confirmar com a documentação da API de emissão, ainda não publicada</td><td>Integração</td></tr>
+<tr><td class="rid">D-EXR-20</td><td>O roadmap pede barrar o salvamento quando duas políticas repetem o CNPJ, o contrato ou a faixa. A D-EXR-01 trocou isso por prioridade. O que ainda barra?</td><td><span class="chip warn">Em aberto</span> Barrar só condições iguais. Cruzamento parcial salva, avisa e a prioridade decide; barrar também impediria a política de exceção sobre a regra geral</td><td>Produto</td></tr>
+<tr><td class="rid">D-EXR-21</td><td>Os tetos do corretivo são da política, da régua ou um só para os dois?</td><td><span class="chip warn">Em aberto</span> Um só, nos padrões gerais. Com tetos separados, os dois juntos passariam do limite do dia</td><td>Produto, tesouraria</td></tr>
 </tbody></table></div>
 
 <h3>16.2 Migração das políticas atuais</h3>
@@ -1484,10 +1505,37 @@ POST {webhookUrl}
 <tr><td>Motor de decisão e retenção: decide quando gerar, retém o tributo, paga o líquido e converte em RAD quando o fornecedor não recolhe</td><td>Esta política</td><td>Quando gerar: 4.3. Retenção e líquido: RAD com SAP. Conversão automática: proposta na 4.8, com as D-EXR-12 a 15. RAD corretivo: proposta na 4.9</td></tr>
 </tbody></table></div>
 
+<h3>16.5 O que o roadmap espera desta política</h3>
+<p>Revisão de 23/12/2026 contra os cartões do épico EP-04 no <a class="xref" href="roadmap-proposta-a.html">Roadmap planejado, Proposta A</a> v2.0 e a descrição de cada item na <a class="xref" href="priorizacao-mvp.html#ep-04-1">Priorização</a>. São 16 itens nos dois cartões e duas tarefas da V1 sem cartão agregado.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Cartão</th><th>Item</th><th>Onde está</th><th>Situação</th></tr></thead>
+<tbody>
+<tr><td>EP-04.1</td><td>Políticas sem limite de quantidade</td><td><a class="xref" href="#f-03">F-03</a>, RF-EXR-001</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.1</td><td>Orquestração por CNPJ</td><td><a class="xref" href="#f-04">F-04</a>, condição <code>cnpj_comprador</code></td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.1</td><td>Orquestração por contrato</td><td><a class="xref" href="#f-04">F-04</a>, condição <code>contrato</code></td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.1</td><td>Janela de execução configurável</td><td><a class="xref" href="#f-05">F-05</a>, 4.3</td><td><span class="chip ok">Atendido</span> O motor da janela (tarefa 10.2.4) ganhou requisito: RF-EXR-085</td></tr>
+<tr><td>EP-04.1</td><td>Critérios de inclusão por valor e flag</td><td><a class="xref" href="#f-06">F-06</a>, 5.3</td><td><span class="chip ok">Atendido</span> O valor mínimo virou condição, e cada flag, uma ação</td></tr>
+<tr><td>EP-04.1</td><td>Orquestração por faixa de valor</td><td><a class="xref" href="#f-04">F-04</a>, condição <code>valor</code></td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.1</td><td>Quatro bases de comparação da faixa</td><td>4.2</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.1</td><td>Três modos de operação</td><td>5.1</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.1</td><td>Simulação da próxima execução</td><td><a class="xref" href="#f-05">F-05</a>, <a class="xref" href="#f-12">F-12</a>, RF-EXR-031 e 032</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.1</td><td>Detecção de cobertura repetida</td><td><a class="xref" href="#f-08">F-08</a>, RF-EXR-087</td><td><span class="chip warn">Diferente do card</span> O card barra toda repetição; aqui só condições iguais barram (D-EXR-20)</td></tr>
+<tr><td>EP-04.1</td><td>Alerta de sobreposição entre modelos</td><td><a class="xref" href="#f-02">F-02</a>, RF-EXR-020</td><td><span class="chip warn">Ajustado na v2.5</span> O texto ainda citava a precedência fixa</td></tr>
+<tr><td>EP-04.2</td><td>Listagem de políticas com lote ao vivo</td><td><a class="xref" href="#f-01">F-01</a>, 6.1, RF-EXR-082 e 083</td><td><span class="chip info">Incluído na v2.5</span> Faltavam a coluna e os requisitos da listagem e dos cartões</td></tr>
+<tr><td>EP-04.2</td><td>Auditoria com diff campo a campo</td><td><a class="xref" href="#f-09">F-09</a>, 4.7, RF-EXR-038 a 042</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.2</td><td>Ativação e pausa em massa</td><td><a class="xref" href="#f-10">F-10</a>, RF-EXR-042 e 043</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.2</td><td>Vínculo com a conexão de destino</td><td><a class="xref" href="#f-07">F-07</a>, RF-EXR-035 a 037</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>EP-04.2</td><td>RAD corretivo com fila de aprovação</td><td>4.9, <a class="xref" href="#f-21">F-21</a>, RF-EXR-088 e 089, RN-EXR-37 e 38</td><td><span class="chip warn">Ajustado na v2.5</span> Faltavam os tetos e a origem na régua, e o texto permitia gerar sem aprovação</td></tr>
+<tr><td>Tarefa 10.2.5</td><td>Fila de aprovação do modo assistido</td><td><a class="xref" href="#f-14">F-14</a>, RF-EXR-023, 026 a 028, 050 e 051</td><td><span class="chip ok">Atendido</span></td></tr>
+<tr><td>Tarefa 10.2.6</td><td>Histórico e falhas, com <code>return_code</code> e fila de erro</td><td>RF-EXR-046 e 086</td><td><span class="chip info">Incluído na v2.5</span> O código de erro só aparecia no contrato de saída</td></tr>
+</tbody></table></div>
+<p>A tarefa 10.2.2 (criar, consultar, editar e pausar políticas no servidor) também ganhou requisito, o RF-EXR-084. O subgrupo econômico como condição da política entrou na v2.4 (<a class="xref" href="#f-22">F-22</a>) e fica em outro cartão da Priorização, o EP-28.5, em M1.</p>
+
 </div>
 
 <div class="section" id="s17">
 <div class="sec-hdr"><span class="sec-num">17</span><span class="sec-title">Hist&oacute;rico de vers&otilde;es</span></div>
+    <div class="ver-row"><div class="ver-num">v2.5</div><div class="ver-desc"><strong>23/12/2026</strong> &mdash; <strong>Revisão contra os cartões do roadmap.</strong> Os 16 itens do EP-04 e duas tarefas da V1 comparados com o PRD (nova 16.5). Entram a coluna Próximo lote, os requisitos da listagem, dos cartões, do motor da janela, da fila de erro e a regra de pausar em vez de excluir. O RAD corretivo passa a seguir o que foi decidido em Automações: sempre com aprovação do Administrador, com teto por documento e por dia, e com a régua como segunda origem. Condições iguais em duas políticas barram o salvamento, como proposta. F-01, F-02, F-08, F-09, F-14 e F-21 revistas. Novos RF-EXR-082 a 089, RN-EXR-37 e 38, cenários 18 a 20 e D-EXR-20 e 21. v2.4 em versoes/.</div></div>
     <div class="ver-row"><div class="ver-num">v2.4</div><div class="ver-desc"><strong>23/12/2026</strong> — Subgrupo econômico como condição da política, da <a class="xref" href="proposta-subgrupos-economicos.html">proposta de Subgrupos econômicos</a> v1.4, aprovada nesta data: linha <code>subgrupo_comprador</code> em 4.2, F-22, RF-EXR-079 a 081 e RN-EXR-34 a 36. As decisões em aberto deste PRD não mudam. Nada construído ainda. A v2.3.1 foi para <a class="xref" href="versoes/prd-execucao-rad-v2.3.1.html">versões</a>.</div></div>
 <div class="ver-row"><div class="ver-num">v2.3.1</div><div class="ver-desc"><strong>20/12/2026</strong> &mdash; <strong>Novo título.</strong> O PRD passa a se chamar Políticas de execução do RAD. Sem mudança de regra. v2.3 em versoes/.</div></div>
     <div class="ver-row"><div class="ver-num">v2.3</div><div class="ver-desc"><strong>18/12/2026</strong> &mdash; <strong>RAD corretivo, como proposta.</strong> Guia que recolhe o que faltou, em dois casos: depois do vencimento, com acréscimos e cancelamento da guia vencida na mesma aprovação, e pela diferença de valor, ligada à guia original (4.9). Pede aprovação por padrão. Nova 4.10, com as dez mudanças que a conversão e o corretivo trazem à política. Novos F-21, RF-EXR-074 a 078, RN-EXR-30 a 33, cenários 14 a 17 e D-EXR-16 a 19. v2.2 em versoes/.</div></div>
