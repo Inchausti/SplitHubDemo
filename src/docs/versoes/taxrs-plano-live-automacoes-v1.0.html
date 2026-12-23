@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano · Automações no Live do tax-rs · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1100px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 820px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+ul.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+td.wrap { min-width: 190px; }
+td:first-child { min-width: 130px; }
+td.id { font-family: var(--ff-mono); font-size: 11px; color: var(--txt2); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+.doc a:not([class]) { color: var(--blue); text-underline-offset: 2px; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.tot td { font-weight: 700; color: var(--txt1); background: var(--sur2); }
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="../prds.html#card-taxrs-plano-live-automacoes">← Hub de PRDs</a>
+<div class="eyebrow">tax-rs · Plano de desenvolvimento · Backend do Live</div>
+<h1>Plano · Automações no Live</h1>
+<p class="subtitle">O que construir no servidor para que relatórios agendados, régua de cobrança e chamados no ITSM do cliente funcionem com dados reais.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">23/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Aguardando decisões</span></span>
+  <span class="meta-pill"><span class="meta-label">Esforço</span><span class="meta-val">60 dias</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">0 de 12</span></span>
+  <span class="meta-pill"><span class="meta-label">Proposta</span><span class="meta-val"><a href="../taxrs-automacoes-demo.html">v1.6.2</a></span></span>
+</div>
+
+<div class="toc"><div class="toc-title">Conteúdo</div><ul class="toc-list"><li><a href="#s1"><span class="toc-num">01</span>Resumo</a></li><li><a href="#s2"><span class="toc-num">02</span>Ponto de partida</a></li><li><a href="#s3"><span class="toc-num">03</span>Escopo</a></li><li><a href="#s4"><span class="toc-num">04</span>Arquitetura e dados</a></li><li><a href="#s5"><span class="toc-num">05</span>Regras próprias do Live</a></li><li><a href="#s6"><span class="toc-num">06</span>Etapas</a></li><li><a href="#s7"><span class="toc-num">07</span>Testes</a></li><li><a href="#s8"><span class="toc-num">08</span>Liberação</a></li><li><a href="#s9"><span class="toc-num">09</span>Riscos</a></li><li><a href="#s10"><span class="toc-num">10</span>Decisões</a></li><li><a href="#s11"><span class="toc-num">11</span>Rastreabilidade</a></li><li><a href="#s12"><span class="toc-num">12</span>Histórico de versões</a></li></ul></div>
+
+<section class="section" id="s1"><div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Resumo</span></div>
+<p>Hoje, Automações no Live é só a <a href="../taxrs-automacoes-demo.html#escolha">tela de escolha</a>, com as três marcadas “Em breve” (ainda em branch). Este plano constrói o que falta no servidor para elas funcionarem com dados reais e reaproveita as telas do Demo, que já foram aprovadas.</p>
+<ul class="plain"><li><strong>Ordem:</strong> e-mail e motor, relatórios agendados, régua de cobrança e chamados no ITSM do cliente.</li>
+<li><strong>Por que relatórios primeiro:</strong> validam a agenda, o filtro e o envio com usuários internos, antes de qualquer mensagem chegar a um fornecedor.</li>
+<li><strong>Por que a régua em seguida:</strong> é a automação que mais ajuda a garantir a apropriação do crédito. Ela nasce em simulação.</li>
+<li><strong>Tamanho:</strong> 60 dias de esforço em dez etapas. Com as etapas em sequência, os relatórios ficam prontos no dia 25, a régua simula no dia 36 e fica pronta para enviar no dia 43.</li>
+<li><strong>Trava agora:</strong> a escolha do provedor de e-mail (D-AL-01) e do remetente (D-AL-02). O motor (AL-1) pode começar em paralelo, com a D-AL-04 e a D-AL-11 decididas.</li></ul>
+<div class="callout warn"><div class="ct">A régua não envia em produção sem os dados dos entes</div><p>Hoje, a produção não recebe carga da Receita Federal nem do Comitê Gestor: as duas só existem fora dela, por arquivo ou simuladas. Sem saber o que foi apropriado, a régua cobraria quem já recolheu. Ela pode ser construída e simulada, mas o envio em produção espera essa integração, que é de outra frente. Se ela ainda não existir quando a AL-5 fechar, os chamados no ITSM (AL-8) passam à frente da AL-6 e da AL-7.</p></div>
+<div class="callout"><div class="ct">Como ler o esforço</div><p>Os dias seguem a mesma escala dos outros planos do hub: servem para comparar etapas, não são prazo de calendário. Precedente: os 38 dias do Demo desta mesma frente e os 16 da NF de transferência foram construídos, cada um, em até dois dias corridos. Aqui o calendário depende mais do que vem de fora: domínio de e-mail, ambiente do ITSM, simulação de cinco dias úteis e o piloto.</p></div></section>
+
+<section class="section" id="s2"><div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">Ponto de partida</span></div>
+<p>Levantado no código do tax-rs em 23/12/2026 (main em <code>39fc80e5</code>).</p><div class="table-wrap"><table><thead><tr><th>Peça</th><th>O que já existe</th><th>O que falta</th></tr></thead><tbody><tr><td class="wrap"><strong>E-mail</strong></td><td class="wrap"><code>identity</code> e <code>support</code> já gravam a mensagem numa fila; o <code>ledger</code> só registra que havia um aviso de RAD a enviar. Nos ambientes publicados, nada sai: não há provedor (D16).</td><td class="wrap">Provedor, retorno de entrega e bloqueio de endereço</td></tr>
+<tr><td class="wrap"><strong>Tarefas agendadas</strong></td><td class="wrap">Mais de 30 rotinas periódicas e o padrão de fila de saída (<code>event-outbox</code>), que republica o que falhou.</td><td class="wrap">Agenda definida pelo cliente; hoje os horários são fixos no código</td></tr>
+<tr><td class="wrap"><strong>Dias úteis</strong></td><td class="wrap"><code>shared/business-days.ts</code>, com os feriados nacionais e a mesma lista do Demo.</td><td class="wrap">Feriado estadual e municipal, fora deste plano</td></tr>
+<tr><td class="wrap"><strong>Arquivos</strong></td><td class="wrap">Quatro áreas de arquivos e link temporário assinado, em uso no Suporte SplitHub.</td><td class="wrap">Gerar o relatório no servidor: hoje o CSV das listagens é montado pela tela</td></tr>
+<tr><td class="wrap"><strong>Fornecedor</strong></td><td class="wrap">Cadastro com grupo, setor, endereço e contato; o contato fiscal já é consultado pelo aviso de RAD.</td><td class="wrap">Contato de cobrança conferido e pausa por fornecedor</td></tr>
+<tr><td class="wrap"><strong>Inconsistências</strong></td><td class="wrap">Ocorrências, grupos, responsáveis e o evento de mudança.</td><td class="wrap">Ligação com o chamado externo</td></tr>
+<tr><td class="wrap"><strong>RAD</strong></td><td class="wrap">Políticas, prévia e fila de aprovação em Execução RAD, só para lotes de política. A emissão é simulada e não existe em produção.</td><td class="wrap">Aceitar a proposta da régua, sem política por trás</td></tr>
+<tr><td class="wrap"><strong>Saída HTTP</strong></td><td class="wrap">O barramento já recusa endereço interno e confere de novo a cada entrega.</td><td class="wrap">Usar a mesma proteção no ITSM do cliente</td></tr>
+<tr><td class="wrap"><strong>Permissão</strong></td><td class="wrap"><code>automacoes</code> existe: o Administrador administra, os outros perfis veem.</td><td class="wrap">Conferir em cada endpoint novo</td></tr>
+<tr><td class="wrap"><strong>Telas</strong></td><td class="wrap">As do Demo, na main; a tela de escolha do Live, em branch.</td><td class="wrap">Uma porta de dados que sirva aos dois modos</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s3"><div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">Escopo</span></div>
+<p><strong>Entra:</strong> as três automações da <a href="../taxrs-automacoes-demo.html">proposta v1.6.2</a>, com as regras RN-AU-01 a 19, menos o que está abaixo.</p><div class="table-wrap"><table><thead><tr><th>Fica fora</th><th>Por quê</th><th>Quando volta</th></tr></thead><tbody><tr><td class="wrap">Aviso no portal do fornecedor e envio de comprovante (F-AU-22)</td><td class="wrap">O portal do fornecedor ainda não funciona com dados reais.</td><td class="wrap">Quando o portal entrar no Live</td></tr>
+<tr><td class="wrap">WhatsApp</td><td class="wrap">Já era “em breve” na proposta.</td><td class="wrap">Proposta própria</td></tr>
+<tr><td class="wrap">Relógio do Demo e caixa de saída simulada (F-AU-02 e F-AU-03)</td><td class="wrap">Só fazem sentido na demonstração. No Live, a Visão geral mostra as saídas reais.</td><td class="wrap">Não volta</td></tr>
+<tr><td class="wrap">Relatório e gatilhos de Ressarcimento, relatório do Painel executivo e gatilho de divergência em evento fiscal</td><td class="wrap">As telas de origem seguem só no Demo.</td><td class="wrap">Quando cada uma entrar no Live</td></tr>
+<tr><td class="wrap">Notificação interna no sino</td><td class="wrap">O sino do Live só atende aos avisos de SLA do Atendimento. A notificação sai por e-mail.</td><td class="wrap">Quando houver um serviço de notificações</td></tr>
+<tr><td class="wrap">Relatório em PDF</td><td class="wrap">CSV e Excel atendem ao uso com dados; o PDF pede desenho próprio.</td><td class="wrap">Depois do piloto</td></tr>
+</tbody></table></div>
+<p><strong>Campos do filtro sem dado no Live</strong> não aparecem na lista: subgrupo econômico (proposta não aprovada) e comprovante enviado pelo fornecedor (depende do portal). UF do fornecedor só vale para quem tem o endereço no cadastro; a prévia mostra quantos ficaram sem a informação.</p></section>
+
+<section class="section" id="s4"><div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Arquitetura e dados</span></div>
+<p>Dois serviços novos. O <code>automations</code> decide <em>quando</em> e <em>o quê</em>; quem é dono do dado continua respondendo <em>quem entra</em>; o <code>mailer</code> só entrega.</p><ul class="plain"><li><strong>Agenda:</strong> cada automação guarda a próxima execução. A varredura de cada minuto cria a execução com chave única por cliente, automação e horário previsto, e a publica na fila.</li><li><strong>Execução:</strong> congela a versão da configuração, pede o escopo ao serviço dono, monta a saída e a grava antes de enviar.</li><li><strong>Envio:</strong> cada saída tem chave própria. E-mail sem confirmação do provedor vai para “Falhas a tratar” e não é reenviado sozinho, para não cobrar duas vezes. Chamado é reenviado só depois de procurar, pela chave, se ele já existe no ITSM.</li><li><strong>Parada:</strong> o evento <code>ledger-record-changed</code> tira da régua o RF apropriado, e a conferência na hora do envio cobre o evento que ainda não chegou.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Tabela</th><th>Serviço</th><th>Para quê</th></tr></thead><tbody><tr><td class="id">automations</td><td class="id">automations</td><td class="wrap">Relatório, gatilho ou régua: situação, próxima execução, versão atual</td></tr>
+<tr><td class="id">automation_versions</td><td class="id">automations</td><td class="wrap">Configuração de cada versão, com autor e aprovação</td></tr>
+<tr><td class="id">automation_runs</td><td class="id">automations</td><td class="wrap">Execução: horário previsto, início, fim, resultado e contagens</td></tr>
+<tr><td class="id">automation_outputs</td><td class="id">automations</td><td class="wrap">Cada e-mail, chamado ou proposta de RAD, com a chave que evita repetição</td></tr>
+<tr><td class="id">automation_audit</td><td class="id">automations</td><td class="wrap">Mudanças com antes e depois; nunca apagada pelo uso</td></tr>
+<tr><td class="id">dunning_cases</td><td class="id">automations</td><td class="wrap">Situação de cada fornecedor e DF na régua, pausa e motivo</td></tr>
+<tr><td class="id">dunning_overlaps</td><td class="id">automations</td><td class="wrap">Escolha gravada entre duas réguas</td></tr>
+<tr><td class="id">itsm_connections, itsm_tickets</td><td class="id">automations</td><td class="wrap">Conexão com credencial cifrada; chamado externo e a ocorrência ligada</td></tr>
+<tr><td class="id">mail_messages, mail_suppressions</td><td class="id">mailer</td><td class="wrap">Mensagem e retorno do provedor; endereços bloqueados</td></tr>
+</tbody></table></div>
+<p><strong>API do portal:</strong> <code>/app/automations</code> (lista, detalhe, criar, editar, ligar), <code>/app/automations/preview</code>, <code>/app/automations/runs</code>, <code>/app/automations/failures</code>, <code>/app/automations/audit</code>, <code>/app/dunning</code> (acompanhamento, pausa, simulação) e <code>/app/itsm</code> (conexão, teste, chamados). Os contratos finais saem em cada etapa.</p></section>
+
+<section class="section" id="s5"><div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Regras próprias do Live</span></div>
+<p>O Demo não precisa delas porque não tem terceiros, sessão ausente nem atraso de dado.</p><div class="table-wrap"><table><thead><tr><th>Id</th><th>Regra</th><th>Etapa</th></tr></thead><tbody><tr><td class="id">RN-AL-01</td><td class="wrap"><strong>Cada um recebe o que pode ver.</strong> A execução não tem sessão: o relatório é recortado pelos CNPJs e pela permissão de cada destinatário na hora do envio. Para e-mail externo, vale o recorte que o Administrador confirmou.</td><td class="id">AL-3</td></tr>
+<tr><td class="id">RN-AL-02</td><td class="wrap"><strong>Nada sai de um ambiente de teste.</strong> Fora de produção, só recebem os endereços liberados pela plataforma. O staging tem fornecedores reais na base.</td><td class="id">AL-0</td></tr>
+<tr><td class="id">RN-AL-03</td><td class="wrap"><strong>Sem dado recente, sem cobrança.</strong> A CBS depende da carga da Receita Federal e o IBS, da carga do Comitê Gestor; nenhuma existe em produção hoje. Cada uma é conferida em separado (D-AL-06).</td><td class="id">AL-6</td></tr>
+<tr><td class="id">RN-AL-04</td><td class="wrap"><strong>Horário perdido não acumula.</strong> Depois de uma parada, o relatório roda uma vez; na régua, vale só a etapa mais avançada (RN-AU-11).</td><td class="id">AL-1, AL-6</td></tr>
+<tr><td class="id">RN-AL-05</td><td class="wrap"><strong>Na dúvida, não reenvia.</strong> Envio sem confirmação vira falha a tratar por uma pessoa.</td><td class="id">AL-0, AL-6</td></tr>
+<tr><td class="id">RN-AL-06</td><td class="wrap"><strong>Parada geral.</strong> A plataforma para todos os envios de um cliente, ou de todos, sem publicar versão nova e sem ver dado fiscal.</td><td class="id">AL-1</td></tr>
+<tr><td class="id">RN-AL-07</td><td class="wrap"><strong>Limpar movimento limpa a fila.</strong> A limpeza de um cliente cancela execuções e cobranças em andamento, apaga as mensagens guardadas e mantém a configuração, desligada.</td><td class="id">AL-1</td></tr>
+<tr><td class="id">RN-AL-08</td><td class="wrap"><strong>Dado simulado não cobra ninguém.</strong> Cliente com o Fisco simulado ligado usa a régua só em simulação.</td><td class="id">AL-5, AL-6</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s6"><div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Etapas</span></div>
+<div class="table-wrap"><table><thead><tr><th>Etapa</th><th>O quê</th><th>Onde</th><th>Depende de</th><th class=num>Dias</th><th class=num>Acumulado</th></tr></thead><tbody><tr><td class="id">AL-0</td><td class="wrap"><strong>E-mail transacional.</strong> Um serviço <code>mailer</code> com o provedor escolhido (D-AL-01). As duas filas que já gravam e-mail sem enviar (convite e senha, e Suporte SplitHub) passam a entregar por ele. O aviso de RAD ao fornecedor, hoje só um registro, ganha texto, situações de envio e fila. Retorno de entrega, devolução e reclamação; lista de endereços bloqueados. Fora de produção, só envia para endereços liberados. O acumulado de e-mails antigos não é disparado.</td><td class="wrap">mailer (novo), identity, support, ledger</td><td class="wrap">D-AL-01 e D-AL-02; acesso ao DNS do domínio</td><td class="num">5</td><td class="num">5</td></tr>
+<tr><td class="id">AL-1</td><td class="wrap"><strong>Motor de execução.</strong> Serviço <code>automations</code>: configuração com versão, agenda calculada, varredura a cada minuto, execução por fila, tentativas, falhas a tratar e auditoria com antes e depois. Recursos por cliente, permissão <code>automacoes</code> conferida no servidor, parada geral pela plataforma. <code>automations</code> e <code>mailer</code> entram na limpeza de movimento, que tem lista fixa de serviços. Emite <code>automation.executed</code> e <code>automation.failed</code>, hoje só no catálogo do barramento.</td><td class="wrap">automations (novo), platform, integration</td><td class="wrap">D-AL-04 e D-AL-11</td><td class="num">6</td><td class="num">11</td></tr>
+<tr><td class="id">AL-2</td><td class="wrap"><strong>Escopo por filtro no servidor.</strong> O modelo único de filtro (D-AU-17) vira consulta no banco: documentos no <code>ledger</code>, inconsistências no <code>inconsistencies</code>, com o mesmo catálogo de campos e a mesma frase do Demo. Cada serviço tem o próprio banco: grupo, setor, UF e contato do fornecedor estão no <code>registry</code>, então <code>ledger</code> e <code>inconsistencies</code> guardam uma cópia mantida por evento. Prévia com contagem e amostra, e busca paginada para empresas, fornecedores e grupos. Campo sem dado no Live não aparece (seção 03).</td><td class="wrap">ledger, inconsistencies, registry, shared</td><td class="wrap">AL-1</td><td class="num">7</td><td class="num">18</td></tr>
+<tr><td class="id">AL-3</td><td class="wrap"><strong>Relatórios agendados.</strong> Cinco modelos: posição do crédito, vence sem apropriação, parados na jornada, inconsistências abertas e comprovantes de RAD pendentes. Assistente, recorrência com dia útil, destinatários, prévia, envio de teste, envio condicional, arquivo gerado no servidor e download auditado. As telas do Demo passam a ler de uma porta de dados, com o motor simulado de um lado e a API do outro.</td><td class="wrap">automations, ledger, reconciliation, inconsistencies, frontend</td><td class="wrap">AL-0 e AL-2; D-AL-05 e D-AL-11</td><td class="num">7</td><td class="num">25</td></tr>
+<tr><td class="id">AL-4</td><td class="wrap"><strong>Tela de escolha e Visão geral reais.</strong> Os cartões “Em breve” ganham números reais e as ações, um a um, conforme o recurso liberado. Visão geral com agenda de 7 dias, falhas a tratar, saídas e histórico.</td><td class="wrap">automations, frontend</td><td class="wrap">AL-3</td><td class="num">3</td><td class="num">28</td></tr>
+<tr><td class="id">AL-5</td><td class="wrap"><strong>Régua de cobrança em simulação.</strong> Várias réguas, modelos, editor da linha do tempo, sobreposição decidida e gravada, mensagem com aprovação e simulação por data. A avaliação diária registra quem seria cobrado e o que seria enviado, <strong>sem enviar</strong>.</td><td class="wrap">automations, ledger, registry, frontend</td><td class="wrap">AL-2 e AL-4; D-AL-03 e D-AL-07</td><td class="num">8</td><td class="num">36</td></tr>
+<tr><td class="id">AL-6</td><td class="wrap"><strong>Régua enviando.</strong> Uma mensagem por fornecedor por dia, com os DFs em aberto. A situação de cada DF é conferida de novo na hora do envio. Parada por ente, e-mail devolvido pausa o fornecedor, espera por dado atrasado do ente, limite diário e acompanhamento por fornecedor (pausar, corrigir contato, enviar a próxima etapa). Entram também dois componentes: notificação interna, por e-mail ao grupo ou à pessoa, e abrir inconsistência, que pede um tipo novo no Catálogo (“crédito vencido sem apropriação”).</td><td class="wrap">automations, mailer, ledger, inconsistencies, frontend</td><td class="wrap">AL-0 e AL-5; D-AL-06 e D-AL-08; em produção, a carga real da Receita Federal e do Comitê Gestor</td><td class="num">7</td><td class="num">43</td></tr>
+<tr><td class="id">AL-7</td><td class="wrap"><strong>RAD corretivo.</strong> O componente da régua propõe o recolhimento, com teto por documento e por dia, e a proposta entra na fila de aprovação de Execução RAD. Hoje essa fila só aceita lote de política: ela ganha a origem “régua”, que o lote novo de uma política não substitui. DF que o fornecedor recolhe passa antes pela assunção do RAD, com quem aprova ciente disso.</td><td class="wrap">ledger, automations, frontend</td><td class="wrap">AL-6; D-AL-09 e D-AL-12; em produção, o canal real de emissão de guia</td><td class="num">5</td><td class="num">48</td></tr>
+<tr><td class="id">AL-8</td><td class="wrap"><strong>Chamados no ITSM do cliente.</strong> Conexão com teste, credencial cifrada, um conector (D-AL-10), mapeamento de campos, escopo e agrupamento, prévia, fila de saída com reenvio, e o status do chamado voltando para a inconsistência (RN-AU-16). Gatilhos de inconsistência, crédito, CFIN e lote importado com recusas, e o componente “chamado” da régua. Isolado do Suporte SplitHub.</td><td class="wrap">automations, inconsistencies, reconciliation, integration, frontend</td><td class="wrap">AL-2; AL-3, para as telas; AL-5, só para o componente da régua; D-AL-10; ambiente de teste do ITSM do piloto</td><td class="num">9</td><td class="num">57</td></tr>
+<tr><td class="id">AL-9</td><td class="wrap"><strong>Piloto assistido.</strong> Um dia por automação: ligar no piloto, acompanhar as primeiras execuções, ajustar limites e escrever o guia de operação.</td><td class="wrap">staging e produção</td><td class="wrap">Cada automação pronta</td><td class="num">3</td><td class="num">60</td></tr>
+<tr class="tot"><td colspan="4">Total</td><td class="num">60</td><td class="num">60</td></tr></tbody></table></div>
+<p><strong>Em paralelo:</strong> AL-0 e AL-1 não dependem uma da outra. O servidor da AL-8 pode andar depois da AL-2, ao lado dos relatórios e da régua; as telas dela, depois da AL-3. O Demo acompanha cada etapa que mudar tela.</p><p><strong>Pronto quando:</strong></p><div class="table-wrap"><table><thead><tr><th>Etapa</th><th>Critério</th></tr></thead><tbody><tr><td class="id">AL-0</td><td class="wrap">Um convite chega à caixa de entrada; um endereço inválido volta como devolvido; no staging, um endereço fora da lista não recebe nada; nenhum e-mail gravado antes da ligação é enviado.</td></tr>
+<tr><td class="id">AL-1</td><td class="wrap">Duas instâncias rodando juntas executam cada horário uma vez só; depois de uma parada, o horário perdido roda uma vez, sem acumular; toda mudança fica na auditoria com autor.</td></tr>
+<tr><td class="id">AL-2</td><td class="wrap">O mesmo filtro dá o mesmo resultado no Demo e no Live sobre a mesma massa de teste; a prévia respeita os CNPJs de quem a pede; o tempo de resposta é medido com a base do piloto.</td></tr>
+<tr><td class="id">AL-3</td><td class="wrap">Dois destinatários com CNPJs diferentes recebem arquivos diferentes; quem perdeu o acesso deixa de receber; os totais do arquivo batem com a listagem no mesmo filtro.</td></tr>
+<tr><td class="id">AL-4</td><td class="wrap">Cada cartão mostra os números da própria automação; automação não liberada continua “Em breve”; o Live segue sem baixar o motor do Demo.</td></tr>
+<tr><td class="id">AL-5</td><td class="wrap">Durante a simulação, o Administrador vê por dia quem entraria e por quê; nenhum e-mail sai; um DF nunca aparece em duas réguas; RF apropriado sai no mesmo dia.</td></tr>
+<tr><td class="id">AL-6</td><td class="wrap">Um RF apropriado entre a avaliação e o envio não aparece na mensagem; com a CBS apropriada, a mensagem cobra só o IBS; sem dado recente do ente, a régua espera e avisa.</td></tr>
+<tr><td class="id">AL-7</td><td class="wrap">A proposta aparece uma vez na fila, com a régua de origem; recusar não a recria no dia seguinte; onde não há emissão, o componente não aparece.</td></tr>
+<tr><td class="id">AL-8</td><td class="wrap">Uma inconsistência abre um chamado só, mesmo com reenvio; endereço interno é recusado; fechar o chamado sugere o desfecho e não resolve sozinho.</td></tr>
+<tr><td class="id">AL-9</td><td class="wrap">Cinco dias úteis sem falha não tratada antes de abrir a automação para outro cliente.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s7"><div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Testes</span></div>
+<ul class="plain"><li><strong>Regras puras:</strong> recorrência, dia útil, filtro, sobreposição e escolha da etapa, com os mesmos casos do motor do Demo.</li><li><strong>Integração:</strong> duas varreduras ao mesmo tempo, evento repetido ou fora de ordem, provedor fora do ar, resposta perdida e limpeza de movimento no meio de uma execução.</li><li><strong>Isolamento:</strong> cliente A nunca vê nem recebe nada do cliente B; destinatário com CNPJ restrito recebe só o dele.</li><li><strong>Volume:</strong> com a base do piloto, a prévia é medida na AL-2 e a avaliação diária, antes de a AL-5 fechar.</li><li><strong>Ponta a ponta:</strong> relatório criado e recebido; régua da simulação ao envio e à parada pela apropriação; chamado aberto, atualizado e fechado num ITSM de teste.</li></ul>
+</section>
+
+<section class="section" id="s8"><div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Liberação</span></div>
+<ul class="plain"><li><strong>1. E-mail:</strong> convite e redefinição de senha primeiro, no staging e depois em produção. É o que destrava o cadastro de usuários.</li><li><strong>2. Relatórios:</strong> piloto com destinatários internos; e-mail externo só depois de cinco dias úteis sem falha.</li><li><strong>3. Régua:</strong> simulação no piloto por cinco dias úteis; depois, envio para um grupo pequeno de fornecedores, escolhido pelo filtro, antes do escopo completo.</li><li><strong>4. ITSM:</strong> ambiente de teste do cliente e, depois, um gatilho por vez.</li><li><strong>Voltar atrás:</strong> desligar o recurso do cliente ou usar a parada geral. A configuração e o histórico ficam.</li></ul>
+</section>
+
+<section class="section" id="s9"><div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Riscos</span></div>
+<div class="table-wrap"><table><thead><tr><th>Risco</th><th>Efeito</th><th>Como tratar</th></tr></thead><tbody><tr><td class="wrap"><strong>Cobrar quem já recolheu</strong></td><td class="wrap">Desgaste entre o cliente e o fornecedor.</td><td class="wrap">RN-AL-03, conferência na hora do envio, simulação antes e grupo pequeno no começo.</td></tr>
+<tr><td class="wrap"><strong>Produção sem dado da Receita Federal e do Comitê Gestor</strong></td><td class="wrap">A régua não envia nada em produção, e relatórios de apropriação saem incompletos.</td><td class="wrap">Cada tributo anda quando o ente dele tiver carga. O relatório mostra a data da última carga de cada ente. A ordem muda, como no resumo.</td></tr>
+<tr><td class="wrap"><strong>Mensagem cair em spam</strong></td><td class="wrap">A cobrança não é lida, e o convite de usuário também não.</td><td class="wrap">Domínio autenticado na AL-0, volume crescente e bloqueio de endereço devolvido.</td></tr>
+<tr><td class="wrap"><strong>Contato de fornecedor ruim</strong></td><td class="wrap">Cobrança sem destinatário.</td><td class="wrap">A simulação mostra quantos fornecedores estão sem contato válido antes de ligar.</td></tr>
+<tr><td class="wrap"><strong>Filtro lento na base grande</strong></td><td class="wrap">Prévia trava e avaliação diária atrasa.</td><td class="wrap">Consulta no banco com índice, tempo medido na AL-2 e avaliação em partes.</td></tr>
+<tr><td class="wrap"><strong>RAD corretivo no M0 e régua no M1</strong></td><td class="wrap">A priorização pede no M0 um item que só existe com a régua, hoje no M1.</td><td class="wrap">Rever a faixa: mover o item para o M1 ou trazer a régua. A decisão é da priorização.</td></tr>
+<tr><td class="wrap"><strong>Telas do Demo presas ao motor simulado</strong></td><td class="wrap">Adaptar custa mais do que o previsto.</td><td class="wrap">A porta de dados nasce na AL-3, na automação mais simples; o resto é reestimado ali.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s10"><div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Decisões</span></div>
+<p>12 decisões em aberto. As D-AU-01 a 21 da proposta continuam valendo.</p><div class="table-wrap"><table><thead><tr><th>Id</th><th>Pergunta</th><th>Opções</th><th>Recomendação</th><th>Trava</th><th>Situação</th></tr></thead><tbody><tr><td class="id">D-AL-01</td><td class="wrap">Qual provedor de e-mail?</td><td class="wrap"><strong>Amazon SES</strong>, na região de São Paulo · outro provedor transacional que a Positivo já contrate</td><td class="wrap">SES. O roadmap do tax-rs já o cita, e o envio fica atrás de uma porta: trocar depois não muda o resto.</td><td class="id">AL-0</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-02</td><td class="wrap">De que endereço saem as mensagens ao fornecedor?</td><td class="wrap"><strong>A:</strong> domínio do SplitHub, com o nome do cliente e a resposta indo ao contato dele · <strong>B:</strong> domínio do próprio cliente</td><td class="wrap">A na primeira versão. B exige mudança no DNS de cada cliente e pode vir depois, por cliente.</td><td class="id">AL-0</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-03</td><td class="wrap">A régua começa enviando ou em simulação?</td><td class="wrap"><strong>A:</strong> simulação obrigatória por cinco dias úteis, e o Administrador liga o envio · <strong>B:</strong> envia desde o primeiro dia</td><td class="wrap">A. Uma cobrança errada chega a um terceiro e não tem volta.</td><td class="id">AL-5</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-04</td><td class="wrap">Como liberar por cliente?</td><td class="wrap"><strong>A:</strong> um recurso para cada automação · <strong>B:</strong> um recurso só para o módulo</td><td class="wrap">A. As três ficam prontas em momentos diferentes e têm riscos diferentes.</td><td class="id">AL-1</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-05</td><td class="wrap">Como o arquivo do relatório é entregue?</td><td class="wrap"><strong>A:</strong> usuário abre o link com a sessão dele; externo recebe link próprio, válido por 7 dias, com cada acesso registrado · <strong>B:</strong> o mesmo link de 7 dias para todos · <strong>C:</strong> anexo</td><td class="wrap">A. Detalha a D-AU-09 para dado fiscal real. O anexo continua como opção, só para usuários.</td><td class="id">AL-3</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-06</td><td class="wrap">O que fazer quando o dado do ente está atrasado?</td><td class="wrap"><strong>A:</strong> a régua espera, por tributo, quando a última carga daquele ente tem mais de 3 dias úteis · <strong>B:</strong> cobra e avisa na mensagem que pode haver atraso</td><td class="wrap">A. Sem isso, o cliente cobra um fornecedor que já recolheu.</td><td class="id">AL-6</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-07</td><td class="wrap">Quem aprova a mensagem num cliente com um só Administrador?</td><td class="wrap"><strong>A:</strong> só o texto do modelo SplitHub, sem alteração, dispensa aprovação; texto próprio espera um segundo Administrador · <strong>B:</strong> o autor aprova o próprio texto</td><td class="wrap">A. Mantém a “aprovação de outro Administrador” sem travar o cliente pequeno.</td><td class="id">AL-5</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-08</td><td class="wrap">Quando a régua envia?</td><td class="wrap"><strong>A:</strong> dias úteis, às 9h de Brasília, com limite diário por cliente · <strong>B:</strong> horário livre por régua</td><td class="wrap">A. Só feriados nacionais no começo, como o resto do Live.</td><td class="id">AL-6</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-09</td><td class="wrap">O RAD corretivo aparece sem o canal real de guia?</td><td class="wrap"><strong>A:</strong> fica oculto onde não há emissão · <strong>B:</strong> aparece e a aprovação vira tarefa manual</td><td class="wrap">A. Aprovar algo que ninguém executa dá a impressão de que o tributo foi pago.</td><td class="id">AL-7</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-10</td><td class="wrap">Qual ITSM primeiro?</td><td class="wrap"><strong>A:</strong> o sistema do cliente piloto · <strong>B:</strong> ServiceNow · <strong>C:</strong> Jira Service Management</td><td class="wrap">A. Cada sistema a mais custa cerca de 2 dias.</td><td class="id">AL-8</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-11</td><td class="wrap">Por quanto tempo guardar?</td><td class="wrap"><strong>A:</strong> arquivo de relatório por 90 dias, corpo de mensagem por 12 meses, registro da execução e auditoria por 5 anos · <strong>B:</strong> tudo por 5 anos</td><td class="wrap">A. A prova da cobrança fica; o dado pessoal do contato e o arquivo pesado, não. Conferir com o jurídico.</td><td class="id">AL-1, AL-3</td><td><span class="chip warn">Aberta</span></td></tr>
+<tr><td class="id">D-AL-12</td><td class="wrap">Quem aprova o RAD corretivo?</td><td class="wrap"><strong>A:</strong> só o Administrador, como a fila do Live faz hoje · <strong>B:</strong> Administrador ou Tesouraria, como a proposta diz</td><td class="wrap">A na primeira versão. B muda a permissão da fila inteira, não só da régua.</td><td class="id">AL-7</td><td><span class="chip warn">Aberta</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s11"><div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Rastreabilidade</span></div>
+<div class="table-wrap"><table><thead><tr><th>Da proposta</th><th>Etapa</th></tr></thead><tbody><tr><td class="wrap">F-AU-01, 04 e 27 · visão geral, histórico e tela de escolha</td><td class="id">AL-4</td></tr>
+<tr><td class="wrap">F-AU-05 e 06 · configuração gravada e auditoria</td><td class="id">AL-1</td></tr>
+<tr><td class="wrap">F-AU-07 a 11 · relatórios agendados</td><td class="id">AL-3</td></tr>
+<tr><td class="wrap">F-AU-12 a 15 · chamados no ITSM do cliente</td><td class="id">AL-8</td></tr>
+<tr><td class="wrap">F-AU-16 a 20, 24 e 25 · réguas, editor, mensagem, simulação e sobreposição</td><td class="id">AL-5</td></tr>
+<tr><td class="wrap">F-AU-18 · componentes: e-mail, notificação interna e inconsistência; RAD; chamado</td><td class="id">AL-6; AL-7; AL-8</td></tr>
+<tr><td class="wrap">F-AU-21 · acompanhamento por fornecedor</td><td class="id">AL-6</td></tr>
+<tr><td class="wrap">F-AU-23 · RAD corretivo</td><td class="id">AL-7</td></tr>
+<tr><td class="wrap">F-AU-26 · filtro estruturado</td><td class="id">AL-2</td></tr>
+<tr><td class="wrap">F-AU-02, 03 e 22 · relógio, caixa simulada e aviso no portal</td><td class="id">Fora</td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Funcionalidade da priorização</th><th>Faixa</th><th>Etapa</th></tr></thead><tbody><tr><td class="wrap">EP-30.1 · E-mail transacional</td><td class="id">M0</td><td class="id">AL-0</td></tr>
+<tr><td class="wrap">EP-30.2 · Motor e histórico de automações</td><td class="id">M1</td><td class="id">AL-1, AL-2, AL-4</td></tr>
+<tr><td class="wrap">EP-30.3 · Relatórios agendados</td><td class="id">M1</td><td class="id">AL-3</td></tr>
+<tr><td class="wrap">EP-23.1 · Configuração da régua de cobrança</td><td class="id">M1</td><td class="id">AL-5</td></tr>
+<tr><td class="wrap">EP-23.2 · Disparos e acompanhamento da cobrança</td><td class="id">M1</td><td class="id">AL-6</td></tr>
+<tr><td class="wrap">EP-04.2 · RAD corretivo com fila de aprovação</td><td class="id">M0</td><td class="id">AL-7</td></tr>
+<tr><td class="wrap">EP-30.4 · Integração com o ITSM do cliente</td><td class="id">M1</td><td class="id">AL-8</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="s12"><div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Histórico de versões</span></div>
+<div class="table-wrap"><table><thead><tr><th>Versão</th><th>Data</th><th>O quê</th></tr></thead><tbody><tr><td class="id">1.0</td><td>23/12/2026</td><td class="wrap">Primeira versão: dez etapas (AL-0 a AL-9), 60 dias, oito regras próprias do Live e 12 decisões em aberto.</td></tr>
+</tbody></table></div>
+</section>
+
+<div class="foot">SplitHub · tax-rs · plano v1.0 · 23/12/2026</div>
+</div>
+</body>
+</html>
