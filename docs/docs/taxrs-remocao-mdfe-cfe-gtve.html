@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Remoção de MDF-e, CF-e e GTV-e · v1.1</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1040px; margin: 0 auto; }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 800px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.red { background: var(--red-d); color: var(--red); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.teal { background: var(--teal-d); color: var(--teal); }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+h3 { font-size: 14px; font-weight: 700; margin: 24px 0 8px; }
+ul.plain, ol.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li, ol.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong, ol.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.ok { border-color: var(--green); background: var(--green-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout.red { border-color: var(--red); background: var(--red-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+tbody tr:last-child td { border-bottom: none; }
+td.grp { background: var(--sur2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); }
+td.id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--txt3); white-space: nowrap; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+pre { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); color: var(--txt1); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 10px 0 14px; line-height: 1.55; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.kpi-v { font-size: 22px; font-weight: 800; color: var(--txt1); line-height: 1.2; }
+.kpi-l { font-size: 11.5px; color: var(--txt3); }
+.kpi.ok .kpi-v { color: var(--green); } .kpi.warn .kpi-v { color: var(--amber); }
+.kpi.info .kpi-v { color: var(--blue); } .kpi.red .kpi-v { color: var(--red); }
+.ondas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 14px 0; }
+.onda { background: var(--sur); border: 1px solid var(--brd); border-left: 3px solid var(--teal); border-radius: 8px; padding: 14px 16px; min-width: 0; scroll-margin-top: 20px; }
+.onda.crit { border-left-color: var(--red); }
+.onda.dep { border-left-color: var(--gray); }
+.onda-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin-bottom: 6px; }
+.onda-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--teal); }
+.onda.crit .onda-n { color: var(--red); }
+.onda.dep .onda-n { color: var(--gray); }
+.onda-t { font-size: 14px; font-weight: 700; color: var(--txt1); }
+.onda-q { font-size: 11px; color: var(--txt3); margin-left: auto; }
+.onda-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
+@media (max-width: 760px) { .onda-g { grid-template-columns: minmax(0, 1fr); } }
+.onda-g > div { min-width: 0; }
+.onda .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); margin-top: 8px; }
+.onda ul.plain { margin-left: 16px; margin-top: 4px; }
+.onda ul.plain li { font-size: 12.5px; }
+.onda .pronto { font-size: 12px; color: var(--txt2); border-top: 1px dashed var(--brd); margin-top: 10px; padding-top: 8px; }
+.passos { counter-reset: passo; list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.passos > li { counter-increment: passo; position: relative; padding: 10px 14px 10px 46px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; font-size: 13px; color: var(--txt2); min-width: 0; }
+.passos > li::before { content: counter(passo); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--teal-d); color: var(--teal); font: 700 11px/22px 'JetBrains Mono', monospace; text-align: center; }
+.passos > li strong { color: var(--txt1); }
+.fluxo { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px 16px; margin: 12px 0; min-width: 0; }
+.fluxo-t { font-size: 13.5px; font-weight: 700; color: var(--txt1); margin-bottom: 4px; }
+.fluxo ol.plain li { font-size: 12.5px; }
+.lado { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 4px; white-space: nowrap; }
+.lado.be { background: var(--blue-d); color: var(--blue); }
+.lado.fe { background: var(--teal-d); color: var(--teal); }
+.lado.job { background: var(--amber-d); color: var(--amber); }
+.diagram { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.diagram text { font-family: 'Inter', system-ui, sans-serif; fill: var(--txt1); }
+.diagram .sub { fill: var(--txt3); font-size: 10.5px; }
+.diagram .box { fill: var(--sur2); stroke: var(--brd); }
+.diagram .box-be { fill: var(--blue-d); stroke: var(--blue); }
+.diagram .box-fe { fill: var(--teal-d); stroke: var(--teal); }
+.diagram .box-ext { fill: var(--gray-d); stroke: var(--gray); stroke-dasharray: 4 3; }
+.diagram .seta { stroke: var(--txt3); stroke-width: 1.3; fill: none; marker-end: url(#ponta); }
+.diagram #ponta path { fill: var(--txt3); }
+.check { list-style: none; display: flex; flex-direction: column; gap: 5px; margin: 8px 0 12px; }
+.check li { font-size: 12.5px; color: var(--txt2); padding-left: 22px; position: relative; }
+.check li::before { content: "☐"; position: absolute; left: 2px; color: var(--teal); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<a class="back" href="prds.html#sec-taxrs">← Hub de PRDs</a>
+<div class="eyebrow">SplitHub · tax-rs · Produto</div>
+<h1>Remoção de MDF-e, CF-e e GTV-e e ajuste de modelos</h1>
+<p class="subtitle">O SplitHub vai deixar de exibir, filtrar e aceitar MDF-e, CF-e e GTV-e, que não geram IBS/CBS. Junto com isso, o filtro de modelos da Conciliação passa a incluir os documentos que geram esses impostos e hoje estão de fora: BP-e, NFCom, NF3-e, NFAg, NFGás e NF-e ABI.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.1</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">22/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">front-end publicado, build <code>2859</code> (commit <code>067db32</code>, 14/12/2026)</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="meta-val">Em elaboração</span> <span class="chip warn">1 dúvida em aberto</span></span>
+</div>
+
+<nav class="toc">
+  <div class="toc-title">Conteúdo</div>
+  <ul class="toc-list">
+    <li><a href="#s1"><span class="toc-num">1</span>Contexto e problema</a></li>
+    <li><a href="#s2"><span class="toc-num">2</span>Objetivos e não objetivos</a></li>
+    <li><a href="#s3"><span class="toc-num">3</span>Escopo: modelos</a></li>
+    <li><a href="#s4"><span class="toc-num">4</span>Pontos de impacto</a></li>
+    <li><a href="#s5"><span class="toc-num">5</span>Requisitos</a></li>
+    <li><a href="#s6"><span class="toc-num">6</span>Critérios de aceite</a></li>
+    <li><a href="#s7"><span class="toc-num">7</span>Rollout</a></li>
+    <li><a href="#s8"><span class="toc-num">8</span>Riscos</a></li>
+    <li><a href="#s9"><span class="toc-num">9</span>Decisões e dúvidas</a></li>
+    <li><a href="#s10"><span class="toc-num">10</span>O que mudou e fontes</a></li>
+  </ul>
+</nav>
+
+<div class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">1</span><span class="sec-title">Contexto e problema</span></div>
+  <p>O SplitHub apura e concilia IBS/CBS da reforma tributária (LC 214/2025, art. 48). Três tipos de documento fiscal eletrônico aparecem na solução, mas não destacam esses tributos:</p>
+  <ul class="plain">
+    <li><strong>MDF-e</strong> (modelo 58): manifesto de carga, sem grupo tributário.</li>
+    <li><strong>CF-e SAT</strong> (modelo 59): cupom fiscal de varejo, sem grupo IBS/CBS.</li>
+    <li><strong>GTV-e</strong> (modelo 64, Guia de Transporte de Valores Eletrônica): transporte de valores, sem destaque de tributo.</li>
+  </ul>
+  <p>Mostrar esses modelos em filtros e catálogos dá a entender que eles entram na apuração. Isso gera dúvida no usuário e permite importar documentos que nunca vão produzir crédito nem débito.</p>
+  <p>Ao mesmo tempo, o filtro <strong>Modelo</strong> da Conciliação oferece MDF-e e CF-e, mas não oferece BP-e, NFCom, NF3-e, NFAg, NFGás nem NF-e ABI, que geram IBS/CBS e já fazem parte do catálogo de importação.</p>
+  <p>O levantamento foi feito em 21/12/2026, no front-end publicado, cobrindo todos os menus e rotas.</p>
+</div>
+
+<div class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">2</span><span class="sec-title">Objetivos e não objetivos</span></div>
+  <h3>Objetivos</h3>
+  <ol>
+    <li>Nenhuma tela, filtro, catálogo ou layout de importação oferece MDF-e, CF-e ou GTV-e.</li>
+    <li>O back-end recusa esses modelos na importação e os mantém fora da apuração, da conciliação e das exportações.</li>
+    <li>O filtro Modelo da Conciliação lista todos os modelos com chave de acesso que geram IBS/CBS e só eles.</li>
+    <li>Uma única lista de modelos, compartilhada entre telas, evita que filtros e catálogos voltem a divergir.</li>
+  </ol>
+  <h3>Não objetivos</h3>
+  <ul class="plain">
+    <li>Apagar documentos 58, 59 ou GTV-e que já estejam na base. Eles ficam ocultos, sem exclusão (RF-07).</li>
+    <li>Incluir a NFS-e no filtro da Conciliação: ela não tem chave canônica e o back-end não filtra por modelo.</li>
+    <li>Mudar regras de cálculo de IBS/CBS.</li>
+  </ul>
+</div>
+
+<div class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">3</span><span class="sec-title">Escopo: modelos</span></div>
+  <p>Saem 3 modelos da solução. No filtro da Conciliação, entram BP-e, NFCom, NF3-e, NFAg, NFGás e NF-e ABI. Os códigos seguem o guia <a href="layouts-df-api.html">Layouts dos DFs e a API de ingestão</a> e, para a NF-e ABI, a NT 2026.001. O GTV-e é o modelo 64.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Documento</th><th>Modelo</th><th>Gera IBS/CBS</th><th>Ação</th><th>Filtro da Conciliação hoje</th><th>Catálogo de importação hoje</th></tr></thead>
+    <tbody>
+      <tr><td>MDF-e</td><td>58</td><td>Não</td><td><span class="chip warn">Remover</span></td><td>Sim</td><td>Sim (<code>mdfe</code>)</td></tr>
+      <tr><td>CF-e SAT</td><td>59</td><td>Não</td><td><span class="chip warn">Remover</span></td><td>Sim</td><td>Não</td></tr>
+      <tr><td>GTV-e</td><td>64</td><td>Não</td><td><span class="chip warn">Remover</span></td><td>Não</td><td>Sim (<code>gtv-e</code>)</td></tr>
+      <tr><td>BP-e</td><td>63</td><td>Sim</td><td><span class="chip ok">Incluir no filtro</span></td><td>Não</td><td>Sim</td></tr>
+      <tr><td>NFCom</td><td>62</td><td>Sim</td><td><span class="chip ok">Incluir no filtro</span></td><td>Não</td><td>Sim</td></tr>
+      <tr><td>NF3-e</td><td>66</td><td>Sim</td><td><span class="chip ok">Incluir no filtro</span></td><td>Não</td><td>Sim</td></tr>
+      <tr><td>NFAg</td><td>75</td><td>Sim</td><td><span class="chip ok">Incluir no filtro</span></td><td>Não</td><td>Sim</td></tr>
+      <tr><td>NFGás</td><td>76</td><td>Sim</td><td><span class="chip ok">Incluir no filtro</span></td><td>Não</td><td>Sim</td></tr>
+      <tr><td>NF-e ABI</td><td>77</td><td>Sim</td><td><span class="chip ok">Incluir no filtro e atualizar o código</span></td><td>Não</td><td>Sim (<code>nfe-abi</code>)</td></tr>
+      <tr><td>NF-e</td><td>55</td><td>Sim</td><td>Manter</td><td>Sim</td><td>Sim</td></tr>
+      <tr><td>CT-e</td><td>57</td><td>Sim</td><td>Manter</td><td>Sim</td><td>Sim</td></tr>
+      <tr><td>NFC-e</td><td>65</td><td>Sim</td><td>Manter</td><td>Sim</td><td>Sim</td></tr>
+      <tr><td>CT-e OS</td><td>67</td><td>Sim</td><td>Manter</td><td>Sim</td><td>Sim</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn">
+    <div class="ct">NFGás e o modelo 59</div>
+    <p>O guia de layouts registra que o SplitHub já classificou a NFGás como modelo 59. Ao remover o 59 (CF-e), a NFGás não pode sair junto. A NF-e ABI é o modelo 77 e destaca IBS/CBS, por isso entra no filtro; em incorporação e loteamento, o imposto vem pelo evento 112310, e não pela nota.</p>
+  </div>
+</div>
+
+<div class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">4</span><span class="sec-title">Pontos de impacto</span></div>
+  <p>Três pontos do código concentram as referências, e dois deles são compartilhados, o que leva o impacto a 9 telas. Os nomes de arquivo são os chunks do build 2859; no repositório, localize pelo conteúdo indicado.</p>
+  <h3>Pontos no código</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ponto</th><th>Conteúdo a localizar</th><th>Chunk (build 2859)</th><th>Modelos afetados</th></tr></thead>
+    <tbody>
+      <tr><td>A · Mapa de modelos pela chave</td><td><code>{55:'NF-e', 65:'NFC-e', 57:'CT-e', 58:'MDF-e', 59:'CF-e', 63:'BP-e', 67:'CT-e OS'}</code></td><td><code>chunk-BHl0yLyV.js</code></td><td>MDF-e, CF-e</td></tr>
+      <tr><td>B · Filtro Modelo da Conciliação</td><td><code>dfeModelOptions = ['55','57','58','59','65','67']</code></td><td><code>chunk-DRPDUXMc.js</code></td><td>MDF-e, CF-e; faltam BP-e, NFCom, NF3-e, NFAg, NFGás, NF-e ABI</td></tr>
+      <tr><td>C · Catálogo de tipos da Importação</td><td><code>mdfe</code> e <code>gtv-e</code> no mapa de tipos (<code>typeOptions</code>)</td><td><code>chunk-CXcatKXN.js</code></td><td>MDF-e, GTV-e</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Telas afetadas</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Menu</th><th>Tela / rota</th><th>Ponto</th><th>O que o usuário vê hoje</th></tr></thead>
+    <tbody>
+      <tr><td>Conciliação</td><td>Listagem <code>/conciliation/documents</code></td><td>A, B</td><td>Filtro com MDF-e e CF-e; rótulo na coluna Documento fiscal/Tipo</td></tr>
+      <tr><td>Conciliação</td><td>Detalhe do registro <code>/conciliation/:runId/records/:recordId</code></td><td>A</td><td>Rótulo do documento</td></tr>
+      <tr><td>Crédito</td><td>Documentos fiscais e Registros fiscais</td><td>A</td><td>Colunas Documento fiscal e Tipo</td></tr>
+      <tr><td>Crédito</td><td>Detalhe do documento <code>/credits/records/:id/document</code></td><td>A</td><td>Rótulo do documento</td></tr>
+      <tr><td>Crédito</td><td>Detalhe do registro <code>/credits/records/:id</code></td><td>A</td><td>Rótulo do documento</td></tr>
+      <tr><td>Débito</td><td>Lista <code>/debits</code></td><td>A</td><td>Colunas Documento fiscal e Tipo</td></tr>
+      <tr><td>Débito</td><td>Detalhe do documento e do registro</td><td>A</td><td>Coluna Tipo</td></tr>
+      <tr><td>Pagamentos (em construção)</td><td>Mais detalhes do registro</td><td>A</td><td>Reaproveita o detalhe de documento do Crédito</td></tr>
+      <tr><td>Importação de DFs</td><td><code>/document-imports</code></td><td>C</td><td>Filtro Tipo, coluna type e layout do arquivo com MDF-e e GTV-e</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Sem referência:</strong> Início, Analytics (Inteligência e Fluxo de Caixa Tributário), Inconsistências (Visão Geral, Kanban, Listagem, Por documento, Alertas e detalhes), Ingestão, Fornecedores, Contratos, Empresas (incluindo a configuração fiscal), Integrações, Usuários e Auditoria.</p>
+  <p><strong>Fora do front-end:</strong> a API de importação, apuração e conciliação, a exportação CSV da Conciliação e o modelo <code>fiscal-documents.csv</code> com a documentação do campo <code>type</code> ainda não foram analisados.</p>
+</div>
+
+<div class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">5</span><span class="sec-title">Requisitos</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Requisito</th><th>Camada</th><th>Ponto</th><th>Prioridade</th></tr></thead>
+    <tbody>
+      <tr><td>RF-01</td><td>Recusar na importação (arquivo e API) documentos MDF-e, CF-e e GTV-e, identificados pelo tipo informado ou pelo modelo na chave de acesso (posições 21–22). A linha sai como não utilizável, com o motivo "Modelo sem IBS/CBS".</td><td>Back-end</td><td>—</td><td>Alta</td></tr>
+      <tr><td>RF-02</td><td>Excluir os modelos 58, 59 e 64 da apuração, da conciliação (CAPUR/CFIN), dos totais de Crédito e Débito e das exportações CSV.</td><td>Back-end</td><td>—</td><td>Alta</td></tr>
+      <tr><td>RF-03</td><td>Criar uma única fonte de modelos suportados (código, sigla, nome, gera IBS/CBS, tem chave), usada pelo mapa de rótulos, pelos filtros e pelo catálogo de importação.</td><td>Front-end</td><td>A, B, C</td><td>Alta</td></tr>
+      <tr><td>RF-04</td><td>Montar o filtro Modelo da Conciliação a partir dessa fonte, com os modelos que têm chave e geram IBS/CBS: 55, 57, 62, 63, 65, 66, 67, 75, 76 e 77. O código da NF-e ABI passa a ser 77 também no catálogo de importação.</td><td>Front-end</td><td>B</td><td>Alta</td></tr>
+      <tr><td>RF-05</td><td>Tirar <code>mdfe</code> e <code>gtv-e</code> do catálogo de tipos, do filtro Tipo e da validação do layout da Importação de DFs.</td><td>Front-end</td><td>C</td><td>Alta</td></tr>
+      <tr><td>RF-06</td><td>Tirar 58 e 59 do mapa de rótulos só depois de RF-01 e RF-02 entrarem em produção.</td><td>Front-end</td><td>A</td><td>Média</td></tr>
+      <tr><td>RF-07</td><td>Ocultar das listas, detalhes, totais e exportações os documentos 58, 59 e GTV-e já importados, sem apagá-los da base.</td><td>Front-end</td><td>A</td><td>Média</td></tr>
+      <tr><td>RF-08</td><td>Atualizar o modelo <code>fiscal-documents.csv</code> e a documentação do campo <code>type</code>, tirando <code>mdfe</code> e <code>gtv-e</code>.</td><td>Docs</td><td>C</td><td>Média</td></tr>
+      <tr><td>RF-09</td><td>Validar o filtro da Conciliação no back-end: um modelo fora da lista suportada retorna erro de validação, e não uma lista vazia.</td><td>Back-end</td><td>B</td><td>Baixa</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">6</span><span class="sec-title">Critérios de aceite</span></div>
+  <ul class="plain">
+    <li>Conciliação › Listagem: o filtro Modelo mostra NF-e, CT-e, NFCom, BP-e, NFC-e, NF3-e, CT-e OS, NFAg, NFGás e NF-e ABI, sem MDF-e nem CF-e.</li>
+    <li>Documentos 58, 59 e GTV-e já importados não aparecem em listas, detalhes, totais nem exportações, e continuam na base.</li>
+    <li>Filtrar a Conciliação por BP-e, NFCom, NF3-e, NFAg, NFGás ou NF-e ABI devolve os documentos desses modelos, e o CSV exportado bate com a tela.</li>
+    <li>Importação de DFs: o filtro Tipo e o catálogo não têm MDF-e nem GTV-e.</li>
+    <li>Importar um arquivo com uma linha MDF-e, uma CF-e e uma GTV-e: as três saem como não utilizáveis, com o motivo "Modelo sem IBS/CBS", e as demais linhas são importadas.</li>
+    <li>Enviar pela API um documento de modelo 58 ou 59 retorna erro de validação e não grava nada.</li>
+    <li>Uma NFGás (modelo 76) continua sendo importada e aparece no filtro, depois do bloqueio do 59.</li>
+    <li>Crédito, Débito, Conciliação e Pagamentos não mostram rótulo MDF-e ou CF-e com os dados de homologação.</li>
+    <li>Os totais de Crédito, Débito e Conciliação antes e depois da mudança só diferem pelos documentos de modelos removidos.</li>
+    <li>Uma busca por <code>MDF-e</code>, <code>CF-e</code>, <code>mdfe</code> e <code>gtv-e</code> no build de produção não encontra nenhuma opção de filtro ou de catálogo.</li>
+    <li>O modelo CSV e a documentação pública não citam <code>mdfe</code> nem <code>gtv-e</code>.</li>
+  </ul>
+</div>
+
+<div class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">7</span><span class="sec-title">Rollout</span></div>
+  <p>A ordem das fases importa: o back-end bloqueia antes de o front-end tirar os rótulos. Assim nenhum documento aparece como "modelo não reconhecido".</p>
+  <ol>
+    <li><strong>Levantamento:</strong> garantir que a NFGás não esteja gravada como 59 e contar quantos documentos 58, 59 e GTV-e existem por organização.</li>
+    <li><strong>Back-end (RF-01, RF-02, RF-09):</strong> bloquear importação e apuração, publicar em homologação e comparar os totais.</li>
+    <li><strong>Front-end (RF-03, RF-04, RF-05, RF-07):</strong> fonte única de modelos, novo filtro da Conciliação e catálogo de importação sem os modelos removidos.</li>
+    <li><strong>Limpeza (RF-06, RF-08):</strong> tirar 58 e 59 do mapa de rótulos e atualizar o modelo CSV e a documentação.</li>
+    <li><strong>Comunicação:</strong> nota de versão para clientes que importam por arquivo ou API.</li>
+  </ol>
+</div>
+
+<div class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">8</span><span class="sec-title">Riscos</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risco</th><th>Impacto</th><th>Mitigação</th></tr></thead>
+    <tbody>
+      <tr><td>Documentos legados de modelos removidos mudam os totais de Crédito, Débito ou Conciliação</td><td>Divergência em competências já apuradas</td><td>Contar antes e ocultar o legado sem apagá-lo (RF-07)</td></tr>
+      <tr><td>Integrações de ERP ainda enviam <code>mdfe</code>/<code>gtv-e</code></td><td>Lotes com linhas recusadas</td><td>Erro claro (RF-01) e aviso prévio aos clientes</td></tr>
+      <tr><td>NFGás gravada como modelo 59</td><td>Filtro não encontra documentos ou bloqueio indevido</td><td>Conferir a base na fase 1, antes de bloquear o 59</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s9">
+  <div class="sec-hdr"><span class="sec-num">9</span><span class="sec-title">Decisões e dúvidas</span></div>
+  <ul class="plain">
+    <li><span class="chip ok">Decidido · 22/12/2026</span> Documentos 58, 59 e GTV-e já importados ficam ocultos, sem exclusão.</li>
+    <li><span class="chip ok">Decidido · 22/12/2026</span> O código da NF-e ABI é atualizado para 77, e o GTV-e é o modelo 64.</li>
+    <li><span class="chip ok">Decidido · 22/12/2026</span> A NF-e ABI entra no filtro Modelo da Conciliação porque tem IBS/CBS.</li>
+    <li><span class="chip warn">Em aberto</span> A recusa na importação deve ser erro do lote inteiro ou só da linha? Proposta: só da linha.</li>
+  </ul>
+</div>
+
+<div class="section" id="s10">
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">O que mudou e fontes</span></div>
+  <ul class="plain">
+    <li><strong>v1.1 · 22/12/2026:</strong> três decisões. O legado fica oculto, sem exclusão (RF-07 reescrito). A NF-e ABI passa ao código 77 e entra no filtro, por ter IBS/CBS (RF-04). O GTV-e é confirmado como modelo 64. Sobra em aberto a recusa por linha ou por lote.</li>
+    <li><strong>v1.0 · 21/12/2026:</strong> primeira versão.</li>
+  </ul>
+  <h3>Fontes</h3>
+  <ul class="plain">
+    <li><a href="https://www.reformatributaria.com/wp-content/uploads/2026/10/NFeABI_NT-2026.001_Ajustes-no-Leiaute-e-nas-Regras-de-Validacao_v1.00.pdf">NF-e ABI · NT 2026.001 v1.00, Ajustes no Leiaute e nas Regras de Validação</a></li>
+    <li><a href="https://notagateway.com.br/blog/nfe-abi-modelo-77/">NF-e ABI (modelo 77): o que é e as duas datas</a></li>
+    <li><a href="layouts-df-api.html">Layouts dos DFs e a API de ingestão</a></li>
+  </ul>
+</div>
+
+<div class="foot">SplitHub · tax-rs · Remoção de MDF-e, CF-e e GTV-e e ajuste de modelos · v1.1 · 22/12/2026</div>
+</div>
+</body>
+</html>

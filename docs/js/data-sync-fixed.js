@@ -627,7 +627,7 @@ window.renderizarListaNFs = function() {
     'NFCom':  ['16,185,129','#10B981'], 'NF3-e':  ['20,184,166','#14B8A6'],
     'NFS-e':  ['29,158,117','#1d9e75'], 'CT-e':   ['186,117,23','#ba7517'],
     'NFAg':   ['132,204,22','#84CC16'],'NFGás':  ['234,179,8','#EAB308'],
-    'MDF-e':  ['168,85,247','#A855F7'],'BP-e':   ['29,158,117','var(--teal)']
+    'NF-e ABI':['168,85,247','#A855F7'],'BP-e':   ['29,158,117','var(--teal)']
   };
 
   var h = '';
@@ -5934,9 +5934,58 @@ window._enriquecerNFsSaida = function() {
 
 window._filtrosDebitos = {
   mesAno: '', mesAnoArr: [], busca: '', tipoFiscal: '', status: '',
-  metodo: '', extincao: '', dataNFDe: '', dataNFAte: '',
-  debMin: '', debMax: '', tipoDFe: '', statusRegistro: '',
+  metodo: '', mesExtincao: '', extincao: '', dataNFDe: '', dataNFAte: '',
+  debMin: '', debMax: '', tipoDFe: '', statusRegistro: '', parcela: '',
   valMin: '', valMax: '', vlMin: '', vlMax: '', cbsMin: '', cbsMax: '', ibsMin: '', ibsMax: ''
+};
+
+/* ── Meios de extinção do débito (gráfico "Método de extinção" e filtro da grade) ──
+   Fonte: rf.debMeios (settlements[] da API, montado em parcialidade.js), que traz o
+   valor extinto por meio — cobre a extinção parcial e a extinção por dois meios.
+   Sem a partição, cai para rf.metodoExtincao com o mesmo mapeamento de parcialidade.js. */
+window._DEB_MEIO_FILTRO = { RAD: 'rad', Compensacao: 'compensation', Split: 'split', Guia: 'guide' }; // valor do select fd-metodo → meio
+window._DEB_MEIO_ORDEM  = ['compensation', 'rad', 'split', 'guide'];
+window._DEB_MEIO_COR    = { compensation: 'var(--mec-compensacao)', rad: 'var(--status-blue)', split: 'var(--violet)', guide: 'var(--p-amber)' };
+window._debMeioDeMetodo = function(met) {
+  met = met || '';
+  return met === 'Compensacao' ? 'compensation' : met === 'RAD' ? 'rad' : /Split/i.test(met) ? 'split' : 'guide';
+};
+window._debMeiosRF = function(rf) {
+  if (!rf) return [];
+  if (Array.isArray(rf.debMeios) || rf.debBalances) {
+    return (rf.debMeios || []).filter(function(m) { return (m.valor || 0) > 0; });
+  }
+  var ext = rf.dataExtincao && rf.dataExtincao !== '—' && (rf.statusDebito || rf.status) === 'extinto';
+  return ext ? [{ k: window._debMeioDeMetodo(rf.metodoExtincao), valor: rf.valor || 0 }] : [];
+};
+// Mês (AAAA-MM) em que o débito foi extinto: data da extinção; sem ela (extinção parcial
+// ainda sem data), o mês de emissão do DF. null quando nada foi extinto.
+window._debMesExtincao = function(rf) {
+  if (!rf || !window._debMeiosRF(rf).length) return null;
+  var d = String(rf.dataExtincao || '');
+  var br = d.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (br) return br[3] + '-' + br[2];
+  if (/^\d{4}-\d{2}/.test(d)) return d.slice(0, 7);
+  return (rf.data || '').slice(0, 7) || null;
+};
+// Filtro "Método de extinção" da grade: o RF entra se tiver aquele meio com valor
+window._debTemMeio = function(rf, filtro) {
+  var k = window._DEB_MEIO_FILTRO[filtro] || filtro;
+  return window._debMeiosRF(rf).some(function(m) { return m.k === k; });
+};
+window._debMesLabel = function(m) {
+  var N = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var p = String(m || '').split('-');
+  return p.length === 2 ? N[(+p[1]) - 1] + '/' + p[0] : m;
+};
+window._debOpcoesMesExtincao = function() {
+  var out = [];
+  for (var a = 2025, mm = 10; a < 2027 || (a === 2027 && mm <= 6); mm++) {
+    if (mm > 12) { mm = 1; a++; }
+    var v = a + '-' + (mm < 10 ? '0' : '') + mm;
+    out.push({ value: v, label: window._debMesLabel(v) });
+  }
+  return out;
 };
 
 window.injetarFiltrosDebitos = function() {
@@ -5953,10 +6002,13 @@ window.injetarFiltrosDebitos = function() {
     countId: 'fd-contagem',
     fields: [
       { label: 'Tipo Fiscal',       id: 'fd-tipo',       type: 'select', options: [{value:'IBS',label:'IBS'},{value:'CBS',label:'CBS'}] },
-      { label: 'Status',            id: 'fd-status',     type: 'select', options: [{value:'extinto',label:'Extinto'},{value:'nao_extinto',label:'Não Extinto'},{value:'vencido',label:'Vencido'},{value:'inconsistencia',label:'Inconsistência'}] },
+      { label: 'Status',            id: 'fd-status',     type: 'select', options: [{value:'extinto',label:'Extinto'},{value:'parcial',label:'Parcialmente Extinto'},{value:'nao_extinto',label:'Não Extinto'},{value:'vencido',label:'Vencido'},{value:'inconsistencia',label:'Inconsistência'}] },
+      // parcela da partição do débito (T-08): o RF entra se tiver valor > 0 nela — usado pelo clique no gráfico "Composição de débitos"
+      { label: 'Parcela do débito', id: 'fd-parcela',    type: 'select', options: ((window.shParcial && window.shParcial.PARC_DEB) || []).map(function(p) { return { value: p.k, label: p.rot }; }) },
       { label: 'Status do Registro',id: 'fd-status-reg', type: 'select', options: [{value:'inconsistencia',label:'Inconsistência'},{value:'em_risco',label:'Em risco'},{value:'a_prescrever',label:'A Prescrever'},{value:'vencido',label:'Vencido'}] },
       { label: 'Contrato',          id: 'fd-contrato',   type: 'select', options: contratos.concat([{value:'__sem__',label:'Sem contrato'}]) },
-      { label: 'Método de Extinção',id: 'fd-metodo',     type: 'select', options: [{value:'RAD',label:'RAD'},{value:'Compensacao',label:'Compensação'}] },
+      { label: 'Método de Extinção',id: 'fd-metodo',     type: 'select', options: [{value:'RAD',label:'RAD'},{value:'Compensacao',label:'Compensação'},{value:'Split',label:'Split Payment'},{value:'Guia',label:'Guia paga'}] },
+      { label: 'Mês da extinção',   id: 'fd-mes-ext',    type: 'select', options: window._debOpcoesMesExtincao() },
       { label: 'Extinção',          id: 'fd-extincao',   type: 'select', options: [{value:'com',label:'Com extinção'},{value:'sem',label:'Sem extinção'}] },
       { label: 'Data NF — de',      id: 'fd-data-de',    type: 'date' },
       { label: 'Data NF — até',     id: 'fd-data-ate',   type: 'date' },
@@ -5976,6 +6028,14 @@ window.injetarFiltrosDebitos = function() {
 };
 
 window.debitosToggleFiltros = function() { window.shToggleFilterPanel('fd'); };
+// Contador do botão "Filtros" da grade de débitos: campos do painel com valor
+window._debAtualizarBadgeFiltros = function() {
+  var b = document.getElementById('fd-badge'), corpo = document.getElementById('fd-corpo');
+  if (!b || !corpo) return;
+  var n = 0;
+  corpo.querySelectorAll('select, input').forEach(function(e) { if (e.value) n++; });
+  b.textContent = n; b.setAttribute('data-count', n);
+};
 
 window.debitosFiltrarGrid = function() {
   var f = window._filtrosDebitos;
@@ -5983,9 +6043,11 @@ window.debitosFiltrarGrid = function() {
   f.tipoFiscal     = (document.getElementById('fd-tipo')       || {}).value || '';
   f.status         = (document.getElementById('fd-status')     || {}).value || '';
   f.statusRegistro = (document.getElementById('fd-status-reg') || {}).value || '';
+  f.parcela        = (document.getElementById('fd-parcela')    || {}).value || '';
   f.contrato       = (document.getElementById('fd-contrato')   || {}).value || '';
   f.metodo         = (document.getElementById('fd-metodo')     || {}).value || '';
-  f.extincao       = (document.getElementById('fd-extincao')   || {}).value || '';
+  f.mesExtincao    = (document.getElementById('fd-mes-ext')    || {}).value || '';
+  f.extincao      = (document.getElementById('fd-extincao')   || {}).value || '';
   f.dataNFDe       = (document.getElementById('fd-data-de')    || {}).value || '';
   f.dataNFAte      = (document.getElementById('fd-data-ate')   || {}).value || '';
   f.debMin         = (document.getElementById('fd-deb-min')    || {}).value || '';
@@ -5999,6 +6061,7 @@ window.debitosFiltrarGrid = function() {
   f.cbsMax  = (document.getElementById('fd-cbs-max') || {}).value || '';
   f.ibsMin  = (document.getElementById('fd-ibs-min') || {}).value || '';
   f.ibsMax  = (document.getElementById('fd-ibs-max') || {}).value || '';
+  window._debAtualizarBadgeFiltros();
   window.renderizarTabelaDebitos();
 };
 
@@ -6022,7 +6085,7 @@ window.debitosFiltrarMesAno = function() {
 };
 
 window.debitosLimparFiltrosGrid = function() {
-  ['fd-busca','fd-tipo','fd-status','fd-status-reg','fd-contrato','fd-metodo','fd-extincao','fd-data-de','fd-data-ate','fd-deb-min','fd-deb-max','fd-tipo-dfe','fd-val-min','fd-val-max','fd-vl-min','fd-vl-max','fd-cbs-min','fd-cbs-max','fd-ibs-min','fd-ibs-max'].forEach(function(id) {
+  ['fd-busca','fd-tipo','fd-status','fd-parcela','fd-status-reg','fd-contrato','fd-metodo','fd-mes-ext','fd-extincao','fd-data-de','fd-data-ate','fd-deb-min','fd-deb-max','fd-tipo-dfe','fd-val-min','fd-val-max','fd-vl-min','fd-vl-max','fd-cbs-min','fd-cbs-max','fd-ibs-min','fd-ibs-max'].forEach(function(id) {
     var el = document.getElementById(id); if (el) el.value = '';
   });
   var selMes = document.getElementById('deb-mes-ano');
@@ -6031,11 +6094,13 @@ window.debitosLimparFiltrosGrid = function() {
   if (sub) sub.textContent = 'Posição IBS + CBS · Art. 153-A LC 214/2025 · Origem fato gerador';
   window._filtrosDebitos = {
     mesAno: '', mesAnoArr: [], busca: '', tipoFiscal: '', status: '',
-    statusRegistro: '', contrato: '', metodo: '', extincao: '',
+    statusRegistro: '', parcela: '', contrato: '', metodo: '', mesExtincao: '', extincao: '',
     dataNFDe: '', dataNFAte: '', debMin: '', debMax: '', tipoDFe: '',
     valMin: '', valMax: '', vlMin: '', vlMax: '', cbsMin: '', cbsMax: '', ibsMin: '', ibsMax: ''
   };
   window._periodoSel = window._periodoSel || {}; window._periodoSel.deb = [];
+  try { window._pmAtualizarBtn && window._pmAtualizarBtn('deb'); } catch(e) {}
+  window._debAtualizarBadgeFiltros();
   window.renderizarTabelaDebitos();
   try { window.renderizarComposicaoDebitos(window._composicaoDebitosFiltro || ''); } catch(e) {}
   try { window.atualizarPerdaAcumuladaDebitos(); } catch(e) {}
@@ -6083,7 +6148,8 @@ window.renderizarTabelaDebitos = function() {
           _inconsistencias: rf._inconsistencias || [],
           dataApropriacao:  rf.dataApropriacao || null,
           dataPrevExtincao: rf.dataPrevExtincao || null,
-          dataExtincaoCredito: rf.dataExtincaoCredito || null
+          dataExtincaoCredito: rf.dataExtincaoCredito || null,
+          _rfObj: rf
         });
       });
     });
@@ -6098,7 +6164,9 @@ window.renderizarTabelaDebitos = function() {
     if (f.tipoFiscal && r.tf !== f.tipoFiscal) return false;
     if (f.status     && r.status !== f.status) return false;
     if (f.tipoDFe    && r.tipoNF !== f.tipoDFe) return false;
-    if (f.metodo     && r.metodoExtincao !== f.metodo) return false;
+    // método de extinção: o RF entra se tiver o meio em debMeios (cobre dois meios e parcial)
+    if (f.metodo     && !window._debTemMeio(r._rfObj, f.metodo)) return false;
+    if (f.mesExtincao && window._debMesExtincao(r._rfObj) !== f.mesExtincao) return false;
     if (f.extincao === 'com' && r.extincao === '—') return false;
     if (f.extincao === 'sem' && r.extincao !== '—') return false;
     if (f.contrato === '__sem__' && r.contratoId) return false;
@@ -6108,6 +6176,10 @@ window.renderizarTabelaDebitos = function() {
     if (f.debMin !== '' && r.deb < parseFloat(f.debMin)) return false;
     if (f.debMax !== '' && r.deb > parseFloat(f.debMax)) return false;
     if (f.statusRegistro && r.statusRegistro !== f.statusRegistro) return false;
+    if (f.parcela) { // parcela da partição do débito com valor (T-08)
+      var _rpI = window._rfIndex && window._rfIndex[r.rf], _bP = _rpI && _rpI.rf.debBalances;
+      if (!_bP || !((_bP[f.parcela] || 0) > 0)) return false;
+    }
     if (f.valMin !== '' && !isNaN(parseFloat(f.valMin)) && r.valorTotal < parseFloat(f.valMin)) return false;
     if (f.valMax !== '' && !isNaN(parseFloat(f.valMax)) && r.valorTotal > parseFloat(f.valMax)) return false;
     if (f.vlMin  !== '' && !isNaN(parseFloat(f.vlMin))  && r.valorLiq   < parseFloat(f.vlMin))  return false;
@@ -6118,6 +6190,8 @@ window.renderizarTabelaDebitos = function() {
     if (f.ibsMax !== '' && !isNaN(parseFloat(f.ibsMax)) && r.ibs        > parseFloat(f.ibsMax)) return false;
     return true;
   });
+  // o gráfico "Método de extinção" usa a mesma lista que alimenta os KPIs
+  window._debListaFiltrada = listaRFs;
 
   var cnt = document.getElementById('fd-contagem');
   if (cnt) cnt.textContent = listaRFs.length + ' registros';
@@ -6477,55 +6551,121 @@ window.renderizarComposicaoDebitos = function(filtroTipo) {
   });
 };
 
-window.renderizarExtincaoMetodo = function() {
-  var mesesLabels = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-  var mesesISO    = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
-  var f    = window._filtrosDebitos || {};
-  var busca = (f.busca || '').toLowerCase();
-  var radPorMes  = [0,0,0,0,0,0,0,0,0,0,0,0];
-  var compPorMes = [0,0,0,0,0,0,0,0,0,0,0,0];
+window._extincaoMetodoTributo = '';
+window._extincaoMetodoCtx = null;
 
-  (window.nfListaFiltradaGlobal || []).forEach(function(nf) {
-    if (nf.tipo !== 'saida') return;
-    (nf.registrosFiscais || []).forEach(function(rf) {
-      if (!rf.dataExtincao || rf.dataExtincao === '—') return;
-      if (!window._matchPeriodo(rf.data, f)) return;
-      if (busca) {
-        var s = (rf.id||'').toLowerCase() + ('nf-'+(rf.nfVinculada||'')).toLowerCase() + (rf.entidade||'').toLowerCase();
-        if (!s.includes(busca)) return;
-      }
-      if (f.tipoFiscal && rf.tipoFiscal !== f.tipoFiscal.toLowerCase()) return;
-      if (f.status    && rf.status !== f.status) return;
-      if (f.metodo    && rf.metodoExtincao !== f.metodo) return;
-      if (f.dataNFDe  && rf.data < f.dataNFDe) return;
-      if (f.dataNFAte && rf.data > f.dataNFAte) return;
-      var mes = (rf.data||'').substring(0,7);
-      var idx = mesesISO.indexOf(mes); if (idx < 0) return;
-      var valorLiq = rf.valorLiquidoNF || 0;
-      var debVal   = rf.tipoFiscal === 'cbs' ? Math.floor(valorLiq*0.08) : Math.floor(valorLiq*0.10);
-      if (f.debMin !== '' && debVal < parseFloat(f.debMin)) return;
-      if (f.debMax !== '' && debVal > parseFloat(f.debMax)) return;
-      var valM = Math.round(debVal/1e6*1000)/1000;
-      if (rf.metodoExtincao === 'RAD') radPorMes[idx]  += valM;
-      else                             compPorMes[idx] += valM;
+/* Método de extinção — valor extinto por meio (debMeios), no mês da extinção.
+   Universo: a mesma lista filtrada da grade de Registros Fiscais (período por data
+   de emissão do DF, busca, tipo, status, método…), que é a lista que alimenta o KPI
+   "Extintos" — por isso o total do gráfico (Todos) bate com o KPI. O eixo cobre do
+   primeiro ao último mês de extinção, para não perder extinções que caem fora do ano. */
+window.renderizarExtincaoMetodo = function(tributo) {
+  if (tributo !== undefined) window._extincaoMetodoTributo = tributo || '';
+  var trib  = window._extincaoMetodoTributo || '';
+  var P     = window.shParcial || {};
+  var ROT   = P.MEIOS || { compensation: 'Compensação com crédito', rad: 'RAD pelo adquirente', split: 'Split Payment', guide: 'Guia paga' };
+  var ORDEM = window._DEB_MEIO_ORDEM, COR = window._DEB_MEIO_COR;
+  var NOMES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  var rfs = [];
+  if (window._debListaFiltrada) {
+    window._debListaFiltrada.forEach(function(r) { if (r._rfObj) rfs.push(r._rfObj); });
+  } else {
+    var f = window._filtrosDebitos || {};
+    (window.nfListaFiltradaGlobal || []).forEach(function(nf) {
+      if (nf.tipo !== 'saida') return;
+      (nf.registrosFiscais || []).forEach(function(rf) { if (window._matchPeriodo(rf.data, f)) rfs.push(rf); });
+    });
+  }
+
+  var agg = {}, tot = {}, totalGeral = 0;
+  ORDEM.forEach(function(k) { tot[k] = 0; });
+  rfs.forEach(function(rf) {
+    if (trib && rf.tipoFiscal !== trib) return;
+    var mes = window._debMesExtincao(rf); if (!mes) return;
+    window._debMeiosRF(rf).forEach(function(m) {
+      if (tot[m.k] === undefined) return;
+      agg[mes] = agg[mes] || {};
+      agg[mes][m.k] = (agg[mes][m.k] || 0) + m.valor;
+      tot[m.k] += m.valor; totalGeral += m.valor;
     });
   });
 
-  var round2 = function(v) { return Math.round(v*100)/100; };
-  _svgStackedBar('cDebMetodo', [
-    { label:'RAD',         color:PALETTE.teal, data:radPorMes.map(round2)  },
-    { label:'Compensação', color:PALETTE.blue, data:compPorMes.map(round2) }
-  ], mesesLabels, 200);
-
-  var tRad  = radPorMes.reduce(function(a,b){return a+b;},0);
-  var tComp = compPorMes.reduce(function(a,b){return a+b;},0);
-  var tot   = tRad + tComp;
-  var sub   = document.getElementById('cDebMetodo-sub');
-  if (sub) {
-    sub.textContent = tot > 0
-      ? 'R$ milhões · RAD '+(tRad/tot*100).toFixed(0)+'% · Compensação '+(tComp/tot*100).toFixed(0)+'% · extinções realizadas'
-      : 'R$ milhões · RAD vs Compensação · extinções realizadas · mês a mês';
+  // eixo: meses contínuos entre a primeira e a última extinção (sem dados, o ano de 2026)
+  var chaves = Object.keys(agg).sort(), meses = [];
+  if (chaves.length) {
+    var a = +chaves[0].slice(0, 4), mm = +chaves[0].slice(5, 7), fim = chaves[chaves.length - 1];
+    for (;;) {
+      var iso = a + '-' + (mm < 10 ? '0' : '') + mm;
+      meses.push(iso);
+      if (iso >= fim) break;
+      if (++mm > 12) { mm = 1; a++; }
+    }
+  } else {
+    for (var i = 1; i <= 12; i++) meses.push('2026-' + (i < 10 ? '0' : '') + i);
   }
+  var umAno = meses[0].slice(0, 4) === meses[meses.length - 1].slice(0, 4);
+  var labels = meses.map(function(m) { var n = NOMES[+m.slice(5, 7) - 1]; return umAno ? n : n + '/' + m.slice(2, 4); });
+
+  // uma série por meio presente; séries zeradas ficam de fora
+  var series = ORDEM.filter(function(k) { return tot[k] > 0.005; });
+  var datasets = series.map(function(k) {
+    return { label: ROT[k] || k, color: COR[k],
+      data: meses.map(function(m) { return Math.round(((agg[m] || {})[k] || 0) / 1e6 * 100) / 100; }) };
+  });
+  window._extincaoMetodoCtx = { meses: meses, series: series, tributo: trib, total: totalGeral, totais: tot };
+
+  _svgStackedBar('cDebMetodo', datasets, labels, 200, function(mesIdx, dsIdx) {
+    var c = window._extincaoMetodoCtx; if (!c) return;
+    window.debitosAbrirRFsPorExtincao(c.meses[mesIdx], c.series[dsIdx], c.tributo);
+  });
+
+  var leg = document.getElementById('cDebMetodo-leg');
+  if (leg) {
+    leg.innerHTML = series.length
+      ? series.map(function(k) { return '<span class="li"><span class="ls" style="background:' + COR[k] + '"></span>' + (ROT[k] || k) + (totalGeral > 0 ? ' · ' + (tot[k] / totalGeral * 100).toFixed(0) + '%' : '') + '</span>'; }).join('')
+      : '<span class="li" style="color:var(--txt3)">Nenhuma extinção no filtro atual</span>';
+  }
+
+  var sub = document.getElementById('cDebMetodo-sub');
+  if (sub) {
+    var fmtM = function(v) { return 'R$ ' + (v / 1e6).toFixed(1).replace('.', ',') + 'M'; };
+    sub.textContent = 'R$ milhões · valor extinto por meio · mês da extinção';
+    sub.title = totalGeral > 0 ? fmtM(totalGeral) + ' extintos (' + (trib ? trib.toUpperCase() : 'IBS + CBS') + ')' : '';
+  }
+
+  ['btn-met-todos', 'btn-met-ibs', 'btn-met-cbs'].forEach(function(id) {
+    var btn = document.getElementById(id); if (!btn) return;
+    var on = (id === 'btn-met-todos' && !trib) || (id === 'btn-met-ibs' && trib === 'ibs') || (id === 'btn-met-cbs' && trib === 'cbs');
+    btn.style.background  = on ? 'var(--teal)' : 'transparent';
+    btn.style.color       = on ? '#fff' : 'var(--txt2)';
+    btn.style.borderColor = on ? 'var(--teal)' : 'var(--brd)';
+  });
+};
+
+// Clique numa fatia do gráfico: abre Registros Fiscais filtrado por mês da extinção,
+// meio e tributo ativo; os controles do painel de filtros mostram o filtro aplicado.
+window.debitosAbrirRFsPorExtincao = function(mes, meio, trib) {
+  var f = window._filtrosDebitos = window._filtrosDebitos || {};
+  var valMeio = '';
+  Object.keys(window._DEB_MEIO_FILTRO).forEach(function(v) { if (window._DEB_MEIO_FILTRO[v] === meio) valMeio = v; });
+  f.metodo = valMeio;
+  f.mesExtincao = mes || '';
+  if (trib) f.tipoFiscal = trib.toUpperCase();
+  try { window.injetarFiltrosDebitos(); } catch (e) {}
+  var selMes = document.getElementById('fd-mes-ext');
+  if (selMes && mes && !selMes.querySelector('option[value="' + mes + '"]')) {
+    var op = document.createElement('option'); op.value = mes; op.textContent = window._debMesLabel(mes); selMes.appendChild(op);
+  }
+  var setV = function(id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
+  setV('fd-metodo', f.metodo); setV('fd-mes-ext', f.mesExtincao); setV('fd-tipo', f.tipoFiscal);
+  var corpo = document.getElementById('fd-corpo');
+  if (corpo && corpo.style.display === 'none') window.shToggleFilterPanel('fd');
+  var aba = document.querySelector('.stab[onclick*="showSub(\'deb\',\'rfs\'"]');
+  if (aba) showSub('deb', 'rfs', aba);
+  window.renderizarTabelaDebitos();
+  var tc = document.getElementById('filtros-debitos-avancado');
+  if (tc && tc.scrollIntoView) tc.scrollIntoView({ block: 'start' });
 };
 
 class DataSyncManagerFixed {
@@ -6746,7 +6886,8 @@ function _ensureChartTooltip() {
 // ============================================================
 // GRÁFICO DE COMPOSIÇÃO DE CRÉDITOS — Pilha por status · mês a mês
 // ============================================================
-function _svgStackedBar(id, datasets, labels, H) {
+// onClick opcional: function(mesIdx, datasetIdx) — recebe o clique numa fatia da barra
+function _svgStackedBar(id, datasets, labels, H, onClick) {
   var el = document.getElementById(id);
   if (!el) return;
   _ensureChartTooltip();
@@ -6791,6 +6932,7 @@ function _svgStackedBar(id, datasets, labels, H) {
       s += '<rect x="' + (xp(i) - Math.floor(bW / 2)) + '" y="' + bY + '" width="' + bW + '" height="' + bH + '"'
          + ' fill="' + datasets[di].color + '" rx="2" style="cursor:pointer"'
          + ' data-label="' + dsLabel + '" data-month="' + labels[i] + '" data-val="' + v.toFixed(2) + '" data-color="' + datasets[di].color + '"'
+         + ' data-i="' + i + '" data-di="' + di + '"'
          + '/>';
       yBase = bY;
     }
@@ -6820,6 +6962,13 @@ function _svgStackedBar(id, datasets, labels, H) {
       var tt = document.getElementById('chart-tooltip');
       if (tt) tt.style.display = 'none';
     });
+    if (typeof onClick === 'function') {
+      rect.addEventListener('click', function() {
+        var tt = document.getElementById('chart-tooltip');
+        if (tt) tt.style.display = 'none';
+        onClick(+rect.getAttribute('data-i'), +rect.getAttribute('data-di'));
+      });
+    }
   });
 }
 
@@ -8744,8 +8893,8 @@ document.addEventListener('DOMContentLoaded', function() {
         window._rfIdCounter = 0;
 
         // Geradores locais de Tipo DF e Chave DF (espelham index.html para o path de fallback)
-        var _dfTiposLoc=['NF-e','NF-e','NF-e','NFC-e','NFCom','NF3-e','NFS-e','CT-e','CT-e','NFAg','NFGás','MDF-e','BP-e'];
-        var _dfModLoc={'NF-e':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'01','NFGás':'59','MDF-e':'58','BP-e':'63'};
+        var _dfTiposLoc=['NF-e','NF-e','NF-e','NFC-e','NFCom','NF3-e','NFS-e','CT-e','CT-e','NFAg','NFGás','NF-e','BP-e'];
+        var _dfModLoc={'NF-e':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'75','NFGás':'76','BP-e':'63','NF-e ABI':'77'};
         function _getTipoDFLoc(numero){var n=parseInt(numero,10)||1;return _dfTiposLoc[n%_dfTiposLoc.length];}
         function _gerarChaveDFLoc(tipoDF,cnpj,numero,data){
           var cnpjD=(cnpj||'').replace(/\D/g,'').padEnd(14,'0').slice(0,14);
@@ -8893,7 +9042,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var _statusSaida   = ['extinto','extinto','extinto','extinto','extinto','nao_extinto','nao_extinto','nao_extinto','vencido','inconsistencia'];
         var _metodosSaida  = ['RAD','RAD','Compensacao'];
         // Tipos de DF válidos para saída (Decreto 7.212/2010, LC 214/2025)
-        var _tiposDFSaida  = ['NF-e','NF-e','NF-e','NFC-e','CT-e','CT-e','NFCom','NF3-e','BP-e','MDF-e'];
+        var _tiposDFSaida  = ['NF-e','NF-e','NF-e','NFC-e','CT-e','CT-e','NFCom','NF3-e','BP-e','NF-e'];
 
         // Pré-calcular vliq base com variação pseudo-aleatória, depois escalar para sum(valorTotal)=575M
         // Entrada total ≈ R$500M; saída = entrada × 1.15 = R$575M
@@ -9971,7 +10120,7 @@ window.downloadGuiaDARF = function() {
     { nome: 'Cimentar Indústrias S.A.', cnpj: '15.283.640/0001-62' }
   ];
 
-  var _tipos = ['NF-e Entrada', 'NF-e Entrada', 'NF-e Entrada', 'NF-e Saída', 'NF-e Saída', 'NFC-e', 'NFCom', 'NF3-e', 'NFS-e', 'CT-e', 'CT-e', 'NFAg', 'NFGás', 'MDF-e', 'BP-e'];
+  var _tipos = ['NF-e Entrada', 'NF-e Entrada', 'NF-e Entrada', 'NF-e Saída', 'NF-e Saída', 'NFC-e', 'NFCom', 'NF3-e', 'NFS-e', 'CT-e', 'CT-e', 'NFAg', 'NFGás', 'NF-e Entrada', 'BP-e'];
   var _cfops = ['1101', '1102', '1201', '1401', '2101', '5101', '5102', '5201', '6101', '7101'];
   var _statusDist = [
     'importado','importado','importado','importado','importado','importado','importado','importado','importado',
@@ -9995,7 +10144,7 @@ window.downloadGuiaDARF = function() {
     return p[2] + '/' + p[1] + '/' + p[0];
   }
 
-  var _ingModCodes = {'NF-e Entrada':'55','NF-e Saída':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'01','NFGás':'59','MDF-e':'58','BP-e':'63'};
+  var _ingModCodes = {'NF-e Entrada':'55','NF-e Saída':'55','NFC-e':'65','NFCom':'62','NF3-e':'66','CT-e':'57','NFAg':'75','NFGás':'76','BP-e':'63','NF-e ABI':'77'};
 
   function _chave(rnd, emit, seq, tipo) {
     var cnpj = emit.cnpj.replace(/\D/g, '');
@@ -10226,7 +10375,7 @@ window.downloadGuiaDARF = function() {
       'CT-e':        ['rgba(var(--amber-rgb),.12)','#ba7517'],
       'NFAg':        ['rgba(132,204,22,.12)','#84CC16'],
       'NFGás':       ['rgba(234,179,8,.12)','#EAB308'],
-      'MDF-e':       ['rgba(168,85,247,.12)','#A855F7'],
+      'NF-e ABI':    ['rgba(168,85,247,.12)','#A855F7'],
       'BP-e':        ['rgba(var(--teal-alt-rgb),.12)','var(--teal)']
     };
     var key = tipo; // try exact match first
@@ -10308,7 +10457,7 @@ window.downloadGuiaDARF = function() {
     var _tipoCorMap = {
       'NF-e':'#185fa5','NFC-e':'#6366F1','NFCom':'#10B981','NF3-e':'#14B8A6',
       'CT-e':'#ba7517','NFS-e':'#8B5CF6','NFAg':'#1d9e75','NFGás':'#0EA5E9',
-      'MDF-e':'#8A92A3','BP-e':'#EC4899'
+      'NF-e ABI':'#8A92A3','BP-e':'#EC4899'
     };
     var html = '';
     slice.forEach(function(d) {
@@ -10504,7 +10653,7 @@ window.downloadGuiaDARF = function() {
     _set('ing-modal-chave-full', d.chave || '—');
 
     // Botão visualizar — label dinâmico por tipo
-    var docAuxLabels = { 'NF-e':'DANFE','NFC-e':'DANFCE','CT-e':'DACTE','NFS-e':'Nota Fiscal de Serviços','NFCom':'DANFCOM','NF3-e':'DANF3e','MDF-e':'DAMDFE','NFAg':'DANFAg','NFGás':'DANFGÁS' };
+    var docAuxLabels = { 'NF-e':'DANFE','NFC-e':'DANFCE','CT-e':'DACTE','NFS-e':'Nota Fiscal de Serviços','NFCom':'DANFCOM','NF3-e':'DANF3e','NFAg':'DANFAg','NFGás':'DANFGÁS' };
     var lblBtn = document.getElementById('ing-modal-btn-visualizar-lbl');
     if (lblBtn) lblBtn.textContent = 'Visualizar ' + (docAuxLabels[tipoBase] || 'Documento');
 
@@ -10734,7 +10883,6 @@ window.downloadGuiaDARF = function() {
       'NFS-e':  { titulo:'NFS-e',    sub:'Nota Fiscal de Serviços Eletrônica',              cor:'#6d28d9' },
       'NFCom':  { titulo:'DANFCOM',  sub:'Documento Auxiliar da Nota Fiscal de Comunicação',cor:'#047857' },
       'NF3-e':  { titulo:'DANF3e',   sub:'Documento Auxiliar da NF de Energia Elétrica',   cor:'#b45309' },
-      'MDF-e':  { titulo:'DAMDFE',   sub:'Documento Auxiliar do Manifesto de Documentos',   cor:'#475569' },
       'NFAg':   { titulo:'DANFAg',   sub:'Documento Auxiliar da NF Agropecuária',           cor:'#15803d' }
     };
     var dl = docLabels[tipoBase] || { titulo:'DANFE', sub:'Documento Auxiliar da Nota Fiscal Eletrônica', cor:'#1a56c4' };
@@ -10990,9 +11138,19 @@ window.ingUploadArquivo = function(file) {
   reader.readAsText(file, 'UTF-8');
 };
 
+// PRD Remoção de MDF-e, CF-e e GTV-e (RF-01): modelos sem IBS/CBS não entram.
+// Reconhece pelo tipo_df informado ou pelo modelo da chave de acesso (posições 21–22).
+var _ING_MODELOS_SEM_IBS_CBS = { '58': 'MDF-e', '59': 'CF-e SAT', '64': 'GTV-e' };
+window.ingModeloSemIbsCbs = function(tipoDF, chave) {
+  var t = String(tipoDF || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (/^(mdfe|cfe|cfesat|gtve)$/.test(t)) return true;
+  var k = String(chave || '').replace(/\D/g, '');
+  return k.length === 44 && Object.prototype.hasOwnProperty.call(_ING_MODELOS_SEM_IBS_CBS, k.substring(20, 22));
+};
+
 window.ingUploadParsear = function(text) {
   var linhas = text.split(/\r?\n/).filter(function(l) { return l.trim().length > 0; });
-  var detalhe = [], erros = [];
+  var detalhe = [], erros = [], recusados = [];
   // col indices: chave(0) tipo_df(1) cnpj_emit(2) ie_emit(3) uf_emit(4) nome_emit(5)
   //              cnpj_dest(6) nome_dest(7) cfop(8) serie(9) numero(10) nat_op(11)
   //              valor_total(12) valor_ibs(13) valor_cbs(14) data_emissao(15)
@@ -11016,6 +11174,10 @@ window.ingUploadParsear = function(text) {
     var ibsStr       = (cols[13] || '').trim().replace('.', '').replace(',', '.');
     var cbsStr       = (cols[14] || '').trim().replace('.', '').replace(',', '.');
     var dataRaw      = (cols[15] || '').trim();
+    if (window.ingModeloSemIbsCbs(tipoDF, chave)) {
+      recusados.push({ linha: i + 1, tipoDF: tipoDF, emitente: emitente, cfop: cfop, motivo: 'Modelo sem IBS/CBS' });
+      return;
+    }
     var valor = parseFloat(valorStr);
     if (isNaN(valor) || valor <= 0) { erros.push('Linha ' + (i+1) + ': valor_total inválido ("' + cols[12] + '")'); return; }
     // data DD/MM/AAAA → AAAA-MM-DD
@@ -11034,7 +11196,7 @@ window.ingUploadParsear = function(text) {
   });
 
   var errEl = document.getElementById('ing-upload-error');
-  if (detalhe.length === 0) {
+  if (detalhe.length === 0 && recusados.length === 0) {
     errEl.textContent = erros.length ? erros.join(' · ') : 'Nenhum registro de detalhe (tipo 2) encontrado no arquivo.';
     errEl.style.display = '';
     return;
@@ -11057,14 +11219,27 @@ window.ingUploadParsear = function(text) {
       + '<td style="padding:7px 12px"><span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(var(--teal-rgb),.1);color:var(--green);border:1px solid rgba(var(--teal-rgb),.2)">Importado</span></td>'
       + '</tr>';
   });
+  recusados.forEach(function(r) {
+    rows += '<tr style="border-bottom:1px solid var(--border);opacity:.75" title="Linha ' + r.linha + ' do arquivo: ' + r.motivo + '">'
+      + '<td style="padding:7px 12px;color:var(--txt3);font-size:11px">—</td>'
+      + '<td style="padding:7px 12px;font-weight:600;font-size:12px">' + r.tipoDF + '</td>'
+      + '<td style="padding:7px 12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">' + r.emitente + '</td>'
+      + '<td style="padding:7px 12px;font-family:monospace;font-size:11px">' + (r.cfop || '—') + '</td>'
+      + '<td style="padding:7px 12px;font-size:12px;color:var(--txt3)" colspan="2">' + r.motivo + '</td>'
+      + '<td style="padding:7px 12px"><span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.2)">Não utilizável</span></td>'
+      + '</tr>';
+  });
   tbody.innerHTML = rows;
 
   document.getElementById('ing-upload-count').textContent = detalhe.length + ' registro' + (detalhe.length !== 1 ? 's' : '') + ' encontrado' + (detalhe.length !== 1 ? 's' : '');
   document.getElementById('ing-upload-preview').style.display = '';
 
   var badge = document.getElementById('ing-upload-erros-badge');
-  if (erros.length > 0) {
-    badge.textContent = erros.length + ' linha' + (erros.length > 1 ? 's' : '') + ' com erro ignorada' + (erros.length > 1 ? 's' : '');
+  if (erros.length > 0 || recusados.length > 0) {
+    var avisos = [];
+    if (erros.length) avisos.push(erros.length + ' linha' + (erros.length > 1 ? 's' : '') + ' com erro ignorada' + (erros.length > 1 ? 's' : ''));
+    if (recusados.length) avisos.push(recusados.length + ' não utilizáve' + (recusados.length > 1 ? 'is' : 'l') + ' (modelo sem IBS/CBS)');
+    badge.textContent = avisos.join(' · ');
     badge.style.display = '';
   } else {
     badge.style.display = 'none';
@@ -11072,7 +11247,7 @@ window.ingUploadParsear = function(text) {
 
   var btnConf = document.getElementById('ing-upload-confirmar');
   btnConf.textContent = 'Importar ' + detalhe.length + ' DF' + (detalhe.length > 1 ? 's' : '');
-  btnConf.style.display = '';
+  btnConf.style.display = detalhe.length ? '' : 'none';
 };
 
 // Patch showView para garantir que atualizarInteligencia seja chamada

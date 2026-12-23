@@ -1,0 +1,1017 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emulador no cronograma do cliente</title><style>
+:root{--bg:#f7f8fa;--card:#fff;--tx:#1d2330;--mut:#5d6677;--bd:#dfe3ea;--pri:#0b5cad;--ok:#137a3f;--ok-bg:#e6f4ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--err:#a3261b;--err-bg:#fbe7e5;--code:#f1f3f7}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1a1f27;--tx:#e6e9ef;--mut:#9aa3b2;--bd:#2c333f;--pri:#6aa8ec;--ok:#59c785;--ok-bg:#163223;--warn:#e7b551;--warn-bg:#352a12;--err:#f08277;--err-bg:#3a1d1a;--code:#222833}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:4px 0 6px}h2{font-size:20px;margin:36px 0 10px;padding-top:8px;border-top:1px solid var(--bd)}h3{font-size:16px;margin:22px 0 6px}
+.mut{color:var(--mut)}.meta{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;margin:12px 0}
+.aviso{border-left:4px solid var(--warn);background:var(--warn-bg)}.alerta{border-left:4px solid var(--err);background:var(--err-bg)}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}
+th,td{border:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}th{background:var(--code);font-weight:600}
+table.num td{white-space:nowrap}table.num td:last-child{white-space:normal}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.tag.ok{color:var(--ok);background:var(--ok-bg)}.tag.parcial{color:var(--warn);background:var(--warn-bg)}.tag.bloq{color:var(--err);background:var(--err-bg)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:var(--code);padding:12px;border-radius:6px;overflow-x:auto;font-size:12.5px;max-height:420px}
+ol li,ul li{margin:4px 0}.passo{font-weight:600}
+details.lote{background:var(--card);border:1px solid var(--bd);border-radius:6px;margin:8px 0;padding:6px 12px}
+details.lote summary{cursor:pointer;padding:4px 0}.lote-acoes{margin:6px 0}
+button.copiar{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--pri);color:var(--pri);background:transparent;border-radius:5px;cursor:pointer}
+ul.ids{margin:6px 0 10px;padding-left:20px;font-size:14px}ul.ids code{font-size:12px;word-break:break-all}
+nav.toc a{color:var(--pri);text-decoration:none}nav.toc ol{columns:2;column-gap:28px}
+@media (max-width:640px){nav.toc ol{columns:1}h1{font-size:22px}}
+</style></head><body><main>
+<p class="meta">Uso interno · nomeia o cliente · não vai para o hub</p>
+<h1>Emulador nos casos "Aguardando Emulador" do cronograma do cliente</h1>
+<p class="meta">Versão 1.2 · 30/11/2026 · gravado no staging em 30/11/2026, execuções 5 a 16 · Base: cronograma de testes v1.4 (caderno v2.4) e main do tax-rs em a68809a · Ambiente: staging (Live do cliente)</p>
+
+<div class="card">
+<p><b>O que este documento entrega.</b> Os 7 casos do cronograma com a disponibilidade "Aguardando Emulador" têm aqui os DFs e os lançamentos dos entes que o emulador de lançamentos do tax-rs precisa gravar, em 12 lotes prontos para colar, e o passo a passo das ações manuais: o que o administrador da plataforma faz no emulador e o que o testador do cliente confere no portal.</p>
+<p><b>Gravado em 30/11/2026:</b> os 12 lotes rodaram no staging, nas execuções 5 a 16 do emulador, com a fonte em Desligada durante a gravação. A conferência deu 36 de 36 linhas <i>Atingido</i>, nenhuma divergente. Na volta para Simulada, sem adoção, o Simulado continuou seguindo só as 252 NF-e reais, sem alertas; os 18 DFs emulados ficaram fora do plano dele. O número e a chave de cada DF estão na <a href="#s3b">seção 3.1</a>.</p>
+</div>
+
+<h2 id="s0">0. Situação de cada caso depois da gravação</h2>
+<p>Para cada caso: os IDs do que foi gravado (o número da execução do emulador, o número do DF e a chave de acesso) e o que ainda falta, com quem faz e quando. O selo diz se falta alguma ação no emulador; a tabela traz também as do testador e as da planilha. O emulador mostra ao administrador só esses IDs; o ID interno de cada registro fiscal (RF) não aparece no admin, e o testador o anota na evidência a partir do portal do cliente.</p>
+<div class="card"><h3 style="margin-top:0">CT-04-01 <span class="tag ok">Ação no emulador: Não</span></h3>
+<p><b>Execuções do emulador:</b> 5, 6, 7, 8, 9</p><ul class='ids'><li><b>40101000</b> · execução 5 · <code>352611··············55777040101000··········</code></li><li><b>40101001</b> · execução 5 · <code>352611··············55777040101001··········</code></li><li><b>40102000</b> · execução 6 · <code>352611··············55777040102000··········</code></li><li><b>40102001</b> · execução 6 · <code>352611··············55777040102001··········</code></li><li><b>40103000</b> · execução 7 · <code>352611··············55777040103000··········</code></li><li><b>40103001</b> · execução 7 · <code>352611··············55777040103001··········</code></li><li><b>40104000</b> · execução 8 · <code>352611··············55777040104000··········</code></li><li><b>40104001</b> · execução 8 · <code>352611··············55777040104001··········</code></li><li><b>40105000</b> · execução 9 · <code>352611··············55777040105000··········</code></li><li><b>40105001</b> · execução 9 · <code>352611··············55777040105001··········</code></li></ul><div class="tw"><table><thead><tr><th>Quem</th><th>O que falta</th><th>Quando</th></tr></thead><tbody><tr><td>Testador do cliente</td><td>Conferir na Conciliação as 10 NF-e: CBS e IBS conciliados, com o protocolo e a data de cada dia (seção 5).</td><td>Agora; o plano era 23 a 27/11 e o caso está atrasado</td></tr><tr><td>plataforma</td><td>Mudar a disponibilidade na planilha para Disponível, com a ressalva LV-06 na observação.</td><td>Agora</td></tr></tbody></table></div></div><div class="card"><h3 style="margin-top:0">CT-04-02 <span class="tag parcial">Ação no emulador: Sim, uma captura</span></h3>
+<p><b>Execuções do emulador:</b> 10</p><ul class='ids'><li><b>40201000</b> · execução 10 · <code>352611··············55777040201000··········</code></li><li><b>40201001</b> · execução 10 · <code>352611··············55777040201001··········</code></li></ul><div class="tw"><table><thead><tr><th>Quem</th><th>O que falta</th><th>Quando</th></tr></thead><tbody><tr><td>Administrador da plataforma</td><td>No Lançamento unitário do emulador, abrir as NF-e 40201000 e 40201001 no IBS · Comitê Gestor e capturar os saldos: os campos que o Comitê Gestor não informa aparecem sem valor (n/i). Só o administrador vê esses saldos (D24); a captura vai para a evidência.</td><td>Antes do teste</td></tr><tr><td>Testador do cliente</td><td>Conferir na Conciliação o IBS das duas NF-e, com protocolo, data e hora de 26/11.</td><td>Agora</td></tr><tr><td>plataforma</td><td>Mudar a disponibilidade para Disponível, com a ressalva LV-04 (n/i fora da tela do cliente).</td><td>Agora</td></tr></tbody></table></div></div><div class="card"><h3 style="margin-top:0">CT-04-05 <span class="tag parcial">Ação no emulador: Sim, uma captura</span></h3>
+<p><b>Execuções do emulador:</b> 11</p><ul class='ids'><li><b>40501000</b> · execução 11 · <code>352611··············55777040501000··········</code></li></ul><div class="tw"><table><thead><tr><th>Quem</th><th>O que falta</th><th>Quando</th></tr></thead><tbody><tr><td>Administrador da plataforma</td><td>No Lançamento unitário, abrir a NF-e 40501000 na CBS · Receita Federal e capturar os saldos: R$ 600,00 apropriado e disponível e R$ 400,00 a apropriar.</td><td>Antes do teste</td></tr><tr><td>Testador do cliente</td><td>Conferir em Crédito o detalhe da NF-e 40501000: CBS parcialmente apropriada e o lançamento de R$ 600,00 de 27/11 no histórico.</td><td>Na janela do caso, até 11/12</td></tr><tr><td>plataforma</td><td>Registrar como parcial: a partição na tela e o prazo do art. 54 por fatia dependem da LV-04.</td><td>Agora</td></tr></tbody></table></div></div><div class="card"><h3 style="margin-top:0">CT-04-08 <span class="tag bloq">Ação no emulador: Não; aguarda a LV-05</span></h3>
+<p><b>Execuções do emulador:</b> 12</p><ul class='ids'><li><b>40801000</b> · execução 12 · <code>352611··············55777040801000··········</code></li></ul><div class="tw"><table><thead><tr><th>Quem</th><th>O que falta</th><th>Quando</th></tr></thead><tbody><tr><td>Nenhum agora</td><td>A fatia da NF-e 40801000 (CBS R$ 500,00 e IBS R$ 1.000,00) já está gravada. Nada a fazer no emulador.</td><td>—</td></tr><tr><td>plataforma</td><td>Quando o arquivo de retorno existir no tax-rs (LV-05): gerar o primeiro arquivo e conferir a linha da NF-e 40801000, com o valor da fatia e o tributo.</td><td>Depende da entrega da LV-05</td></tr><tr><td>plataforma</td><td>Mudar a disponibilidade na planilha para Em dev.</td><td>Agora</td></tr></tbody></table></div></div><div class="card"><h3 style="margin-top:0">CT-04-09 <span class="tag parcial">Ação no emulador: Não; falta combinar a meta</span></h3>
+<p><b>Execuções do emulador:</b> nenhuma (o caso não tem lote).</p><div class="tw"><table><thead><tr><th>Quem</th><th>O que falta</th><th>Quando</th></tr></thead><tbody><tr><td>Cliente e plataforma</td><td>Combinar a meta de aproveitamento. Sem ela, o caso não tem critério de aceite.</td><td>Antes de 07/12</td></tr><tr><td>Testador do cliente</td><td>Capturar o KPI de aproveitamento do Início todo dia, de 07 a 11/12, com o filtro de competência out/2026, que tem só as NF-e reais.</td><td>07 a 11/12</td></tr><tr><td>Nenhum no emulador</td><td>O caso não tem lote: usa as NF-e reais e a apropriação do Simulado.</td><td>—</td></tr></tbody></table></div></div><div class="card"><h3 style="margin-top:0">CT-06-01 <span class="tag bloq">Ação no emulador: Não; aguarda a LV-10</span></h3>
+<p><b>Execuções do emulador:</b> 13, 14</p><ul class='ids'><li><b>60101000</b> · execução 13 · <code>352611··············55777060101000··········</code></li><li><b>60102000</b> · execução 14 · <code>332611··············62777060102000··········</code></li></ul><div class="tw"><table><thead><tr><th>Quem</th><th>O que falta</th><th>Quando</th></tr></thead><tbody><tr><td>Nenhum agora</td><td>Crédito e débito de nov/2026 gravados na empresa B. Nada a fazer no emulador.</td><td>—</td></tr><tr><td>Testador do cliente</td><td>Quando a Apuração existir no Live (LV-10): apurar nov/2026 da empresa B e conferir CBS de R$ 400,00 a recolher em guia, e o IBS apurado à parte (R$ 800,00).</td><td>Depende da entrega da LV-10</td></tr><tr><td>plataforma</td><td>Mudar a disponibilidade na planilha para Em dev.</td><td>Agora</td></tr></tbody></table></div></div><div class="card"><h3 style="margin-top:0">CT-06-02 <span class="tag bloq">Ação no emulador: Não; aguarda a LV-10</span></h3>
+<p><b>Execuções do emulador:</b> 15, 16</p><ul class='ids'><li><b>60201000</b> · execução 15 · <code>352610··············55777060201000··········</code></li><li><b>60202000</b> · execução 16 · <code>522610··············62777060202000··········</code></li></ul><div class="tw"><table><thead><tr><th>Quem</th><th>O que falta</th><th>Quando</th></tr></thead><tbody><tr><td>Nenhum agora</td><td>Crédito e débito de out/2026 gravados na empresa C. Nada a fazer no emulador.</td><td>—</td></tr><tr><td>Testador do cliente</td><td>Quando a Apuração existir: apurar out/2026 da empresa C, conferir o saldo credor de R$ 500,00 na CBS (R$ 1.000,00 no IBS) e vê-lo aberto em nov/2026 como saldo anterior. Novembro também traz a NF-e real apropriada em 30/11 (CBS R$ 4,83 e IBS R$ 0,54).</td><td>Depende da entrega da LV-10</td></tr><tr><td>plataforma</td><td>Mudar a disponibilidade na planilha para Em dev.</td><td>Agora</td></tr></tbody></table></div></div>
+
+<nav class="toc card"><b>Nesta página</b><ol start="0">
+<li><a href="#s0">Situação de cada caso depois da gravação</a></li>
+<li><a href="#s1">O que cada caso consegue hoje</a></li>
+<li><a href="#s2">Antes de gravar: decisões e cuidados</a></li>
+<li><a href="#s3">Os DFs e os lançamentos</a></li>
+<li><a href="#s4">Passo a passo no emulador</a></li>
+<li><a href="#s5">Roteiro do testador, caso a caso</a></li>
+<li><a href="#s6">Ações manuais que podem ser necessárias</a></li>
+<li><a href="#s7">Problemas comuns</a></li>
+<li><a href="#s8">Os 12 lotes em JSON</a></li>
+<li><a href="#s9">Atualização sugerida no cronograma</a></li>
+</ol></nav>
+
+<h2 id="s1">1. O que cada caso consegue hoje</h2>
+<p>O emulador grava os lançamentos da Receita Federal (CBS) e do Comitê Gestor (IBS) como se cada ente tivesse mandado. Ele resolve o "dado que falta". Não resolve a tela que falta: três casos continuam presos a lacunas do Live, e os dados deles ficam gravados para quando a tela chegar.</p>
+<div class="tw"><table><thead><tr><th>Caso</th><th>O que o emulador gera</th><th>Hoje</th><th>Evidência e o que falta</th></tr></thead><tbody><tr><td><b>CT-04-01</b><br><span class='mut'>Uma semana de consultas diárias da CBS</span></td><td>5 lotes, um por dia útil de 23 a 27/11: 2 NF-e por dia, CAPUR da Receita Federal e do Comitê Gestor no próprio dia</td><td><span class='tag parcial'>Parcial</span></td><td>A Conciliação mostra, por DF, a CAPUR conciliada com protocolo e data. O emulador grava o lançamento do ente, não a consulta (D-EM-01): a leitura diária real depende do conector com a Receita Federal (LV-06).</td></tr><tr><td><b>CT-04-02</b><br><span class='mut'>Primeiro arquivo do IBS</span></td><td>1 lote: 2 NF-e emitidas em 25/11, CAPUR do Comitê Gestor em 26/11</td><td><span class='tag parcial'>Parcial</span></td><td>Protocolo, data e hora na Conciliação. O n/i aparece nos saldos do IBS (suspenso, prescrito, inapropriável, não utilizável e restabelecido vêm nulos), no emulador e na API. Na tela do cliente, o n/i do detalhe só existe no Demo (LV-04).</td></tr><tr><td><b>CT-04-05</b><br><span class='mut'>Receita Federal reconhece R$ 600,00 de R$ 1.000,00</span></td><td>1 lote: 1 NF-e com CBS R$ 1.000,00 e IBS R$ 2.000,00; CAPUR em 25/11 e apropriação parcial da CBS (C03) de R$ 600,00 em 27/11</td><td><span class='tag parcial'>Parcial</span></td><td>Saldos: R$ 600,00 apropriado e disponível, R$ 400,00 a apropriar; o IBS fica inteiro a apropriar. Faltam a partição na tela do cliente e o prazo do art. 54 por fatia (LV-04).</td></tr><tr><td><b>CT-04-08</b><br><span class='mut'>Fatia apropriada no arquivo de retorno</span></td><td>1 lote: 1 NF-e com CBS R$ 1.000,00 e IBS R$ 2.000,00; apropriação de 50% nos dois entes em 27/11</td><td><span class='tag bloq'>Bloqueado</span></td><td>A fatia fica gravada (CBS R$ 500,00 e IBS R$ 1.000,00). O arquivo de retorno não existe no tax-rs (LV-05).</td></tr><tr><td><b>CT-04-09</b><br><span class='mut'>Taxa de apropriação</span></td><td>Nenhum lote: usa as 252 NF-e reais e a apropriação do Simulado prevista para 30/11</td><td><span class='tag ok'>Executável</span></td><td>KPI de aproveitamento no Início. Falta a meta acordada com o cliente. Os DFs de entrada emulados entram na conta (ver o passo 4.5).</td></tr><tr><td><b>CT-06-01</b><br><span class='mut'>Crédito de R$ 600,00 e débito de R$ 1.000,00 na CBS</span></td><td>2 lotes na empresa B (outra raiz): NF-e de entrada com CBS R$ 600,00 apropriada em 16/11 e NFCom de saída com CBS R$ 1.000,00 registrada em 21/11</td><td><span class='tag bloq'>Bloqueado</span></td><td>Os dados ficam prontos para a competência nov/2026. A Apuração está em &quot;Em breve&quot; no Live (LV-10).</td></tr><tr><td><b>CT-06-02</b><br><span class='mut'>Crédito de R$ 1.500,00 e débito de R$ 1.000,00 na CBS</span></td><td>2 lotes na empresa C (outra raiz), na competência out/2026: NF-e de entrada com CBS R$ 1.500,00 apropriada em 16/10 e NFCom de saída com CBS R$ 1.000,00 registrada em 21/10</td><td><span class='tag bloq'>Bloqueado</span></td><td>Os dados ficam prontos: o saldo credor de outubro é transportado para nov/2026, que já existe. Falta a Apuração (LV-10).</td></tr></tbody></table></div>
+<p class="mut">LV-04: partição na tela e prazo por fatia · LV-05: arquivo de retorno · LV-06: leitura real dos entes · LV-10: Apuração (análise do caderno × Live v2.2).</p>
+
+<h2 id="s2">2. Antes de gravar: decisões e cuidados</h2>
+<div class="card alerta"><p><b>Os DFs criados e os lançamentos dos entes não se desfazem (D-EM-28).</b> Os 12 lotes criam 18 DFs no cliente da POC, marcados com o selo <i>Emulado</i> e com contraparte fictícia "[EMULADO]". Eles ficam para sempre no razão do cliente, ao lado das 252 NF-e reais.</p></div>
+
+<h3>2.1 A fonte dos entes fica em Desligada enquanto os lotes rodam</h3>
+<p>O cliente está com a fonte <b>Simulada</b>. Nela, o Simulado começa a seguir todo DF que chega e, no registro, emite na hora os lançamentos que já venceram. Como os lotes criam DFs com emissão de 10 a 27/11, a CAPUR do Simulado pode cair antes da CAPUR com data passada do lote, e o lote recusa o lançamento ("depois do último fato"). Isso vem do código: <code>tax-authority/follow.ts › followDocument</code> emite o que já venceu, e o lote só tira o DF do plano do Simulado depois de criá-lo.</p>
+<p>Por isso o roteiro troca a fonte para <b>Desligada</b> só durante a gravação e volta para <b>Simulada</b> no fim, <b>sem marcar a adoção</b>. Assim:</p>
+<ul>
+<li>os 18 DFs emulados nunca entram no plano do Simulado e ficam só com os lançamentos dos lotes;</li>
+<li>as 252 NF-e reais continuam no plano. Enquanto a fonte está desligada, o agendador de hora em hora não emite para elas; na volta, o <i>Avançar até agora</i> emite o que venceu na janela, nas datas planejadas.</li>
+</ul>
+<p>A alternativa, sem trocar a fonte, é criar os DFs com emissão de hoje e lançar com "Agora". Ela perde as datas de 23 a 27/11, que são o próprio CT-04-01, e mistura o Simulado no IBS dos DFs que só lançam na CBS.</p>
+
+<h3>2.2 Empresas usadas</h3>
+<ul>
+<li><b>CT-04:</b> a matriz do cliente. As NF-e reais dela são de out/2026; as emuladas são de nov/2026, então os filtros por competência separam as duas.</li>
+<li><b>CT-06:</b> duas raízes de CNPJ diferentes, uma por caso, para que um não some no outro na apuração: a empresa B do grupo (outra raiz de CNPJ) no CT-06-01, em nov/2026, e a empresa C do grupo (outra raiz de CNPJ) no CT-06-02, em out/2026. A Apuração ainda não existe no Live; a separação por raiz segue a apuração centralizada por CNPJ base, e precisa ser confirmada quando a LV-10 for construída.</li>
+</ul>
+<div class="card aviso"><p><b>Checado antes de gravar (30/11):</b> a empresa B não tem nenhuma NF-e no razão. A empresa C tem uma NF-e real de 02/10, apropriada pelo Simulado em 30/11 (CBS R$ 4,83 e IBS R$ 0,54), que cai na competência de novembro. Por isso o CT-06-02 foi gravado em out/2026: a competência de outubro dessa raiz fica só com os DFs do caso, e o saldo credor transportado aparece em novembro, ao lado dessa apropriação real.</p></div>
+
+<h3>2.3 Valores</h3>
+<p>Os lotes usam alíquotas informadas de 1% para a CBS e 2% para o IBS, para chegar aos valores redondos do caderno (base de R$ 100.000,00: CBS de R$ 1.000,00 e IBS de R$ 2.000,00). As alíquotas da lei para 2026 (CBS 0,9% e IBS 0,1%) dariam valores quebrados.</p>
+
+<h2 id="s3">3. Os DFs e os lançamentos</h2>
+<p>Todos os DFs de entrada usam o recolhimento "fornecedor recolhe", com prazo de 30 dias: a apropriação parcial é recusada num DF RAD (D-CF-07), e o comprovante RAD fica fora destes casos.</p>
+<div class="tw"><table class="num"><thead><tr><th>Lote</th><th>DFs</th><th>Empresa</th><th>Emissão</th><th>Lançamento</th><th>Valor</th><th>CBS</th><th>IBS</th><th>Situação esperada</th></tr></thead><tbody><tr><td>CT-04-01</td><td>10</td><td>Matriz do cliente</td><td>23 a 27/11</td><td>2 por dia</td><td>R$ 100.000,00</td><td>R$ 1.000,00</td><td>R$ 2.000,00</td><td>CAPUR conciliada nos dois entes, no dia da emissão</td></tr><tr><td>CT-04-02</td><td>2</td><td>Matriz do cliente</td><td>25/11</td><td>26/11</td><td>R$ 100.000,00</td><td>R$ 1.000,00</td><td>R$ 2.000,00</td><td>CAPUR conciliada nos dois entes</td></tr><tr><td>CT-04-05</td><td>1</td><td>Matriz do cliente</td><td>24/11</td><td>25 e 27/11</td><td>R$ 100.000,00</td><td>R$ 1.000,00</td><td>R$ 2.000,00</td><td>CBS: R$ 600,00 apropriado, R$ 400,00 a apropriar · IBS: R$ 2.000,00 a apropriar</td></tr><tr><td>CT-04-08</td><td>1</td><td>Matriz do cliente</td><td>24/11</td><td>25 e 27/11</td><td>R$ 100.000,00</td><td>R$ 1.000,00</td><td>R$ 2.000,00</td><td>CBS: R$ 500,00 apropriado · IBS: R$ 1.000,00 apropriado</td></tr><tr><td>CT-06-01 A</td><td>1 entrada</td><td>Empresa B, matriz</td><td>10/11</td><td>16/11</td><td>R$ 60.000,00</td><td>R$ 600,00</td><td>R$ 1.200,00</td><td>Crédito apropriado inteiro nos dois entes</td></tr><tr><td>CT-06-01 B</td><td>1 saída (NFCom)</td><td>Empresa B, matriz</td><td>20/11</td><td>21/11</td><td>R$ 100.000,00</td><td>R$ 1.000,00</td><td>R$ 2.000,00</td><td>Débito registrado, em aberto</td></tr><tr><td>CT-06-02 A</td><td>1 entrada</td><td>Empresa C, filial</td><td>05/10</td><td>16/10</td><td>R$ 150.000,00</td><td>R$ 1.500,00</td><td>R$ 3.000,00</td><td>Crédito apropriado inteiro nos dois entes</td></tr><tr><td>CT-06-02 B</td><td>1 saída (NFCom)</td><td>Empresa C, filial</td><td>20/10</td><td>21/10</td><td>R$ 100.000,00</td><td>R$ 1.000,00</td><td>R$ 2.000,00</td><td>Débito registrado, em aberto</td></tr></tbody></table></div>
+<p class="mut">Cada lote grava um protocolo próprio da execução (<code>EMU-&lt;número&gt;</code>). No CT-04-01, cada dia é uma execução, então cada "leitura" tem o seu protocolo. As chaves de acesso aparecem na execução depois de gravar; a prévia mostra as mesmas.</p>
+
+<h3 id="s3b">3.1 Os DFs gravados, caso a caso</h3>
+<p>O número do DF é o que o testador busca no portal (Crédito, Débito e Conciliação). Todos são da série 777, a dos DFs criados pelo emulador, com o selo <i>Emulado</i> e contraparte fictícia "[EMULADO]".</p>
+<div class="tw"><table class="num"><thead><tr><th>Caso</th><th>Execução</th><th>Número</th><th>Série</th><th>Modelo</th><th>Emissão</th><th>Chave de acesso</th><th>Situação conferida</th></tr></thead><tbody><tr><td><b>CT-04-01</b></td><td>5</td><td><b>40101000</b></td><td>777</td><td>NF-e</td><td>23/11</td><td><code>352611··············55777040101000··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>5</td><td><b>40101001</b></td><td>777</td><td>NF-e</td><td>23/11</td><td><code>352611··············55777040101001··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>6</td><td><b>40102000</b></td><td>777</td><td>NF-e</td><td>24/11</td><td><code>352611··············55777040102000··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>6</td><td><b>40102001</b></td><td>777</td><td>NF-e</td><td>24/11</td><td><code>352611··············55777040102001··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>7</td><td><b>40103000</b></td><td>777</td><td>NF-e</td><td>25/11</td><td><code>352611··············55777040103000··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>7</td><td><b>40103001</b></td><td>777</td><td>NF-e</td><td>25/11</td><td><code>352611··············55777040103001··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>8</td><td><b>40104000</b></td><td>777</td><td>NF-e</td><td>26/11</td><td><code>352611··············55777040104000··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>8</td><td><b>40104001</b></td><td>777</td><td>NF-e</td><td>26/11</td><td><code>352611··············55777040104001··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>9</td><td><b>40105000</b></td><td>777</td><td>NF-e</td><td>27/11</td><td><code>352611··············55777040105000··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-01</b></td><td>9</td><td><b>40105001</b></td><td>777</td><td>NF-e</td><td>27/11</td><td><code>352611··············55777040105001··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-02</b></td><td>10</td><td><b>40201000</b></td><td>777</td><td>NF-e</td><td>25/11</td><td><code>352611··············55777040201000··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-02</b></td><td>10</td><td><b>40201001</b></td><td>777</td><td>NF-e</td><td>25/11</td><td><code>352611··············55777040201001··········</code></td><td>CBS e IBS a apropriar, CAPUR conciliada</td></tr><tr><td><b>CT-04-05</b></td><td>11</td><td><b>40501000</b></td><td>777</td><td>NF-e</td><td>24/11</td><td><code>352611··············55777040501000··········</code></td><td>CBS parcialmente apropriada · IBS a apropriar</td></tr><tr><td><b>CT-04-08</b></td><td>12</td><td><b>40801000</b></td><td>777</td><td>NF-e</td><td>24/11</td><td><code>352611··············55777040801000··········</code></td><td>CBS e IBS parcialmente apropriados</td></tr><tr><td><b>CT-06-01 A</b></td><td>13</td><td><b>60101000</b></td><td>777</td><td>NF-e</td><td>10/11</td><td><code>352611··············55777060101000··········</code></td><td>CBS e IBS apropriados</td></tr><tr><td><b>CT-06-01 B</b></td><td>14</td><td><b>60102000</b></td><td>777</td><td>NFCom</td><td>20/11</td><td><code>332611··············62777060102000··········</code></td><td>CBS e IBS não extintos</td></tr><tr><td><b>CT-06-02 A</b></td><td>15</td><td><b>60201000</b></td><td>777</td><td>NF-e</td><td>05/10</td><td><code>352610··············55777060201000··········</code></td><td>CBS e IBS apropriados</td></tr><tr><td><b>CT-06-02 B</b></td><td>16</td><td><b>60202000</b></td><td>777</td><td>NFCom</td><td>20/10</td><td><code>522610··············62777060202000··········</code></td><td>CBS e IBS não extintos</td></tr></tbody></table></div>
+<h2 id="s4">4. Passo a passo no emulador</h2>
+<p>Quem faz: um administrador da plataforma, no portal do staging. Tempo estimado: 40 minutos.</p>
+
+<h3>4.1 Preparar</h3>
+<ol>
+<li><span class="passo">Entre no painel administrativo do staging</span> e abra o cliente.</li>
+<li>Abra <b>Abrir o emulador › Simulado</b> e clique em <b>Avançar até agora</b>, para que a apropriação prevista para 30/11 das NF-e reais saia antes de desligar a fonte.</li>
+<li>Abra <b>Revisão do fluxo</b>, clique em <b>Exportar CSV</b> e guarde o arquivo como retrato de antes (serve ao CT-04-09 e à conferência do item 2.2).</li>
+<li>Volte à aba <b>Fonte dos entes</b> do cliente e troque para <b>Desligada</b>.</li>
+</ol>
+
+<h3>4.2 Gravar os 12 lotes, na ordem</h3>
+<p>Para cada arquivo da seção 8, na ordem da lista:</p>
+<ol>
+<li>Abra <b>Novo lote</b>, expanda <b>Colar um lote em JSON</b>, cole o conteúdo e carregue.</li>
+<li>Confira a <b>Prévia, ao vivo</b>: a quantidade de DFs atingidos, os lançamentos, zero agendados e nenhum problema. Abra <b>DF a DF</b> e confira a CBS e o IBS com a tabela da seção 3.</li>
+<li>Clique em <b>Gravar N lançamentos</b>. A execução abre sozinha.</li>
+<li>Espere todas as linhas ficarem <b>Atingido</b>; use <b>Conferir agora</b> se alguma ficar em <i>Aguardando</i>. Só um lote roda por vez no cliente.</li>
+<li>Anote o número da execução e as chaves dos DFs: o testador vai buscar por elas.</li>
+</ol>
+
+<h3>4.3 Fechar</h3>
+<ol>
+<li>Volte a fonte para <b>Simulada</b>. Na caixa "O Simulado também adota os N DF(s) que o cliente já tem", <b>não marque</b>.</li>
+<li>Em <b>Simulado</b>, clique em <b>Avançar até agora</b>.</li>
+<li>Em <b>Revisão do fluxo</b>, confira que os 18 DFs emulados não aparecem com lacuna e que as NF-e reais seguem como no retrato.</li>
+</ol>
+
+<h3>4.4 O que mandar ao testador</h3>
+<p>Uma lista com caso, número da execução, chave e número de cada DF. Ela é a entrada da coluna "Evidência" do cronograma.</p>
+
+<h3>4.5 CT-04-09 e os DFs emulados</h3>
+<p>O KPI de aproveitamento do Início conta todos os créditos do cliente. Entram nele os 16 DFs de entrada emulados, com R$ 1.610.000,00 de base, dos quais quatro com crédito apropriado no todo ou em parte. Para o aceite, meça o KPI com o filtro de competência out/2026, que tem só as NF-e reais, ou registre na evidência a parte emulada.</p>
+
+<h2 id="s5">5. Roteiro do testador, caso a caso</h2>
+<p>Quem faz: o testador do cliente, com o usuário dele no portal. Os lançamentos já estão gravados; não há ação no emulador nesta parte.</p>
+
+<h3>CT-04-01 · Uma semana de consultas diárias da CBS</h3>
+<ol>
+<li>Abra <b>Conciliação</b> e filtre a competência nov/2026.</li>
+<li>Busque as 10 NF-e do caso: nº 40101000 e 40101001 (23/11), 40102000 e 40102001 (24/11), 40103000 e 40103001 (25/11), 40104000 e 40104001 (26/11), 40105000 e 40105001 (27/11). Para cada uma, abra a linha e confira: CBS com Valor DF de R$ 1.000,00, Valor Gov de R$ 1.000,00, Δ zero, situação conciliada, e o <b>Protocolo</b>.</li>
+<li>Monte a evidência por dia: 23, 24, 25, 26 e 27/11, duas NF-e em cada, com o protocolo daquele dia.</li>
+</ol>
+<p><b>Resultado:</b> uma leitura por dia útil com protocolo, e a conciliação feita em cada uma. <b>Registrar como ressalva:</b> o lançamento vem do emulador; a consulta diária real à Receita Federal depende do conector (LV-06).</p>
+
+<h3>CT-04-02 · Primeiro arquivo do IBS</h3>
+<ol>
+<li>Na <b>Conciliação</b>, busque as NF-e nº 40201000 e 40201001 e confira o IBS: R$ 2.000,00 nos dois lados, conciliado, com protocolo, data e hora de 26/11.</li>
+<li>Para o n/i: o administrador abre o DF no <b>Lançamento unitário</b> do emulador, escolhe <i>IBS · Comitê Gestor</i> e captura os saldos. Suspenso, prescrito, inapropriável, não utilizável e restabelecido vêm sem valor (n/i), fora da soma; na CBS do mesmo DF eles vêm com R$ 0,00.</li>
+</ol>
+<p><b>Ressalva:</b> o detalhe do DF na tela do cliente ainda não mostra os saldos por parcela com n/i (LV-04). Se a API <code>GET /v1/credits?period=2026-11&amp;tax_type=ibs</code> do staging ler o razão, os mesmos campos vêm como <code>null</code>; confirme na primeira consulta.</p>
+
+<h3>CT-04-05 · Receita Federal reconhece só parte da CBS</h3>
+<ol>
+<li>Em <b>Crédito</b>, busque a NF-e nº 40501000 e abra o detalhe.</li>
+<li>Confira a CBS como parcialmente apropriada e, no histórico, o lançamento de 27/11 de R$ 600,00 da Receita Federal.</li>
+<li>Os saldos (R$ 600,00 disponível e R$ 400,00 a apropriar, somando R$ 1.000,00) saem do emulador, como no CT-04-02.</li>
+</ol>
+<p><b>Fica pendente:</b> a partição na tela e o prazo do art. 54 da fatia, contado do primeiro dia de dez/2026 (LV-04).</p>
+
+<h3>CT-04-08 · Fatia no arquivo de retorno</h3>
+<p>A NF-e nº 40801000 fica com CBS de R$ 500,00 e IBS de R$ 1.000,00 apropriados em 27/11. O caso continua <b>bloqueado</b>: o arquivo de retorno não existe no tax-rs (LV-05). Quando existir, a fatia já estará gravada para sair no primeiro arquivo.</p>
+
+<h3>CT-04-09 · Taxa de apropriação</h3>
+<ol>
+<li>Combine com o cliente a meta acordada antes de medir.</li>
+<li>De 07 a 11/12, no <b>Início</b>, capture o KPI de aproveitamento todos os dias, com a regra do item 4.5.</li>
+</ol>
+
+<h3>CT-06-01 e CT-06-02 · Fechamento da competência</h3>
+<p>CT-06-01: NF-e nº 60101000 (entrada) e NFCom nº 60102000 (saída), da empresa B, em nov/2026. CT-06-02: NF-e nº 60201000 (entrada) e NFCom nº 60202000 (saída), da empresa C, em out/2026. O esperado, quando a Apuração existir:</p>
+<div class="tw"><table class="num"><thead><tr><th>Caso</th><th>Tributo</th><th>Crédito apropriado</th><th>Débito</th><th>Resultado esperado</th></tr></thead><tbody>
+<tr><td>CT-06-01</td><td>CBS</td><td>R$ 600,00</td><td>R$ 1.000,00</td><td>R$ 400,00 a recolher, em guia</td></tr>
+<tr><td>CT-06-01</td><td>IBS (à parte)</td><td>R$ 1.200,00</td><td>R$ 2.000,00</td><td>R$ 800,00 a recolher</td></tr>
+<tr><td>CT-06-02</td><td>CBS</td><td>R$ 1.500,00</td><td>R$ 1.000,00</td><td>Saldo credor de R$ 500,00 em out/2026, aberto em nov/2026 como saldo anterior</td></tr>
+<tr><td>CT-06-02</td><td>IBS (à parte)</td><td>R$ 3.000,00</td><td>R$ 2.000,00</td><td>Saldo credor de R$ 1.000,00, transportado do mesmo jeito</td></tr>
+</tbody></table></div>
+<p>Até lá, os dois casos ficam <b>bloqueados</b> pela Apuração em "Em breve" no Live (LV-10).</p>
+
+<h2 id="s6">6. Ações manuais que podem ser necessárias</h2>
+<div class="tw"><table><thead><tr><th>Quando</th><th>Ação no emulador</th></tr></thead><tbody>
+<tr><td>O cliente quer ver as leituras do CT-04-01 acontecerem nos dias do teste, e não com data passada</td><td>Num cliente de teste (não no da POC), use o lote do dia com <b>Quando: Agora</b> e a emissão do próprio dia, uma vez por dia útil. No cliente da POC, o Simulado lançaria antes, como no item 2.1.</td></tr>
+<tr><td>O testador pede uma CBS divergente para ver a conciliação reagir</td><td>Use um lote novo, sem mexer nos DFs do CT-04-01, com <b>RE-02 Divergir o valor do imposto</b>, 10% para baixo, num DF criado na hora, com a fonte desligada como no item 2.1.</td></tr>
+<tr><td>Uma linha da execução fica <i>Divergente</i></td><td>Leia o esperado e o encontrado na linha. Se foi o Simulado, a fonte não estava desligada: anote o DF e não lance por cima. Se foi demora, <b>Conferir agora</b> e, se preciso, <b>Entregar de novo</b>.</td></tr>
+<tr><td>A CBS do CT-04-05 precisa fechar (o restante reconhecido depois)</td><td><b>Lançamento unitário</b>, CBS, numa data depois de 27/11: escolha o lançamento que apropria o restante e confira na prévia o antes e o depois (R$ 400,00 saindo de "a apropriar"). O C03 não serve para isso: ele só aceita valor abaixo do saldo a apropriar.</td></tr>
+<tr><td>O CT-04-06 (glosa de R$ 200,00 no IBS) ou o CT-07-01 (divergência de R$ 200,00 no IBS) não ocorrerem sozinhos até o fim da janela</td><td>Fora destes 7 casos. O CT-07-01 cabe no mesmo método: um lote de 1 NF-e com <b>RE-02</b> no IBS, R$ 200,00 para baixo. O CT-04-06 não cabe: no catálogo do emulador, só a Receita Federal glosa (RE-09 e RE-10); o Comitê Gestor não.</td></tr>
+</tbody></table></div>
+
+<h2 id="s7">7. Problemas comuns</h2>
+<div class="tw"><table><thead><tr><th>O que acontece</th><th>Por quê</th><th>O que fazer</th></tr></thead><tbody>
+<tr><td>A prévia acusa "antes do último fato"</td><td>O Simulado lançou no DF antes do lote.</td><td>Confira a fonte: precisa estar em Desligada durante a gravação.</td></tr>
+<tr><td>O botão Gravar está desligado</td><td>Há outro lote rodando, ou a prévia está desatualizada.</td><td>Espere o lote anterior terminar e refaça a prévia.</td></tr>
+<tr><td>A prévia mostra "antes da emissão"</td><td>A data do lançamento ficou antes da emissão do DF.</td><td>Não edite as datas dos JSONs sem mudar também a emissão (<code>issue_from</code>).</td></tr>
+<tr><td>A empresa não aparece</td><td>O CNPJ não é estabelecimento ativo do cliente.</td><td>Confira os estabelecimentos do cliente no admin; os três CNPJs estão entre os 55 cadastrados em 13/11.</td></tr>
+<tr><td>Gravei um lote duas vezes</td><td>Cada gravação cria DFs novos; a semente repete os sorteios, mas não reaproveita os DFs.</td><td>Os DFs não se removem. Use só a primeira execução como evidência e anote a segunda como descartada.</td></tr>
+</tbody></table></div>
+
+<h2 id="s8">8. Os 12 lotes em JSON</h2>
+<p>Os arquivos estão em na pasta interna do projeto (<code>lotes\</code>), fora do hub. O mesmo JSON roda pela tela (Colar um lote em JSON) ou pela API do admin (D-EM-12).</p>
+
+<details class="lote"><summary><code>CT-04-01-dia1-2026-11-23.json</code> · CBS e IBS, 2 NF-e, 23/11</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-01-dia1-2026-11-23">Copiar JSON</button></div>
+<pre id="j-CT-04-01-dia1-2026-11-23">{
+  &quot;seed&quot;: 40101,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 2,
+    &quot;seed&quot;: 40101,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-23&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-23&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-04-01-dia2-2026-11-24.json</code> · CBS e IBS, 2 NF-e, 24/11</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-01-dia2-2026-11-24">Copiar JSON</button></div>
+<pre id="j-CT-04-01-dia2-2026-11-24">{
+  &quot;seed&quot;: 40102,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 2,
+    &quot;seed&quot;: 40102,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-24&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-24&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-04-01-dia3-2026-11-25.json</code> · CBS e IBS, 2 NF-e, 25/11</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-01-dia3-2026-11-25">Copiar JSON</button></div>
+<pre id="j-CT-04-01-dia3-2026-11-25">{
+  &quot;seed&quot;: 40103,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 2,
+    &quot;seed&quot;: 40103,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-25&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-25&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-04-01-dia4-2026-11-26.json</code> · CBS e IBS, 2 NF-e, 26/11</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-01-dia4-2026-11-26">Copiar JSON</button></div>
+<pre id="j-CT-04-01-dia4-2026-11-26">{
+  &quot;seed&quot;: 40104,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 2,
+    &quot;seed&quot;: 40104,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-26&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-26&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-04-01-dia5-2026-11-27.json</code> · CBS e IBS, 2 NF-e, 27/11</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-01-dia5-2026-11-27">Copiar JSON</button></div>
+<pre id="j-CT-04-01-dia5-2026-11-27">{
+  &quot;seed&quot;: 40105,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 2,
+    &quot;seed&quot;: 40105,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-27&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-27&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-04-02-primeiro-arquivo-ibs.json</code> · IBS e CBS registrados em 26/11</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-02-primeiro-arquivo-ibs">Copiar JSON</button></div>
+<pre id="j-CT-04-02-primeiro-arquivo-ibs">{
+  &quot;seed&quot;: 40201,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 2,
+    &quot;seed&quot;: 40201,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-25&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-26&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-26&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-04-05-apropriacao-parcial-cbs.json</code> · C03 de R$ 600,00</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-05-apropriacao-parcial-cbs">Copiar JSON</button></div>
+<pre id="j-CT-04-05-apropriacao-parcial-cbs">{
+  &quot;seed&quot;: 40501,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 40501,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-24&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-25&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;result&quot;: &quot;RE-06&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-27&quot;,
+      &quot;date_to&quot;: null,
+      &quot;part_mode&quot;: &quot;amount&quot;,
+      &quot;part_value&quot;: &quot;600.00&quot;
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-04-08-fatia-apropriada.json</code> · 50% nos dois entes</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-04-08-fatia-apropriada">Copiar JSON</button></div>
+<pre id="j-CT-04-08-fatia-apropriada">{
+  &quot;seed&quot;: 40801,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 40801,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-24&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-25&quot;,
+      &quot;date_to&quot;: null
+    },
+    {
+      &quot;result&quot;: &quot;RE-06&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: 0,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-27&quot;,
+      &quot;date_to&quot;: null,
+      &quot;part_mode&quot;: &quot;percent&quot;,
+      &quot;part_value&quot;: &quot;50&quot;
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-06-01-a-entrada-credito-600.json</code> · empresa B, crédito apropriado</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-06-01-a-entrada-credito-600">Copiar JSON</button></div>
+<pre id="j-CT-06-01-a-entrada-credito-600">{
+  &quot;seed&quot;: 60101,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 60101,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-10&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;60000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-05&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-16&quot;,
+      &quot;date_to&quot;: null,
+      &quot;cause&quot;: &quot;supplier&quot;
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-06-01-b-saida-debito-1000.json</code> · empresa B, débito em aberto</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-06-01-b-saida-debito-1000">Copiar JSON</button></div>
+<pre id="j-CT-06-01-b-saida-debito-1000">{
+  &quot;seed&quot;: 60102,
+  &quot;direction&quot;: &quot;outbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 60102,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfcom&quot;,
+        &quot;direction&quot;: &quot;outbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-11-20&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-11-21&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-06-02-a-entrada-credito-1500.json</code> · empresa C, crédito apropriado</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-06-02-a-entrada-credito-1500">Copiar JSON</button></div>
+<pre id="j-CT-06-02-a-entrada-credito-1500">{
+  &quot;seed&quot;: 60201,
+  &quot;direction&quot;: &quot;inbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 60201,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfe&quot;,
+        &quot;direction&quot;: &quot;inbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-10-05&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;150000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;single&quot;,
+    &quot;collection_method&quot;: &quot;supplier&quot;,
+    &quot;collection_term_days&quot;: 30,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-05&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-10-16&quot;,
+      &quot;date_to&quot;: null,
+      &quot;cause&quot;: &quot;supplier&quot;
+    }
+  ]
+}</pre></details>
+
+<details class="lote"><summary><code>CT-06-02-b-saida-debito-1000.json</code> · empresa C, débito em aberto</summary>
+<div class="lote-acoes"><button type="button" class="copiar" data-alvo="j-CT-06-02-b-saida-debito-1000">Copiar JSON</button></div>
+<pre id="j-CT-06-02-b-saida-debito-1000">{
+  &quot;seed&quot;: 60202,
+  &quot;direction&quot;: &quot;outbound&quot;,
+  &quot;taxes&quot;: [
+    &quot;cbs&quot;,
+    &quot;ibs&quot;
+  ],
+  &quot;source&quot;: &quot;create&quot;,
+  &quot;filter&quot;: {
+    &quot;establishment_cnpjs&quot;: [],
+    &quot;periods&quot;: [],
+    &quot;models&quot;: [],
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;payment_methods&quot;: [],
+    &quot;situations&quot;: [],
+    &quot;value_min&quot;: null,
+    &quot;value_max&quot;: null,
+    &quot;access_keys&quot;: []
+  },
+  &quot;create&quot;: {
+    &quot;quantity&quot;: 1,
+    &quot;seed&quot;: 60202,
+    &quot;establishment_cnpj&quot;: &quot;[CNPJ]&quot;,
+    &quot;mix_mode&quot;: &quot;fixed&quot;,
+    &quot;mix&quot;: [
+      {
+        &quot;type&quot;: &quot;nfcom&quot;,
+        &quot;direction&quot;: &quot;outbound&quot;,
+        &quot;percent&quot;: 100
+      }
+    ],
+    &quot;counterparty_mode&quot;: &quot;fictitious&quot;,
+    &quot;counterparty_tax_ids&quot;: [],
+    &quot;issue_from&quot;: &quot;2026-10-20&quot;,
+    &quot;issue_to&quot;: null,
+    &quot;value_mode&quot;: &quot;fixed&quot;,
+    &quot;values&quot;: [
+      &quot;100000.00&quot;
+    ],
+    &quot;cbs_rate&quot;: &quot;1&quot;,
+    &quot;ibs_rate&quot;: &quot;2&quot;,
+    &quot;collection_mode&quot;: &quot;contract&quot;,
+    &quot;collection_method&quot;: null,
+    &quot;collection_term_days&quot;: null,
+    &quot;collection_lines&quot;: []
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;result&quot;: &quot;RE-01&quot;,
+      &quot;taxes&quot;: [
+        &quot;cbs&quot;,
+        &quot;ibs&quot;
+      ],
+      &quot;base&quot;: null,
+      &quot;percent&quot;: 100,
+      &quot;when&quot;: &quot;past&quot;,
+      &quot;date&quot;: &quot;2026-10-21&quot;,
+      &quot;date_to&quot;: null
+    }
+  ]
+}</pre></details>
+
+<h2 id="s9">9. Atualização sugerida no cronograma</h2>
+<div class="tw"><table><thead><tr><th>Caso</th><th>Disponibilidade hoje</th><th>Sugerida depois da gravação</th><th>Observação do plano</th></tr></thead><tbody>
+<tr><td>CT-04-01</td><td>Aguardando Emulador</td><td>Disponível</td><td>Datas de 23 a 27/11 gravadas pelo emulador; ressalva LV-06</td></tr>
+<tr><td>CT-04-02</td><td>Aguardando Emulador</td><td>Disponível</td><td>n/i conferido no emulador; ressalva LV-04 na tela</td></tr>
+<tr><td>CT-04-05</td><td>Aguardando Emulador</td><td>Disponível (parcial)</td><td>Sem a partição na tela e sem o art. 54 por fatia (LV-04)</td></tr>
+<tr><td>CT-04-08</td><td>Aguardando Emulador</td><td>Em dev</td><td>Dados gravados; falta o arquivo de retorno (LV-05)</td></tr>
+<tr><td>CT-04-09</td><td>Aguardando Emulador</td><td>Disponível</td><td>Falta a meta acordada</td></tr>
+<tr><td>CT-06-01</td><td>Aguardando Emulador</td><td>Em dev</td><td>Dados de nov/2026 gravados; falta a Apuração (LV-10)</td></tr>
+<tr><td>CT-06-02</td><td>Aguardando Emulador</td><td>Em dev</td><td>Dados de out/2026 gravados; falta a Apuração (LV-10)</td></tr>
+</tbody></table></div>
+<p class="meta">Passo a passo do emulador · v1.2 · 30/11/2026 · v1.2: IDs e pendências por caso · v1.1: gravação · v1.0: antes da gravação</p>
+</main><script>
+document.querySelectorAll('button.copiar').forEach(b=>b.addEventListener('click',async()=>{
+ const t=document.getElementById(b.dataset.alvo).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='Copiado';}catch(e){b.textContent='Selecione e copie';}
+ setTimeout(()=>b.textContent='Copiar JSON',1800);}));
+</script></body></html>

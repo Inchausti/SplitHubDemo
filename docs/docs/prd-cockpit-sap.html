@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cockpit Split Hub para SAP · v0.5</title>
+<title>Cockpit Split Hub para SAP · v0.5.1</title>
 <style>
 /* Padrão visual do Hub de PRDs (mesmas variáveis, componentes e tema claro/escuro). */
 :root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
@@ -126,8 +126,8 @@ tr.sel td { background: var(--teal-d); }
 <p class="subtitle">Add-on ABAP, no namespace /SPH/, que liga o SAP ECC e o S/4HANA à plataforma Split Hub: na Onda 1 extrai documentos fiscais, eventos, XMLs e comprovação de pagamento; na Onda 2 recebe a apuração assistida, as guias RAD e os dados contabilizados e conciliados e os entrega ao SAP.</p>
 
 <div class="meta-bar">
-  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">0.5</span></span>
-  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">30/11/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">0.5.1</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">07/12/2026</span></span>
   <span class="meta-pill"><span class="meta-label">Status</span><span class="chip warn">Em elaboração</span></span>
   <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">13 de 29</span></span>
   <span class="meta-pill"><span class="meta-label">Ondas</span><span class="meta-val">1 · Extração · 2 · Retorno</span></span>
@@ -454,7 +454,7 @@ tr.sel td { background: var(--teal-d); }
     <thead><tr><th>Função</th><th>Endpoint</th><th>Como o cockpit usa</th></tr></thead>
     <tbody>
       <tr><td class="id">Envio D-1 dos XMLs</td><td class="wrap"><code>POST /v1/uploads</code> → <code>POST /v1/ingestions</code> → <code>POST /v1/ingestions/{id}/confirm</code> → <code>GET /v1/ingestions/{id}</code></td><td class="wrap">Um ZIP por lote; status consultado a cada 10 s, dobrando até 2 min; rejeitados lidos em <code>/unusable</code></td></tr>
-      <tr><td class="id">Envio estruturado</td><td class="wrap"><code>POST /v1/fiscal-documents</code> e <code>/batch</code> (até 500); <code>PATCH /{id}</code></td><td class="wrap">Só para documento sem XML ou correção; exige <code>contract_id</code></td></tr>
+      <tr><td class="id">Envio estruturado</td><td class="wrap"><code>POST /v1/fiscal-documents</code> e <code>/batch</code> (até 500); <code>PATCH /{id}</code></td><td class="wrap">Só para documento sem XML ou correção; exige <code>contract_id</code> (no tax-rs, opcional: ver a nota abaixo)</td></tr>
       <tr><td class="id">Status</td><td class="wrap"><code>GET /v1/fiscal-documents</code> e <code>/{id}</code></td><td>Atualiza o status no cockpit</td></tr>
       <tr><td class="id">Comprovante RAD</td><td class="wrap"><code>POST /v1/rad/proofs</code></td><td class="wrap">Quando o ERP paga a guia: <code>darf_id</code> mais bloco pix ou boleto</td></tr>
       <tr><td class="id">Guias DARF</td><td class="wrap"><code>GET /v1/rad/guides</code></td><td>Onda 2: entregues ao processo de pagamento</td></tr>
@@ -465,6 +465,16 @@ tr.sel td { background: var(--teal-d); }
     </tbody>
   </table></div>
   <div class="callout"><p>Escopos por onda: <code>dfs:write</code> e <code>dfs:read</code> na Onda 1; <code>apuracoes:read</code>, <code>supplier_guias:read</code> e <code>supplier_guias:pay</code> na Onda 2; <code>webhooks:*</code> só se webhooks forem adotados. Haverá sandbox da API antes dos testes integrados.</p></div>
+  <div class="callout warn" id="estado-taxrs">
+    <p><strong>Estado no tax-rs (v0.5.1, main <code>2757caa</code> de 04/12/2026).</strong> O envio D-1 por <code>/v1/uploads</code> e <code>/v1/ingestions</code>, o token de 12 minutos, o ZIP de até 10.000 XMLs e 50 MB, a <code>Idempotency-Key</code> e o envio estruturado funcionam no Live. Diferenças que o cockpit precisa saber:</p>
+    <ul class="txt">
+      <li><strong><code>contract_id</code>:</strong> o cockpit o exige no envio estruturado; no tax-rs ele é <strong>opcional</strong>. Sem contrato vigente, o método do documento é Fornecedor (o fornecedor recolhe), enquanto o split estiver fora da v1 (D-AT-cad-05). A regra do cockpit continua: ele manda o contrato quando o tem.</li>
+      <li><strong>Onda 2 em produção:</strong> <code>GET /v1/rad/guides</code> e <code>POST /v1/rad/proofs</code> existem, com o formato da seção, mas são <strong>recusados em produção</strong>; a guia é uma por tributo. <code>GET /v1/credits</code> e <code>/v1/debits</code> respondem, mas ainda não pelo razão real do produto. A Onda 2 não opera em produção hoje.</li>
+      <li><strong>NFS-e por XML (D-06):</strong> o tax-rs recusa o XML de NFS-e e exige chave de 44 dígitos para todo tipo. O tax-rs corrige antes do cockpit (D-AT-cad-12); ver o <a href="prd-ingestao.html#def-10">DEF-10 do PRD de Ingestão</a> 2.6.</li>
+      <li><strong>Base de cálculo:</strong> o JSON estruturado do tax-rs ainda exige <code>v_bc</code>, da documentação v1.3.1 da API. Vale a v1.4.0, sem a base, e o tax-rs sobe para ela (D-AT-cad-10); ver o <a href="prd-ingestao.html#s15">PRD de Ingestão</a> 2.6, seções 13.1 e 15. Até lá, o cockpit que seguir a v1.4.0 recebe <code>400</code> no envio estruturado.</li>
+      <li><strong>Webhooks (D-28):</strong> inscrição e entrega prontas; a cobertura dos tipos <code>credit.*</code>, <code>debit.*</code> e <code>rad.*</code> é parcial.</li>
+    </ul>
+  </div>
 </section>
 
 <section class="section" id="s11">
@@ -570,10 +580,11 @@ tr.sel td { background: var(--teal-d); }
     <li>Base legal: EC 132/2023 e LC 214/2025.</li>
     <li>Documento de trabalho: <a href="https://claude.ai/artifact/VqNgSTevkpKNxnFDDHyZzi">PRD editável do Cockpit</a>, com o anexo "Mapeamento de campos".</li>
     <li>Decisões do produto de 30/11/2026, registradas na seção 12.</li>
+    <li>v0.5.1 (07/12/2026): notas de estado do tax-rs na seção 10 (<code>contract_id</code> opcional, Onda 2 recusada em produção, NFS-e por XML e base de cálculo), com remissão à Ingestão 2.6 (D-AT-cad-10 e 12). v0.5 em <a href="versoes/prd-cockpit-sap-v0.5.html">versoes/</a>.</li>
   </ul>
 </section>
 
-<div class="foot">Cockpit Split Hub para SAP · v0.5 · 30/11/2026 · Em elaboração</div>
+<div class="foot">Cockpit Split Hub para SAP · v0.5.1 · 07/12/2026 · Em elaboração</div>
 </div>
 </body>
 </html>

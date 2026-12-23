@@ -1,6 +1,6 @@
 {
   "versao": "1.2",
-  "atualizado": "02/12/2026",
+  "atualizado": "23/12/2026",
   "integracao": "avaliacao",
   "app": {
     "branch": "master",
@@ -1742,6 +1742,358 @@
           "limites": "",
           "decisao": "aprovado",
           "obs": "Aprovado em 02/12/2026: o pacote inteiro sobe ao app a pedido do usuário."
+        }
+      ]
+    },
+    {
+      "id": "AV-H2",
+      "nome": "Histórico com a apuração — conciliações sem duplicar",
+      "branch": "fix/historico-unico-conc",
+      "depende": [
+        "AV-HU"
+      ],
+      "registro": "src/js/historico-unico-conc.js",
+      "flags": {
+        "historico_unico_conc": "A conciliação que já está na trilha vira a linha da apuração, sem cópia em Histórico, Alertas e Linha do tempo; atalho e coluna só onde há apuração"
+      },
+      "principal": "historico_unico_conc",
+      "situacao": "em_avaliacao",
+      "promovido": null,
+      "proposta": "proposta-detalhe-df-historico.html",
+      "resumo": "Correção do AV-HU, achada em 02/12/2026 ao levar a aba única ao Demo do tax-rs. A conciliação de apuração e a financeira já estavam na trilha, e o AV-HU acrescentava outra linha para cada uma: o Histórico da NF-e 000001 ia de 10 para 14 registros, e a cópia aparecia também em Alertas (2 para 4 “exigem ação” na 000009) e na Linha do tempo. Com a flag, a linha que já existia vira a da apuração, com a situação e o mês, e só entra linha nova quando a trilha não tem a conciliação. O atalho Só a apuração e a coluna Saldo do tributo depois passam a aparecer só onde há apuração, como o AV-HU-01 já dizia. Nada muda nos dados, nas regras nem na API.",
+      "itens": [
+        {
+          "id": "AV-H2-01",
+          "flag": "historico_unico_conc",
+          "titulo": "Cada conciliação aparece uma vez",
+          "construido": "No Histórico do documento de entrada com partição, a linha da conciliação de apuração e a da conciliação financeira que já estavam na trilha ganham a situação (confirmada, pendente, inconsistência) e o mês da apuração, e o atalho Só a apuração passa a mostrá-las. A linha extra que o AV-HU criava sai, e com ela a cópia em Alertas e na Linha do tempo.",
+          "onde": "Crédito › Documentos fiscais › abrir a NF-e 000001",
+          "testar": [
+            "Abra a NF-e 000001: o Histórico tem 10 registros, como antes do AV-HU.",
+            "Ligue Só a apuração: aparecem os movimentos de valor e as duas conciliações de cada tributo, uma vez cada.",
+            "Abra a NF-e 000009: Alertas mostra 2 que exigem ação, sem a conciliação repetida.",
+            "Desligue a flag historico_unico_conc e recarregue: voltam os 14 registros do AV-HU."
+          ],
+          "atende": "Proposta Histórico e Apuração numa aba só v1.1 · D-HA-01 e D-HA-05 · AV-HU-03",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-H2-02",
+          "flag": "historico_unico_conc",
+          "titulo": "Atalho e coluna só onde há apuração",
+          "construido": "O atalho Só a apuração e a coluna Saldo do tributo depois aparecem no documento de entrada com partição e no RF com partição. No documento de saída e no sem partição, a trilha volta a ser a de antes do AV-HU.",
+          "onde": "Débito › Documentos fiscais › abrir a NF-e 500001",
+          "testar": [
+            "Abra a NF-e 500001 e o Histórico: não há o atalho Só a apuração nem a coluna Saldo do tributo depois.",
+            "Abra a NF-e 000001: o atalho e a coluna continuam lá."
+          ],
+          "atende": "AV-HU-01 (documento de saída ou sem partição fica como estava)",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        }
+      ]
+    },
+    {
+      "id": "AV-CT",
+      "nome": "Contratos — a troca de método e os DFs em aberto",
+      "branch": "feat/contrato-alcance",
+      "depende": [],
+      "registro": "src/js/contrato-alcance.js",
+      "flags": {
+        "contrato_alcance": "Ao trocar o método do contrato, perguntar se ajusta os DFs em aberto do fornecedor ou só os novos"
+      },
+      "principal": "contrato_alcance",
+      "situacao": "promovido",
+      "promovido": {
+        "data": "02/12/2026",
+        "branch": "feat/contrato-alcance",
+        "ponta": "109eed6",
+        "flags": {
+          "contrato_alcance": "aprovada"
+        }
+      },
+      "proposta": "prd-contratos.html#f-12",
+      "resumo": "A F-12 do PRD de Contratos v2.10 no protótipo, o mesmo fluxo do tax-rs (PR #81). Até aqui, o protótipo recalculava o método de todos os DFs a cada edição de contrato, inclusive dos já pagos. Com a flag, o contrato decide o método quando o DF entra, e quem grava um contrato novo, ou uma edição que troca o método, responde antes de gravar: ajustar os DFs em aberto do fornecedor, valer só para os novos, ou voltar. DF em aberto é o DF de entrada sem pagamento e sem apropriação; os pagos, os apropriados, os com método do documento e os com recolhimento assumido à mão ficam como estão. Nada muda nas regras de apuração nem na API.",
+      "itens": [
+        {
+          "id": "AV-CT-01",
+          "flag": "contrato_alcance",
+          "titulo": "Pergunta ao trocar o método",
+          "construido": "Na edição e no cadastro de contrato, se a troca de método alcança DFs em aberto do fornecedor, o modal mostra quantos mudariam e para qual método, com Ajustar N DFs em aberto, Só os DFs novos e Voltar. Enquanto a pergunta está aberta, Salvar fica desabilitado.",
+          "onde": "Configurações › Contratos › editar o CT-0008",
+          "testar": [
+            "Edite o CT-0008 e troque Fornecedor recolhe por RAD: a pergunta diz que 2 DFs em aberto passariam a RAD.",
+            "Clique em Voltar: nada é gravado e Salvar volta a funcionar.",
+            "Troque só o prazo de um contrato: grava sem perguntar."
+          ],
+          "atende": "RF-CTR-110, RF-CTR-111, RF-CTR-112",
+          "limites": "",
+          "decisao": "aprovado",
+          "obs": ""
+        },
+        {
+          "id": "AV-CT-02",
+          "flag": "contrato_alcance",
+          "titulo": "Ajuste só dos DFs em aberto",
+          "construido": "Ajustar muda o método só dos DFs em aberto, com o evento Contrato reaplicado na linha do tempo do DF e do RF, e o histórico do contrato registra quantos DFs foram ajustados. Só os DFs novos grava o contrato e deixa os DFs como estavam.",
+          "onde": "Configurações › Contratos, depois Créditos › Documentos fiscais",
+          "testar": [
+            "Edite o CT-0008 para RAD e clique em Ajustar 2 DFs em aberto: as NF-e 000044 e 000074 passam a RAD; as 8 já pagas continuam Fornecedor.",
+            "Abra a NF-e 000044: o Histórico tem CONTRATO REAPLICADO.",
+            "Abra o histórico do CT-0008: a alteração registra 2 DFs em aberto ajustados.",
+            "Edite o CT-0017 para RAD e escolha Só os DFs novos: nenhum DF muda."
+          ],
+          "atende": "RF-CTR-113, RF-CTR-114, RN-CTR-24, RN-CTR-25",
+          "limites": "",
+          "decisao": "aprovado",
+          "obs": ""
+        },
+        {
+          "id": "AV-CT-03",
+          "flag": "contrato_alcance",
+          "titulo": "O contrato decide o método na entrada",
+          "construido": "Os DFs guardam o contrato vigente quando o protótipo carrega. Um contrato cadastrado depois não muda os DFs que já existem, salvo o ajuste escolhido por quem grava. Sem a flag, o protótipo volta a recalcular tudo, como antes.",
+          "onde": "Configurações › Contratos › Novo contrato",
+          "testar": [
+            "Cadastre um contrato RAD para um fornecedor que já tem DFs em aberto: a pergunta aparece; com Só os DFs novos, os DFs não mudam."
+          ],
+          "atende": "RN-CTR-23",
+          "limites": "Contratos e ajustes não ficam gravados depois de recarregar a página, como as demais edições de contrato no protótipo. O bloco do contrato no detalhe do DF mostra o contrato atual, não o que valia na entrada, e o rótulo Modelo do detalhe lê um campo antigo do contrato (defeito anterior a este pacote).",
+          "decisao": "aprovado",
+          "obs": ""
+        }
+      ]
+    },
+    {
+      "id": "AV-MC",
+      "nome": "Detalhe da inconsistência — problema explicado e memória de cálculo",
+      "branch": "feat/inc-memoria-calculo",
+      "depende": [
+        "AV-00"
+      ],
+      "registro": "src/js/inc-memoria-calculo.js",
+      "flags": {
+        "inc_memoria_calculo": "Descrição do problema detalhada no card da inconsistência (o que aconteceu, onde, como foi detectado, impacto e o que encerra) e memória de cálculo passo a passo quando há divergência de valores"
+      },
+      "principal": "inc_memoria_calculo",
+      "situacao": "em_avaliacao",
+      "promovido": null,
+      "proposta": null,
+      "resumo": "Pedido do usuário em 03/12/2026: a descrição do problema no card da inconsistência dizia só o tipo, em texto genérico. No topo do painel largo entra o bloco Entenda o problema, com a manchete e os números do caso e cinco caixas: o que aconteceu, onde está, como o SplitHub detectou, impacto e o que encerra. Nas divergências de valor vem a memória de cálculo: os dois lados e a diferença em destaque e a tabela passo a passo com item, fórmula, valor e fonte, terminando no efeito sobre o crédito. Os números saem dos módulos que criaram a ocorrência (parcialidade, glosa, eventos fiscais) quando eles guardam os dois lados; nos tipos da base sintética sem o lado do órgão, ele é derivado do documento e uma nota diz isso. O órgão é sempre nomeado. Nada muda nos dados, nas regras nem na API.",
+      "itens": [
+        {
+          "id": "AV-MC-01",
+          "flag": "inc_memoria_calculo",
+          "titulo": "Entenda o problema no topo do card",
+          "construido": "No painel largo do card, antes do histórico: a manchete com os valores do caso e as caixas O que aconteceu, Onde está (documento, registro, tributo e órgão, contraparte, fluxo, família), Como o SplitHub detectou, Impacto e O que encerra a ocorrência. Vale para os 30 tipos do catálogo; os que não são de valor (chave inválida, CNPJ, ERP, prazo) têm só o texto.",
+          "onde": "Inconsistências › Kanban › abrir o card INC-0008",
+          "testar": [
+            "Abra o INC-0008 (Alíquota CBS incorreta): a manchete cita o BP-e 500011, R$ 482.015,00 destacados e R$ 428.716,60 na alíquota de 6,03%.",
+            "Abra o INC-0048 (Integração ao ERP falhou): aparece o bloco, sem memória de cálculo."
+          ],
+          "atende": "Pedido do usuário em 03/12/2026 · regras D-30/09 (divergência nunca aplica valor sozinha) · art. 47",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-MC-02",
+          "flag": "inc_memoria_calculo",
+          "titulo": "Memória de cálculo nas divergências de valor",
+          "construido": "Os dois lados e a diferença em destaque e a tabela passo a passo com item, fórmula, valor e fonte, terminando no efeito sobre o crédito. Cobre valor e alíquota divergentes da apuração, movimento do órgão sem contrapartida, reconhecido diferente do pago, partição que não fecha, comprovante divergente, split não executado, glosa total e parcial, eventos fiscais, apuração sem DF e DF sem apuração, ressarcimento e RF duplicado.",
+          "onde": "Inconsistências › Kanban › abrir o card INC-0008",
+          "testar": [
+            "No INC-0008, a tabela tem 7 passos: base R$ 7.109.728,00 × 6,03% = R$ 428.716,60, e a diferença R$ 53.298,40 em destaque.",
+            "Abra o INC-0040 (glosa parcial): apurado R$ 341.947,00 − glosado R$ 34.194,70 = remanescente R$ 307.752,30, com o prazo para impugnar.",
+            "Abra o INC-0113 (evento com valor divergente): esperado R$ 379.856,00 × lido na Receita Federal R$ 442.856,00."
+          ],
+          "atende": "Pedido do usuário em 03/12/2026 · regras D-30/09 (divergência nunca aplica valor sozinha) · art. 47",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-MC-03",
+          "flag": "inc_memoria_calculo",
+          "titulo": "Resumo no painel estreito e card no celular",
+          "construido": "A Descrição do Problema do painel estreito vira a manchete e aponta para o detalhamento ao lado. Em telas estreitas os dois painéis ficam um embaixo do outro; antes, o painel largo sumia.",
+          "onde": "Inconsistências › Kanban › abrir o card INC-0008",
+          "testar": [
+            "No INC-0008, a Descrição do Problema mostra a manchete e \"Detalhamento e memória de cálculo no painel ao lado\".",
+            "Em largura de celular, o card mostra os dados e, abaixo, o bloco e a memória.",
+            "Desligue a flag inc_memoria_calculo e recarregue: volta o card de sempre."
+          ],
+          "atende": "Pedido do usuário em 03/12/2026 · regras D-30/09 (divergência nunca aplica valor sozinha) · art. 47",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        }
+      ]
+    },
+    {
+      "id": "AV-SG",
+      "nome": "Subgrupos econômicos — cadastro, filtros, atendimento e políticas RAD",
+      "branch": "feat/subgrupos-economicos",
+      "depende": [
+        "AV-00"
+      ],
+      "registro": "src/js/subgrupos.js",
+      "flags": {
+        "subgrupos": "Cadastro de subgrupos na Organização, filtro do cabeçalho em três níveis, coluna e filtro nas listagens, indicadores no Analytics, alcance das automações e o atalho Marcar subgrupo",
+        "subgrupos_atendimento": "Subgrupo como critério das regras de roteamento, filtro da fila e indicadores de inconsistências por subgrupo",
+        "subgrupos_rad": "Subgrupo como condição e como exigência de aprovação nas políticas RAD, com prioridade entre políticas e cobertura por subgrupo"
+      },
+      "principal": "subgrupos",
+      "situacao": "em_avaliacao",
+      "promovido": null,
+      "proposta": "proposta-subgrupos-economicos.html",
+      "resumo": "Construção da proposta aprovada em 23/12/2026. O cliente agrupa CNPJs do grupo econômico em subgrupos com nome próprio e usa esse recorte para ver as telas, distribuir o atendimento e definir o alcance das automações e das políticas RAD. É recorte de visão e de operação, nunca de cálculo: a apuração, o saldo credor e o ressarcimento seguem da empresa inteira. Com as três flags desligadas, o app fica como era.",
+      "itens": [
+        {
+          "id": "AV-SG-01",
+          "flag": "subgrupos",
+          "titulo": "Cadastro de subgrupos",
+          "construido": "A Organização ganha a aba Subgrupos: nome único, descrição e composição por CNPJ ou por empresa inteira, que inclui os CNPJs que entrarem depois. A lista diz onde cada subgrupo é usado, com link. Subgrupo em uso não se exclui, só se arquiva. Antes de salvar, o editor mostra o efeito da mudança, e a auditoria guarda o antes e o depois.",
+          "onde": "Configurações › Organização › Subgrupos",
+          "testar": [
+            "A aba abre com 4 subgrupos ativos e 1 arquivado; Induspar BA é o único CNPJ sem subgrupo.",
+            "Edite Indústria Sul e marque a Filial SP: antes de salvar, o editor avisa que muda o alcance de 1 regra de roteamento e 1 régua.",
+            "Crie um subgrupo com o nome de outro: o salvamento é barrado. Sem nenhum CNPJ, também.",
+            "Em Operação SP, Excluir está desabilitado, porque o subgrupo está em uso; Arquivar funciona."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-02, 03, 06 e 08",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-02",
+          "flag": "subgrupos",
+          "titulo": "Filtro do cabeçalho em três níveis",
+          "construido": "O filtro Grupo Econômico passa a ter Grupo › Subgrupo › CNPJ, com busca, e recorta os painéis e as listagens de Crédito, Débito, Pagamentos, Inconsistências, Conciliação e Eventos. Na Apuração e no Ressarcimento, um aviso diz que o valor é da empresa inteira e quais empresas entram.",
+          "onde": "Cabeçalho › Grupo Econômico",
+          "testar": [
+            "Escolha Operação SP em Crédito › Documentos fiscais: a listagem vai de 49 para 10 documentos.",
+            "Com Operação SP escolhido, abra a Apuração: aparece o aviso, e entram as duas empresas inteiras.",
+            "Volte a Todos: as listagens voltam ao total."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-01, 07 e 09",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-03",
+          "flag": "subgrupos",
+          "titulo": "Coluna e filtro nas listagens",
+          "construido": "Dez listagens ganham a coluna Subgrupo e um filtro de múltipla escolha, com a opção Sem subgrupo. A coluna entra no gerenciador de colunas e na exportação CSV.",
+          "onde": "Crédito › Documentos fiscais",
+          "testar": [
+            "No botão Subgrupo, marque Minas e Rio: ficam 10 documentos, todos com a etiqueta.",
+            "Troque para Sem subgrupo: ficam 15, e a coluna mostra um travessão.",
+            "Exporte o CSV: a coluna Subgrupo sai junto."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-10",
+          "limites": "Os indicadores do topo da tela não seguem o filtro da listagem. A listagem de NF de transferência não existe no app. Contratos mostram os subgrupos dos documentos ligados a eles.",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-04",
+          "flag": "subgrupos",
+          "titulo": "Crédito por subgrupo no Analytics",
+          "construido": "Bloco com documentos, CBS e IBS destacados e a apropriar por subgrupo, com CBS e IBS em colunas separadas. O total conta cada documento uma vez, e uma nota avisa quando há CNPJ em mais de um subgrupo.",
+          "onde": "Analytics",
+          "testar": [
+            "Operação SP mostra 25 documentos, com CBS a apropriar de R$ 2.746.863,00 e IBS a apropriar de R$ 3.433.578,00.",
+            "O total é 100 documentos, menor que a soma das linhas, e a nota cita Systec SP e Systec PR."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-04",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-05",
+          "flag": "subgrupos",
+          "titulo": "Alcance das automações e atalho Marcar subgrupo",
+          "construido": "Relatórios, réguas de cobrança e gatilhos do ITSM ganham o campo Subgrupo econômico, que acompanha a composição do dia. O atalho Marcar subgrupo marca os CNPJs de hoje, nas automações e no escopo do usuário.",
+          "onde": "Configurações › Automações",
+          "testar": [
+            "Edite o relatório REL-001: o alcance traz Operação SP marcado.",
+            "Na aba de cobrança, a régua COB-002 mostra o alcance Indústria Sul.",
+            "Em Configurações › Usuários, convide alguém com CNPJs selecionados e use Marcar subgrupo › Operação SP: ficam marcados a Induspar SP e a Systec SP."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-05",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-06",
+          "flag": "subgrupos_atendimento",
+          "titulo": "Roteamento e fila por subgrupo",
+          "construido": "A regra de roteamento aceita subgrupo como terceiro critério, ao lado de família ou tipo e de tipo de DF. A fila, a matriz de cobertura e o teste da regra também. Quando a composição de um subgrupo muda, o SplitHub oferece rotear de novo só as ocorrências abertas e sem responsável.",
+          "onde": "Configurações › Atendimento › Regras",
+          "testar": [
+            "Abra a regra R-07: o subgrupo Operação SP está marcado e o destino é o grupo Fiscal — São Paulo.",
+            "Na matriz de cobertura, escolha Operação SP: o destino das famílias muda.",
+            "No kanban de Inconsistências, filtre a fila por subgrupo."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-11, 12, 15 e 16",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-07",
+          "flag": "subgrupos_atendimento",
+          "titulo": "Inconsistências por subgrupo",
+          "construido": "Bloco na visão geral de Inconsistências com abertas, sem responsável, idade média e crédito em risco por subgrupo, com CBS e IBS separados.",
+          "onde": "Inconsistências › Visão geral",
+          "testar": [
+            "O total é 112 ocorrências abertas, 3 sem responsável.",
+            "Sem subgrupo mostra 22 abertas, e é onde estão as 3 sem responsável."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-04",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-08",
+          "flag": "subgrupos_rad",
+          "titulo": "Subgrupo nas políticas RAD",
+          "construido": "A política aceita subgrupo como condição, em ou exceto, e pode exigir aprovação só das guias de um subgrupo. Cada política tem prioridade: a guia que cabe em mais de uma sai uma vez só, pela de menor número. Só condições iguais barram o salvamento; cruzamento parcial salva com aviso.",
+          "onde": "Configurações › Execução RAD",
+          "testar": [
+            "Abra a POL-0004 (Filiais de Minas e Rio): a condição é o subgrupo Minas e Rio, com prioridade 40.",
+            "A lista avisa que 2 guias cabem na POL-0002 e na POL-0004, e que cada uma sai uma vez só.",
+            "Crie uma política por subgrupo com Minas e Rio: o salvamento é barrado, porque as condições são as da POL-0004."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-13, 14 e 17 · D-EXR-20",
+          "limites": "Ao mudar a composição de um subgrupo usado só na exigência de aprovação, a prévia não conta guias que entram ou saem.",
+          "decisao": "pendente",
+          "obs": ""
+        },
+        {
+          "id": "AV-SG-09",
+          "flag": "subgrupos_rad",
+          "titulo": "Cobertura e aprovação por subgrupo na execução",
+          "construido": "A Execução Programada mostra quantas guias pendentes de cada subgrupo estão sob alguma política, com CBS e IBS separados, e filtra os lotes por subgrupo. As guias que pedem aprovação formam um lote à parte.",
+          "onde": "Crédito › Pagamentos RAD › Execução Programada",
+          "testar": [
+            "Operação SP tem 4 de 4 guias cobertas: R$ 760.857,00 de CBS e R$ 951.071,00 de IBS.",
+            "O total é 10 de 12 guias; as 2 de fora são da Induspar BA.",
+            "Em Aguardando aprovação há 2 lotes; o da POL-0001 reúne as 4 guias de Operação SP."
+          ],
+          "atende": "Proposta de subgrupos econômicos v1.4 (23/12/2026), 10 de 10 decisões · RN-SG-13 e 14",
+          "limites": "",
+          "decisao": "pendente",
+          "obs": ""
         }
       ]
     }

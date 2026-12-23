@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NF de transferência entre estabelecimentos — Proposta · SplitHub v1.0</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5; --sombra:rgba(0,0,0,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; --sombra:rgba(0,0,0,.4); } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; --sombra:rgba(0,0,0,.4); }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1040px; margin: 0 auto; }
+.back { display: inline-flex; font-size: 12px; font-weight: 600; color: var(--txt3); text-decoration: none; margin-bottom: 28px; }
+.back:hover { color: var(--amber); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 760px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.meta-fim { margin-left: auto; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.red { background: var(--red-d); color: var(--red); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.teal { background: var(--teal-d); color: var(--teal); }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: 1fr; } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; }
+.sec-sub { font-size: 13px; color: var(--txt2); margin-bottom: 16px; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+h3 { font-size: 14px; font-weight: 700; margin: 24px 0 8px; }
+ul.plain, ol.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li, ol.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong, ol.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.ok { border-color: var(--green); background: var(--green-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 10px 13px; border-bottom: 1px solid var(--brd); color: var(--txt2); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+td strong { color: var(--txt1); }
+td ul.plain { margin: 4px 0 0 16px; }
+code { background: var(--mono); border-radius: 3px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); overflow-wrap: anywhere; }
+td.rid { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: var(--amber); white-space: nowrap; }
+td.art { font-size: 11px; color: var(--txt3); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th.num { text-align: right; }
+tr.tot td { color: var(--txt1); font-weight: 700; }
+.src { font-size: 11px; color: var(--txt3); }
+a.xref { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+a.xref:hover { border-bottom-style: solid; }
+.foot { margin-top: 40px; font-size: 11.5px; color: var(--txt3); }
+
+/* cartões de resumo */
+.ess { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+.ess-c { border: 1px solid var(--brd); border-radius: 12px; padding: 12px 14px; background: var(--sur); }
+.ess-k { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--teal); }
+.ess-t { font-size: 14px; font-weight: 700; color: var(--txt1); margin: 4px 0; }
+.ess-d { font-size: 12.5px; color: var(--txt2); line-height: 1.45; }
+
+/* passos do fluxo */
+.etapas { list-style: none; display: flex; flex-direction: column; margin: 8px 0 0; }
+.etapa { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
+.etapa-m { display: flex; flex-direction: column; align-items: center; }
+.etapa-m b { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--amber); background: var(--sur); font-size: 10px; display: flex; align-items: center; justify-content: center; color: var(--amber); flex-shrink: 0; }
+.etapa-m i { flex: 1; width: 2px; background: var(--brd); }
+.etapa:last-child .etapa-m i { display: none; }
+.etapa-c { padding-bottom: 14px; min-width: 0; }
+.etapa-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.etapa-h b { font-size: 12.5px; color: var(--txt1); }
+.etapa-h span { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--txt3); }
+.etapa-c p { font-size: 12.5px; margin: 2px 0 0; }
+
+/* maquetes */
+.tela-t { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 22px 0 6px; }
+.tela-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); padding: 2px 7px; border-radius: 4px; }
+.tela-nome { font-size: 13.5px; font-weight: 700; color: var(--txt1); }
+.tela-onde { font-size: 11.5px; color: var(--txt3); }
+.mk { border: 1px solid var(--brd); border-radius: 10px; background: var(--sur); overflow: hidden; margin: 8px 0 6px; }
+.mk-bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; background: var(--sur2); border-bottom: 1px solid var(--brd); font-size: 11px; color: var(--txt3); min-width: 0; }
+.mk-bar span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brd); flex-shrink: 0; }
+.mk-body { padding: 16px; font-size: 12px; color: var(--txt2); }
+.mk-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.mk-crumb { font-size: 11px; color: var(--txt3); margin-bottom: 2px; }
+.mk-crumb b { color: var(--txt1); font-weight: 600; }
+.mk-h { font-size: 18px; font-weight: 800; color: var(--txt1); line-height: 1.25; }
+.mk-sub { font-size: 11.5px; color: var(--txt2); max-width: 560px; }
+.mk-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-btn { font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt1); white-space: nowrap; }
+.mk-btn.pri { background: var(--blue); border-color: var(--blue); color: var(--sur); }
+.mk-alerta { font-size: 11.5px; color: var(--txt1); background: var(--amber-d); border-left: 3px solid var(--amber); border-radius: 6px; padding: 8px 10px; margin: 10px 0; }
+.mk-alerta.info { background: var(--blue-d); border-color: var(--blue); }
+.mk-nota { font-size: 11px; color: var(--txt3); margin-top: 10px; }
+.mk-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--brd); margin-bottom: 12px; overflow-x: auto; }
+.mk-tabs span { font-size: 11.5px; padding: 7px 10px; color: var(--txt2); white-space: nowrap; border-bottom: 2px solid transparent; }
+.mk-tabs span.on { color: var(--blue); border-color: var(--blue); font-weight: 700; }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 680px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.tc { border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; background: var(--sur); min-width: 0; }
+.tc-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.tc-n { font-size: 13px; font-weight: 800; color: var(--txt1); }
+.tc-r { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; padding: 4px 0; border-bottom: 1px dashed var(--brd); }
+.tc-r:last-of-type { border-bottom: none; }
+.tc-r b { color: var(--txt1); font-weight: 700; white-space: nowrap; }
+.tc-r b.zero { color: var(--green); }
+.tc-f { font-size: 10.5px; color: var(--txt3); margin-top: 8px; }
+.dm-wrap { overflow-x: auto; border: 1px solid var(--brd); border-radius: 8px; }
+table.dm { font-size: 11.5px; min-width: 760px; }
+table.dm th { text-transform: none; letter-spacing: 0; font-size: 11px; text-align: right; padding: 9px 12px; color: var(--txt1); }
+table.dm th:first-child, table.dm td:first-child { text-align: left; }
+table.dm td { text-align: right; padding: 8px 12px; color: var(--txt1); white-space: nowrap; vertical-align: middle; }
+table.dm td:first-child { white-space: normal; min-width: 210px; }
+table.dm tr.grp td { background: var(--sur2); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt3); text-align: left; }
+table.dm tr.n2 td:first-child { padding-left: 28px; }
+table.dm tr.res td { background: var(--blue-d); font-weight: 700; }
+table.dm td.z { color: var(--txt3); }
+table.dm td.rec { color: var(--blue); }
+.dv { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: var(--gray-d); color: var(--gray); white-space: nowrap; }
+.dv.ok { background: var(--green-d); color: var(--green); }
+.dv.inf { background: var(--blue-d); color: var(--blue); }
+.dv.am { background: var(--amber-d); color: var(--amber); }
+
+/* decisões */
+.dec { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 14px 16px; margin: 12px 0; scroll-margin-top: 20px; }
+.dec-h { display: flex; gap: 8px 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.dec-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); padding: 2px 8px; border-radius: 4px; }
+.dec-q { font-size: 13.5px; font-weight: 700; color: var(--txt1); flex: 1; min-width: 200px; }
+.dec p { margin-bottom: 8px; }
+.decide { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.opt { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--txt1); cursor: pointer; border: 1px solid var(--brd); border-radius: 20px; padding: 4px 12px; }
+.opt:has(input:checked) { border-color: var(--teal); background: var(--teal-d); }
+.opt .rec { font-size: 10px; font-weight: 700; color: var(--teal); }
+.obs { width: 100%; font: inherit; font-size: 12.5px; color: var(--txt1); background: var(--bg); border: 1px solid var(--brd); border-radius: 6px; padding: 7px 10px; resize: vertical; min-height: 34px; }
+.barra { position: sticky; bottom: 12px; margin-top: 24px; background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; box-shadow: 0 8px 24px var(--sombra); }
+.barra span { font-size: 12.5px; color: var(--txt2); margin-right: auto; }
+.btn { font: inherit; font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--brd); background: var(--sur2); color: var(--txt1); }
+.btn.pri { background: var(--teal); border-color: var(--teal); color: var(--sur); }
+textarea.saida { width: 100%; min-height: 180px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--txt1); background: var(--mono); border: 1px solid var(--brd); border-radius: 8px; padding: 12px; margin-top: 10px; display: none; }
+
+/* ══ Responsivo — padrão de projeto ═══════════════════════════════
+   Ver a skill `responsividade`. Token indivisível quebra dentro do
+   próprio bloco; bloco largo rola dentro do seu container, nunca no body. */
+ul.plain li, ol.plain li { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  body { padding: 28px 16px 60px; }
+  h1 { font-size: 23px; }
+  .meta-fim { margin-left: 0; }
+  .doc, .section { overflow-wrap: anywhere; }
+  .mk-body { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<a class="back" href="../prds.html">← Hub de PRDs</a>
+<div class="eyebrow">Proposta · Documentos fiscais e Razão</div>
+<h1>NF de transferência entre estabelecimentos</h1>
+<p class="subtitle">Como o SplitHub passa a receber a NF-e de transferência entre dois estabelecimentos do mesmo contribuinte. Hoje o razão recusa essa nota, e o cliente perde o vínculo entre o CNPJ que envia e o que recebe. A proposta registra as duas pontas vinculadas pela chave, sem débito nem crédito de IBS e CBS quando a nota está correta, e com inconsistência quando não está. Traz as regras, o efeito em cada módulo do tax-rs, quatro inconsistências, uma tela de referência e 8 decisões.</p>
+<div class="meta-bar">
+<div class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></div>
+<div class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">20/12/2026</span></div>
+<div class="meta-pill"><span class="meta-label">Origem</span><span class="meta-val">Importação da base real do cliente do piloto no staging</span></div>
+<div class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">8</span></div>
+<div class="meta-pill meta-fim"><span class="chip warn">Em decisão</span></div>
+</div>
+
+<div class="toc"><div class="toc-title">Índice</div><ul class="toc-list">
+<li><a href="#s01"><span class="toc-num">01</span>Resumo</a></li>
+<li><a href="#s02"><span class="toc-num">02</span>O que a lei e a NT dizem</a></li>
+<li><a href="#s03"><span class="toc-num">03</span>O que muda de CNPJ, e o que não muda</a></li>
+<li><a href="#s04"><span class="toc-num">04</span>O que aconteceu na base do piloto</a></li>
+<li><a href="#s05"><span class="toc-num">05</span>Como o SplitHub reconhece a transferência</a></li>
+<li><a href="#s06"><span class="toc-num">06</span>Como a transferência fica no razão</a></li>
+<li><a href="#s07"><span class="toc-num">07</span>Inconsistências</a></li>
+<li><a href="#s08"><span class="toc-num">08</span>Impacto em cada módulo</a></li>
+<li><a href="#s09"><span class="toc-num">09</span>Tela de referência</a></li>
+<li><a href="#s10"><span class="toc-num">10</span>Ordem de entrega e esforço</a></li>
+<li><a href="#s11"><span class="toc-num">11</span>Decisões</a></li>
+<li><a href="#s12"><span class="toc-num">12</span>Fontes e premissas</a></li>
+</ul></div>
+
+<!-- 01 -->
+<div class="section" id="s01"><div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">Resumo</span></div>
+<div class="ess">
+<div class="ess-c"><div class="ess-k">Lei</div><div class="ess-t">Não há IBS nem CBS</div><div class="ess-d">A transferência de bens entre estabelecimentos do mesmo contribuinte não tem incidência, mas a NF-e é obrigatória (LC 214, art. 6º, II, e art. 60, § 2º, II).</div></div>
+<div class="ess-c"><div class="ess-k">Apuração</div><div class="ess-t">Consolidada no contribuinte</div><div class="ess-d">A apuração soma todos os estabelecimentos (art. 42). O crédito é do contribuinte, não do CNPJ do estabelecimento: a transferência não move crédito de IBS ou CBS.</div></div>
+<div class="ess-c"><div class="ess-k">Hoje</div><div class="ess-t">O razão recusa a nota</div><div class="ess-d">Nota com os dois lados cadastrados é recusada. Quando o destino não está cadastrado, a nota entra como saída comum, como se fosse uma venda.</div></div>
+<div class="ess-c"><div class="ess-k">Proposta</div><div class="ess-t">Duas pontas vinculadas</div><div class="ess-d">Saída no estabelecimento que envia, entrada no que recebe, ligadas pela chave. Sem registro de débito ou crédito quando a nota está correta; quatro inconsistências para quando não está.</div></div>
+</div>
+</div>
+
+<!-- 02 -->
+<div class="section" id="s02"><div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">O que a lei e a NT dizem</span></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Regra</th><th>O que diz</th><th>Fonte</th></tr></thead>
+<tbody>
+<tr><td><strong>Não incidência</strong></td><td>IBS e CBS não incidem sobre a transferência de bens entre estabelecimentos pertencentes ao mesmo contribuinte, observada a obrigatoriedade do documento fiscal eletrônico.</td><td class="art">LC 214, art. 6º, II</td></tr>
+<tr><td><strong>Documento obrigatório</strong></td><td>A obrigação de emitir o documento fiscal eletrônico vale também para a transferência entre estabelecimentos do mesmo contribuinte.</td><td class="art">LC 214, art. 60, § 2º, II</td></tr>
+<tr><td><strong>Apuração consolidada</strong></td><td>A apuração consolida as operações de todos os estabelecimentos do contribuinte. Pagamento e pedido de ressarcimento são centralizados num único estabelecimento.</td><td class="art">LC 214, art. 42, caput e § 1º</td></tr>
+<tr><td><strong>Crédito do contribuinte</strong></td><td>Quem apropria o crédito é o contribuinte. É vedado transferir crédito para outra pessoa, salvo na sucessão. Não há crédito por estabelecimento.</td><td class="art">LC 214, arts. 47 e 55</td></tr>
+<tr><td><strong>Mesmo contribuinte</strong></td><td>Contribuinte é a pessoa jurídica, identificada pela raiz do CNPJ (8 dígitos). Duas empresas do mesmo grupo, com raízes diferentes, são contribuintes diferentes: entre elas há operação tributada, não transferência.</td><td class="art">LC 214, art. 6º, II (leitura); art. 11, § 4º, II</td></tr>
+<tr><td><strong>Como a NF-e marca a transferência</strong></td><td>No grupo do IBS e da CBS do item: CST <code>410</code> (imunidade e não incidência) com a classificação <code>410002</code>, transferência entre estabelecimentos do mesmo contribuinte. Sem valor de IBS e de CBS.</td><td class="art">NT 2025.002-RTC, tabela de classificação tributária</td></tr>
+<tr><td><strong>Apuração assistida</strong></td><td>Sem valor de IBS e de CBS, a nota não gera débito nem crédito na apuração assistida. No extrato dos registros de CBS do cliente do piloto, de 17 a 22/11, nenhuma das notas de transferência aparece.</td><td class="art">Extrato da apuração assistida da CBS do piloto</td></tr>
+</tbody></table></div>
+<div class="callout warn"><div class="ct">Destaque indevido</div><p>Se a nota de transferência sair com IBS e CBS destacados, a apuração assistida lança o débito no contribuinte e o crédito na entrada. Os dois são do mesmo contribuinte, mas o crédito de uma operação sem incidência fica sujeito a glosa, e o débito precisa ser extinto. Por isso a proposta trata esse caso como inconsistência, e não como transferência normal.</p></div>
+</div>
+
+<!-- 03 -->
+<div class="section" id="s03"><div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">O que muda de CNPJ, e o que não muda</span></div>
+<p>A nota de transferência <strong>retira o bem de um estabelecimento e o coloca em outro</strong>. Para o ERP, isso é a baixa do estoque ou do imobilizado num CNPJ e a entrada no outro, pelo valor da nota. É esse vínculo entre os dois CNPJs que o cliente precisa ver no SplitHub.</p>
+<div class="duo">
+<div class="tc"><div class="tc-h"><span class="tc-n">Muda de CNPJ</span><span class="chip ok">registrar</span></div>
+<div class="tc-r"><span>O bem: estoque, imobilizado, material de uso e consumo</span><b>valor da nota</b></div>
+<div class="tc-r"><span>O estabelecimento onde o bem está</span><b>emitente → destinatário</b></div>
+<div class="tc-r"><span>O lançamento contábil de cada estabelecimento</span><b>saída e entrada</b></div>
+<div class="tc-f">É o que a proposta registra, nas duas pontas.</div></div>
+<div class="tc"><div class="tc-h"><span class="tc-n">Não muda</span><span class="chip gray">sem efeito</span></div>
+<div class="tc-r"><span>Crédito de IBS e de CBS</span><b class="zero">fica no contribuinte</b></div>
+<div class="tc-r"><span>Saldo da apuração</span><b class="zero">consolidado</b></div>
+<div class="tc-r"><span>CAPUR, CFIN, guias e RAD</span><b class="zero">nada a gerar</b></div>
+<div class="tc-f">A apuração soma os estabelecimentos (art. 42). Mover crédito de um CNPJ para outro não existe na lei.</div></div>
+</div>
+<div class="callout"><div class="ct">Vínculo com o crédito da aquisição</div><p>O crédito da compra do bem foi apropriado na nota de entrada do primeiro estabelecimento. Se o bem depois se perder, for roubado ou deteriorar no segundo estabelecimento, o estorno (art. 47, § 6º) volta a esse crédito. Ligar a transferência à nota de aquisição exige o item da nota, que a v1 não guarda. Fica como evolução, na D-TR-04.</p></div>
+</div>
+
+<!-- 04 -->
+<div class="section" id="s04"><div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">O que aconteceu na base do piloto</span></div>
+<p>Na importação das NF-e de 17 a 22/11 do cliente do piloto, no staging, em 20/12/2026:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Situação</th><th class="num">NF-e</th><th>O que o tax-rs fez</th></tr></thead>
+<tbody>
+<tr><td><strong>Transferência com os dois estabelecimentos cadastrados</strong></td><td class="num">258</td><td>A prévia mostrou como importável, a confirmação contou como importada e o razão recusou (<code>intra_company_not_supported</code>). Nada entrou, e a tela não avisou.</td></tr>
+<tr><td><strong>Transferência com o destino não cadastrado</strong></td><td class="num">8</td><td>Entrou como <strong>saída comum</strong> do estabelecimento emitente, como se fosse venda para terceiro.</td></tr>
+<tr class="tot"><td>Total de transferências</td><td class="num">266</td><td>Todas com CST 410 e classificação 410002, sem IBS e CBS. Nenhuma entre raízes diferentes.</td></tr>
+</tbody></table></div>
+<p>Pelo CFOP, as 258 são transferência de ativo imobilizado (5552 e 6552), de material de uso e consumo (5557 e 6557) e de mercadoria (5409 e 5152). As duas falhas da tela, a prévia que aceita e a contagem que não confere com o razão, já estão sendo corrigidas na branch <code>fix/ingestao-sem-ibscbs</code> do tax-rs. Até esta proposta ser aprovada, a prévia recusa a nota com a mensagem "transferência entre estabelecimentos ainda não suportada".</p>
+</div>
+
+<!-- 05 -->
+<div class="section" id="s05"><div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Como o SplitHub reconhece a transferência</span></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Id</th><th>Regra</th></tr></thead>
+<tbody>
+<tr><td class="rid">RN-TR-01</td><td><strong>Transferência é a nota em que emitente e destinatário têm a mesma raiz de CNPJ</strong> e pelo menos um dos dois é estabelecimento cadastrado do cliente. Vale com ou sem o outro lado cadastrado (D-TR-01).</td></tr>
+<tr><td class="rid">RN-TR-02</td><td>Raízes diferentes, mesmo dentro do grupo econômico, nunca são transferência: a nota segue como entrada ou saída comum, tributada.</td></tr>
+<tr><td class="rid">RN-TR-03</td><td>A classificação dos itens confirma a transferência: CST 410 com 410002. Se a raiz indica transferência e a classificação não, a nota entra como transferência e abre inconsistência (INC-TR-01 ou INC-TR-03).</td></tr>
+<tr><td class="rid">RN-TR-04</td><td>Nota em que emitente e destinatário são o mesmo CNPJ não é transferência: segue a regra de hoje.</td></tr>
+<tr><td class="rid">RN-TR-05</td><td>Destino da mesma raiz não cadastrado: a ponta de entrada fica no CNPJ do destino, marcada como "estabelecimento a cadastrar", e abre a INC-TR-04 (D-TR-05).</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 06 -->
+<div class="section" id="s06"><div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Como a transferência fica no razão</span></div>
+<ol class="etapas">
+<li class="etapa"><div class="etapa-m"><b>1</b><i></i></div><div class="etapa-c"><div class="etapa-h"><b>Prévia da importação</b><span>Ingestão</span></div><p>A nota aparece como <strong>Transferência</strong>, com os dois estabelecimentos. Os avisos de inconsistência aparecem na própria prévia, sem recusar a nota.</p></div></li>
+<li class="etapa"><div class="etapa-m"><b>2</b><i></i></div><div class="etapa-c"><div class="etapa-h"><b>Duas pontas</b><span>Razão</span></div><p>Ponta de saída no estabelecimento emitente e ponta de entrada no destinatário, com a mesma chave de acesso e um identificador de vínculo. Cada ponta aparece nas listagens do seu estabelecimento (D-TR-02).</p></div></li>
+<li class="etapa"><div class="etapa-m"><b>3</b><i></i></div><div class="etapa-c"><div class="etapa-h"><b>Sem registro fiscal</b><span>Débito e crédito</span></div><p>Com CST 410 e 410002, nenhuma das pontas gera registro de débito ou crédito, CAPUR, CFIN, contrato ou RAD. Com destaque indevido, a ponta de saída leva o débito e a de entrada o crédito, como a apuração assistida fará, e abre a INC-TR-01 (D-TR-03).</p></div></li>
+<li class="etapa"><div class="etapa-m"><b>4</b><i></i></div><div class="etapa-c"><div class="etapa-h"><b>Movimento entre estabelecimentos</b><span>Painel e relatórios</span></div><p>O valor da nota sai do emitente e entra no destinatário no painel por estabelecimento e no razão auxiliar dos relatórios contábeis, com os dois lançamentos ligados (D-TR-04).</p></div></li>
+<li class="etapa"><div class="etapa-m"><b>5</b><i></i></div><div class="etapa-c"><div class="etapa-h"><b>Arquivo da apuração assistida</b><span>Conciliação</span></div><p>Se o arquivo trouxer registro da chave, ele se liga à ponta correspondente: débito à saída, crédito à entrada. Sem registro, não há nada a conciliar nem nada pendente.</p></div></li>
+<li class="etapa"><div class="etapa-m"><b>6</b><i></i></div><div class="etapa-c"><div class="etapa-h"><b>Cancelamento</b><span>Eventos</span></div><p>Cancelada a NF-e, as duas pontas são canceladas juntas. Uma ponta nunca fica sozinha.</p></div></li>
+</ol>
+</div>
+
+<!-- 07 -->
+<div class="section" id="s07"><div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Inconsistências</span></div>
+<p>São quatro novas, no catálogo e no painel de configurações de inconsistências, com a mesma regra de abertura e fechamento das demais.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Id</th><th>O que é</th><th>Gravidade</th><th>Fecha quando</th></tr></thead>
+<tbody>
+<tr><td class="rid">INC-TR-01</td><td><strong>Transferência com IBS ou CBS destacado.</strong> Mesma raiz, mas a nota traz valor de IBS ou CBS. Gera débito no contribuinte e crédito sujeito a glosa.</td><td><span class="chip red">Alta</span></td><td>Nota de ajuste, ou cancelamento e reemissão com CST 410</td></tr>
+<tr><td class="rid">INC-TR-02</td><td><strong>Classificação de transferência entre raízes diferentes.</strong> CST 410 com 410002, mas emitente e destinatário são contribuintes diferentes. É operação tributada sem destaque.</td><td><span class="chip red">Alta</span></td><td>Nota de ajuste com o imposto, ou justificativa do cliente</td></tr>
+<tr><td class="rid">INC-TR-03</td><td><strong>Transferência sem a classificação 410002.</strong> Mesma raiz e sem destaque, mas o item vem com outra classificação.</td><td><span class="chip warn">Média</span></td><td>Correção da classificação, ou justificativa</td></tr>
+<tr><td class="rid">INC-TR-04</td><td><strong>Estabelecimento da mesma raiz não cadastrado.</strong> Uma das pontas é um CNPJ do cliente que não está no cadastro.</td><td><span class="chip warn">Média</span></td><td>Cadastro do estabelecimento, que passa a receber a ponta</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 08 -->
+<div class="section" id="s08"><div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Impacto em cada módulo</span></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Módulo</th><th>Hoje</th><th>Com a proposta</th></tr></thead>
+<tbody>
+<tr><td><strong>Ingestão</strong> (prévia e confirmação)</td><td>A prévia aceita, o razão recusa e a contagem diz "importada".</td><td>A prévia mostra "Transferência" e os dois estabelecimentos. A contagem confere com o razão.</td></tr>
+<tr><td><strong>Razão: documento fiscal</strong></td><td>Um documento por chave, direção entrada ou saída, um estabelecimento. Recusa a nota entre dois estabelecimentos (<code>ledger/lib/documents.ts</code>).</td><td>Direção nova, transferência, com as duas pontas e o vínculo. O índice único por chave passa a considerar a ponta.</td></tr>
+<tr><td><strong>Registros fiscais</strong></td><td>Toda entrada gera crédito e toda saída gera débito.</td><td>A transferência correta não gera registro. O destaque indevido gera os dois e abre a INC-TR-01.</td></tr>
+<tr><td><strong>Apuração e PCONT</strong></td><td>Sem efeito.</td><td>Sem efeito no saldo consolidado. A visão por empresa do grupo mostra as transferências enviadas e recebidas.</td></tr>
+<tr><td><strong>Arquivo da apuração assistida</strong> (CAPUR e status)</td><td>O registro sem DF é ignorado.</td><td>O registro da chave de uma transferência se liga à ponta certa. Sem registro, nada fica pendente.</td></tr>
+<tr><td><strong>Contratos e RAD</strong></td><td>A busca de contrato roda em toda nota.</td><td>A transferência não busca contrato e não entra no RAD: não há pagamento a fornecedor.</td></tr>
+<tr><td><strong>Inconsistências</strong></td><td>Nada.</td><td>Quatro novas, no catálogo e no painel de configurações.</td></tr>
+<tr><td><strong>Listagens e detalhe do DF</strong></td><td>Fluxo entrada ou saída.</td><td>Fluxo "Transferência" no filtro e na coluna. O detalhe mostra as duas pontas, com link de uma para a outra.</td></tr>
+<tr><td><strong>Relatórios contábeis</strong></td><td>Nada.</td><td>Razão auxiliar com a saída no emitente e a entrada no destinatário, pelo valor da nota.</td></tr>
+<tr><td><strong>API pública</strong></td><td>Direção entrada ou saída.</td><td>Direção transferência, com os dois estabelecimentos e o vínculo. Mudança aditiva.</td></tr>
+<tr><td><strong>Modo Demo</strong></td><td>Sem transferência.</td><td>O mesmo comportamento, com notas de exemplo.</td></tr>
+<tr><td><strong>Emulador e MassGen</strong></td><td>Sem transferência.</td><td>Passam a gerar transferências corretas e com cada uma das quatro inconsistências.</td></tr>
+</tbody></table></div>
+</div>
+
+<!-- 09 -->
+<div class="section" id="s09"><div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Tela de referência</span></div>
+<div class="tela-t"><span class="tela-id">T-TR-01</span><span class="tela-nome">Detalhe do DF de transferência</span><span class="tela-onde">Documentos fiscais › detalhe</span></div>
+<div class="mk"><div class="mk-bar"><span class="mk-dot"></span><span class="mk-dot"></span><span class="mk-dot"></span><span>Documentos fiscais › NF-e 1001</span></div>
+<div class="mk-body">
+<div class="mk-top"><div><div class="mk-crumb">Documentos fiscais › <b>NF-e 1001</b></div><div class="mk-h">Transferência · R$ 10.000,00</div><div class="mk-sub">Transferência de ativo imobilizado · CST 410 · 410002 · sem IBS e CBS</div></div><div class="mk-btns"><span class="mk-btn">Ver XML</span><span class="mk-btn pri">Abrir a outra ponta</span></div></div>
+<div class="duo">
+<div class="tc"><div class="tc-h"><span class="tc-n">Saída</span><span class="chip info">Estabelecimento 0001</span></div><div class="tc-r"><span>Bem</span><b>sai</b></div><div class="tc-r"><span>Valor</span><b>R$ 10.000,00</b></div><div class="tc-r"><span>Débito de IBS e CBS</span><b class="zero">não há</b></div></div>
+<div class="tc"><div class="tc-h"><span class="tc-n">Entrada</span><span class="chip teal">Estabelecimento 0002</span></div><div class="tc-r"><span>Bem</span><b>entra</b></div><div class="tc-r"><span>Valor</span><b>R$ 10.000,00</b></div><div class="tc-r"><span>Crédito de IBS e CBS</span><b class="zero">não há</b></div></div>
+</div>
+<div class="mk-nota">Valores de exemplo.</div>
+</div></div>
+</div>
+
+<!-- 10 -->
+<div class="section" id="s10"><div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Ordem de entrega e esforço</span></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Etapa</th><th>O que entra</th><th class="num">Dias</th></tr></thead>
+<tbody>
+<tr><td class="rid">TR-0</td><td>Correção imediata, já em andamento: a prévia recusa a transferência com mensagem clara, e a contagem confere com o razão.</td><td class="num">—</td></tr>
+<tr><td class="rid">TR-1</td><td>Regra da raiz (RN-TR-01 a 05), as duas pontas no razão, direção e vínculo, sem registro fiscal. Ingestão e API.</td><td class="num">4</td></tr>
+<tr><td class="rid">TR-2</td><td>As quatro inconsistências, no catálogo e no painel de configurações. Destaque indevido com os registros.</td><td class="num">3</td></tr>
+<tr><td class="rid">TR-3</td><td>Listagens, detalhe com as duas pontas, painel por estabelecimento e razão auxiliar.</td><td class="num">3</td></tr>
+<tr><td class="rid">TR-4</td><td>Modo Demo, emulador e MassGen.</td><td class="num">2</td></tr>
+<tr><td class="rid">TR-5</td><td>Reprocessar as 258 recusadas e corrigir as 8 que entraram como saída comum, no staging do piloto.</td><td class="num">1</td></tr>
+<tr class="tot"><td colspan="2">Total estimado</td><td class="num">13</td></tr>
+</tbody></table></div>
+<p class="src">Estimativa de esforço para o desenvolvimento no tax-rs, a confirmar no desenho técnico.</p>
+</div>
+
+<!-- 11 -->
+<div class="section" id="s11"><div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Decisões</span></div>
+<div id="decisoes">
+<div class="dec" data-dec="D-TR-01"><div class="dec-h"><span class="dec-id">D-TR-01</span><span class="dec-q">Como reconhecer a transferência</span></div><p>Pela raiz do CNPJ, com ou sem o outro estabelecimento cadastrado. Reconhecer só entre estabelecimentos cadastrados deixa passar como venda a nota para um CNPJ ainda sem cadastro, como as 8 do piloto.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-01" value="Pela raiz do CNPJ"> Pela raiz do CNPJ <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-01" value="Só entre estabelecimentos cadastrados"> Só entre cadastrados</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+<div class="dec" data-dec="D-TR-02"><div class="dec-h"><span class="dec-id">D-TR-02</span><span class="dec-q">Como guardar as duas pontas</span></div><p>Duas pontas com a mesma chave e um vínculo, cada uma no seu estabelecimento: as listagens e os filtros por CNPJ funcionam sem mudança. A alternativa é um documento só com os dois estabelecimentos, que obriga toda consulta por estabelecimento a olhar os dois campos.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-02" value="Duas pontas vinculadas"> Duas pontas vinculadas <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-02" value="Um documento com dois estabelecimentos"> Um documento com os dois</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+<div class="dec" data-dec="D-TR-03"><div class="dec-h"><span class="dec-id">D-TR-03</span><span class="dec-q">Transferência com destaque indevido</span></div><p>Registrar o débito na saída e o crédito na entrada, como a apuração assistida fará, e abrir a INC-TR-01. Sem os registros, o SplitHub fica diferente da apuração assistida e o débito some da conciliação.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-03" value="Registros como a apuração assistida e INC-TR-01"> Registros e inconsistência <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-03" value="Só a INC-TR-01, sem registros"> Só a inconsistência</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+<div class="dec" data-dec="D-TR-04"><div class="dec-h"><span class="dec-id">D-TR-04</span><span class="dec-q">O que se move entre os CNPJs</span></div><p>O valor do bem, no painel por estabelecimento e no razão auxiliar, com as duas pontas ligadas. Ligar a transferência à nota de aquisição do bem, para o estorno do crédito, depende do item da nota e fica para quando ele entrar.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-04" value="Valor do bem agora, vínculo com a aquisição com o item"> Valor do bem agora, aquisição com o item <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-04" value="Só o vínculo entre as pontas, sem painel e razão auxiliar"> Só o vínculo</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+<div class="dec" data-dec="D-TR-05"><div class="dec-h"><span class="dec-id">D-TR-05</span><span class="dec-q">Destino da mesma raiz sem cadastro</span></div><p>Registrar a ponta no CNPJ do destino como "a cadastrar" e abrir a INC-TR-04. Recusar a nota até o cadastro deixa o emitente sem a saída enquanto ninguém cadastra.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-05" value="Registrar como a cadastrar e INC-TR-04"> Registrar e abrir a INC-TR-04 <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-05" value="Recusar até o cadastro"> Recusar até o cadastro</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+<div class="dec" data-dec="D-TR-06"><div class="dec-h"><span class="dec-id">D-TR-06</span><span class="dec-q">Inconsistências</span></div><p>Criar as quatro da seção 07, com as gravidades propostas, configuráveis no painel.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-06" value="Criar as quatro"> Criar as quatro <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-06" value="Só as de gravidade alta"> Só as de gravidade alta</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+<div class="dec" data-dec="D-TR-07"><div class="dec-h"><span class="dec-id">D-TR-07</span><span class="dec-q">Documentos cobertos</span></div><p>NF-e agora. O CT-e de transporte entre estabelecimentos fica para depois, com a mesma regra da raiz.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-07" value="NF-e agora, CT-e depois"> NF-e agora <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-07" value="NF-e e CT-e juntos"> NF-e e CT-e juntos</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+<div class="dec" data-dec="D-TR-08"><div class="dec-h"><span class="dec-id">D-TR-08</span><span class="dec-q">Base do piloto</span></div><p>Depois da TR-1, reprocessar as 258 recusadas e trocar as 8 que entraram como saída comum, no staging. Deixar como está mantém a base do piloto sem as transferências.</p><div class="decide"><label class="opt"><input type="radio" name="D-TR-08" value="Reprocessar e corrigir"> Reprocessar e corrigir <span class="rec">recomendada</span></label><label class="opt"><input type="radio" name="D-TR-08" value="Só as notas novas"> Só as notas novas</label></div><textarea class="obs" placeholder="Observação (opcional)"></textarea></div>
+</div>
+<div class="barra"><span id="cont">0 de 8 decididas</span><button class="btn" type="button" onclick="recomendadas()">Marcar as recomendadas</button><button class="btn pri" type="button" onclick="copiar()">Copiar escolhas</button></div>
+<textarea class="saida" id="saida" readonly></textarea>
+</div>
+
+<!-- 12 -->
+<div class="section" id="s12"><div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Fontes e premissas</span></div>
+<ul class="plain">
+<li>LC 214/2025, texto compilado com a LC 227/2026: art. 6º, II; art. 11, § 4º, II; art. 42; art. 47, caput e § 6º; art. 55; art. 60, § 2º, II. Nenhum desses dispositivos foi alterado pela LC 227.</li>
+<li>NT 2025.002-RTC: grupo do IBS e da CBS do item, CST 410 e tabela de classificação tributária (410002).</li>
+<li>Extrato dos registros de crédito e débito da CBS do cliente do piloto, de 17 a 22/11/2026.</li>
+<li>Código do tax-rs na <code>main</code> ec6c071f: <code>ledger/lib/documents.ts</code> (recusa da nota entre estabelecimentos), <code>ledger/intake.ts</code>, <code>ledger/submissions.ts</code> e <code>integration/api/internal-ingestion.ts</code>.</li>
+</ul>
+<div class="callout warn"><div class="ct">Premissas a confirmar</div><ul class="plain">
+<li>A classificação 410002 foi conferida nas notas do piloto e em tabelas de terceiros. Falta conferir na tabela oficial de classificação tributária, no Portal da Conformidade Fácil.</li>
+<li>Que a apuração assistida nunca lista a nota de transferência sem valor foi visto só no extrato do piloto, de seis dias. Falta confirmar no manual da plataforma da CBS e na cartilha do Comitê Gestor.</li>
+<li>"Mesmo contribuinte" como mesma raiz de CNPJ é leitura nossa do art. 6º, II, e é a mais comum no mercado.</li>
+<li>Os valores da tela são fictícios.</li>
+</ul></div>
+</div>
+
+<div class="foot">Proposta v1.0 · 20/12/2026 · origem: importação da base real do piloto no staging do tax-rs.</div>
+</div>
+<script>
+(function () {
+  var decs = document.querySelectorAll('[data-dec]');
+  function contar() {
+    var n = 0;
+    decs.forEach(function (d) { if (d.querySelector('input:checked')) n++; });
+    document.getElementById('cont').textContent = n + ' de ' + decs.length + ' decididas';
+  }
+  document.getElementById('decisoes').addEventListener('change', contar);
+  window.recomendadas = function () {
+    decs.forEach(function (d) { var r = d.querySelector('input[type=radio]'); if (r && !d.querySelector('input:checked')) r.checked = true; });
+    contar();
+  };
+  window.copiar = function () {
+    var out = ['Proposta NF de transferência v1.0: escolhas'];
+    decs.forEach(function (d) {
+      var r = d.querySelector('input:checked'), o = d.querySelector('textarea');
+      out.push(d.getAttribute('data-dec') + ': ' + (r ? r.value : 'sem escolha') + (o && o.value.trim() ? ' (' + o.value.trim() + ')' : ''));
+    });
+    var s = out.join('\n'), ta = document.getElementById('saida');
+    ta.value = s; ta.style.display = 'block';
+    var aviso = function (t) { document.getElementById('cont').textContent = t; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s).then(function () { aviso('Escolhas copiadas.'); }).catch(function () { aviso('Copie o texto abaixo.'); ta.select(); });
+    } else { aviso('Copie o texto abaixo.'); ta.select(); }
+  };
+})();
+</script>
+</body>
+</html>

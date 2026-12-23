@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listagem da Conciliação · v1.7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5;
+  --ff-mono:'JetBrains Mono', ui-monospace, monospace;
+  /* protótipo: visual novo do Demo do tax-rs (frontend/styles/visual-ds.css, tema claro) */
+  --ds-bg:#ffffff; --ds-bg-alt:#f5fbf7; --ds-side:#eff2f5; --ds-brd:#bccac5; --ds-th:#eaf3ee; --ds-kpi:#006b58; --ds-txt1:#171d1b; --ds-txt2:#3f4946; --ds-txt3:#6f7975;
+  --ds-pri:#006b5c; --ds-pri-c:#40c0a9; --ds-on-pri-c:#004a3f; --ds-hover:rgba(0,107,92,.05); --ds-sel:rgba(0,107,92,.1);
+  --ds-ok:#006e20; --ds-ok-d:rgba(0,110,32,.1); --ds-err:#93000a; --ds-err-d:#ffdad6; --ds-warn:#7a5900; --ds-warn-d:rgba(186,117,23,.16);
+  --ds-info:#1d5fcc; --ds-info-d:rgba(29,95,204,.1); --ds-mute:#6f7975; --ds-mute-d:rgba(111,121,117,.12); --ds-scrim:rgba(44,42,41,.3);
+  --ds-font:'Montserrat', system-ui, sans-serif;
+  --shadow: 0 1px 2px rgba(0,0,0,.06); --shadow-lg: 0 6px 20px rgba(0,0,0,.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1180px; margin: 0 auto; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+h3 { font-size: 14px; font-weight: 700; margin: 22px 0 8px; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 860px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: var(--ff-mono); font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: var(--ff-mono); }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong, li strong { color: var(--txt1); }
+code { font-family: var(--ff-mono); font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; }
+ul.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li { font-size: 13px; color: var(--txt2); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout.ok { border-color: var(--green); background: var(--green-d); }
+.callout p:last-child { margin-bottom: 0; }
+.chip { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--gray-d); color: var(--gray); white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.info { background: var(--blue-d); color: var(--blue); }
+.chip.red { background: var(--red-d); color: var(--red); }
+.chip.teal { background: var(--teal-d); color: var(--teal); }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--brd); border-radius: 8px; margin: 10px 0 14px; background: var(--sur); }
+table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 640px; }
+table.t th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); background: var(--sur2); padding: 9px 12px; border-bottom: 1px solid var(--brd); }
+table.t td { padding: 9px 12px; border-bottom: 1px solid var(--brd); color: var(--txt2); vertical-align: top; }
+table.t tr:last-child td { border-bottom: 0; }
+table.t td strong { color: var(--txt1); }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0; }
+.pcard { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.pcard.rec { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.pcard h4 { font-size: 15px; font-weight: 800; }
+.pcard .lead { font-size: 12.5px; color: var(--txt2); }
+.pcard ul { margin-left: 16px; }
+.pcard li { font-size: 12.5px; color: var(--txt2); margin-bottom: 4px; }
+.pcard .tag { align-self: flex-start; }
+.dec { border: 1px solid var(--brd); border-radius: 8px; background: var(--sur); padding: 14px 16px; margin-bottom: 10px; }
+.dec-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.dec-id { font-family: var(--ff-mono); font-size: 11px; font-weight: 700; color: var(--amber); }
+.dec-t { font-size: 13.5px; font-weight: 700; }
+.dec ol { margin: 4px 0 0 20px; }
+.dec li { font-size: 12.5px; color: var(--txt2); margin-bottom: 3px; }
+
+/* ── protótipo ─────────────────────────────────────────── */
+.proto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.proto-bar .lbl { font-size: 11px; font-weight: 700; color: var(--txt3); text-transform: uppercase; letter-spacing: .06em; margin-right: 4px; }
+.pbtn { font: 600 12.5px 'Inter', sans-serif; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--brd); background: var(--sur); color: var(--txt2); cursor: pointer; }
+.pbtn.on { background: var(--teal); border-color: var(--teal); color: var(--sur); }
+.screen { font-family: var(--ds-font); background: var(--ds-bg); color: var(--ds-txt1); border: 1px solid var(--brd); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); position: relative; }
+.scr-top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--ds-side); border-bottom: 1px solid var(--ds-brd); font-size: 12px; color: var(--ds-txt2); }
+.scr-top b { color: var(--ds-txt1); }
+.scr-demo { margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 32px; background: var(--ds-warn-d); color: var(--ds-warn); }
+.scr-body { padding: 20px 20px 24px; min-height: 560px; }
+.scr-h { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; margin-bottom: 14px; }
+.scr-h h2 { font-size: 24px; font-weight: 600; }
+.scr-h .sub { font-size: 12px; color: var(--ds-txt3); }
+.scr-h .per { margin-left: auto; font-size: 12px; border: 1px solid var(--ds-brd); border-radius: 4px; padding: 6px 10px; color: var(--ds-txt2); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--ds-brd); margin-bottom: 16px; }
+.tabs span { font-size: 14px; padding: 8px 14px; color: var(--ds-txt3); border-bottom: 3px solid transparent; }
+.tabs span.on { color: var(--ds-pri); border-color: var(--ds-pri); font-weight: 600; }
+.tool { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.search { flex: 1 1 260px; border: 1px solid var(--ds-brd); border-radius: 40px; padding: 8px 16px; font: 13px var(--ds-font); color: var(--ds-txt1); background: var(--ds-bg); min-width: 0; }
+.dbtn { font: 600 13px var(--ds-font); height: 36px; padding: 0 16px; border-radius: 64px; border: 1px solid var(--ds-brd); background: var(--ds-bg); color: var(--ds-pri); cursor: pointer; white-space: nowrap; }
+.dbtn.pri { background: var(--ds-pri-c); border-color: var(--ds-pri-c); color: var(--ds-on-pri-c); }
+.dbtn:disabled { opacity: .45; cursor: default; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.chips .cl { font-size: 11px; font-weight: 600; color: var(--ds-txt3); margin-right: 2px; }
+.fchip { font: 500 12.5px var(--ds-font); padding: 5px 12px; border-radius: 32px; border: 1px solid var(--ds-brd); background: var(--ds-bg); color: var(--ds-txt2); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.fchip small { font-size: 11px; color: var(--ds-txt3); font-weight: 600; }
+.fchip.on { background: var(--ds-sel); border-color: var(--ds-pri); color: var(--ds-pri); font-weight: 600; }
+.fchip.on small { color: var(--ds-pri); }
+.more { display: none; flex-wrap: wrap; gap: 10px; padding: 12px; border: 1px solid var(--ds-brd); border-radius: 8px; background: var(--ds-bg-alt); margin-bottom: 12px; }
+.more.open { display: flex; }
+.more label { font-size: 11px; color: var(--ds-txt3); display: flex; flex-direction: column; gap: 3px; }
+.more select { font: 13px var(--ds-font); padding: 5px 8px; border: 1px solid var(--ds-brd); border-radius: 4px; background: var(--ds-bg); color: var(--ds-txt1); }
+.tw { overflow-x: auto; border: 1px solid var(--ds-brd); border-radius: 16px; }
+table.d { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px; }
+table.d th { background: var(--ds-th); text-align: left; font-weight: 600; font-size: 13px; color: var(--ds-txt2); padding: 12px; white-space: nowrap; }
+table.d th.r, table.d td.r { text-align: right; }
+table.d td { padding: 12px; border-top: 1px solid var(--ds-brd); vertical-align: middle; }
+table.d tr.row { cursor: pointer; }
+table.d tr.row:hover td { background: var(--ds-hover); }
+table.d tr.row.sel td { background: var(--ds-sel); }
+table.d td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dfn { font-weight: 600; white-space: nowrap; }
+.dfs { display: block; font-size: 12px; color: var(--ds-txt3); font-weight: 400; }
+.seta { color: var(--ds-txt3); font-size: 11px; margin-right: 6px; }
+.tipo { font-size: 12px; font-weight: 600; }
+.tipo.e { color: var(--ds-pri); } .tipo.s { color: var(--ds-info); }
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 32px; white-space: nowrap; }
+.st.ok { background: var(--ds-ok-d); color: var(--ds-ok); }
+.st.err { background: var(--ds-err-d); color: var(--ds-err); }
+.st.warn { background: var(--ds-warn-d); color: var(--ds-warn); }
+.st.info { background: var(--ds-info-d); color: var(--ds-info); }
+.st.mute { background: var(--ds-mute-d); color: var(--ds-mute); }
+.ex { font-size: 11px; font-weight: 600; color: var(--ds-info); border: 1px dashed var(--ds-info); border-radius: 32px; padding: 0 7px; margin-left: 6px; white-space: nowrap; }
+.link { font: 600 13px var(--ds-font); color: var(--ds-pri); background: none; border: 0; cursor: pointer; padding: 0; white-space: nowrap; }
+.sub-row td { background: var(--ds-bg-alt); padding: 14px 16px 16px; }
+.trib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tb { border: 1px solid var(--ds-brd); border-radius: 8px; background: var(--ds-bg); padding: 12px 14px; font-size: 13px; }
+.tb h5 { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tb h5 small { font-weight: 500; color: var(--ds-txt3); font-size: 12px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; }
+.kv span:nth-child(odd) { color: var(--ds-txt3); }
+.foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ds-brd); font-size: 12.5px; }
+.pager { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-top: 1px solid var(--ds-brd); font-size: 13px; color: var(--ds-txt3); }
+.empty { text-align: center; color: var(--ds-txt3); padding: 30px !important; }
+/* B — a jornada na linha */
+.jr { display: flex; align-items: center; gap: 0; }
+.jr i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ds-brd); background: var(--ds-bg); flex-shrink: 0; }
+.jr i.ok { background: var(--ds-ok); border-color: var(--ds-ok); }
+.jr i.err { background: var(--ds-err); border-color: var(--ds-err); }
+.jr i.warn { background: var(--ds-bg); border-color: var(--ds-warn); border-width: 3px; }
+.jr i.mute { background: var(--ds-mute-d); border-color: var(--ds-mute-d); }
+.jr b { height: 2px; width: 18px; background: var(--ds-brd); }
+.jr b.ok { background: var(--ds-ok); }
+.jr-leg { display: flex; justify-content: space-between; font-size: 10px; color: var(--ds-txt3); width: 142px; margin-top: 3px; }
+.tl { list-style: none; display: flex; flex-direction: column; gap: 0; }
+.tl li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 13px; padding-bottom: 10px; position: relative; }
+.tl li::before { content: ""; position: absolute; left: 6px; top: 16px; bottom: 0; width: 2px; background: var(--ds-brd); }
+.tl li:last-child::before { display: none; }
+.tl li > i { width: 14px; height: 14px; border-radius: 50%; margin-top: 3px; border: 2px solid var(--ds-brd); background: var(--ds-bg); position: relative; z-index: 1; }
+.tl li > i.ok { background: var(--ds-ok); border-color: var(--ds-ok); }
+.tl li > i.err { background: var(--ds-err); border-color: var(--ds-err); }
+.tl li > i.warn { border-color: var(--ds-warn); border-width: 3px; }
+.tl li > i.mute { background: var(--ds-mute-d); border-color: var(--ds-mute-d); }
+.tl .tt { font-weight: 600; }
+.tl .td { color: var(--ds-txt3); font-size: 12px; }
+.divb { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--ds-err); background: var(--ds-err-d); border-radius: 0 6px 6px 0; font-size: 12.5px; font-weight: 400; color: var(--ds-txt1); display: flex; flex-direction: column; gap: 3px; max-width: 360px; white-space: normal; }
+.divb .link { align-self: flex-start; color: var(--ds-err); font-size: 12.5px; }
+/* C — fila + painel */
+.seg { display: inline-flex; border: 1px solid var(--ds-brd); border-radius: 64px; overflow: hidden; margin-bottom: 12px; flex-wrap: wrap; }
+.seg button { font: 500 13px var(--ds-font); padding: 8px 16px; border: 0; background: var(--ds-bg); color: var(--ds-txt2); cursor: pointer; border-right: 1px solid var(--ds-brd); }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--ds-sel); color: var(--ds-pri); font-weight: 700; }
+.seg button small { margin-left: 6px; font-weight: 700; }
+.pend { font-weight: 600; }
+.pend small { display: block; font-weight: 400; color: var(--ds-txt3); font-size: 12px; }
+.scrim { position: absolute; inset: 0; background: var(--ds-scrim); display: none; }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--ds-bg); border-left: 1px solid var(--ds-brd); box-shadow: var(--shadow-lg); display: none; flex-direction: column; }
+.screen.dopen .scrim { display: block; } .screen.dopen .drawer { display: flex; }
+.dr-h { padding: 16px 18px 10px; border-bottom: 1px solid var(--ds-brd); }
+.dr-h h3 { margin: 0 0 4px; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+.dr-h .x { font-size: 18px; background: none; border: 0; cursor: pointer; color: var(--ds-txt3); }
+.dr-tabs { display: flex; gap: 2px; padding: 0 18px; border-bottom: 1px solid var(--ds-brd); }
+.dr-tabs button { font: 500 13px var(--ds-font); background: none; border: 0; border-bottom: 3px solid transparent; padding: 9px 10px; cursor: pointer; color: var(--ds-txt3); }
+.dr-tabs button.on { color: var(--ds-pri); border-color: var(--ds-pri); font-weight: 700; }
+.dr-b { padding: 16px 18px; overflow-y: auto; flex: 1; font-size: 13px; display: flex; flex-direction: column; gap: 12px; }
+.dr-f { padding: 12px 18px; border-top: 1px solid var(--ds-brd); display: flex; gap: 8px; flex-wrap: wrap; }
+.note { font-size: 12px; color: var(--ds-txt3); margin-top: 10px; }
+.legend { font-size: 12px; color: var(--txt3); margin-top: 10px; }
+
+@media (max-width: 900px) { .g3 { grid-template-columns: 1fr; } .toc-list { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { body { padding: 24px 16px 60px; } h1 { font-size: 22px; } .scr-body { padding: 14px 12px 18px; } .trib { grid-template-columns: 1fr; } .scr-h .per { margin-left: 0; } table.d { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="doc">
+<a class="back" href="../prds.html">← Hub de PRDs</a>
+<div class="eyebrow">tax-rs · modo Demo · proposta de tela</div>
+<h1>Listagem da Conciliação: uma lista só</h1>
+<p class="subtitle">Na v1.7, o filtro "Parado em" chega ao Live, feito no servidor e com a contagem de cada etapa (RN-LC-05, seção 08). Na v1.6, toda divergência traz uma frase curta com os dados e os números do que ocorreu e mostra sempre a referência da inconsistência (INC-nnnn) com o link do quadro, no Demo e no Live, inclusive no pagamento (seção 08). Na v1.5, a tela foi construída também no Live, com a regra RN-LC-04 (seção 08). Na v1.4, a regra entra como RN-LC-04, para o Demo e o Live: a tela não depende de a calculadora estar ativa. Na v1.3.1, a lista nova passou a valer no Demo com a calculadora ligada ou desligada; desligada, mostra só as DFs do Demo. Na v1.3, a tela foi aprovada e vale no Demo publicado: a construção entrou na main do tax-rs pelo PR #87, e a flag <code>conciliacao_jornada</code> passa a aprovada (seção 08). Na v1.2, a B foi construída no Demo do tax-rs, com as recomendações das D-LC-01 a 05, atrás de uma flag própria em avaliação (seção 08). Na v1.1, a proposta B foi a escolhida, com um ajuste: toda divergência mostra o que aconteceu e o link da inconsistência. Hoje, a aba Listagem da Conciliação no Demo mostra duas listagens, uma embaixo da outra: a da calculadora (CAPUR em duas etapas, 16 NF-e de exemplo) e a da conciliação (todas as DFs do Demo com CAPUR e CFIN). Esta proposta junta as duas numa listagem só e traz três jeitos de desenhar a tela, todos clicáveis, para você escolher um.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.7</span> <a href="taxrs-conciliacao-listagem-v1.6.html" style="font-size:11px;color:var(--txt3)">v1.6</a> <a href="taxrs-conciliacao-listagem-v1.5.html" style="font-size:11px;color:var(--txt3)">v1.5</a> <a href="taxrs-conciliacao-listagem-v1.4.html" style="font-size:11px;color:var(--txt3)">v1.4</a> <a href="taxrs-conciliacao-listagem-v1.3.1.html" style="font-size:11px;color:var(--txt3)">v1.3.1</a> <a href="taxrs-conciliacao-listagem-v1.2.html" style="font-size:11px;color:var(--txt3)">v1.2</a> <a href="taxrs-conciliacao-listagem-v1.1.html" style="font-size:11px;color:var(--txt3)">v1.1</a></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">03/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Onde</span><span class="meta-val">tax-rs · Demo · /conciliacao/lista</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="chip ok">B construída no Demo · em avaliação</span></span>
+  <span class="meta-pill"><span class="meta-label">Decisões</span><span class="meta-val">6 de 6</span></span>
+</div>
+
+<nav class="toc">
+  <div class="toc-title">Sumário</div>
+  <ul class="toc-list">
+    <li><a href="#s1"><span class="toc-num">01</span>A tela de hoje e o que não está bom</a></li>
+    <li><a href="#s2"><span class="toc-num">02</span>O que vale para as três propostas</a></li>
+    <li><a href="#s3"><span class="toc-num">03</span>As três propostas</a></li>
+    <li><a href="#s4"><span class="toc-num">04</span>Telas clicáveis</a></li>
+    <li><a href="#s5"><span class="toc-num">05</span>Comparativo</a></li>
+    <li><a href="#s6"><span class="toc-num">06</span>Decisões em aberto</a></li>
+    <li><a href="#s7"><span class="toc-num">07</span>Recomendação e próximos passos</a></li>
+    <li><a href="#s8"><span class="toc-num">08</span>Construção no Demo</a></li>
+  </ul>
+</nav>
+
+<section class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-title">A tela de hoje e o que não está bom</span></div>
+  <p>Na main do tax-rs (<code>99c8b52</code>), com a flag <code>calculadora</code> ligada, a aba Listagem de <code>/conciliacao/lista</code> empilha dois blocos que não conversam:</p>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>Bloco</th><th>Base</th><th>Filtros</th><th>Colunas</th><th>Abrir a linha</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. CAPUR em duas etapas</strong><br><code>ListagemCalculo.tsx</code></td><td>16 NF-e de exemplo da calculadora (1001 a 1016), só entrada</td><td>7 KPIs clicáveis, card do Simples, chips de regime e de Etapa 1</td><td>☐ · DF · Fornecedor · CAPUR · Etapa 1 · Destacado CBS · Ações</td><td>Um bloco por tributo: etapa 1, valores, etapa 2 e link da inconsistência</td></tr>
+      <tr><td><strong>2. Conciliação</strong><br><code>ConciliacaoPage.tsx</code></td><td>Todas as DFs do Demo, entrada e saída</td><td>Busca e painel de filtros (tipo, CAPUR, CFIN, parcela divergente)</td><td>DF · Tipo · Fornecedor/Cliente · Valor · Δ Apuração · St. Apuração · St. Financeiro · Ações</td><td>Etapa 1 (apuração) e etapa 2 (financeira) lado a lado, e os chips das RFs</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><strong>Duas tabelas, dois filtros, duas contagens.</strong> O usuário filtra no bloco 1 e o bloco 2 não muda, e o contrário também.</li>
+    <li><strong>A mesma palavra com dois sentidos.</strong> "Etapa 1" é o cálculo da Receita no bloco 1 e a conciliação de apuração no bloco 2.</li>
+    <li><strong>Status repetido.</strong> A CAPUR aparece nas duas tabelas, com rótulos diferentes ("Conciliada" num lado, "CAPUR OK" no outro).</li>
+    <li><strong>A tela fica comprida.</strong> São 7 KPIs, um card e dois grupos de chips antes de a segunda tabela aparecer.</li>
+    <li><strong>A CFIN não aparece</strong> nas DFs da calculadora, e o cálculo oficial não aparece nas DFs do Demo.</li>
+  </ul>
+</section>
+
+<section class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-title">O que vale para as três propostas</span></div>
+  <ul class="plain">
+    <li><strong>Uma tabela, uma busca, um conjunto de filtros, uma contagem e uma paginação.</strong> Cada DF aparece uma vez.</li>
+    <li><strong>Com a calculadora ligada, as 16 NF-e dela entram na mesma lista</strong> que as DFs do Demo, marcadas com o selo <em>exemplo da calculadora</em>. Nas outras DFs, o cálculo oficial aparece como "Não conferido" (ver <a href="#d-lc-01">D-LC-01</a>).</li>
+    <li><strong>Os nomes das etapas param de colidir.</strong> "Cálculo oficial" é a conferência pela calculadora da Receita; "Apuração do ente" é a resposta da Receita Federal (CBS) ou do Comitê Gestor (IBS); "CAPUR" é o resultado das duas; "CFIN" é a conciliação financeira.</li>
+    <li><strong>Um rótulo por status</strong>, igual em todas as telas: CAPUR Conciliada / Divergente / Aguardando o ente; CFIN Conciliada / Inconsistente / Aguardando comprovante / Bloqueada.</li>
+    <li><strong>Os 7 KPIs e o card do Simples saem da Listagem</strong> e vão para a aba Dashboard (<a href="#d-lc-03">D-LC-03</a>). Na Listagem, as contagens ficam nos próprios filtros.</li>
+    <li><strong>Reprocessar por lista e os pedidos de reprocessamento continuam</strong>, na barra de ferramentas da lista. Só as DFs com cálculo oficial podem ser marcadas.</li>
+    <li><strong>"Ver DF" abre o detalhe de sempre</strong>, com as abas no topo.</li>
+    <li><strong>Só no Demo e só no visual novo.</strong> O Live, o backend e o visual de hoje não mudam (<a href="#d-lc-05">D-LC-05</a>). Nada muda na regra de negócio: é só a tela.</li>
+    <li><strong>Responsiva</strong> nas três larguras (desktop, tablet e celular). No celular, a tabela rola na horizontal dentro do card, e a página não.</li>
+  </ul>
+</section>
+
+<section class="section" id="s3">
+  <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-title">As três propostas</span></div>
+  <div class="g3">
+    <div class="pcard">
+      <span class="chip tag">Não escolhida</span>
+      <h4>A · Tabela única por etapa</h4>
+      <p class="lead">A tabela de hoje, com uma coluna por etapa: cálculo oficial, CAPUR e CFIN. Abrir a linha mostra IBS e CBS lado a lado, cada um com as três etapas.</p>
+      <ul>
+        <li>Filtro rápido por situação (Precisa de ação, Aguardando, Concluídas) e "Mais filtros" para o resto</li>
+        <li>A mesma forma das outras listagens do Demo</li>
+        <li>A menor mudança de código: junta os dois componentes</li>
+      </ul>
+    </div>
+    <div class="pcard rec">
+      <span class="chip ok tag">Escolhida · D-LC-00</span>
+      <h4>B · A jornada na linha</h4>
+      <p class="lead">Cada linha mostra a jornada do crédito em cinco pontos: ingerida, cálculo oficial, apuração do ente, pagamento e apropriado. A coluna "Onde parou" diz a etapa e o motivo.</p>
+      <ul>
+        <li>Mostra onde cada DF travou, de relance</li>
+        <li>O filtro é "Parado em" cada etapa</li>
+        <li>Abrir a linha mostra a linha do tempo de cada tributo</li>
+        <li><strong>Divergência em qualquer etapa:</strong> a descrição simples do que aconteceu e o link da inconsistência criada para ela, na coluna "Onde parou" e na etapa da linha do tempo</li>
+      </ul>
+    </div>
+    <div class="pcard">
+      <span class="chip tag">Não escolhida</span>
+      <h4>C · Fila com painel lateral</h4>
+      <p class="lead">A lista vira uma fila separada em três abas: Precisa de ação, Aguardando terceiros e Concluídas. Clicar na linha abre um painel lateral com o resumo, IBS, CBS e o financeiro, e as ações ali mesmo.</p>
+      <ul>
+        <li>Colunas enxutas: pendência e próxima ação</li>
+        <li>O detalhe não empurra a tabela para baixo</li>
+        <li>A maior mudança de layout</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-title">Telas clicáveis</span></div>
+  <p>Escolha a proposta. Os filtros, a busca, abrir a linha, marcar DFs e o painel lateral funcionam. Os dados são de exemplo; as NF-e 1001 a 1006 vêm da base da calculadora.</p>
+  <div class="proto-bar" role="group" aria-label="Proposta">
+    <span class="lbl">Proposta</span>
+    <button class="pbtn" data-p="A">A · Tabela única</button>
+    <button class="pbtn on" data-p="B">B · Jornada na linha</button>
+    <button class="pbtn" data-p="C">C · Fila + painel</button>
+  </div>
+  <div class="screen" id="screen">
+    <div class="scr-top"><b>SplitHub</b> · Conciliação <span class="scr-demo">Demo</span></div>
+    <div class="scr-body" id="scr"></div>
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer" aria-label="Detalhe da DF"></aside>
+  </div>
+  <p class="legend">Valores de exemplo, redondos. CBS é apurada pela Receita Federal; IBS, pelo Comitê Gestor.</p>
+</section>
+
+<section class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-title">Comparativo</span></div>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>Critério</th><th>A · Tabela única</th><th>B · Jornada na linha</th><th>C · Fila + painel</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Ver onde a DF travou</strong></td><td>Bom: três colunas de status</td><td>Ótimo: a jornada inteira na linha</td><td>Bom: coluna de pendência</td></tr>
+      <tr><td><strong>Ver o detalhe por tributo</strong></td><td>Na linha aberta, IBS e CBS lado a lado</td><td>Na linha aberta, em linha do tempo</td><td>No painel, uma aba por tributo</td></tr>
+      <tr><td><strong>Trabalhar a fila do dia</strong></td><td>Filtro "Precisa de ação"</td><td>Filtro "Parado em"</td><td>É a tela principal</td></tr>
+      <tr><td><strong>Coerência com as outras listagens</strong></td><td>Igual às outras</td><td>Coluna nova, só aqui</td><td>Painel lateral novo no Demo</td></tr>
+      <tr><td><strong>Celular</strong></td><td>Tabela rola; detalhe empilha</td><td>A jornada cabe; detalhe empilha</td><td>Painel ocupa a tela toda</td></tr>
+      <tr><td><strong>Esforço no Demo</strong></td><td>Menor (~2 dias)</td><td>Médio (~3 dias)</td><td>Maior (~4 dias)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section" id="s6">
+  <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-title">Decisões</span><span class="chip ok">6 de 6</span></div>
+  <div class="dec" id="d-lc-00"><div class="dec-h"><span class="dec-id">D-LC-00</span><span class="dec-t">Qual proposta?</span><span class="chip ok">Decidida: B · 02/12/2026</span></div>
+    <ol type="A"><li>Tabela única por etapa</li><li>A jornada na linha</li><li>Fila com painel lateral</li></ol></div>
+  <div class="dec" id="d-lc-01"><div class="dec-h"><span class="dec-id">D-LC-01</span><span class="dec-t">De onde vem o cálculo oficial nas DFs do Demo?</span><span class="chip ok">Decidida: A · 02/12/2026</span></div>
+    <ol type="A"><li>As 16 NF-e da calculadora entram na lista com o selo "exemplo da calculadora"; nas outras DFs o cálculo oficial fica "Não conferido". Só tela.</li><li>A calculadora passa a rodar sobre as DFs de entrada do Demo e a base de 16 NF-e deixa de existir. Mexe no motor do Demo e nos testes.</li></ol></div>
+  <div class="dec" id="d-lc-02"><div class="dec-h"><span class="dec-id">D-LC-02</span><span class="dec-t">Situações do filtro rápido</span><span class="chip">Não se aplica: na B, o filtro é "Parado em"</span></div>
+    <ol type="A"><li>Precisa de ação (alguma divergência ou inconsistência) · Aguardando (ente, comprovante, pagamento) · Concluídas (crédito apropriado ou débito liquidado)</li><li>Um filtro por etapa, sem agrupar</li></ol></div>
+  <div class="dec" id="d-lc-03"><div class="dec-h"><span class="dec-id">D-LC-03</span><span class="dec-t">Os 7 KPIs da calculadora e o card do Simples</span><span class="chip ok">Decidida: A · 02/12/2026</span></div>
+    <ol type="A"><li>Vão para a aba Dashboard, num bloco "Cálculo oficial"</li><li>Ficam na Listagem, recolhidos num "Indicadores" que abre e fecha</li><li>Saem do Demo</li></ol></div>
+  <div class="dec" id="d-lc-04"><div class="dec-h"><span class="dec-id">D-LC-04</span><span class="dec-t">Coluna de valor</span><span class="chip ok">Decidida: A · 02/12/2026</span></div>
+    <ol type="A"><li>Valor da DF e, na linha aberta, destacado × calculado × ente por tributo</li><li>Valor da DF e Destacado CBS na tabela (como no bloco da calculadora)</li></ol></div>
+  <div class="dec" id="d-lc-05"><div class="dec-h"><span class="dec-id">D-LC-05</span><span class="dec-t">Levar ao Live?</span><span class="chip ok">Decidida: A · 02/12/2026</span></div>
+    <ol type="A"><li>Agora só no Demo; o Live recebe a mesma tela depois, num plano próprio, quando a calculadora estiver no Live</li><li>Demo e Live juntos</li></ol>
+    <p><strong>Em 03/12/2026 (v1.5):</strong> a pedido, o Live recebe a tela já, sem esperar o plano próprio; na prática, a D-LC-05 passa a B (Demo e Live juntos).</p>
+    <p><strong>Em 03/12/2026:</strong> quando o Live receber a tela, ela vale para todo cliente, com ou sem a calculadora liberada (<a href="#rn-lc-04">RN-LC-04</a>). O que esconde as telas da calculadora no Live não esconde a listagem única; só tira dela as partes da calculadora.</p></div>
+</section>
+
+<section class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-title">Recomendação e próximos passos</span></div>
+  <div class="callout ok"><p><strong>Escolhida: proposta B, a jornada na linha</strong> (D-LC-00, 02/12/2026), com o ajuste pedido na escolha.</p></div>
+  <h3>A regra da divergência</h3>
+  <ul class="plain">
+    <li id="rn-lc-01"><strong>RN-LC-01.</strong> Quando uma DF diverge em qualquer etapa (cálculo oficial, apuração do ente ou pagamento), a linha mostra, abaixo de "Onde parou", uma <strong>frase curta com os dados e os números do que ocorreu</strong>, sem código nem jargão: o que cada lado diz, em valor ou alíquota, a diferença e o tributo. O ente é sempre nomeado (Receita Federal para a CBS, Comitê Gestor para o IBS). Ao lado vem a <strong>referência e o link da inconsistência</strong> criada para aquela divergência (RN-LC-03). <em>Revista na v1.6: antes, a frase só descrevia o tipo da divergência, sem os números.</em></li>
+    <li><strong>RN-LC-02.</strong> Ao abrir a linha, a mesma descrição e o mesmo link aparecem na etapa divergente da linha do tempo, só no tributo afetado (uma parcela de CBS divergente não marca o IBS).</li>
+    <li id="rn-lc-03"><strong>RN-LC-03.</strong> Toda divergência mostra <strong>sempre</strong> a referência da inconsistência (<code>INC-nnnn</code>) e o link que abre o card no quadro de Inconsistências (<code>/inconsistencias/kanban?inc=</code>), em qualquer etapa, no Demo e no Live, inclusive no pagamento (CFIN). Se a inconsistência ainda não foi criada, a linha mostra a frase e, no lugar da referência, o texto <strong>"Inconsistência ainda não registrada para esta divergência."</strong> <em>Revista na v1.6: antes, sem a inconsistência a linha mostrava só a descrição, e no Live a divergência do pagamento não trazia referência.</em></li>
+    <li id="rn-lc-04"><strong>RN-LC-04.</strong> A listagem única <strong>não depende de a calculadora estar ativa</strong>, no Demo e no Live. No Demo, a chave é a flag <code>calculadora</code>; no Live, o recurso liberado para o cliente. Com a calculadora ativa, as NF-e dela entram na lista com o cálculo oficial, a seleção, o reprocessamento, o "Cálculo oficial" do filtro Parado em e os indicadores no Dashboard. Sem ela, a lista segue igual para as outras DFs: o ponto do cálculo oficial fica como "Não conferido", e só somem as partes que vêm da calculadora.</li>
+    <li id="rn-lc-05"><strong>RN-LC-05.</strong> O filtro <strong>"Parado em"</strong> vale no Demo e no Live, com a <strong>contagem de cada etapa</strong> ao lado do nome, calculada sob os demais filtros da tela. No Live, o filtro e as contagens são feitos <strong>no servidor</strong>, sobre todas as DFs do cliente e não só a página aberta. A etapa é a primeira não resolvida, na ordem da jornada: cálculo oficial (etapa 1 divergente, inconsistente ou ainda calculando), apuração do ente (CAPUR não conciliada), pagamento (CFIN não conciliada) e concluída. A opção <strong>"Cálculo oficial" só aparece com a calculadora ativa</strong> (RN-LC-04); sem ela, a DF passa direto para a etapa seguinte. <em>Nova na v1.7.</em></li>
+  </ul>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>Etapa</th><th>Divergência</th><th>Frase na tela (exemplo, v1.6)</th></tr></thead>
+    <tbody>
+      <tr><td>Cálculo oficial</td><td>Cálculo divergente · alíquota</td><td>A alíquota de CBS destacada é 9% e a oficial é 8,8%: a nota destaca R$ 900,00; a calculadora da Receita chega a R$ 880,00 (diferença de R$ 20,00).</td></tr>
+      <tr><td>Cálculo oficial</td><td>Dados do Simples inconsistentes</td><td>A NF-e destaca IBS e CBS como regime regular, mas o fornecedor é MEI.</td></tr>
+      <tr><td>Cálculo oficial</td><td>Classificação inconsistente</td><td>A classificação tributária da NF-e não combina com o item vendido.</td></tr>
+      <tr><td>Apuração do ente</td><td>Diferença de valor</td><td>A Receita Federal apurou R$ 90,00; a nota destaca R$ 100,00 (diferença de R$ 10,00) de CBS.</td></tr>
+      <tr><td>Apuração do ente</td><td>Parcela divergente</td><td>A Receita Federal não reconheceu a parcela de R$ 100,00 de CBS que a nota destaca.</td></tr>
+      <tr><td>Pagamento</td><td>Split a menor</td><td>O split recolheu R$ 50,00 a menos de CBS do que o devido.</td></tr>
+      <tr><td>Pagamento</td><td>Pagamento divergente</td><td>Pagamento divergente: CBS devida de R$ 100,00, sem pagamento comprovado.</td></tr>
+    </tbody>
+  </table></div>
+  <p>As frases vêm do catálogo de inconsistências: cada tipo de inconsistência ganha um texto curto para a tela, além do título técnico que já tem. Desde a v1.6 o texto é preenchido com os números da própria DF. Ao lado de cada frase, a referência <code>INC-nnnn</code> com o link do quadro, ou "Inconsistência ainda não registrada para esta divergência."</p>
+  <ul class="plain">
+    <li>Depois da escolha e das decisões: construir no Demo do tax-rs numa branch própria, atrás da flag <code>calculadora</code>, com os testes de tela atualizados.</li>
+    <li>No <a href="../taxrs-plano-calculadora.html#cr2-listagem-unica">plano da calculadora</a>, esta tela entrou na CR-2: uma sub-entrega no Demo e, no Live, a CR-2b adota a tela se a D-LC-05 for B.</li>
+  </ul>
+</section>
+<section class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-title">Construção no Demo</span><span class="chip ok">Aprovada · no Demo, na main</span></div>
+  <div class="callout ok"><div class="ct">Filtro "Parado em" no Live em 03/12/2026 (v1.7)</div><ul class="plain">
+    <li><strong>No servidor (<a href="#rn-lc-05">RN-LC-05</a>):</strong> a listagem da Conciliação do Live aceita o filtro <code>stopped_at</code> (<code>calculo</code>, <code>ente</code>, <code>pagamento</code>, <code>concluida</code>), calculado sobre os agregados de cada documento na ordem da jornada. Cálculo oficial: etapa 1 divergente, inconsistente ou calculando, e só conta com a calculadora, pelo <code>with_step1</code>. Apuração do ente: CAPUR não conciliada. Pagamento: CFIN não conciliada. Concluída: o resto.</li>
+    <li><strong>Contagens:</strong> a rota nova <code>GET /app/reconciliation/stops</code> devolve quantas DFs estão paradas em cada etapa, sob os demais filtros da tela.</li>
+    <li><strong>Na tela:</strong> as fichas "Parado em" entram na tabela da jornada do Live, cada uma com a sua contagem, como no Demo. "Cálculo oficial" só aparece com a calculadora liberada para o cliente.</li>
+    <li><strong>Branch:</strong> <code>feat/live-filtro-parado-em</code> no tax-rs (<code>9288ede</code>), PR aberto. Com isso, os dois limites do Live na v1.5 estão fechados. O <a href="../taxrs-plano-calculadora.html#cr2-listagem-unica">plano da calculadora</a> passa à v1.8.12, sem mudar datas.</li>
+  </ul></div>
+  <div class="callout ok"><div class="ct">Divergência com números e referência em 03/12/2026 (v1.6)</div><ul class="plain">
+    <li><strong>Frase com dados e números (<a href="#rn-lc-01">RN-LC-01</a>):</strong> no Demo e no Live, toda divergência da jornada diz o que ocorreu com os valores dos dois lados e a diferença. Por exemplo: "A Receita Federal apurou R$ 90,00; a nota destaca R$ 100,00 (diferença de R$ 10,00) de CBS." ou "Pagamento divergente: CBS devida de R$ 100,00, sem pagamento comprovado."</li>
+    <li><strong>Referência sempre visível (<a href="#rn-lc-03">RN-LC-03</a>):</strong> toda divergência mostra a <code>INC-nnnn</code> e o link para <code>/inconsistencias/kanban?inc=</code>. No Live isso passa a valer também no pagamento (CFIN): as ocorrências são buscadas pelos ids dos RFs da página, o que fecha o limite da v1.5. Sem inconsistência registrada, a linha diz "Inconsistência ainda não registrada para esta divergência."</li>
+    <li><strong>Branch:</strong> <code>feat/conciliacao-divergencia-numeros</code> no tax-rs, Demo e Live, em fechamento. O <a href="../taxrs-plano-calculadora.html#cr2-listagem-unica">plano da calculadora</a> passa à v1.8.11, sem mudar datas.</li>
+  </ul></div>
+  <div class="callout ok"><div class="ct">Live em 03/12/2026 (v1.5)</div><ul class="plain">
+    <li><strong>A tabela do Live na jornada (<code>3b8e3ca</code>):</strong> no visual novo, a tabela da Listagem do Live mostra a mesma jornada do Demo: os cinco pontos, "Onde parou" e, na divergência, a frase simples e o número da ocorrência da CAPUR, com o link do quadro. Os dados, os filtros e a paginação continuam vindo do servidor. A seleção, o reprocessamento e o detalhe de hoje (protocolo, comprovante, CFIN por tributo) seguem iguais; o detalhe aparece ao abrir a linha, embaixo da linha do tempo.</li>
+    <li><strong>Com e sem a calculadora (RN-LC-04):</strong> o cálculo oficial vem da etapa 1 da CAPUR só quando a calculadora está liberada para o cliente. Sem ela, o ponto fica "Não conferido" e a lista segue igual.</li>
+    <li><strong>Limites desta entrega (já fechados):</strong> no Live, a CFIN não trazia ocorrência na linha, então a divergência do pagamento mostrava só a frase (RN-LC-03); <em>fechado na v1.6</em>. O filtro "Parado em", que o servidor não fazia, <em>foi fechado na v1.7</em> (<a href="#rn-lc-05">RN-LC-05</a>).</li>
+    <li><strong>Branch e testes:</strong> <code>feat/live-conciliacao-jornada</code>, saída da <code>feat/demo-jornada-sem-calculadora</code>; o PR #90 levou as duas para a main (<code>fe7d33f</code>). Typecheck limpo e 14 de 14 testes de unidade da jornada (três novos, do Live). Os outros testes não rodaram, a pedido.</li>
+  </ul></div>
+  <div class="callout ok"><div class="ct">Regra em 03/12/2026 (v1.4)</div><p>A independência da calculadora vale também para o Live (<a href="#rn-lc-04">RN-LC-04</a>). No Demo ela já está construída na <code>feat/demo-jornada-sem-calculadora</code>; o Live recebe a tela no passo próprio da D-LC-05, já com essa regra.</p></div>
+  <div class="callout ok"><div class="ct">Andamento em 03/12/2026 (v1.3.1)</div><ul class="plain">
+    <li><strong>Independe da calculadora (<code>97adfee</code>):</strong> a lista nova vale no Demo com a calculadora ligada ou desligada. Desligada, a lista mostra só as DFs do Demo, cujo ponto do cálculo oficial já é sempre "Não conferido". Saem as NF-e de exemplo, a seleção, o reprocessamento, o chip "Cálculo oficial" do filtro Parado em e os indicadores da calculadora no Dashboard. Com a calculadora ligada, nada muda. Branch <code>feat/demo-jornada-sem-calculadora</code>, levada à main junto com o Live pelo PR #90. Os E2E da lista passam com e sem a calculadora (2 de 2); o E2E passa a esperar 217 DFs, porque a cr0 trouxe a 001017.</li>
+  </ul></div>
+  <div class="callout ok"><div class="ct">Andamento em 03/12/2026 (v1.3)</div><ul class="plain">
+    <li><strong>Na main do tax-rs:</strong> a branch <code>feat/demo-conciliacao-listagem</code> entrou na main pelo PR #87 (merge <code>e09e0f7</code>), já em dia com o visual novo do PR #85.</li>
+    <li><strong>Sem NF-e repetida (<code>40afab7</code>):</strong> a nota do Demo que repete uma NF-e da calculadora (as 001011 a 001016 da <code>feat/live-calculadora-cr0</code>) não entra de novo na lista. A linha é a da calculadora, lida do estado vivo, então uma simulação aparece na hora, sem recarregar a página. Um teste de unidade novo cobre os dois casos (10 de 10).</li>
+    <li><strong>Flag aprovada (<code>d225d6a</code>):</strong> <code>conciliacao_jornada</code> passa de avaliação para aprovada, pelo PR #89 (merge <code>cd42a87</code> na main, depois da <code>feat/live-calculadora-cr0</code> do PR #88). A lista nova liga no Demo de todo ambiente, inclusive no staging, assim que a main for publicada; o painel <code>?ff</code> ainda desliga a flag no navegador. O E2E da calculadora desliga a flag para seguir testando a Listagem C. Passam os testes de unidade afetados (56 de 56) e os E2E no Chromium; no Firefox, os timeouts do spec da fase 4 acontecem também na main, sem a mudança.</li>
+  </ul></div>
+  <p>Construída em 02/12/2026 no tax-rs, na branch <code>feat/demo-conciliacao-listagem</code>, a partir da main (<code>99c8b52</code>), no commit <code>96ca6f4</code>, local e ainda sem envio ao GitHub. Só frontend e só no Demo; o Live e o backend não mudam.</p>
+  <ul class="plain">
+    <li><strong>Flag própria, em avaliação:</strong> <code>conciliacao_jornada</code> (pacote DM-LC). Liga só no servidor local, no visual novo e com a calculadora ligada; com ela desligada, a Listagem segue como hoje. A proposta previa só a flag <code>calculadora</code>, que já está aprovada; uma flag própria deixa a lista nova em avaliação até você aprovar.</li>
+    <li><strong>A lista:</strong> uma tabela com as DFs do Demo e as 16 NF-e da calculadora (selo "exemplo da calculadora"), a jornada em cinco pontos, "Onde parou", o filtro "Parado em" com as contagens, a busca, o tipo, a paginação e o reprocessamento por lista e por seleção (só as NF-e da calculadora são marcáveis). Ao abrir a linha, a linha do tempo de cada tributo e, nas DFs com partição, o confronto por parcela de hoje.</li>
+    <li><strong>A divergência (RN-LC-01 a 03):</strong> a frase simples e o link do card, na linha e na etapa da linha do tempo, só no tributo afetado. As frases ficam no catálogo de inconsistências (<code>FRASE_TELA</code>, uma por tipo); o link usa a inconsistência que o Demo já cria para a DF, ou a da calculadora.</li>
+    <li><strong>Dashboard (D-LC-03):</strong> o bloco "Cálculo oficial" com os 7 indicadores e o card do Simples.</li>
+    <li><strong>Testes:</strong> 9 testes de unidade novos (regra da jornada e tela) e um E2E próprio; o E2E da calculadora passa a ver a Listagem de hoje, com a flag nova desligada. Passam os 9 de unidade, os E2E da lista nova, da calculadora e da Conciliação (8 de 8) e o <code>check:bundle</code>. Na suíte inteira, 24 testes de outras telas estouraram o limite de 5 s com a máquina carregada; rodados de novo, em série e com mais tempo, todos passaram.</li>
+  </ul>
+  <p>Conferida na tela nas três larguras: desktop (1440), o painel (776) e celular (375), sem rolagem horizontal da página.</p>
+</section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // dados de exemplo — calc: vem da base da calculadora; e1: cálculo oficial; ente: apuração do ente; capur/cfin
+  var R = [
+    { id: 1, df: "NF-e 1001", t: "e", ent: "Metalúrgica Alfa", reg: "Regular", v: 10000, calc: 1, e1: "ok", capur: "ok", cfin: "pend", ibs: 100, cbs: 900, dt: "05/12/2026" },
+    { id: 2, df: "NF-e 1002", t: "e", ent: "Tecidos Beta", reg: "Simples", v: 5000, calc: 1, e1: "conta", capur: "pend", cfin: "bloq", ibs: 50, cbs: 450, dt: "08/12/2026" },
+    { id: 3, df: "NF-e 1003", t: "e", ent: "Gama Embalagens", reg: "Regular", v: 20000, calc: 1, e1: "div", causa: "Alíquota", capur: "err", cfin: "bloq", ibs: 200, cbs: 1800, dt: "10/12/2026", inc: "INC-0412" },
+    { id: 4, df: "NF-e 1004", t: "e", ent: "Delta Peças", reg: "MEI", v: 1000, calc: 1, e1: "sn", capur: "err", cfin: "bloq", ibs: 10, cbs: 90, dt: "12/12/2026", inc: "INC-0413" },
+    { id: 5, df: "NF-e 1005", t: "e", ent: "Épsilon Serviços", reg: "Regular", v: 8000, calc: 1, e1: "cls", capur: "err", cfin: "bloq", ibs: 80, cbs: 720, dt: "15/12/2026", inc: "INC-0414" },
+    { id: 6, df: "NF-e 1006", t: "e", ent: "Zeta Transportes", reg: "Sublimite", v: 3000, calc: 1, e1: "nc", capur: "pend", cfin: "bloq", ibs: 30, cbs: 270, dt: "18/12/2026" },
+    { id: 7, df: "NF-e 4512", t: "e", ent: "Ômega Distribuidora", v: 20000, e1: "nc", capur: "ok", cfin: "ok", ibs: 200, cbs: 1800, dt: "02/12/2026" },
+    { id: 8, df: "NF-e 4513", t: "e", ent: "Sigma Química", v: 5000, e1: "nc", capur: "ok", cfin: "err", ibs: 50, cbs: 450, dt: "03/12/2026", inc: "INC-0415" },
+    { id: 9, df: "NF-e 7801", t: "s", ent: "Varejo Norte", v: 30000, e1: "nc", capur: "ok", cfin: "pend", ibs: 300, cbs: 2700, dt: "04/12/2026" },
+    { id: 10, df: "NF-e 7802", t: "s", ent: "Rede Sul", v: 8000, e1: "nc", capur: "err", delta: 100, cfin: "bloq", ibs: 80, cbs: 720, dt: "06/12/2026", inc: "INC-0416" },
+    { id: 11, df: "CT-e 3320", t: "e", ent: "Transportes Kappa", v: 2000, e1: "nc", capur: "pend", cfin: "bloq", ibs: 20, cbs: 180, dt: "09/12/2026" },
+    { id: 12, df: "NFS-e 210", t: "e", ent: "Consultoria Lambda", v: 10000, e1: "nc", capur: "ok", cfin: "ok", ibs: 100, cbs: 900, dt: "01/12/2026" },
+    { id: 13, df: "NF-e 4514", t: "e", ent: "Ômega Distribuidora", v: 1000, e1: "nc", capur: "err", parc: "CBS", cfin: "bloq", ibs: 10, cbs: 90, dt: "11/12/2026", inc: "INC-0417" }
+  ];
+  var E1 = { ok: ["ok", "Conforme"], conta: ["info", "Conta conforme · Simples"], div: ["err", "Divergente"], sn: ["err", "Dados do Simples"], cls: ["err", "Classificação"], nc: ["mute", "Não conferido"] };
+  var CAP = { ok: ["ok", "Conciliada"], err: ["err", "Divergente"], pend: ["warn", "Aguardando o ente"] };
+  var CFI = { ok: ["ok", "Conciliada"], err: ["err", "Inconsistente"], pend: ["warn", "Aguardando comprovante"], bloq: ["mute", "Bloqueada"] };
+  var S = { p: "B", q: "", sit: "todas", mais: false, tipo: "", e1: "", capur: "", cfin: "", step: "", open: {}, sel: {}, cur: null, dtab: "res" };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var rs = function (n) { return "R$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: 2 }); };
+  var st = function (m, k) { var x = m[k]; return '<span class="st ' + x[0] + '">' + x[1] + "</span>"; };
+  function e1txt(r) { var x = E1[r.e1]; return '<span class="st ' + x[0] + '">' + (r.e1 === "div" ? "Divergente · " + r.causa : x[1]) + "</span>"; }
+  function sit(r) {
+    if (r.capur === "err" || r.cfin === "err" || ["div", "sn", "cls"].indexOf(r.e1) >= 0) return "acao";
+    if (r.capur === "ok" && r.cfin === "ok") return "concl";
+    return "aguard";
+  }
+  // a jornada em 5 pontos: ingerida, cálculo oficial, ente, pagamento, apropriado
+  function jornada(r) {
+    var c = { ok: "ok", conta: "ok", div: "err", sn: "err", cls: "err", nc: "mute" }[r.e1];
+    var e = { ok: "ok", err: "err", pend: "warn" }[r.capur];
+    var p = { ok: "ok", err: "err", pend: "warn", bloq: "" }[r.cfin];
+    var a = r.capur === "ok" && r.cfin === "ok" ? "ok" : "";
+    return ["ok", c, e, p, a];
+  }
+  // a descrição simples de cada divergência, que acompanha o link da inconsistência criada para ela
+  var DESC = {
+    div: "A alíquota destacada na NF-e é diferente da que a calculadora da Receita aplica a este item.",
+    sn: "A NF-e destaca IBS e CBS como regime regular, mas o fornecedor é MEI.",
+    cls: "A classificação tributária da NF-e não combina com o item vendido."
+  };
+  function onde(r) {
+    if (["div", "sn", "cls"].indexOf(r.e1) >= 0) return ["Cálculo oficial", E1[r.e1][1] + (r.causa ? " · " + r.causa : ""), "err", DESC[r.e1], 1];
+    if (r.capur === "err") return ["Apuração do ente", r.parc ? "Parcela de " + r.parc + " divergente" : "Diferença de " + rs(r.delta || 0), "err",
+      r.parc ? "A Receita Federal não reconheceu uma parcela da CBS que a empresa destacou." : "O ente apurou " + rs(r.delta || 0) + " a mais do que a empresa destacou na NF-e.", 2];
+    if (r.capur === "pend") return ["Apuração do ente", "Aguardando " + (r.t === "e" ? "Receita Federal e Comitê Gestor" : "o ente"), "warn"];
+    if (r.cfin === "err") return ["Pagamento", "Split recolhido a menor", "err", "O split recolheu " + rs(50) + " a menos de CBS do que o devido.", 3];
+    if (r.cfin === "pend") return ["Pagamento", "Aguardando comprovante", "warn"];
+    return [r.t === "e" ? "Crédito apropriado" : "Débito liquidado", "Concluída", "ok"];
+  }
+  function prox(r) {
+    var o = onde(r);
+    if (o[2] === "ok") return "Nenhuma";
+    if (r.inc) return "Tratar " + r.inc;
+    if (o[0] === "Pagamento") return "Anexar comprovante";
+    return "Aguardar o ente";
+  }
+  function filtrada() {
+    var q = S.q.toLowerCase();
+    return R.filter(function (r) {
+      if (q && (r.df + " " + r.ent).toLowerCase().indexOf(q) < 0) return false;
+      if (S.p !== "B" && S.sit !== "todas" && sit(r) !== S.sit) return false;
+      if (S.tipo && r.t !== S.tipo) return false;
+      if (S.e1 && r.e1 !== S.e1) return false;
+      if (S.capur && r.capur !== S.capur) return false;
+      if (S.cfin && r.cfin !== S.cfin) return false;
+      if (S.p === "B" && S.step && onde(r)[0] !== S.step) return false;
+      return true;
+    });
+  }
+  function conta(f) { return R.filter(f).length; }
+  function header() {
+    return '<div class="scr-h"><div><h2>Conciliação</h2><div class="sub">Cálculo oficial · Apuração do ente (CAPUR) · Conciliação financeira (CFIN)</div></div><span class="per">Período: dez/2026</span></div>' +
+      '<div class="tabs"><span>Dashboard</span><span class="on">Listagem</span></div>';
+  }
+  function toolbar(n) {
+    var nsel = Object.keys(S.sel).filter(function (k) { return S.sel[k]; }).length;
+    return '<div class="tool"><input class="search" id="q" placeholder="Buscar por DF, fornecedor, cliente, CNPJ…" value="' + esc(S.q) + '">' +
+      '<button class="dbtn" data-act="mais">' + (S.mais ? "Menos filtros" : "Mais filtros") + "</button>" +
+      '<button class="dbtn" data-act="reproc">Reprocessar por lista</button>' +
+      (nsel ? '<button class="dbtn pri" data-act="reproc-sel">Reprocessar ' + nsel + (nsel > 1 ? " selecionadas" : " selecionada") + "</button>" : "") + "</div>" +
+      '<div class="more' + (S.mais ? " open" : "") + '">' +
+      sel("tipo", "Tipo", [["", "Todos"], ["e", "Entrada (crédito)"], ["s", "Saída (débito)"]]) +
+      sel("e1", "Cálculo oficial", [["", "Todos"]].concat(Object.keys(E1).map(function (k) { return [k, E1[k][1]]; }))) +
+      sel("capur", "CAPUR", [["", "Todas"]].concat(Object.keys(CAP).map(function (k) { return [k, CAP[k][1]]; }))) +
+      sel("cfin", "CFIN", [["", "Todas"]].concat(Object.keys(CFI).map(function (k) { return [k, CFI[k][1]]; }))) +
+      "</div>";
+  }
+  function sel(k, l, o) { return "<label>" + l + '<select data-f="' + k + '">' + o.map(function (x) { return '<option value="' + x[0] + '"' + (S[k] === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label>"; }
+  function sitChips() {
+    var o = [["todas", "Todas", R.length], ["acao", "Precisa de ação", conta(function (r) { return sit(r) === "acao"; })], ["aguard", "Aguardando", conta(function (r) { return sit(r) === "aguard"; })], ["concl", "Concluídas", conta(function (r) { return sit(r) === "concl"; })]];
+    return '<div class="chips"><span class="cl">Situação</span>' + o.map(function (x) { return '<button class="fchip' + (S.sit === x[0] ? " on" : "") + '" data-sit="' + x[0] + '">' + x[1] + "<small>" + x[2] + "</small></button>"; }).join("") + "</div>";
+  }
+  function dfCell(r, seta) {
+    return '<span class="dfn">' + (seta ? '<span class="seta">' + (S.open[r.id] ? "▼" : "▶") + "</span>" : "") + r.df + (r.calc ? '<span class="ex" title="NF-e da base de exemplo da calculadora">exemplo da calculadora</span>' : "") + '<span class="dfs">' + r.dt + (r.reg ? " · " + r.reg : "") + "</span></span>";
+  }
+  function ck(r) {
+    return r.calc ? '<input type="checkbox" data-ck="' + r.id + '"' + (S.sel[r.id] ? " checked" : "") + ' aria-label="Selecionar ' + r.df + '">' : "";
+  }
+  function trib(r, t) {
+    var nm = t === "ibs" ? "IBS" : "CBS", ente = t === "ibs" ? "Comitê Gestor" : "Receita Federal", v = r[t];
+    var calcV = r.e1 === "div" ? v + (t === "cbs" ? 180 : 20) : (["ok", "conta"].indexOf(r.e1) >= 0 ? v : null);
+    var enteV = r.capur === "pend" ? null : (r.capur === "err" && (!r.parc || r.parc === nm) ? v + (r.delta || 10) : v);
+    var capT = r.capur === "err" && r.parc && r.parc !== nm ? "ok" : r.capur;
+    return '<div class="tb"><h5>' + nm + " " + st(CAP, capT) + "<small>apurado por " + ente + "</small></h5>" +
+      '<div class="kv"><span>Destacado</span><span>' + rs(v) + "</span>" +
+      "<span>Cálculo oficial</span><span>" + (calcV === null ? E1[r.e1][1] : rs(calcV) + " · " + E1[r.e1][1]) + "</span>" +
+      "<span>Apuração do ente</span><span>" + (enteV === null ? "Aguardando" : rs(enteV) + (enteV === v ? " · igual ao destacado" : " · diferente do destacado")) + "</span>" +
+      "<span>Pago</span><span>" + (r.cfin === "ok" ? rs(v) : r.cfin === "err" ? rs(v - 50 > 0 ? v - 50 : 0) + " · a menor" : "—") + "</span></div></div>";
+  }
+  function rodape(r) {
+    return '<div class="foot">' + (r.inc ? '<button class="link">Abrir ' + r.inc + " →</button>" : "") + '<button class="link">RF IBS →</button><button class="link">RF CBS →</button>' + (r.calc ? '<button class="link">Reprocessar o cálculo</button>' : "") + "</div>";
+  }
+  function pager(n) { return '<div class="pager"><span>' + n + " DFs · Pág. 1 / 1</span><span>← Anterior · Próxima →</span></div>"; }
+
+  function telaA() {
+    var L = filtrada();
+    var rows = L.map(function (r) {
+      var tr = '<tr class="row" data-row="' + r.id + '"><td onclick="event.stopPropagation()">' + ck(r) + "</td><td>" + dfCell(r, true) + '</td><td><span class="tipo ' + r.t + '">' + (r.t === "e" ? "Entrada" : "Saída") + "</span></td><td>" + esc(r.ent) + '</td><td class="r num">' + rs(r.v) + "</td><td>" + e1txt(r) + "</td><td>" + st(CAP, r.capur) + "</td><td>" + st(CFI, r.cfin) + '</td><td><button class="link" data-verdf="1">Ver DF</button></td></tr>';
+      if (S.open[r.id]) tr += '<tr class="sub-row"><td colspan="9"><div class="trib">' + trib(r, "ibs") + trib(r, "cbs") + "</div>" + rodape(r) + "</td></tr>";
+      return tr;
+    }).join("");
+    return header() + toolbar() + sitChips() +
+      '<div class="tw"><table class="d"><thead><tr><th></th><th>DF</th><th>Tipo</th><th>Fornecedor / Cliente</th><th class="r">Valor</th><th>Cálculo oficial</th><th>CAPUR</th><th>CFIN</th><th>Ações</th></tr></thead><tbody>' +
+      (rows || '<tr><td class="empty" colspan="9">Nenhuma DF com esses filtros.</td></tr>') + "</tbody></table>" + pager(L.length) + "</div>" +
+      '<p class="note">Os indicadores da calculadora e o card do Simples ficam na aba Dashboard.</p>';
+  }
+  function telaB() {
+    var L = filtrada();
+    var steps = ["Cálculo oficial", "Apuração do ente", "Pagamento", "Crédito apropriado", "Débito liquidado"];
+    var chips = '<div class="chips"><span class="cl">Parado em</span><button class="fchip' + (!S.step ? " on" : "") + '" data-step="">Todas<small>' + R.length + "</small></button>" +
+      steps.map(function (s) { return '<button class="fchip' + (S.step === s ? " on" : "") + '" data-step="' + s + '">' + s + "<small>" + conta(function (r) { return onde(r)[0] === s; }) + "</small></button>"; }).join("") + "</div>";
+    var rows = L.map(function (r) {
+      var j = jornada(r), o = onde(r);
+      var jr = '<div class="jr">' + j.map(function (x, i) { return (i ? '<b class="' + (x === "ok" ? "ok" : "") + '"></b>' : "") + '<i class="' + x + '"></i>'; }).join("") + '</div><div class="jr-leg"><span>DF</span><span>Cálc.</span><span>Ente</span><span>Pago</span><span>' + (r.t === "e" ? "Créd." : "Déb.") + "</span></div>";
+      var tr = '<tr class="row" data-row="' + r.id + '"><td onclick="event.stopPropagation()">' + ck(r) + "</td><td>" + dfCell(r, true) + "</td><td>" + esc(r.ent) + '<span class="dfs">' + (r.t === "e" ? "Entrada" : "Saída") + '</span></td><td class="r num">' + rs(r.v) + "</td><td>" + jr + '</td><td><span class="pend">' + o[0] + "<small>" + o[1] + "</small></span>" + divBox(r, o) + '</td><td><button class="link" data-verdf="1">Ver DF</button></td></tr>';
+      if (S.open[r.id]) tr += '<tr class="sub-row"><td colspan="7"><div class="trib">' + tl(r, "ibs") + tl(r, "cbs") + "</div>" + rodape(r) + "</td></tr>";
+      return tr;
+    }).join("");
+    return header() + toolbar() + chips +
+      '<div class="tw"><table class="d"><thead><tr><th></th><th>DF</th><th>Fornecedor / Cliente</th><th class="r">Valor</th><th>Jornada</th><th>Onde parou</th><th>Ações</th></tr></thead><tbody>' +
+      (rows || '<tr><td class="empty" colspan="7">Nenhuma DF com esses filtros.</td></tr>') + "</tbody></table>" + pager(L.length) + "</div>";
+  }
+  // divergência em qualquer etapa: a descrição simples e o link da inconsistência criada para ela
+  function divBox(r, o) {
+    if (o[2] !== "err") return "";
+    return '<div class="divb"><span>' + o[3] + "</span>" + (r.inc ? '<button class="link" data-inc="' + r.inc + '">' + r.inc + " · ver inconsistência →</button>" : "") + "</div>";
+  }
+  function tl(r, t) {
+    var nm = t === "ibs" ? "IBS" : "CBS", ente = t === "ibs" ? "Comitê Gestor" : "Receita Federal", j = jornada(r), o = onde(r);
+    var capT = r.capur === "err" && r.parc && r.parc !== nm ? "ok" : r.capur;
+    // o split a menor do exemplo é só na CBS
+    var finT = r.cfin === "err" && t === "ibs" ? "ok" : r.cfin;
+    var it = [
+      ["ok", "DF ingerida", r.dt + " · destacado " + rs(r[t])],
+      [j[1], "Cálculo oficial", r.e1 === "div" ? "Divergente · " + r.causa : E1[r.e1][1]],
+      [{ ok: "ok", err: "err", pend: "warn" }[capT], "Apuração do ente · " + ente, CAP[capT][1]],
+      [{ ok: "ok", err: "err", pend: "warn", bloq: "" }[finT], "Pagamento", CFI[finT][1]],
+      [j[4], r.t === "e" ? "Crédito apropriado" : "Débito liquidado", j[4] === "ok" ? "Concluída" : "—"]
+    ];
+    return '<div class="tb"><h5>' + nm + '</h5><ul class="tl">' + it.map(function (x, i) {
+      return '<li><i class="' + x[0] + '"></i><div><div class="tt">' + x[1] + '</div><div class="td">' + x[2] + "</div>" + (x[0] === "err" && i === o[4] ? divBox(r, o) : "") + "</div></li>";
+    }).join("") + "</ul></div>";
+  }
+  function telaC() {
+    var segs = [["acao", "Precisa de ação"], ["aguard", "Aguardando terceiros"], ["concl", "Concluídas"], ["todas", "Todas"]];
+    if (S.sit === "todas" && !S._cinit) { S.sit = "acao"; S._cinit = 1; }
+    var L = filtrada();
+    var seg = '<div class="seg" role="tablist">' + segs.map(function (x) { return '<button class="' + (S.sit === x[0] ? "on" : "") + '" data-sit="' + x[0] + '">' + x[1] + "<small>" + (x[0] === "todas" ? R.length : conta(function (r) { return sit(r) === x[0]; })) + "</small></button>"; }).join("") + "</div>";
+    var rows = L.map(function (r) {
+      var o = onde(r);
+      return '<tr class="row' + (S.cur === r.id ? " sel" : "") + '" data-drawer="' + r.id + '"><td onclick="event.stopPropagation()">' + ck(r) + "</td><td>" + dfCell(r, false) + "</td><td>" + esc(r.ent) + '<span class="dfs">' + (r.t === "e" ? "Entrada" : "Saída") + '</span></td><td class="r num">' + rs(r.v) + '</td><td><span class="pend">' + o[0] + "<small>" + o[1] + "</small></span></td><td>" + prox(r) + "</td></tr>";
+    }).join("");
+    return header() + seg + toolbar() +
+      '<div class="tw"><table class="d"><thead><tr><th></th><th>DF</th><th>Fornecedor / Cliente</th><th class="r">Valor</th><th>Pendência</th><th>Próxima ação</th></tr></thead><tbody>' +
+      (rows || '<tr><td class="empty" colspan="6">Nenhuma DF nesta fila.</td></tr>') + "</tbody></table>" + pager(L.length) + "</div>";
+  }
+  function drawer() {
+    var d = $("drawer"), r = R.filter(function (x) { return x.id === S.cur; })[0];
+    $("screen").classList.toggle("dopen", !!r);
+    if (!r) { d.innerHTML = ""; return; }
+    var tabs = [["res", "Resumo"], ["ibs", "IBS"], ["cbs", "CBS"], ["fin", "Financeiro"]];
+    var o = onde(r), b;
+    if (S.dtab === "res") b = '<div class="kv"><span>Tipo</span><span>' + (r.t === "e" ? "Entrada (crédito)" : "Saída (débito)") + "</span><span>Valor</span><span>" + rs(r.v) + "</span><span>Cálculo oficial</span><span>" + e1txt(r) + "</span><span>CAPUR</span><span>" + st(CAP, r.capur) + "</span><span>CFIN</span><span>" + st(CFI, r.cfin) + "</span><span>Onde parou</span><span>" + o[0] + " · " + o[1] + "</span><span>Próxima ação</span><span>" + prox(r) + "</span></div>";
+    else if (S.dtab === "fin") b = '<div class="kv"><span>IBS pago</span><span>' + (r.cfin === "ok" ? rs(r.ibs) : "—") + "</span><span>CBS pago</span><span>" + (r.cfin === "ok" ? rs(r.cbs) : r.cfin === "err" ? rs(r.cbs - 50) + " · a menor" : "—") + "</span><span>Comprovante</span><span>" + (r.cfin === "ok" || r.cfin === "err" ? "Recebido" : "Aguardando") + "</span><span>Status</span><span>" + st(CFI, r.cfin) + "</span></div>";
+    else b = trib(r, S.dtab);
+    d.innerHTML = '<div class="dr-h"><h3><span>' + r.df + '</span><button class="x" data-act="fechar" aria-label="Fechar">✕</button></h3><div class="dfs">' + esc(r.ent) + " · " + r.dt + (r.calc ? ' <span class="ex">exemplo da calculadora</span>' : "") + "</div></div>" +
+      '<div class="dr-tabs">' + tabs.map(function (t) { return '<button class="' + (S.dtab === t[0] ? "on" : "") + '" data-dtab="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="dr-b">' + b + "</div>" +
+      '<div class="dr-f"><button class="dbtn pri">Ver DF</button>' + (r.inc ? '<button class="dbtn">Abrir ' + r.inc + "</button>" : "") + (r.calc ? '<button class="dbtn">Reprocessar o cálculo</button>' : "") + "</div>";
+  }
+  function render() {
+    $("scr").innerHTML = S.p === "A" ? telaA() : S.p === "B" ? telaB() : telaC();
+    if (S.p !== "C") S.cur = null;
+    drawer();
+  }
+  document.querySelectorAll(".pbtn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".pbtn").forEach(function (x) { x.classList.toggle("on", x === b); });
+      S.p = b.dataset.p; S.open = {}; S.cur = null; S.sit = "todas"; S.step = ""; S._cinit = 0; render();
+    });
+  });
+  $("screen").addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.id === "scrim" || (t.closest && t.closest('[data-act="fechar"]'))) { S.cur = null; render(); return; }
+    var el = t.closest ? t.closest("[data-inc],[data-sit],[data-step],[data-act],[data-dtab],[data-verdf],[data-row],[data-drawer]") : null;
+    if (!el) return;
+    if (el.dataset.inc) { e.stopPropagation(); alert("Abre o card " + el.dataset.inc + " no quadro de Inconsistências."); }
+    else if (el.dataset.sit) { S.sit = el.dataset.sit; render(); }
+    else if (el.dataset.step !== undefined && el.hasAttribute("data-step")) { S.step = el.dataset.step; render(); }
+    else if (el.dataset.act === "mais") { S.mais = !S.mais; render(); }
+    else if (el.dataset.act === "reproc") { alert("Abre o modal de reprocessamento por lista, como hoje."); }
+    else if (el.dataset.act === "reproc-sel") { S.sel = {}; render(); }
+    else if (el.dataset.dtab) { S.dtab = el.dataset.dtab; drawer(); }
+    else if (el.hasAttribute("data-verdf")) { e.stopPropagation(); alert("Abre o detalhe da DF, com as abas no topo."); }
+    else if (el.dataset.row) { var id = +el.dataset.row; S.open[id] = !S.open[id]; render(); }
+    else if (el.dataset.drawer) { S.cur = +el.dataset.drawer; S.dtab = "res"; render(); }
+  });
+  $("screen").addEventListener("input", function (e) {
+    if (e.target.id === "q") { S.q = e.target.value; var pos = e.target.selectionStart; render(); var q = $("q"); q.focus(); q.setSelectionRange(pos, pos); }
+  });
+  $("screen").addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.dataset.f) { S[t.dataset.f] = t.value; render(); }
+    else if (t.dataset.ck) { S.sel[t.dataset.ck] = t.checked; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
