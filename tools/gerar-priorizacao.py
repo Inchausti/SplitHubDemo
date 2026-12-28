@@ -29,9 +29,9 @@ import agregadas as AGR  # noqa: E402  temas, epicos e agregadas (tools/agregada
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v3.2'
-DATA = u'23/12/2026'
-BASE_MAPA = u'Mapa de Funcionalidades v2.24'
+VERSAO = u'v3.3'
+DATA = u'28/12/2026'
+BASE_MAPA = u'Mapa de Funcionalidades v2.26'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
 URL_DOCS = 'https://split-hubhq.github.io/app/docs/'
@@ -159,7 +159,7 @@ FAIXAS = {
         'M1','M1'],   # v2.21: detalhe com abas e particao do debito
     3: ['M0','M0','M0','M0','M1','M1','M1','M0','M0','M1','M1','M0','M0','M0','M1',
         'M1','M1','M1','M1'],   # v2.21: cancelar guia, a recuperar, cartoes de situacao, abrir a guia (D-PAG-08, D-PAG-09)
-    4: ['M0','M0','M0','M0','M0','M1','M0','M1','M0','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M0','M0','M0','M1','M1','M0','M0','M0','M0','M0','M1','M1','M1','M2','M2','M1'],
+    4: ['M0','M0','M0','M0','M0','M1','M0','M1','M0','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M0','M0','M0','M1','M1','M0','M0','M0','M0','M0','M1','M1','M1','M2','M2','M1','M1'],   # v3.3: roteamento e fila por subgrupo
     5: ['M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M2',
         'M0','M2',
         'M0',   # v2.19: Simples sem IBSCBSTot (D-AT-calc-07) e aviso do XSD (D-AT-calc-03)
@@ -172,10 +172,11 @@ FAIXAS = {
          'M1'],   # v2.19: regime cadastro x observado
     10: ['M0','M2','M0','M1','M1',
          'M1','M1','M1','M1',   # v2.20: funcionalidades por cliente (D-AT-cad-01)
-         'M1'],   # v3.1: limpeza do movimento do cliente (D104 do tax-rs)
+         'M1',   # v3.1: limpeza do movimento do cliente (D104 do tax-rs)
+         'M1','M1','M1'],   # v3.3: subgrupos econômicos (EP-28.5)
     11: ['M0','M0','M1','M1','M1','M1','M1','M0','M1','M1','M0','M1','M1','M1','M2'],
     12: ['M0','M0','M0','M0','M0','M0','M0','M0','X','X','M1','M1','M2','M2','M1','M2'],
-    13: ['M0','M1','M1','M1','M1','M1','M0','M0','M1','M1','M1','M0','M1','M1','M1','M1',],
+    13: ['M0','M1','M1','M1','M1','M1','M0','M0','M1','M1','M1','M0','M1','M1','M1','M1','M1'],   # v3.3: subgrupo na política RAD
     14: ['M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1'],
     15: ['M0','M0','M0','M0','M1','M0','M0','M1','M1',   # v2.20: na posicao 6, a listagem com a jornada (D-AT-conc-03) no lugar da F-06 retirada (D-AT-conc-04)
          'M1','M1','M1','M1','M1','M1','M1',   # v2.19: etapa 1 da CAPUR (calculadora); pausa pela D-AT-calc-05
@@ -315,25 +316,6 @@ ROTULO = {'M0': 'M0', 'M1': 'M1', 'M2': 'M2', 'X': 'Fora'}
 
 # funcionalidades que NAO existem no produto e entram na priorizacao mesmo assim
 NOVAS = {
-    10: [
-        (u'Subgrupos econômicos', 'c', 'M1', None,
-         u'Conjuntos nomeados de CNPJs do mesmo grupo econômico, por região, unidade ou atividade. Evitam marcar CNPJ a '
-         u'CNPJ em cada tela e acompanham os CNPJs que entram depois.'),
-        (u'Subgrupo no filtro global do cabeçalho', 'p', 'M1', None,
-         u'O seletor do cabeçalho passa a Grupo, Subgrupo e CNPJ, e recorta todas as telas à parte do grupo que a pessoa cuida.'),
-        (u'Coluna e filtro de subgrupo nas listagens', 'p', 'M1', None,
-         u'Toda listagem com CNPJ mostra e filtra o subgrupo econômico, com a opção dos CNPJs que não estão em nenhum.'),
-    ],
-    4: [
-        (u'Roteamento e fila por subgrupo econômico', 'c', 'M1', None,
-         u'O subgrupo vira critério da regra que escolhe o grupo de atendimento, e a fila e os indicadores podem ser vistos '
-         u'por subgrupo. Cada unidade recebe as ocorrências das suas empresas.'),
-    ],
-    13: [
-        (u'Subgrupo econômico na política RAD', 'c', 'M1', None,
-         u'O subgrupo do comprador vira condição da política, para o alcance e para a aprovação, e a cobertura aparece por '
-         u'subgrupo. Cada unidade tem a própria régua de recolhimento.'),
-    ],
     18: [
         (u'Motor de execução das automações', 'c', 'M0', None,
          u'O que faz a régua disparar: avaliação diária dos registros contra as etapas, respeito ao teto de envios e '
@@ -373,13 +355,17 @@ NOVAS = {
           u'vindos de lá pelo SCIM. Fase 2 da gestão de usuários (D-USR-08); desceu do M0 pela D20.')],
 }
 
+# ja estao no mapa, porque foram para os PRDs, mas ainda nao existem no produto: mantem o selo Novo (regra de 28/12/2026)
+NOVO_NO_MAPA = {
+    u'Subgrupos econômicos',
+    u'Subgrupo no filtro global do cabeçalho',
+    u'Coluna e filtro de subgrupo nas listagens',
+    u'Roteamento e fila por subgrupo econômico',
+    u'Subgrupo econômico na política RAD',
+}
+
 # vinculo com o PRD das funcionalidades que ainda nao existem
 NOVAS_PRD = {
-    u'Subgrupos econômicos': 'prd-organizacao.html#f-13',
-    u'Subgrupo no filtro global do cabeçalho': 'prd-organizacao.html#f-14',
-    u'Coluna e filtro de subgrupo nas listagens': 'prd-organizacao.html#f-15',
-    u'Roteamento e fila por subgrupo econômico': 'prd-inconsistencias.html#f-41',
-    u'Subgrupo econômico na política RAD': 'prd-execucao-rad.html#f-22',
     u'Login próprio por e-mail e senha': 'prd-organizacao.html#s15',
     u'Login via SSO corporativo': 'prd-organizacao.html#s15',
 }
@@ -413,7 +399,7 @@ for (bi, i), d in DETALHE.items():
 for bi, nome, fs in MODS:
     f = list(FAIXAS_REV[bi])
     assert len(f) == len(fs), (bi, nome, len(f), len(fs))
-    linhas = [(n, t, False, fx, u'') for (n, t), fx in zip(fs, f)]
+    linhas = [(n, t, n in NOVO_NO_MAPA, fx, u'') for (n, t), fx in zip(fs, f)]
     for (n, t, fx, pr, d) in NOVAS.get(bi, []):
         INFO[(bi, len(linhas))] = {'t': t, 'd': d, 'v': resolver_vinculo(NOVAS_PRD.get(n, '-'))}
         linhas.append((n, t, True, fx, pr or u''))
@@ -997,7 +983,7 @@ DEC = [
      u'<strong>Decidido em 04/12/2026.</strong> O painel da plataforma vai à seção 16 do PRD de Organização (v2.6), até o AV-BO ser decidido. As quatro funcionalidades (F-08 a F-11) entram no mapa, no módulo Organização, em M1.'),
     ('ok', u'DT-03 · “Novo” é o que não existe nem no app nem no tax-rs',
      u'<strong>Decidido em 04/12/2026.</strong> O selo <em>Novo</em> passa a valer só para o que não existe no app nem no tax-rs (Live ou Demo com a flag aprovada). '
-     u'Item das novas que passa a existir sai de NOVAS e vai a FAIXAS, com a mesma faixa, no dia em que entra no mapa. Na v2.19 saem as onze do detalhe do DF e do RF, que já estão no app; '
+     u'Item das novas que passa a existir sai de NOVAS e vai a FAIXAS, com a mesma faixa, no dia em que entra no mapa (desde 28/12/2026 o item entra no mapa quando vai para o PRD e guarda o selo até existir). Na v2.19 saem as onze do detalhe do DF e do RF, que já estão no app; '
      u'as novas que já rodam no tax-rs saem nas próximas ondas: o lote 2 do atendimento saiu na v2.20 (DT-02). O login próprio fica nas novas: o PRD mantém o provedor de identidade (D-AT-cad-08).'),
     ('ok', u'D-AT-calc-07 · DF do Simples sem IBSCBSTot no M0',
      u'<strong>Decidido em 04/12/2026.</strong> O aceite do DF de optante sem o grupo IBSCBSTot, com os totais zerados e a marca, vai para o M0: sem ele, a nota é recusada e o crédito não começa. '
@@ -1076,11 +1062,14 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v3.3</div><div class="ver-desc">'
+  u'28/12/2026 — Base: <strong>Mapa v2.26</strong>. Os cinco itens de <strong>Subgrupos econômicos</strong> (EP-28.5) passam a contar no mapa, porque já estão nos PRDs, e seguem com o selo Novo até a promoção no app. '
+  u'Regra nova: o que sai de proposta e vai para os PRDs entra na mesma entrega no roadmap, no mapa e aqui. Nenhuma faixa nem total muda. <a href="versoes/priorizacao-mvp-v3.2.html">v3.2 arquivada</a>.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v3.2</div><div class="ver-desc">'
   u'23/12/2026 — Entra a funcionalidade <strong>Subgrupos econômicos</strong> (EP-28.5), com cinco itens novos, da <a href="proposta-subgrupos-economicos.html">proposta</a> aprovada nesta data: '
   u'cadastro, filtro global, coluna e filtro nas listagens, roteamento e fila, e política RAD. Fica em <strong>M1</strong>: tira o operador de marcar CNPJ a CNPJ, e a cadeia do crédito fecha sem ela. '
   u'São %d funcionalidades e %d itens; o <strong>M0 não muda</strong> (%d). O mapa só muda quando forem construídos. <a href="versoes/priorizacao-mvp-v3.1.html">v3.1 arquivada</a>.</div></div>'
-  % (TOTAL, N_ITENS, tot['M0']))
+  % (102, 443, 53))   # números da v3.2, congelados
 A(u'<div class="ver-row"><div class="ver-num">v3.1</div><div class="ver-desc">'
   u'23/12/2026 — Base: <strong>Mapa v2.25</strong>, com os PRDs em dia com o tax-rs de 22/12/2026. Entram dois itens já construídos no tax-rs. '
   u'A <a href="prd-conciliacao.html#f-14">importação do arquivo da apuração assistida da CBS</a> vai para “Confronto com a apuração assistida” (EP-06.2), em M0: sem a leitura do ente a cadeia não fecha. '
