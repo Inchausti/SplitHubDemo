@@ -29,9 +29,9 @@ import agregadas as AGR  # noqa: E402  temas, epicos e agregadas (tools/agregada
 DEST = BASE + 'priorizacao-mvp.html'
 XLSX = 'priorizacao-mvp.xlsx'      # planilha de revisao, gerada na mesma execucao
 
-VERSAO = u'v3.3'
+VERSAO = u'v3.4'
 DATA = u'28/12/2026'
-BASE_MAPA = u'Mapa de Funcionalidades v2.26'
+BASE_MAPA = u'Mapa de Funcionalidades v2.27'
 
 # a planilha e aberta fora do site: os links para o PRD precisam ser absolutos
 URL_DOCS = 'https://split-hubhq.github.io/app/docs/'
@@ -154,9 +154,11 @@ FAIXAS = {
     1: ['M0','M0','M0','M0','M2','M0','M2','M2','M2','M0','M0','M0','M0','M0','M1','M1','M1','M1','M1','M1','M0','M0','M0','M0',
         # v2.19: o detalhe do DF e do RF (AV-DF, AV-RF e AV-HU no app), que era NOVAS, e o direito ao credito (calculadora)
         'M0','M0','M0','M0','M0','M0','M0','M0','M0','M0','M1',
-        'M2'],   # v2.21: Visao Geral por valor de parcela
+        'M2',   # v2.21: Visao Geral por valor de parcela
+        'M1'],   # v3.4: fato gerador (EP-09.6)
     2: ['M0','M0','M1','M1','M0','M1','M1','M1','M1','M1',
-        'M1','M1'],   # v2.21: detalhe com abas e particao do debito
+        'M1','M1',   # v2.21: detalhe com abas e particao do debito
+        'M1'],   # v3.4: fato gerador (EP-09.6)
     3: ['M0','M0','M0','M0','M1','M1','M1','M0','M0','M1','M1','M0','M0','M0','M1',
         'M1','M1','M1','M1'],   # v2.21: cancelar guia, a recuperar, cartoes de situacao, abrir a guia (D-PAG-08, D-PAG-09)
     4: ['M0','M0','M0','M0','M0','M1','M0','M1','M0','M1','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M0','M0','M0','M0','M0','M0','M0','M1','M1','M1','M0','M0','M0','M1','M1','M0','M0','M0','M0','M0','M1','M1','M1','M2','M2','M1','M1'],   # v3.3: roteamento e fila por subgrupo
@@ -185,11 +187,12 @@ FAIXAS = {
     16: ['M0','M1','M0','M0','M0','M0','M1','M1','M1','M1','M1','M1','M1','M1','M1'],
     17: ['M2','M2','M2','M2','M2'],
     18: ['M1','M1','M1','M1','M1','M0','M0','M0','M0','M0','M0','M1',
-         'M1','M1','M1','M1','M1','M2','M2','M1','M1','M1','M1','M1','M1'],   # v2.26: automações do Demo do tax-rs (F-14 a F-26)
+         'M1','M1','M1','M1','M1','M2','M2','M1','M1','M1','M1','M1','M1',   # v2.26: automações do Demo do tax-rs (F-14 a F-26)
+         'M0','M1'],   # v3.4: motor (era NOVAS) e tela de escolha
     19: ['M1','M1','M1','M1','M1','M0','M1','M1','M1','M2','M1','M1','M1'],
     20: ['M1','M2','M1','M1','M1','M1','M1','M1','M1','M2','M1','M1','M1','M1','M1'],
     21: ['M0','M0','M0','M1','M0','M1','M0','M1','M0','M1','M1','M1','M2','M1','M1','M2','M1','M1','M2','M1'],
-    22: ['M1'] * 21,
+    22: ['M1'] * 28,   # v3.4: lote 3 (EP-13.5) e o 112150 na competência (EP-09.6)
     23: ['M2', 'M2', 'M2'],   # v2.19: Ferramentas fiscais (D-AT-calc-02)
     24: ['M0'] * 16 + ['M1', 'M1', 'M2'],   # v2.25: Suporte SplitHub, sem SLA no M0 (D-REC-00)
 }
@@ -317,9 +320,6 @@ ROTULO = {'M0': 'M0', 'M1': 'M1', 'M2': 'M2', 'X': 'Fora'}
 # funcionalidades que NAO existem no produto e entram na priorizacao mesmo assim
 NOVAS = {
     18: [
-        (u'Motor de execução das automações', 'c', 'M0', None,
-         u'O que faz a régua disparar: avaliação diária dos registros contra as etapas, respeito ao teto de envios e '
-         u'ao intervalo, e registro do disparo. Não existe hoje — o módulo desenha automações e não executa nenhuma.'),
         (u'Envio de e-mail transacional', 'c', 'M0', None,
          u'Provedor de envio, com registro de entrega e devolução. Serve à régua e também ao convite do fornecedor, '
          u'que hoje é simulado na tela. Sem ele, régua ativa é régua que não cobra ninguém.'),
@@ -362,6 +362,12 @@ NOVO_NO_MAPA = {
     u'Coluna e filtro de subgrupo nas listagens',
     u'Roteamento e fila por subgrupo econômico',
     u'Subgrupo econômico na política RAD',
+    u'Saldo após eventos no registro fiscal',
+    u'Fase, origem do estado e marcos do crédito',
+    u'Efeito de evento no débito',
+    u'Competência a recalcular no PCONT',
+    u'Três pontas na conciliação',
+    u'O 112110 no recolhimento assumido',
 }
 
 # vinculo com o PRD das funcionalidades que ainda nao existem
@@ -1062,6 +1068,9 @@ A(u'</div>')
 # 07 historico
 A(u'<div class="section">')
 A(u'<div class="sec-hdr"><span class="sec-num">09</span><span class="sec-title">Histórico de versões</span></div>')
+A(u'<div class="ver-row"><div class="ver-num">v3.4</div><div class="ver-desc">'
+  u'28/12/2026 — Base: <strong>Mapa v2.27</strong>. Entram dez itens já construídos e o motor das automações passa a contar no mapa. Duas funcionalidades novas, com faixa <strong>M1 provisória, a confirmar</strong>: <strong>Fato gerador separado da emissão</strong> (EP-09.6) e <strong>Efeito dos eventos nos módulos</strong> (EP-13.5, lote 3 em avaliação). '
+  u'A tela de escolha entra em Motor e histórico de automações (EP-30.2). O M0 não muda. <a href="versoes/priorizacao-mvp-v3.3.html">v3.3 arquivada</a>.</div></div>')
 A(u'<div class="ver-row"><div class="ver-num">v3.3</div><div class="ver-desc">'
   u'28/12/2026 — Base: <strong>Mapa v2.26</strong>. Os cinco itens de <strong>Subgrupos econômicos</strong> (EP-28.5) passam a contar no mapa, porque já estão nos PRDs, e seguem com o selo Novo até a promoção no app. '
   u'Regra nova: o que sai de proposta e vai para os PRDs entra na mesma entrega no roadmap, no mapa e aqui. Nenhuma faixa nem total muda. <a href="versoes/priorizacao-mvp-v3.2.html">v3.2 arquivada</a>.</div></div>')
