@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release notes de dezembro · tax-rs · Demo e Live</title>
+<style>
+:root {
+  --bg: #F7F8FA; --sur: #FFFFFF; --sur2: #F0F2F6; --brd: #DDE1EA;
+  --txt1: #131720; --txt2: #4A5568; --txt3: #8A92A3;
+  --teal: #0E9E8E; --teal-d: rgba(14,158,142,.1);
+  --blue: #1D5FCC; --blue-d: rgba(29,95,204,.08);
+  --red: #D63A49; --red-d: rgba(214,58,73,.08);
+  --amber: #B97A10; --amber-d: rgba(185,122,16,.08);
+  --green: #1A7940; --green-d: rgba(26,121,64,.08);
+  --purple: #6B3FA0; --purple-d: rgba(107,63,160,.08);
+  --mono: #EDF0F5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --brd: #262E3F;
+    --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+    --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+    --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+    --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+    --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+    --green: #22C55E; --green-d: rgba(34,197,94,.1);
+    --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+    --mono: #1A2030;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1117; --sur: #161C25; --sur2: #1E2533; --brd: #262E3F;
+  --txt1: #E4E8EF; --txt2: #8A99B4; --txt3: #4F5B73;
+  --teal: #1FBAAA; --teal-d: rgba(31,186,170,.12);
+  --blue: #4D9FFF; --blue-d: rgba(77,159,255,.1);
+  --red: #F04B5C; --red-d: rgba(240,75,92,.1);
+  --amber: #F59E0B; --amber-d: rgba(245,158,11,.1);
+  --green: #22C55E; --green-d: rgba(34,197,94,.1);
+  --purple: #A78BFA; --purple-d: rgba(167,139,250,.1);
+  --mono: #1A2030;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 13px/1.6 'Inter', system-ui, sans-serif; padding: 32px 16px 56px; }
+.doc { max-width: 980px; margin: 0 auto; }
+.back { display: inline-flex; gap: 6px; font-size: 12px; font-weight: 600; color: var(--txt3); text-decoration: none; margin-bottom: 20px; }
+.back:hover { color: var(--teal); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--teal); margin-bottom: 8px; }
+h1 { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.lead { font-size: 14px; color: var(--txt2); max-width: 780px; margin-bottom: 18px; }
+.lead strong { color: var(--txt1); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 11px 16px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 18px; font-size: 11.5px; align-items: center; }
+.meta span { color: var(--txt3); }
+.meta span b { color: var(--txt1); }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); }
+.chip.info { background: var(--blue-d); color: var(--blue); }
+.chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.doc { background: var(--purple-d); color: var(--purple); }
+
+/* grades: só em classe, nunca inline (skill responsividade) */
+.g5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+@media (max-width: 900px) { .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g3 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: minmax(0, 1fr); } }
+
+.kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.kpi-k { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); margin-bottom: 4px; }
+.kpi-v { font-size: 22px; font-weight: 800; color: var(--txt1); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi-v s { font-size: 13px; font-weight: 600; color: var(--txt3); margin-right: 3px; }
+.kpi-v .seta { font-size: 13px; color: var(--txt3); margin-right: 3px; }
+.kpi-d { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+
+h2 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--txt3); margin: 0 0 10px; }
+
+/* um dia por coluna */
+.dia { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.dia-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--brd); }
+.dia-d { font-size: 15px; font-weight: 800; color: var(--txt1); }
+.dia-s { font-size: 11px; color: var(--txt3); }
+.dia ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.dia li { font-size: 12px; color: var(--txt2); }
+.dia li .chip { margin-right: 4px; }
+.dia li strong { color: var(--txt1); }
+
+/* uma entrega por bloco */
+.entrega { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.entrega-h { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 11px 16px; background: var(--sur2); border-bottom: 1px solid var(--brd); }
+.entrega-t { font-size: 14px; font-weight: 800; color: var(--txt1); }
+.entrega-r { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--txt3); white-space: nowrap; }
+.pk { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; color: var(--teal); background: var(--teal-d); border-radius: 4px; padding: 1px 7px; }
+.entrega-b { padding: 12px 16px; }
+.entrega-b > p { font-size: 12.5px; color: var(--txt2); margin-bottom: 8px; }
+.entrega-b > p strong { color: var(--txt1); }
+.itens { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.itens li { font-size: 12.5px; color: var(--txt2); position: relative; padding-left: 13px; }
+.itens li::before { content: "·"; color: var(--teal); font-weight: 900; position: absolute; left: 2px; top: 0; }
+.itens li strong { color: var(--txt1); }
+.limite { font-size: 11.5px; color: var(--txt3); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--brd); }
+.limite b { color: var(--amber); font-weight: 700; }
+.entrega-b a, .lista a { color: var(--blue); text-decoration: none; }
+.entrega-b a:hover, .lista a:hover { text-decoration: underline; }
+
+.box { background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.box-t { font-size: 13.5px; font-weight: 800; color: var(--txt1); margin-bottom: 8px; }
+.lista { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.lista li { font-size: 12.5px; color: var(--txt2); position: relative; padding-left: 13px; }
+.lista li::before { content: "·"; color: var(--purple); font-weight: 900; position: absolute; left: 2px; top: 0; }
+.lista.pend li::before { color: var(--amber); }
+.lista li strong { color: var(--txt1); }
+code { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: var(--mono); border-radius: 3px; padding: 0 4px; color: var(--txt1); overflow-wrap: anywhere; }
+
+.rodape { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11.5px; color: var(--txt3); border-top: 1px solid var(--brd); padding-top: 12px; }
+.rodape a { color: var(--blue); text-decoration: none; }
+.rodape a:hover { text-decoration: underline; }
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: var(--sur); padding: 0; font-size: 11px; }
+  .back { display: none; }
+  h1 { font-size: 20px; }
+  .lead { font-size: 12px; margin-bottom: 10px; }
+  .meta, .g5, .g3, .g2 { margin-bottom: 10px; }
+  .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  h2 { break-after: avoid; }
+  .kpi { padding: 8px 10px; } .kpi-v { font-size: 17px; }
+  .entrega-b, .box, .dia { padding: 9px 12px; }
+  .itens li, .lista li, .dia li, .entrega-b > p { font-size: 11px; }
+  .entrega, .box, .dia, .kpi { break-inside: avoid; }
+}
+
+/* Responsivo — padrão de projeto */
+pre { overflow-x: auto; }
+pre code { overflow-wrap: normal; }
+
+/* release notes por ambiente */
+.chip.doc { margin: 0; max-width: none; }
+.chip.nada { background: var(--sur2); color: var(--txt2); }
+.nav-amb { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0; margin-bottom: 12px; background: var(--bg); }
+.nav-amb button { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--txt2); background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 9px 16px; min-height: 40px; cursor: pointer; }
+.nav-amb button:hover { color: var(--teal); }
+.nav-amb button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.nav-amb button[aria-pressed="true"] { color: var(--teal); background: var(--teal-d); border-color: var(--teal); }
+.amb { margin-bottom: 26px; }
+.amb-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 6px 0 4px; }
+.amb-t { font-size: 20px; font-weight: 800; color: var(--txt1); text-transform: none; letter-spacing: 0; margin: 0; }
+.amb-s { font-size: 12px; color: var(--txt3); }
+.amb-p { font-size: 13px; color: var(--txt2); max-width: 780px; margin-bottom: 12px; }
+.amb h3 { font-size: 13.5px; font-weight: 800; color: var(--txt1); margin: 18px 0 4px; }
+.entrega { scroll-margin-top: 72px; }
+.entrega-r { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.limite { color: var(--txt2); }
+.rola { overflow-x: auto; background: var(--sur); border: 1px solid var(--brd); border-radius: 10px; margin-bottom: 22px; }
+.rola table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rola th, .rola td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--brd); color: var(--txt2); font-weight: 400; vertical-align: top; }
+.rola thead th { font-size: 11px; font-weight: 700; color: var(--txt3); background: var(--sur2); }
+.rola tbody th { color: var(--txt1); font-weight: 600; }
+.rola tbody tr:last-child > * { border-bottom: 0; }
+.rola a { text-decoration: none; }
+.rola a:hover .chip { text-decoration: underline; }
+details.prs { margin-bottom: 22px; }
+details.prs summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--txt1); padding: 10px 0; }
+details.prs td:first-child, details.prs td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+@media (max-width: 900px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .entrega-r { margin-left: 0; flex-basis: 100%; } .rola th, .rola td { padding: 8px 10px; } }
+[hidden] { display: none !important; }
+@media print { .nav-amb { display: none; } .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="doc">
+  <a class="back" href="prds.html#sec-taxrs">← Hub de PRDs</a>
+  <div class="eyebrow">Release notes · tax-rs · 01/12 a 28/12/2026</div>
+  <h1>Dezembro no Demo e no Live</h1>
+  <p class="lead">No <strong>Live</strong>, os clientes com dados reais passaram a ter Débitos e Pagamentos RAD, e PCONT, Importação de DFs e Suporte abrem por liberação. No <strong>Demo</strong>, entraram o visual novo, a calculadora da Receita Federal, o Suporte e o fato gerador separado da emissão. Calculadora e Automações já têm código no Live, mas ainda não funcionam para nenhum cliente.</p>
+
+  <div class="meta">
+    <span class="chip ok">Publicado no staging</span>
+    <span>Base <b>main do tax-rs</b>, commit <code>3dc988ad</code></span>
+    <span>Conferido em <b>28/12/2026</b></span>
+  </div>
+
+  <div class="g4">
+    <div class="kpi"><div class="kpi-k">PRs no mês</div><div class="kpi-v">111</div><div class="kpi-d">45 mexem no Demo e 75 no Live; 20 contam nos dois e 11 são de base</div></div>
+    <div class="kpi"><div class="kpi-k">Telas abertas a todo o Live</div><div class="kpi-v">2</div><div class="kpi-d">Débitos e Pagamentos RAD</div></div>
+    <div class="kpi"><div class="kpi-k">Telas do Live por liberação</div><div class="kpi-v">5</div><div class="kpi-d">PCONT, Ingestão, Suporte e as duas da Execução RAD</div></div>
+    <div class="kpi"><div class="kpi-k">Tipos de inconsistência no Live</div><div class="kpi-v"><s>25</s><span class="seta">→</span>51</div><div class="kpi-d">44 com detecção automática, antes 17</div></div>
+  </div>
+
+  <h2>Situação por ambiente</h2>
+  <p class="amb-p"><strong>Por liberação</strong>: o administrador da plataforma liga o recurso para cada cliente. <strong>Em avaliação</strong>: só aparece no servidor local. <strong>Já existia</strong>: o Demo tinha a tela antes de dezembro.</p>
+  <div class="rola">
+    <table>
+      <thead><tr><th scope="col">Entrega</th><th scope="col">Demo</th><th scope="col">Live</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Crédito por valor e por tributo</th><td><span class="chip nada">Já existia</span></td><td><a href="#l-part"><span class="chip ok">Disponível</span></a></td></tr>
+        <tr><th scope="row">Débitos</th><td><a href="#d-cred"><span class="chip ok">Disponível</span></a></td><td><a href="#l-deb"><span class="chip ok">Disponível</span></a></td></tr>
+        <tr><th scope="row">Pagamentos RAD</th><td><a href="#d-corr"><span class="chip nada">Já existia</span></a></td><td><a href="#l-rad"><span class="chip ok">Disponível</span></a></td></tr>
+        <tr><th scope="row">Execução programada de RAD</th><td><span class="chip nada">Já existia</span></td><td><a href="#l-exec"><span class="chip info">Por liberação</span></a></td></tr>
+        <tr><th scope="row">Conciliação com a jornada na linha</th><td><a href="#d-conc"><span class="chip ok">Disponível</span></a></td><td><a href="#l-conc"><span class="chip info">Com o visual novo</span></a></td></tr>
+        <tr><th scope="row">Inconsistências: problema explicado e tipos novos</th><td><a href="#d-inc"><span class="chip ok">Disponível</span></a></td><td><a href="#l-inc"><span class="chip ok">Disponível</span></a></td></tr>
+        <tr><th scope="row">NF de transferência</th><td><a href="#d-inc"><span class="chip doc">Só exemplos</span></a></td><td><a href="#l-transf"><span class="chip ok">Disponível</span></a></td></tr>
+        <tr><th scope="row">PCONT</th><td><a href="#d-pcont"><span class="chip ok">Disponível</span></a></td><td><a href="#l-pcont"><span class="chip info">Por liberação</span></a></td></tr>
+        <tr><th scope="row">Importação de DFs</th><td><a href="#d-pcont"><span class="chip nada">Já existia</span></a></td><td><a href="#l-ing"><span class="chip info">Por liberação</span></a></td></tr>
+        <tr><th scope="row">Apuração assistida da CBS por arquivo</th><td><a href="#d-pcont"><span class="chip doc">Só exemplos</span></a></td><td><a href="#l-cbs"><span class="chip doc">Pelo Admin</span></a></td></tr>
+        <tr><th scope="row">Suporte SplitHub</th><td><a href="#d-sup"><span class="chip ok">Disponível</span></a></td><td><a href="#l-sup"><span class="chip info">Por liberação</span></a></td></tr>
+        <tr><th scope="row">Visual novo</th><td><a href="#d-visual"><span class="chip ok">Disponível</span></a></td><td><a href="#d-visual"><span class="chip info">Por interruptor</span></a></td></tr>
+        <tr><th scope="row">Calculadora da Receita Federal</th><td><a href="#d-calc"><span class="chip ok">Disponível</span></a></td><td><a href="#l-calc"><span class="chip warn">Desligado</span></a></td></tr>
+        <tr><th scope="row">Fato gerador separado da emissão</th><td><a href="#d-fg"><span class="chip ok">Disponível</span></a></td><td><span class="chip nada">Não tem</span></td></tr>
+        <tr><th scope="row">Automações</th><td><a href="#d-auto"><span class="chip warn">Em avaliação</span></a></td><td><a href="#l-auto"><span class="chip warn">Em breve</span></a></td></tr>
+        <tr><th scope="row">Subgrupos econômicos</th><td><a href="#d-subg"><span class="chip warn">Em avaliação</span></a></td><td><span class="chip nada">Não tem</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="nav-amb" role="group" aria-label="Ambiente">
+    <button type="button" data-ver="tudo" aria-pressed="true">Demo e Live</button>
+    <button type="button" data-ver="demo" aria-pressed="false">Só Demo</button>
+    <button type="button" data-ver="live" aria-pressed="false">Só Live</button>
+  </div>
+
+  <section class="amb" id="demo" data-amb="demo">
+    <div class="amb-h"><h2 class="amb-t">Demo</h2><span class="amb-s">45 PRs</span></div>
+    <p class="amb-p">Cliente em modo demonstração, com base de exemplo. Serve para apresentar o produto.</p>
+  <div class="entrega" id="d-visual">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Visual novo do design system</span><span class="chip ok">Demo publicado</span><span class="entrega-r">02 a 03/12 · #79 #82 #83 #84 #85 #86</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Cores, botões, campos, cartões, tabelas, janelas e login</strong> no desenho novo. Nenhuma tela, texto ou menu mudou de lugar.</li>
+        <li><strong>Status em oito famílias</strong> de cor, iguais em todas as telas, e ícones novos no menu.</li>
+        <li><strong>Listagens em 13 px</strong>, com uma fonte e um tamanho só, inclusive nos números.</li>
+      </ul>
+      <div class="limite"><b>No Live:</b> depende de um interruptor global no Admin, com três posições: desligado, só Demo ou todos. Ele nasce em “só Demo”.</div>
+    </div>
+  </div>
+  <div class="entrega" id="d-calc">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Calculadora da Receita Federal</span><span class="chip ok">Demo publicado</span><span class="entrega-r">01 a 03/12 · #66 #88 #98</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Conciliação</strong>: a conferência do cálculo aparece como primeira etapa da CAPUR, por tributo, com o reprocessamento por lista.</li>
+        <li><strong>Inconsistências</strong>: a divergência de cálculo entra no Kanban e na Listagem, com e-mail ao fornecedor e pausa da CAPUR até resolver.</li>
+        <li><strong>Ferramentas fiscais</strong>: Validador de DF-e e Tabelas oficiais (cClassTrib, NCM e NBS).</li>
+        <li><strong>Direito ao crédito e Simples Nacional</strong>, com NF-e de exemplo e a comparação entre o regime do documento e o cadastro do fornecedor.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="d-conc">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Conciliação numa lista só, com a jornada na linha</span><span class="chip ok">Demo publicado</span><span class="entrega-r">03 a 22/12 · #87 #89 #90 #95 #166 #169</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Jornada em cinco pontos</strong> em cada DF, com “Onde parou” e o filtro “Parado em”.</li>
+        <li><strong>Divergência com números</strong>: o que era esperado, o que veio e o link da inconsistência.</li>
+        <li><strong>CAPUR por tributo</strong>: a CBS pode estar conciliada pela Receita Federal com o IBS ainda esperando o Comitê Gestor.</li>
+        <li><strong>Contagens por tributo</strong> no Dashboard, com “aguardando apuração” separado de “aguardando pagamento”.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="d-sup">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Suporte SplitHub</span><span class="chip ok">Demo publicado</span><span class="entrega-r">03 a 08/12 · #105 #119</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Módulo novo no menu</strong>, com Visão geral, Kanban, Chamados e Novo chamado.</li>
+        <li><strong>Detalhe do chamado</strong> com conversa, anexos, prazos por severidade e pesquisa de satisfação.</li>
+        <li><strong>Painel “Simular a Positivo”</strong>, para mostrar o atendimento de ponta a ponta sem integração.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="d-fg">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Fato gerador separado da emissão</span><span class="chip ok">Demo publicado</span><span class="entrega-r">23/12 · #174</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li>Cada DF e RF passa a ter <strong>data do fato gerador, competência e gatilho</strong>, com histórico e filtro.</li>
+        <li><strong>Período, vencimento, prescrição e compensação</strong> contam pela competência. “Data NF” continua pela emissão.</li>
+        <li>O <strong>evento 112150</strong> move a competência sem recalcular o valor, e o 110001 desfaz. Se o período de origem já fechou, nasce um alerta.</li>
+      </ul>
+      <div class="limite"><b>Só no Demo:</b> no Live, o fato gerador continua igual à data de emissão. As regras de serviço contínuo e de virada de ano ainda dependem de confirmação fiscal.</div>
+    </div>
+  </div>
+  <div class="entrega" id="d-inc">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Inconsistências: problema explicado e tipos novos</span><span class="chip ok">Demo publicado</span><span class="entrega-r">03 a 23/12 · #94 #99 #100 #127 #136 #138 #163 #165 #167 #173</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>“Entenda o problema”</strong> no card: o que aconteceu, como foi detectado, o impacto e o que encerra, com a memória de cálculo.</li>
+        <li><strong>DF sem CBS ou sem IBS destacado</strong>, uma ocorrência por tributo. Zero justificado (imunidade, redução de 100%, monofásica ou arredondamento) vira só alerta.</li>
+        <li><strong>Divergências com a apuração assistida</strong>: modelo, emissão, período, contribuinte e sentido do registro.</li>
+        <li><strong>Transferência entre estabelecimentos</strong>: quatro tipos de ocorrência e a família G, Cadastro e vínculo.</li>
+        <li><strong>Documento recusado</strong> mostra o IBS e a CBS separados, nunca somados.</li>
+      </ul>
+      <div class="limite"><b>Ainda não:</b> a transferência aparece em quatro cartões de exemplo. O filtro Fluxo já está nas listagens, mas a base ainda não tem notas de transferência.</div>
+    </div>
+  </div>
+  <div class="entrega" id="d-cred">
+    <div class="entrega-h"><span class="chip info">Melhoria</span><span class="entrega-t">Crédito, Débito e detalhe do documento</span><span class="chip ok">Demo publicado</span><span class="entrega-r">01 a 21/12 · #65 #69 #73 #74 #124 #135</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Card Vencido</strong> no lugar de “A Apropriar · CP” e “A Apropriar · LP”.</li>
+        <li><strong>Histórico e Apuração numa aba só</strong>, com um cartão por tributo e um CSV único.</li>
+        <li><strong>Escriturado × apurado pelo ente</strong>, com a diferença, no detalhe do DF e do RF.</li>
+        <li><strong>Débito</strong>: gestor de colunas e exportação em CSV na lista de RFs.</li>
+        <li>O <strong>período do cabeçalho</strong> passa a filtrar também os Documentos Fiscais.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="d-pcont">
+    <div class="entrega-h"><span class="chip info">Melhoria</span><span class="entrega-t">PCONT, Início e Configurações</span><span class="chip ok">Demo publicado</span><span class="entrega-r">09 a 22/12 · #120 #127 #156 #166 #168</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>PCONT</strong> abre na empresa com mais estabelecimentos, identifica a matriz pela numeração /0001 e mostra quando falta o arquivo da apuração. A emissão de guias de exemplo continua.</li>
+        <li><strong>Início</strong>: o ranking de fornecedores usa a mesma regra do Live, e o bloco de texto fixo “Inteligência SplitHub” saiu.</li>
+        <li><strong>Limpar movimento</strong>: o Administrador esvazia a base de exemplo e mantém cadastro e configuração. Recarregar a página desfaz.</li>
+        <li><strong>Importação de DFs</strong> mostra duas execuções de exemplo da apuração assistida da CBS.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="d-corr">
+    <div class="entrega-h"><span class="chip warn">Correção</span><span class="entrega-t">Correções</span><span class="chip ok">Demo publicado</span><span class="entrega-r">03 a 09/12 · #106 #113 #114 #120</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li>A <strong>guia RAD paga</strong> volta a abrir pelo “Concluído”.</li>
+        <li>A <strong>importação de eventos por CSV</strong> grava a impressão digital do arquivo certo.</li>
+        <li><strong>Captura SEFAZ</strong> avisa que está em construção na demonstração, e a tela de login perdeu o rodapé de acesso restrito.</li>
+      </ul>
+    </div>
+  </div>
+
+    <h3>Pronto, mas em avaliação</h3>
+    <p class="amb-p">Estes dois pacotes estão na main, mas só aparecem no servidor local. No Demo publicado, ficam desligados até a aprovação.</p>
+  <div class="entrega" id="d-auto">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Automações</span><span class="chip warn">Em avaliação</span><span class="entrega-r">21 a 28/12 · #126 #176</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Três automações</strong>: relatórios agendados, chamados no ITSM do cliente e régua de cobrança, cada uma com assistente, execuções e auditoria.</li>
+        <li><strong>Régua em editor visual</strong>, com várias réguas por escopo, prévia da mensagem, simulação e fila de recolhimento por RAD.</li>
+        <li><strong>Tela de escolha</strong> com um cartão por automação no lugar das abas.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="d-subg">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Subgrupos econômicos</span><span class="chip warn">Em avaliação</span><span class="entrega-r">28/12 · #177</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Cadastro em Organização</strong>, com o efeito antes de salvar, onde é usado, arquivamento e auditoria.</li>
+        <li><strong>Subgrupo no filtro do cabeçalho</strong> e como coluna e filtro em Crédito, Débito, Conciliação e Eventos.</li>
+        <li><strong>Critério</strong> no roteamento das inconsistências, nas políticas de Execução RAD e nas Automações.</li>
+      </ul>
+    </div>
+  </div>
+  </section>
+
+  <section class="amb" id="live" data-amb="live">
+    <div class="amb-h"><h2 class="amb-t">Live</h2><span class="amb-s">75 PRs</span></div>
+    <p class="amb-p">Cliente com dados reais. “Todos os clientes” vale sem ação de ninguém. “Por liberação” só aparece depois que o administrador da plataforma liga o recurso para o cliente.</p>
+  <div class="entrega" id="l-part">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Crédito por valor e por tributo</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">01/12 · #65</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Saldo em parcelas</strong>: cada crédito mostra quanto está a apropriar, disponível, utilizado, glosado, suspenso ou prescrito, com prazo e alertas por parcela.</li>
+        <li><strong>Glosa parcial</strong> com valor, responsável e impugnação pela tela.</li>
+        <li><strong>Visão Geral e Início</strong> somam pelo valor das parcelas, não mais pelo documento inteiro.</li>
+        <li><strong>Conciliação por tributo</strong>: reconhecido, pago e diferença, parcela por parcela.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-deb">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Débitos abertos no Live</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">01 a 16/12 · #65 #103 #108 #124</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Tela nova para clientes com dados reais</strong>: Visão Geral, Registros Fiscais, Documentos Fiscais e detalhe com abas.</li>
+        <li><strong>Débito por valor</strong>: devido, liquidado, suspenso, exigível e em análise pelo órgão.</li>
+        <li><strong>Extinção por meio e por mês</strong>, contando as parciais, com filtro por parcela e data por tributo.</li>
+        <li><strong>Gráficos</strong> em R$ mil ou em reais quando o valor é pequeno. O clique na fatia abre a lista filtrada.</li>
+      </ul>
+      <div class="limite"><b>Provisório:</b> parte dos filtros e das colunas segue sugestões ainda sem confirmação do produto.</div>
+    </div>
+  </div>
+  <div class="entrega" id="l-rad">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Pagamentos RAD</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">01 a 28/12 · #65 #77 #101 #102 #104 #109 #175</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Assumir por tributo e por valor</strong>, sem passar do que falta apropriar.</li>
+        <li><strong>Lista de guias</strong> com A vencer, Com Flag, Atrasados e Confirmados, comprovante e quem agiu. A guia abre em janela própria, com PDF simulado.</li>
+        <li><strong>Cancelar guia</strong> com motivo, e a aba <strong>A recuperar</strong> para o valor pago a mais ao fornecedor.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-exec">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Execução programada de RAD</span><span class="chip info">Por liberação: Emissão RAD simulada</span><span class="entrega-r">02/12 · #77</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Políticas de execução</strong> por CNPJ, contrato ou valor, com histórico do que mudou.</li>
+        <li><strong>Prévia do lote e fila de aprovação</strong>: aprovar, recusar, antecipar e excluir, só para quem administra.</li>
+        <li><strong>ERP</strong> pode ler a guia simulada e devolver o comprovante, numa integração desligada por padrão.</li>
+      </ul>
+      <div class="limite"><b>Simulado:</b> a emissão só vale fora de produção. O aviso ao fornecedor é registrado, mas não é enviado, porque falta provedor de e-mail.</div>
+    </div>
+  </div>
+  <div class="entrega" id="l-pcont">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">PCONT</span><span class="chip info">Por liberação: PCONT</span><span class="entrega-r">09 a 21/12 · #120 #124 #141 #142 #146 #147 #151 #154</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Competência por raiz do CNPJ e por tributo</strong>, com as etapas E1 a E8, prazos, entrega da DeRE e feriados da matriz.</li>
+        <li><strong>Demonstrativo SplitHub × ente</strong>, com divergências por documento, chamado em Inconsistências e decisão registrada.</li>
+        <li><strong>Abas Histórico, Auditoria e Apuração art. 53</strong>, com trilha encadeada e CSV.</li>
+        <li>Desde 21/12, lê o <strong>arquivo da apuração assistida da CBS</strong> e avisa quando o arquivo da raiz ainda não chegou.</li>
+      </ul>
+      <div class="limite"><b>Guias:</b> a emissão foi construída como simulação e retirada em 21/12. A aba diz “Emissão indisponível (Em construção)”, e as guias já emitidas levam “Sem valor para pagamento”.</div>
+    </div>
+  </div>
+  <div class="entrega" id="l-ing">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Importação de DFs</span><span class="chip info">Por liberação: Ingestão</span><span class="entrega-r">09 a 22/12 · #120 #124 #128 #132 #133 #161</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Tela de Ingestão</strong> com indicadores, volume, importados e recusados na mesma lista e detalhe de cada documento.</li>
+        <li><strong>Importar por arquivo</strong> pelo portal (XML, ZIP ou CSV): prévia, confirmar ou cancelar.</li>
+        <li><strong>Aceita mais casos reais</strong>: NF-e sem IBS e CBS, destinatário estrangeiro e o tributo do CT-e.</li>
+        <li><strong>Recusa</strong> documento de estabelecimento inativo e abre a ocorrência.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-cbs">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Apuração assistida da CBS por arquivo</span><span class="chip doc">Admin da plataforma</span><span class="entrega-r">18 a 20/12 · #125 #127</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Importação dos arquivos da Receita Federal</strong> (créditos, débitos, pagamentos e recolhimentos), só para os DFs que o cliente tem.</li>
+        <li><strong>Conferência</strong> de valor, modelo, emissão, período, contribuinte e sentido. Cada divergência abre a sua ocorrência.</li>
+        <li><strong>Espera pelo arquivo</strong>: enquanto o arquivo da raiz não chega, a CAPUR fica pendente e não vira “DF sem registro”.</li>
+      </ul>
+      <div class="limite"><b>IBS:</b> segue aguardando o arquivo do Comitê Gestor. A importação é recusada em produção por enquanto.</div>
+    </div>
+  </div>
+  <div class="entrega" id="l-conc">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Conciliação com a jornada na linha</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">03 a 21/12 · #90 #95 #97 #145 #149</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Mesma lista do Demo</strong>: cinco pontos, “Onde parou”, filtro “Parado em” com contagem e a divergência com números.</li>
+        <li><strong>CAPUR e CFIN por tributo</strong> na lista, no detalhe e no Dashboard. A CBS conciliada não fica mais escondida pelo IBS pendente.</li>
+      </ul>
+      <div class="limite"><b>Condição:</b> a jornada e o filtro “Parado em” aparecem com o visual novo ligado para o cliente.</div>
+    </div>
+  </div>
+  <div class="entrega" id="l-transf">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">NF de transferência entre estabelecimentos</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">21 a 22/12 · #129 #131 #133 #136 #137 #139 #160 #162 #163</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Uma nota, duas pontas</strong>: a saída fica no emitente e a entrada no destinatário, com coluna e filtro Fluxo e link para a outra ponta. Antes, a nota era recusada.</li>
+        <li><strong>Quatro ocorrências próprias</strong>, entre elas tributo destacado e estabelecimento não cadastrado, que fecha com o cadastro.</li>
+        <li><strong>CT-e</strong> ligado à nota que transportou, com o tomador como destinatário.</li>
+        <li>A transferência <strong>não conta como fornecedor</strong> no ranking, e os DFs antigos da mesma raiz podem ser convertidos, com simulação antes.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-inc">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Inconsistências</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">01 a 23/12 · #65 #94 #96 #99 #100 #120 #127 #143 #148 #152 #153 #157 #158 #159 #173</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>“Entenda o problema” e memória de cálculo</strong> montados a partir do dado real e guardados com versão.</li>
+        <li><strong>Tipos novos</strong>: crédito por parcela, reconhecido × pago, DF sem CBS ou IBS destacado e entrega ao ERP esgotada.</li>
+        <li><strong>Ocorrência vale o tributo</strong>, não o total da nota, e nasce na data em que foi detectada. IBS e CBS aparecem separados.</li>
+        <li><strong>Ocorrência resolvida</strong> só reabre quando a causa some e volta.</li>
+        <li><strong>SLA</strong> virou recurso à parte, desligado por padrão em todos os clientes.</li>
+        <li><strong>Quadro</strong>: “Ag. Terceiro” com a data, chamado reaberto ou ligado a outro e ordem por prazo, que depende do recurso SLA.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-det">
+    <div class="entrega-h"><span class="chip info">Melhoria</span><span class="entrega-t">Detalhe do documento e Início</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">01 a 21/12 · #71 #72 #73 #110 #111 #112 #114 #135 #144 #150</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Histórico e Apuração numa aba só</strong>, com os movimentos sob a linha do órgão.</li>
+        <li><strong>Escriturado × apurado pelo ente</strong>, com a data de chegada do arquivo.</li>
+        <li><strong>Valores do DF</strong> fecham: líquido é o total menos o IBS e a CBS. Total informado abaixo do valor da nota é ignorado.</li>
+        <li><strong>Card Vencido</strong> no lugar de “A Apropriar · CP” e “A Apropriar · LP”.</li>
+        <li><strong>Início</strong> abre sem filtro de período, mostra os DFs a apropriar pelo vencimento e não exibe mais textos de demonstração. O login perdeu o rodapé de acesso restrito.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-sup">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Suporte SplitHub</span><span class="chip info">Por liberação: Suporte</span><span class="entrega-r">08/12 · #115 #116 #117 #118</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Abrir, responder, anexar, aceitar e reabrir</strong> chamados com dados reais, por permissão.</li>
+        <li><strong>Sincronização com o ITSM da Positivo</strong> nos dois sentidos, com fila de saída e reconciliação de hora em hora.</li>
+        <li><strong>Aba no Admin</strong> para cadastrar a integração de cada cliente.</li>
+      </ul>
+      <div class="limite"><b>Depende de configuração:</b> sem o endereço do ITSM no ambiente, os chamados ficam na fila de saída.</div>
+    </div>
+  </div>
+  <div class="entrega" id="l-contr">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Contratos</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">02/12 · #81</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li>Ao gravar um contrato que muda o método, a tela <strong>pergunta se ajusta os DFs em aberto ou só os novos</strong>, com a prévia de quantos mudam.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-admin">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Administração da plataforma</span><span class="chip doc">Admin da plataforma</span><span class="entrega-r">01 a 18/12 · #70 #75 #76 #79 #80 #125</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Reaplicar contratos</strong> aos DFs já registrados de um cliente de teste.</li>
+        <li><strong>Limpar movimento</strong> de um cliente, com prévia e confirmação, mantendo cadastro e configuração. Bloqueado em produção.</li>
+        <li><strong>Importar DFs no Simulado</strong>: seletor de arquivos visível, até 50 MB, sem o selo “Emulado”.</li>
+        <li><strong>Interruptor do visual novo</strong> para todos os clientes.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="entrega" id="l-estab">
+    <div class="entrega-h"><span class="chip warn">Correção</span><span class="entrega-t">Estabilidade</span><span class="chip ok">Todos os clientes</span><span class="entrega-r">22 a 28/12 · #134 #164 #170 #171 #175</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Gravações sob carga</strong> não esperam mais uma conexão livre até estourar o tempo.</li>
+        <li><strong>Conciliação</strong>: documento removido não volta, ocorrência não se perde se o processamento falhar no meio e o cancelamento da guia RAD não é desfeito.</li>
+        <li><strong>Débito do mesmo CNPJ</strong> volta a receber a CAPUR que tinha ficado sem registro.</li>
+        <li><strong>Testes automáticos</strong> voltaram a rodar em todo PR.</li>
+      </ul>
+    </div>
+  </div>
+
+    <h3>Construído, mas ainda desligado</h3>
+    <p class="amb-p">O código está no ambiente, e nenhum cliente usa ainda.</p>
+  <div class="entrega" id="l-calc">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Calculadora da Receita Federal</span><span class="chip warn">Ainda desligado</span><span class="entrega-r">03 a 22/12 · #88 #91 #134 #164</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Conferência de cada documento</strong> na calculadora oficial, com a primeira etapa da CAPUR, crédito esperado e Simples Nacional.</li>
+        <li><strong>Validador de DF-e, Tabelas oficiais e Conferência de cálculo</strong>, com configuração e tolerância por cliente.</li>
+      </ul>
+      <div class="limite"><b>Para ligar:</b> o ambiente precisa receber o endereço e as credenciais da calculadora, num PR próprio, e depois o recurso é liberado por cliente. Sem o recurso, nada dela aparece no Live.</div>
+    </div>
+  </div>
+  <div class="entrega" id="l-auto">
+    <div class="entrega-h"><span class="chip ok">Novo</span><span class="entrega-t">Automações</span><span class="chip warn">Ainda desligado</span><span class="entrega-r">28/12 · #175 #176</span></div>
+    <div class="entrega-b">
+      <ul class="itens">
+        <li><strong>Motor de execução</strong> pronto: agenda, novas tentativas, falhas a tratar, trilha e parada geral.</li>
+        <li><strong>Tela</strong> aberta em Configurações, com as três automações marcadas “Em breve”.</li>
+      </ul>
+      <div class="limite"><b>Para ligar:</b> falta construir cada automação sobre o motor. Hoje nenhuma executa.</div>
+    </div>
+  </div>
+  </section>
+
+  <h2>O mês em cinco momentos</h2>
+  <div class="g3">
+    <div class="dia"><div class="dia-h"><span class="dia-d">01 a 04/12</span><span class="dia-s">48 PRs</span></div><ul>
+      <li><strong>Live</strong>: crédito por valor, Débitos, Pagamentos RAD e memória de cálculo.</li>
+      <li><strong>Demo</strong>: visual novo, calculadora e Conciliação numa lista só.</li></ul></div>
+    <div class="dia"><div class="dia-h"><span class="dia-d">08 a 10/12</span><span class="dia-s">9 PRs</span></div><ul>
+      <li><strong>Live</strong>: Suporte SplitHub, PCONT e Ingestão.</li>
+      <li>A publicação parou em 08/12 e voltou em 09/12, com o <strong>#121</strong>.</li></ul></div>
+    <div class="dia"><div class="dia-h"><span class="dia-d">16 a 20/12</span><span class="dia-s">3 PRs</span></div><ul>
+      <li><strong>Live</strong>: importação por arquivo e apuração assistida da CBS.</li>
+      <li><strong>Demo e Live</strong>: DF sem CBS ou sem IBS destacado.</li></ul></div>
+    <div class="dia"><div class="dia-h"><span class="dia-d">21 a 23/12</span><span class="dia-s">48 PRs</span></div><ul>
+      <li><strong>Live</strong>: NF de transferência e correções achadas com dados reais.</li>
+      <li><strong>Demo</strong>: Automações em avaliação, fato gerador e paridade com o Live.</li></ul></div>
+    <div class="dia"><div class="dia-h"><span class="dia-d">28/12</span><span class="dia-s">3 PRs</span></div><ul>
+      <li><strong>Live</strong>: motor das Automações.</li>
+      <li><strong>Demo</strong>: Subgrupos econômicos em avaliação.</li></ul></div>
+  </div>
+
+  <h2>Critério e lista completa</h2>
+  <div class="box" style="margin-bottom:12px">
+    <ul class="lista">
+      <li>Conta o que entrou na <strong>main do tax-rs de 01/12 a 28/12</strong>. O staging publica esse mesmo commit. O que entrar de 29 a 31/12 não está aqui.</li>
+      <li><strong>Ficou fora, por ter entrado em 30/11</strong>: Inconsistências e Atendimento no Live, funcionalidades por cliente no Admin e a primeira versão da calculadora no Demo.</li>
+      <li>“Base” são os PRs de testes, documentação e publicação, sem efeito nas telas.</li>
+      <li>O relatório vem do código, dos PRs e das decisões registradas. Quais recursos estão ligados em cada cliente não foi conferido.</li>
+    </ul>
+  </div>
+  <details class="prs">
+    <summary>Ver os 111 PRs do mês</summary>
+    <div class="rola">
+      <table>
+        <thead><tr><th scope="col">PR</th><th scope="col">Data</th><th scope="col">O que mudou</th><th scope="col">Ambiente</th></tr></thead>
+        <tbody>
+        <tr data-amb="D"><td>#177</td><td>28/12</td><td>Subgrupos econômicos no Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="A"><td>#176</td><td>28/12</td><td>Tela de escolha no Demo e no Live</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#175</td><td>28/12</td><td>Motor de execução das Automações no Live</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#173</td><td>23/12</td><td>Documento recusado com IBS e CBS separados</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="D"><td>#174</td><td>23/12</td><td>Fato gerador separado da emissão, com competência e gatilho</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="B"><td>#172</td><td>23/12</td><td>Teste do Portal do Fornecedor</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="L"><td>#171</td><td>23/12</td><td>CAPUR da NF-e do mesmo CNPJ religada ao débito</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#170</td><td>22/12</td><td>Encerrar sessões e recalcular não travam mais sob carga</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#134</td><td>22/12</td><td>Testes em todo PR e correções que eles acharam</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="D"><td>#168</td><td>22/12</td><td>PCONT do Demo com as regras do Live</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#166</td><td>22/12</td><td>Início e Conciliação do Demo com a apresentação e as regras do Live</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#167</td><td>22/12</td><td>Regras do destaque do Live também no Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#165</td><td>22/12</td><td>Transferência do Demo igual à do Live</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="L"><td>#164</td><td>22/12</td><td>Leitura correta dos resultados do validador e do suporte</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#163</td><td>22/12</td><td>Correções da revisão da NF de transferência</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#162</td><td>22/12</td><td>Cadastrar o estabelecimento encerra a ocorrência da transferência</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#161</td><td>22/12</td><td>CT-e: leitura do IBS e da CBS por modelo</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#160</td><td>22/12</td><td>Transferência entre estabelecimentos fora do ranking de fornecedores</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="D"><td>#169</td><td>22/12</td><td>CAPUR por tributo na Conciliação do Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="L"><td>#159</td><td>22/12</td><td>Redução de 100% e monofásica justificam o destaque zerado</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#157</td><td>21/12</td><td>SLA desligado por padrão no Live</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#158</td><td>21/12</td><td>Reavaliação dos destaques já gravados</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="D"><td>#156</td><td>21/12</td><td>Demo volta a emitir guias; só o Live fica em construção</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="B"><td>#155</td><td>21/12</td><td>Teste do Início do Live</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="L"><td>#154</td><td>21/12</td><td>Guias emitidas sem &quot;simulada&quot;, com &quot;sem valor&quot;</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#150</td><td>21/12</td><td>Início do Live sem gráfico quebrado nem texto de demonstração</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#153</td><td>21/12</td><td>Textos e eixos da Visão Geral do Live dizem o que medem</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#152</td><td>21/12</td><td>Visão Geral das Inconsistências mais leve; Kanban abre em Todos</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#151</td><td>21/12</td><td>PCONT do Live abre na raiz com mais estabelecimentos</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#149</td><td>21/12</td><td>Contagens por tributo no cartão Conc. Apuração</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#148</td><td>21/12</td><td>Ocorrência vale o tributo e nasce no processamento</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#147</td><td>21/12</td><td>PCONT do Live com a origem do saldo e a espera do arquivo</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#146</td><td>21/12</td><td>Aba Guias diz &quot;Emissão indisponível (Em construção)&quot;</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#145</td><td>21/12</td><td>CAPUR e CFIN por tributo na Conciliação do Live</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#144</td><td>21/12</td><td>Início do Live com os dados atuais</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#143</td><td>21/12</td><td>Ocorrência resolvida só reabre com a causa que volta</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#142</td><td>21/12</td><td>Geração de guias indisponível no momento, aba Guias com aviso</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#141</td><td>21/12</td><td>PCONT lê os fatos do arquivo da apuração assistida e espera o arquivo da raiz</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="B"><td>#140</td><td>21/12</td><td>Cliente de API regerado</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="L"><td>#139</td><td>21/12</td><td>Transferência com o mesmo CNPJ nas duas pontas vira uma ponta de saída</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="D"><td>#138</td><td>21/12</td><td>Ocorrências da transferência no Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="L"><td>#137</td><td>21/12</td><td>CT-e da NF de transferência</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#136</td><td>21/12</td><td>Telas da transferência e filtro Fluxo</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="A"><td>#135</td><td>21/12</td><td>Apuração do ente no detalhe do DF e do RF</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#133</td><td>21/12</td><td>Conversão dos DFs da mesma raiz e destinatário estrangeiro</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#132</td><td>21/12</td><td>Erro passageiro não grava mais recusa na prévia da importação</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#131</td><td>21/12</td><td>Ocorrências da transferência entre estabelecimentos</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="B"><td>#130</td><td>21/12</td><td>Registro de decisão da transferência</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="L"><td>#129</td><td>21/12</td><td>NF de transferência com as duas pontas</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#128</td><td>21/12</td><td>NF-e sem IBS e CBS na prévia e contagem certa na confirmação</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="D"><td>#126</td><td>21/12</td><td>Automações no Demo: relatórios, ITSM e régua de cobrança</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="A"><td>#127</td><td>20/12</td><td>Conferências da apuração assistida e DF sem destaque</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#125</td><td>18/12</td><td>Apuração assistida da CBS e limpeza de movimento</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#124</td><td>16/12</td><td>Débitos, importação de DFs por arquivo e débito em análise</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="B"><td>#123</td><td>10/12</td><td>Registro da volta do OpenSpec</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="B"><td>#122</td><td>09/12</td><td>Configuração do OpenSpec</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="B"><td>#121</td><td>09/12</td><td>Endereço do ITSM opcional, para destravar a publicação do staging</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="A"><td>#120</td><td>09/12</td><td>PCONT, Ingestão e entrega ao ERP no Live</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="D"><td>#119</td><td>08/12</td><td>Suporte SplitHub aprovado no Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="L"><td>#118</td><td>08/12</td><td>Aba Suporte SplitHub do cliente no Admin</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#117</td><td>08/12</td><td>Sincronização com o ITSM Positivo, lado tax-rs</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#116</td><td>08/12</td><td>Telas do Suporte SplitHub no Live</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#115</td><td>08/12</td><td>Suporte SplitHub no Live, backend</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#114</td><td>04/12</td><td>Ajusta a tela de login (rodapé e nome Splithub)</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="D"><td>#113</td><td>04/12</td><td>Captura SEFAZ na demonstração diz que está em construção</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="L"><td>#112</td><td>04/12</td><td>Total informado menor que o valor da nota é ignorado</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#111</td><td>03/12</td><td>Revisão dos valores de face e detalhe do DF sem a base do IBS e da CBS</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#110</td><td>03/12</td><td>Valores de face do DF conciliados</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#109</td><td>03/12</td><td>PDF da guia RAD aceito pelo navegador</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#108</td><td>03/12</td><td>Método de extinção soma o valor extinto por meio, inclusive nas parciais</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="B"><td>#107</td><td>03/12</td><td>Testes alinhados aos PRs #94 e #95</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="D"><td>#106</td><td>03/12</td><td>Abrir a guia RAD paga pelo &quot;Concluído&quot;</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#105</td><td>03/12</td><td>Suporte SplitHub no Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="L"><td>#104</td><td>03/12</td><td>Botão Baixar PDF da guia RAD sempre visível</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#103</td><td>03/12</td><td>Gráficos da Visão Geral em R$ mil ou reais quando o valor é pequeno</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#102</td><td>03/12</td><td>Baixar o PDF simulado da guia RAD</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#101</td><td>03/12</td><td>Abrir a guia RAD emitida na aba Guias RAD</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#100</td><td>03/12</td><td>Sem a Descrição do Problema no painel lateral</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="A"><td>#99</td><td>03/12</td><td>Problema explicado e memória de cálculo no card</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="D"><td>#98</td><td>03/12</td><td>Correções da calculadora no Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="L"><td>#97</td><td>03/12</td><td>Filtro Parado em no Live</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#96</td><td>03/12</td><td>Explicação e memória de cálculo montadas no backend</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#95</td><td>03/12</td><td>Divergência com números e referência da inconsistência</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#91</td><td>03/12</td><td>Calculadora fora do Live de quem não tem o recurso</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="A"><td>#94</td><td>03/12</td><td>Inconsistências do Live em paridade com o Demo</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="B"><td>#92</td><td>03/12</td><td>Correção de compilação do barramento</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="A"><td>#90</td><td>03/12</td><td>Jornada na linha no Live e independente da calculadora</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="D"><td>#89</td><td>03/12</td><td>Aprova a Listagem da Conciliação numa lista só no Demo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="A"><td>#88</td><td>03/12</td><td>Calculadora da Receita Federal: conferência, Simples, validador e tabelas</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="D"><td>#87</td><td>03/12</td><td>Listagem da Conciliação numa lista só, com a jornada na linha</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#86</td><td>03/12</td><td>Fontes menores no visual novo, escala em tokens e listagens</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#85</td><td>02/12</td><td>Números na mesma fonte e escala do visual novo</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#84</td><td>02/12</td><td>Fontes do visual novo: um tamanho só nas listagens</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#83</td><td>02/12</td><td>Cores escritas nas telas passam a usar os tokens do design system</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#82</td><td>02/12</td><td>Visual novo no Demo: status, paleta, ícones e login</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="A"><td>#79</td><td>02/12</td><td>Visual novo do design system com interruptor global em três posições</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#81</td><td>02/12</td><td>Perguntar antes de gravar se ajusta os DFs em aberto</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#80</td><td>02/12</td><td>Reaplicar os contratos aos DFs já registrados</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="B"><td>#78</td><td>02/12</td><td>Numeração das migrações RAD corrigida, para destravar a publicação</td><td><span class="chip nada">Base</span></td></tr>
+        <tr data-amb="L"><td>#77</td><td>02/12</td><td>Execução RAD: políticas, prévia, emissão simulada e fila de aprovação</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#76</td><td>02/12</td><td>Importação aceita arquivos acima de 2 MB</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#75</td><td>02/12</td><td>DFs importados no Simulado sem o selo Emulado</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="D"><td>#74</td><td>02/12</td><td>Histórico e apuração numa aba só no detalhe do DF e do RF</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="A"><td>#73</td><td>02/12</td><td>Card Vencido no Live, CP e LP saem dos dois modos</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="L"><td>#72</td><td>02/12</td><td>Uso por compensação sob a linha do art. 53</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#71</td><td>01/12</td><td>Histórico e Apuração numa aba só</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="L"><td>#70</td><td>01/12</td><td>Seletor de arquivos visível na importação de DFs</td><td><span class="chip info">Live</span></td></tr>
+        <tr data-amb="D"><td>#69</td><td>01/12</td><td>Card Vencido no lugar de A Apropriar CP e LP</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="D"><td>#66</td><td>01/12</td><td>Calculadora no Demo: Listagem, Kanban e card</td><td><span class="chip ok">Demo</span></td></tr>
+        <tr data-amb="A"><td>#65</td><td>01/12</td><td>Parcialidade do crédito e do débito, Débitos e Pagamentos RAD abertos no Live</td><td><span class="chip doc">Demo e Live</span></td></tr>
+        <tr data-amb="B"><td>#68</td><td>01/12</td><td>Testes do motor e da Visão Geral voltam a passar</td><td><span class="chip nada">Base</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="rodape">
+    <span>v1.0 · 28/12/2026</span>
+    <a href="taxrs-demo-live.html">Relatório Demo × Live</a>
+    <a href="taxrs-funcionalidades-cliente.html">Funcionalidades por cliente</a>
+    <a href="taxrs-plano-live-automacoes.html">Plano das Automações no Live</a>
+    <a href="taxrs-plano-transferencia.html">Plano da NF de transferência</a>
+    <a href="proposta-subgrupos-economicos.html">Subgrupos econômicos</a>
+  </div>
+</div>
+<script>
+(function () {
+  var bts = document.querySelectorAll('.nav-amb button'), secs = document.querySelectorAll('section[data-amb]');
+  function ver(v) {
+    bts.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ver === v)); });
+    secs.forEach(function (x) { x.hidden = v !== 'tudo' && x.dataset.amb !== v; });
+  }
+  bts.forEach(function (b) { b.addEventListener('click', function () { ver(b.dataset.ver); }); });
+  // o link da tabela leva a um cartão que pode estar no ambiente escondido
+  document.querySelectorAll('.rola a[href^="#"]').forEach(function (a) { a.addEventListener('click', function () { ver('tudo'); }); });
+})();
+</script>
+</body>
+</html>
