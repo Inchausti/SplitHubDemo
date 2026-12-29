@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposta de integração Oracle Fusion · v1.0</title>
+<style>
+:root { --bg:#F7F8FA; --sur:#FFFFFF; --sur2:#F0F2F6; --brd:#DDE1EA; --txt1:#131720; --txt2:#4A5568; --txt3:#8A92A3;
+  --teal:#0E9E8E; --teal-d:rgba(14,158,142,.1); --blue:#1D5FCC; --blue-d:rgba(29,95,204,.08); --red:#D63A49; --red-d:rgba(214,58,73,.08);
+  --amber:#B97A10; --amber-d:rgba(185,122,16,.08); --green:#1A7940; --green-d:rgba(26,121,64,.08); --gray:#6B7280; --gray-d:rgba(107,114,128,.08); --mono:#EDF0F5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; } }
+:root[data-theme="dark"] { --bg:#0D1117; --sur:#161C25; --sur2:#1E2533; --brd:#262E3F; --txt1:#E4E8EF; --txt2:#8A99B4; --txt3:#4F5B73;
+  --teal:#1FBAAA; --teal-d:rgba(31,186,170,.12); --blue:#4D9FFF; --blue-d:rgba(77,159,255,.1); --red:#F04B5C; --red-d:rgba(240,75,92,.1);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.1); --green:#22C55E; --green-d:rgba(34,197,94,.1); --gray:#9CA3AF; --gray-d:rgba(156,163,175,.1); --mono:#1A2030; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--txt1); font: 14px/1.65 'Inter', system-ui, sans-serif; padding: 40px 16px 80px; }
+.doc { max-width: 1040px; margin: 0 auto; }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); margin-bottom: 10px; }
+h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+.subtitle { font-size: 14px; color: var(--txt2); margin-bottom: 24px; max-width: 800px; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 20px; align-items: center; }
+.meta-pill { font-size: 11px; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.meta-label { color: var(--txt3); font-weight: 500; }
+.meta-val { color: var(--txt1); font-weight: 700; }
+.chip { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.chip.ok { background: var(--green-d); color: var(--green); } .chip.warn { background: var(--amber-d); color: var(--amber); }
+.chip.red { background: var(--red-d); color: var(--red); } .chip.gray { background: var(--gray-d); color: var(--gray); }
+.chip.info { background: var(--blue-d); color: var(--blue); } .chip.teal { background: var(--teal-d); color: var(--teal); }
+.toc { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 18px 22px; margin-bottom: 40px; }
+.toc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--txt3); margin-bottom: 12px; }
+.toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; list-style: none; }
+@media (max-width: 620px) { .toc-list { grid-template-columns: minmax(0, 1fr); } }
+.toc-list a { font-size: 12.5px; color: var(--txt2); text-decoration: none; display: flex; gap: 8px; }
+.toc-list a:hover { color: var(--amber); }
+.toc-num { color: var(--txt3); font-family: 'JetBrains Mono', monospace; font-size: 11px; flex-shrink: 0; }
+.section { margin-bottom: 50px; scroll-margin-top: 20px; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--brd); }
+.sec-num { font-size: 11px; font-weight: 700; color: var(--amber); background: var(--amber-d); border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; }
+.sec-title { font-size: 17px; font-weight: 700; }
+p { font-size: 13px; color: var(--txt2); margin-bottom: 10px; }
+p strong { color: var(--txt1); }
+h3 { font-size: 14px; font-weight: 700; margin: 24px 0 8px; }
+ul.plain, ol.plain { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px 18px; }
+ul.plain li, ol.plain li { font-size: 13px; color: var(--txt2); }
+ul.plain li strong, ol.plain li strong { color: var(--txt1); }
+.callout { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border-left: 3px solid var(--blue); background: var(--blue-d); }
+.callout.ok { border-color: var(--green); background: var(--green-d); }
+.callout.warn { border-color: var(--amber); background: var(--amber-d); }
+.callout.red { border-color: var(--red); background: var(--red-d); }
+.ct { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; color: var(--txt1); }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--brd); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead tr { background: var(--sur2); }
+th { padding: 9px 13px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); border-bottom: 1px solid var(--brd); white-space: nowrap; }
+td { padding: 9px 13px; border-bottom: 1px solid var(--brd); vertical-align: top; color: var(--txt2); background: var(--sur); }
+td strong { color: var(--txt1); }
+tbody tr:last-child td { border-bottom: none; }
+td.grp { background: var(--sur2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--txt2); }
+td.id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--txt3); white-space: nowrap; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); padding: 1px 5px; border-radius: 4px; color: var(--txt1); overflow-wrap: anywhere; }
+pre { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--mono); color: var(--txt1); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 10px 0 14px; line-height: 1.55; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.kpi-v { font-size: 22px; font-weight: 800; color: var(--txt1); line-height: 1.2; }
+.kpi-l { font-size: 11.5px; color: var(--txt3); }
+.kpi.ok .kpi-v { color: var(--green); } .kpi.warn .kpi-v { color: var(--amber); }
+.kpi.info .kpi-v { color: var(--blue); } .kpi.red .kpi-v { color: var(--red); }
+.ondas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 14px 0; }
+.onda { background: var(--sur); border: 1px solid var(--brd); border-left: 3px solid var(--teal); border-radius: 8px; padding: 14px 16px; min-width: 0; scroll-margin-top: 20px; }
+.onda.crit { border-left-color: var(--red); }
+.onda.dep { border-left-color: var(--gray); }
+.onda-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin-bottom: 6px; }
+.onda-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--teal); }
+.onda.crit .onda-n { color: var(--red); }
+.onda.dep .onda-n { color: var(--gray); }
+.onda-t { font-size: 14px; font-weight: 700; color: var(--txt1); }
+.onda-q { font-size: 11px; color: var(--txt3); margin-left: auto; }
+.onda-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
+@media (max-width: 760px) { .onda-g { grid-template-columns: minmax(0, 1fr); } }
+.onda-g > div { min-width: 0; }
+.onda .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt3); margin-top: 8px; }
+.onda ul.plain { margin-left: 16px; margin-top: 4px; }
+.onda ul.plain li { font-size: 12.5px; }
+.onda .pronto { font-size: 12px; color: var(--txt2); border-top: 1px dashed var(--brd); margin-top: 10px; padding-top: 8px; }
+.passos { counter-reset: passo; list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.passos > li { counter-increment: passo; position: relative; padding: 10px 14px 10px 46px; background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; font-size: 13px; color: var(--txt2); min-width: 0; }
+.passos > li::before { content: counter(passo); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--teal-d); color: var(--teal); font: 700 11px/22px 'JetBrains Mono', monospace; text-align: center; }
+.passos > li strong { color: var(--txt1); }
+.fluxo { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px 16px; margin: 12px 0; min-width: 0; }
+.fluxo-t { font-size: 13.5px; font-weight: 700; color: var(--txt1); margin-bottom: 4px; }
+.fluxo ol.plain li { font-size: 12.5px; }
+.lado { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 4px; white-space: nowrap; }
+.lado.be { background: var(--blue-d); color: var(--blue); }
+.lado.fe { background: var(--teal-d); color: var(--teal); }
+.lado.job { background: var(--amber-d); color: var(--amber); }
+.diagram { background: var(--sur); border: 1px solid var(--brd); border-radius: 8px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.diagram text { font-family: 'Inter', system-ui, sans-serif; fill: var(--txt1); }
+.diagram .sub { fill: var(--txt3); font-size: 10.5px; }
+.diagram .box { fill: var(--sur2); stroke: var(--brd); }
+.diagram .box-be { fill: var(--blue-d); stroke: var(--blue); }
+.diagram .box-fe { fill: var(--teal-d); stroke: var(--teal); }
+.diagram .box-ext { fill: var(--gray-d); stroke: var(--gray); stroke-dasharray: 4 3; }
+.diagram .seta { stroke: var(--txt3); stroke-width: 1.3; fill: none; marker-end: url(#ponta); }
+.diagram #ponta path { fill: var(--txt3); }
+.check { list-style: none; display: flex; flex-direction: column; gap: 5px; margin: 8px 0 12px; }
+.check li { font-size: 12.5px; color: var(--txt2); padding-left: 22px; position: relative; }
+.check li::before { content: "☐"; position: absolute; left: 2px; color: var(--teal); }
+.foot { margin-top: 40px; font-size: 11px; color: var(--txt3); text-align: center; }
+.back { display: inline-block; font-size: 12px; color: var(--txt3); text-decoration: none; margin-bottom: 18px; }
+.back:hover { color: var(--txt1); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<a class="back" href="prds.html#sec-taxrs">← Hub de PRDs</a>
+<div class="eyebrow">SplitHub · tax-rs · Integração Oracle Fusion</div>
+<h1>Proposta de integração Oracle Fusion</h1>
+<p class="subtitle">Como o SplitHub vai obter os documentos fiscais do Oracle Fusion Cloud ERP para gerar a apuração assistida de IBS e CBS, por um middleware que ainda será construído.</p>
+
+<div class="meta-bar">
+  <span class="meta-pill"><span class="meta-label">Versão</span><span class="meta-val">1.0</span></span>
+  <span class="meta-pill"><span class="meta-label">Data</span><span class="meta-val">29/12/2026</span></span>
+  <span class="meta-pill"><span class="meta-label">Status</span><span class="meta-val">Em elaboração</span> <span class="chip warn">integração a construir</span></span>
+  <span class="meta-pill"><span class="meta-label">Base</span><span class="meta-val">documentação pública da Oracle; validação no ambiente Fusion de teste</span></span>
+</div>
+
+<nav class="toc">
+  <div class="toc-title">Conteúdo</div>
+  <ul class="toc-list">
+    <li><a href="#s1"><span class="toc-num">1</span>Resumo</a></li>
+    <li><a href="#s2"><span class="toc-num">2</span>Problema e objetivo</a></li>
+    <li><a href="#fases"><span class="toc-num">3</span>Escopo e fases</a></li>
+    <li><a href="#s4"><span class="toc-num">4</span>Cobertura do mapa de integração</a></li>
+    <li><a href="#s5"><span class="toc-num">5</span>Arquitetura e fluxo</a></li>
+    <li><a href="#requisitos"><span class="toc-num">6</span>Requisitos funcionais</a></li>
+    <li><a href="#s7"><span class="toc-num">7</span>Requisitos não funcionais</a></li>
+    <li><a href="#s8"><span class="toc-num">8</span>Dados e regras</a></li>
+    <li><a href="#cobertura-oracle"><span class="toc-num">9</span>O que a documentação da Oracle cobre</a></li>
+    <li><a href="#s10"><span class="toc-num">10</span>Dependências</a></li>
+    <li><a href="#s11"><span class="toc-num">11</span>Critérios de aceite</a></li>
+    <li><a href="#s12"><span class="toc-num">12</span>Riscos</a></li>
+    <li><a href="#decisoes"><span class="toc-num">13</span>Decisões</a></li>
+    <li><a href="#s14"><span class="toc-num">14</span>Próximos passos</a></li>
+    <li><a href="#s15"><span class="toc-num">15</span>Fontes</a></li>
+  </ul>
+</nav>
+
+<div class="section" id="s1">
+  <div class="sec-hdr"><span class="sec-num">1</span><span class="sec-title">Resumo</span></div>
+  <p>O SplitHub vai ler os documentos fiscais do Oracle Fusion Cloud ERP e usá-los para gerar a apuração assistida de IBS e CBS. A leitura será feita pelo middleware do SplitHub, uma camada de conexão com qualquer ERP, hospedada na OCI. O SplitHub também roda na OCI.</p>
+  <p>Nem o middleware nem a integração com o Fusion existem hoje. Os dois serão construídos com base na documentação publicada pela Oracle, que já descreve como obter os documentos recebidos e emitidos, o XML das notas recebidas e os cancelamentos. O projeto começa pelas notas recebidas, que têm no XML a fonte de IBS e CBS.</p>
+  <p>A guia de RAD, o comprovante de pagamento, os fornecedores e os contratos entram numa fase própria, a 4, que pode exigir gravação no Fusion.</p>
+  <p>As fontes são a documentação pública da Oracle, na maior parte da release 26D. Nada foi testado num ambiente Fusion: a validação faz parte da construção.</p>
+</div>
+
+<div class="section" id="s2">
+  <div class="sec-hdr"><span class="sec-num">2</span><span class="sec-title">Problema e objetivo</span></div>
+  <p>A apuração assistida compara cada documento do contribuinte com o que a Receita Federal (CBS) e o Comitê Gestor (IBS) registraram. Nos clientes Oracle, esses documentos estão no Fusion, e o SplitHub ainda não tem integração com ele.</p>
+  <p><strong>Objetivos</strong></p>
+  <ul class="plain">
+    <li>Obter do Fusion os documentos emitidos e recebidos, com IBS e CBS, sem digitação nem customização de tabelas.</li>
+    <li>Entregar esses dados ao SplitHub no layout único da API pública.</li>
+    <li>Refletir cancelamentos e demais eventos na apuração.</li>
+    <li>Usar só interfaces publicadas pela Oracle.</li>
+  </ul>
+</div>
+
+<div class="section" id="fases">
+  <div class="sec-hdr"><span class="sec-num">3</span><span class="sec-title">Escopo e fases</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fase</th><th>Entrega</th><th>Condição para começar</th></tr></thead>
+    <tbody>
+    <tr><td>0. Preparação</td><td>Parceria aceita, ambiente OCI, ambiente Fusion de teste, base do middleware e definições técnicas do conector Oracle</td><td>Aceite documental e financeiro</td></tr>
+    <tr><td>1. Recebidos</td><td>NF-e, CT-e e CT-e OS de entrada, com IBS e CBS, e cancelamentos</td><td>Fase 0 concluída</td></tr>
+    <tr><td>2. Emitidos</td><td>NF-e, NFS-e e NFCom de saída</td><td>Fase 1 concluída</td></tr>
+    <tr><td>3. Eventos e demais modelos</td><td>Eventos da Reforma, NFS-e recebida e outros modelos</td><td>Fonte desses documentos e eventos definida</td></tr>
+    <tr><td>4. RAD e cadastros</td><td>Guia de RAD, comprovante de pagamento, fornecedores e contratos</td><td>Fase 1 concluída e campo de RAD criado no contrato. Não depende das fases 2 e 3</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Fora do escopo</strong></p>
+  <ul class="plain">
+    <li>Escrituração e geração de arquivos do SPED. É outro uso dos mesmos dados e terá requisitos próprios.</li>
+    <li>Gravação no Fusion nas fases 1 a 3, em que a integração só lê. A única exceção possível é a guia de RAD, na fase 4.</li>
+    <li>Emissão de documentos fiscais e papel de parceiro fiscal do cliente junto à SEFAZ.</li>
+    <li>Oracle E-Business Suite, que exige outra integração.</li>
+    <li>Obtenção dos dados da Receita Federal e do Comitê Gestor, que o SplitHub busca pelos canais oficiais.</li>
+  </ul>
+</div>
+
+<div class="section" id="s4">
+  <div class="sec-hdr"><span class="sec-num">4</span><span class="sec-title">Cobertura do mapa de integração</span></div>
+  <p>As fases 1 a 3 atendem só uma das três integrações essenciais do SplitHub, a de documentos fiscais. A fase 4 traz as outras duas, DARF RAD e comprovante de pagamento, e os cadastros de que elas dependem.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Integração</th><th>Tipo</th><th>Origem ou destino no Fusion</th><th>Onde entra</th></tr></thead>
+    <tbody>
+    <tr><td>Documentos fiscais</td><td>Essencial</td><td>REST e XML</td><td>Fases 1 a 3</td></tr>
+    <tr><td>DARF RAD</td><td>Essencial</td><td>A guia nasce no SplitHub e é paga pelo cliente no ERP</td><td>Fase 4</td></tr>
+    <tr><td>Comprovante de pagamento</td><td>Essencial</td><td>payablesPayments: data, valor e situação</td><td>Fase 4</td></tr>
+    <tr><td>Fornecedores</td><td>Opcional</td><td>suppliers</td><td>Fase 4</td></tr>
+    <tr><td>Contratos</td><td>Opcional</td><td>purchaseAgreements: vigência, valor e condição de pagamento</td><td>Fase 4, com campo adicional para o RAD</td></tr>
+    <tr><td>Ciclo de crédito e débito</td><td>Opcional</td><td>Vai do SplitHub para o cliente</td><td>Sem fase</td></tr>
+    <tr><td>Automações</td><td>Opcional</td><td>Exige enviar os boletos de fornecedor ao SplitHub</td><td>Sem fase</td></tr>
+    <tr><td>Analytics (BI)</td><td>Opcional</td><td>Não depende do Fusion</td><td>Fora deste PRD</td></tr>
+    </tbody>
+  </table></div>
+  <p>As integrações com a Receita Federal, o Comitê Gestor e o PSP ficam com o SplitHub e não passam pelo middleware.</p>
+</div>
+
+<div class="section" id="s5">
+  <div class="sec-hdr"><span class="sec-num">5</span><span class="sec-title">Arquitetura e fluxo</span></div>
+  <p>O middleware será uma camada única de conexão com ERPs. Conversão, validação, controle de cargas e envio ao SplitHub servem a qualquer ERP; só o conector muda. Este PRD define o conector do Oracle Fusion. O SplitHub inteiro, inclusive a apuração, também roda na OCI (D-01).</p>
+  <p>Como o middleware ainda será construído, os contratos internos, o modelo de dados e a divisão exata de tarefas com o OIC serão definidos na fase 0. O fluxo abaixo é a referência para essa definição.</p>
+  <div class="table-wrap" style="background:var(--sur);padding:12px"><svg viewBox="0 0 960 556" role="img" aria-label="Fluxo: Oracle Fusion, middleware na OCI e SplitHub" style="display:block;width:100%;min-width:760px;height:auto;font-family:inherit"><defs><marker id="seta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--txt3)"/></marker></defs>
+<text x="10" y="18" font-size="12.5" fill="var(--txt2)">Tudo a construir. Contorno amarelo: origem de IBS e CBS</text>
+<rect x="10" y="34" width="940" height="132" rx="8" fill="var(--sur2)" stroke="var(--brd)"/><text x="28" y="61" font-weight="700" font-size="14" fill="var(--txt1)">1. Oracle Fusion Cloud ERP do cliente</text><rect x="28" y="76" width="212" height="72" rx="8" fill="var(--sur)" stroke="var(--brd)" stroke-width="1"/><text x="134" y="107" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Notas recebidas</text><text x="134" y="128" text-anchor="middle" font-size="12.5" fill="var(--txt2)">REST: chave e itens</text><rect x="258" y="76" width="212" height="72" rx="8" fill="var(--amber-d)" stroke="var(--amber)" stroke-width="2"/><text x="364" y="107" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Tributos da entrada</text><text x="364" y="128" text-anchor="middle" font-size="12.5" fill="var(--txt2)">XML da nota</text><rect x="488" y="76" width="212" height="72" rx="8" fill="var(--amber-d)" stroke="var(--amber)" stroke-width="2"/><text x="594" y="107" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Notas emitidas</text><text x="594" y="128" text-anchor="middle" font-size="12.5" fill="var(--txt2)">arquivo fiscal e REST</text><rect x="718" y="76" width="214" height="72" rx="8" fill="var(--sur)" stroke="var(--brd)" stroke-width="1"/><text x="825" y="107" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Linhas de tributo</text><text x="825" y="128" text-anchor="middle" font-size="12.5" fill="var(--txt2)">BICC, em lote</text>
+<path d="M480 166V218" stroke="var(--txt3)" stroke-width="1.5" fill="none" marker-end="url(#seta)"/><text x="494" y="197" font-size="12.5" fill="var(--txt2)">só leitura, por interfaces publicadas</text>
+<rect x="10" y="220" width="940" height="132" rx="8" fill="var(--sur2)" stroke="var(--brd)"/><text x="28" y="247" font-weight="700" font-size="14" fill="var(--txt1)">2. Middleware do SplitHub na OCI: conector Oracle, com OIC</text><rect x="28" y="262" width="286" height="72" rx="8" fill="var(--sur)" stroke="var(--brd)" stroke-width="1"/><text x="171" y="293" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Extrair e juntar</text><text x="171" y="314" text-anchor="middle" font-size="12.5" fill="var(--txt2)">documento, tributo e situação</text><rect x="337" y="262" width="286" height="72" rx="8" fill="var(--sur)" stroke="var(--brd)" stroke-width="1"/><text x="480" y="293" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Converter e validar</text><text x="480" y="314" text-anchor="middle" font-size="12.5" fill="var(--txt2)">igual para qualquer ERP</text><rect x="646" y="262" width="286" height="72" rx="8" fill="var(--sur)" stroke="var(--brd)" stroke-width="1"/><text x="789" y="293" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Controlar as cargas</text><text x="789" y="314" text-anchor="middle" font-size="12.5" fill="var(--txt2)">lotes, erros e releitura</text>
+<path d="M150 352V404" stroke="var(--txt3)" stroke-width="1.5" fill="none" marker-end="url(#seta)"/><text x="164" y="383" font-size="12.5" fill="var(--txt2)">lotes por HTTPS ou link privado</text>
+<rect x="10" y="406" width="610" height="132" rx="8" fill="var(--sur2)" stroke="var(--brd)"/><text x="28" y="433" font-weight="700" font-size="14" fill="var(--txt1)">3. SplitHub na OCI</text><rect x="28" y="448" width="246" height="72" rx="8" fill="var(--sur)" stroke="var(--brd)" stroke-width="1"/><text x="151" y="479" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">API pública</text><text x="151" y="500" text-anchor="middle" font-size="12.5" fill="var(--txt2)">documentos e eventos</text><rect x="346" y="448" width="256" height="72" rx="8" fill="var(--blue-d)" stroke="var(--blue)" stroke-width="2"/><text x="474" y="479" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Apuração assistida</text><text x="474" y="500" text-anchor="middle" font-size="12.5" fill="var(--txt2)">confronto pela chave</text><rect x="700" y="448" width="250" height="72" rx="8" fill="var(--sur)" stroke="var(--brd)" stroke-width="1"/><text x="825" y="479" text-anchor="middle" font-weight="700" font-size="14" fill="var(--txt1)">Valores do governo</text><text x="825" y="500" text-anchor="middle" font-size="12.5" fill="var(--txt2)">Receita e Comitê Gestor</text>
+<path d="M274 484H344" stroke="var(--txt3)" stroke-width="1.5" fill="none" marker-end="url(#seta)"/><path d="M700 484H604" stroke="var(--txt3)" stroke-width="1.5" fill="none" marker-end="url(#seta)"/></svg></div>
+  <ol class="plain">
+    <li>O middleware obtém o token no domínio de identidade do cliente.</li>
+    <li>Consulta os documentos recebidos e emitidos do período.</li>
+    <li>Junta a cada documento os tributos e a situação na SEFAZ ou na prefeitura.</li>
+    <li>Converte para o layout único, valida e elimina duplicados pela chave de acesso.</li>
+    <li>Envia os lotes à API do SplitHub e consulta o resultado.</li>
+    <li>O SplitHub confronta os documentos com os valores do governo e gera a apuração assistida.</li>
+    <li>O middleware relê os documentos enviados e reprocessa o que mudou ou falhou.</li>
+  </ol>
+  <p><strong>Serviços da OCI previstos:</strong> OKE ou Container Instances para o middleware, Autonomous AI Database para staging e controle, Object Storage para arquivos, Vault para credenciais, Logging e Monitoring para observabilidade. O Oracle Integration (OIC) faz a conexão com o Fusion e a orquestração das cargas (D-03); a conversão e a validação ficam no middleware, para valerem também para outros ERPs. Os serviços para a plataforma SplitHub ainda precisam ser levantados.</p>
+</div>
+
+<div class="section" id="requisitos">
+  <div class="sec-hdr"><span class="sec-num">6</span><span class="sec-title">Requisitos funcionais</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Requisito</th><th>Fase</th></tr></thead>
+    <tbody>
+    <tr><td class="id">RF-01</td><td>Autenticar no Fusion por OAuth, com <em>JWT User Assertion</em> em nome de um usuário de integração só de leitura</td><td>1</td></tr>
+    <tr><td class="id">RF-02</td><td>Ler cabeçalho e itens das notas recebidas em <code>inboundFiscalDocuments</code>, por período de emissão e situação</td><td>1</td></tr>
+    <tr><td class="id">RF-03</td><td>Obter IBS e CBS de cada nota recebida no XML original, baixado pela REST <code>b2bMessageTransactions</code></td><td>1</td></tr>
+    <tr><td class="id">RF-04</td><td>Converter o documento para o layout único do SplitHub e validar os campos obrigatórios antes do envio</td><td>1</td></tr>
+    <tr><td class="id">RF-05</td><td>Enviar em lotes de até 500 documentos ou 16 MB e consultar o resultado de cada lote</td><td>1</td></tr>
+    <tr><td class="id">RF-06</td><td>Detectar cancelamento ou mudança de situação dos documentos já enviados: recebidos pela data das mensagens, emitidos pelas datas de processamento e de cancelamento</td><td>1</td></tr>
+    <tr><td class="id">RF-07</td><td>Guardar o estado de cada carga e reprocessar só o que falhou</td><td>1</td></tr>
+    <tr><td class="id">RF-08</td><td>Fazer a carga histórica do período de corte definido com o cliente</td><td>1</td></tr>
+    <tr><td class="id">RF-09</td><td>Ler no UCM o arquivo fiscal das notas emitidas, que traz a chave de acesso e os tributos de cada documento, com <code>erpintegration</code><code>s</code></td><td>2</td></tr>
+    <tr><td class="id">RF-10</td><td>Ler protocolo, situação e cancelamento em <code>brazilianFiscalDocuments</code> e ligá-los ao arquivo fiscal pela chave de acesso</td><td>2</td></tr>
+    <tr><td class="id">RF-11</td><td>Conferir os tributos do arquivo fiscal com as linhas de tributo de <code>receivablesInvoices</code>, por amostragem</td><td>2</td></tr>
+    <tr><td class="id">RF-12</td><td>Assinar os Business Events de faturas e pagamentos para antecipar a releitura</td><td>2</td></tr>
+    <tr><td class="id">RF-13</td><td>Enviar ao SplitHub os eventos fiscais da Reforma disponíveis no Fusion</td><td>3</td></tr>
+    <tr><td class="id">RF-14</td><td>Consultar na API do SplitHub as guias de RAD de cada nota e entregá-las ao cliente, que paga no ERP dele. O lançamento automático no Fusion será avaliado na construção da fase</td><td>4</td></tr>
+    <tr><td class="id">RF-15</td><td>Ler em payablesPayments o pagamento de cada guia e registrar o comprovante na guia correspondente, por nota e tributo</td><td>4</td></tr>
+    <tr><td class="id">RF-16</td><td>Ler os fornecedores em suppliers e manter o cadastro do SplitHub atualizado pelo CNPJ</td><td>4</td></tr>
+    <tr><td class="id">RF-17</td><td>Ler os contratos em purchaseAgreements e enviá-los depois do fornecedor, com a elegibilidade ao RAD lida do campo adicional do contrato</td><td>4</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s7">
+  <div class="sec-hdr"><span class="sec-num">7</span><span class="sec-title">Requisitos não funcionais</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Requisito</th></tr></thead>
+    <tbody>
+    <tr><td class="id">RNF-01</td><td>Acesso só de leitura, com o mínimo de papéis no Fusion. Se a guia de RAD for gravada no Fusion, a gravação usa outro usuário, restrito a essa operação</td></tr>
+    <tr><td class="id">RNF-02</td><td>Credenciais e chaves no Vault da OCI, nunca em arquivo ou código</td></tr>
+    <tr><td class="id">RNF-03</td><td>Tráfego criptografado entre Fusion, middleware e SplitHub</td></tr>
+    <tr><td class="id">RNF-04</td><td>Dados de cada cliente isolados dos demais</td></tr>
+    <tr><td class="id">RNF-05</td><td>Dados pessoais tratados conforme a LGPD, com prazo de guarda acordado com o cliente</td></tr>
+    <tr><td class="id">RNF-06</td><td>Consultas paginadas, com até 500 registros por chamada nas REST de SCM do Fusion, e até 20 operações pesadas por minuto por credencial na API do SplitHub</td></tr>
+    <tr><td class="id">RNF-07</td><td>Registro de cada carga (início, fim, lidos, enviados, recusados) e alerta de falha</td></tr>
+    <tr><td class="id">RNF-08</td><td>Reenvio do mesmo documento sem gerar duplicidade</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s8">
+  <div class="sec-hdr"><span class="sec-num">8</span><span class="sec-title">Dados e regras</span></div>
+  <h3>Documentos cobertos</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Documento</th><th>Recebido</th><th>Emitido</th></tr></thead>
+    <tbody>
+    <tr><td>NF-e (55)</td><td>Sim</td><td>Sim</td></tr>
+    <tr><td>CT-e (57) e CT-e OS (67)</td><td>Sim</td><td>Não encontrado</td></tr>
+    <tr><td>NFS-e municipal e nacional</td><td>Sem mensagem eletrônica padrão</td><td>Sim</td></tr>
+    <tr><td>NFCom (62)</td><td>Não encontrado</td><td>Sim</td></tr>
+    <tr><td>NFC-e, BP-e, NF3e, NFAg, NFGas</td><td>Não encontrado</td><td>Não encontrado</td></tr>
+    </tbody>
+  </table></div>
+  <p>“Não encontrado” quer dizer que as páginas consultadas não citam o documento, e não que a Oracle não o suporte.</p>
+  <h3>Mapeamento de campos</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Campo no SplitHub</th><th>Recebidos no Fusion</th><th>Emitidos no Fusion</th><th>Situação</th></tr></thead>
+    <tbody>
+    <tr><td><code>df_key</code></td><td><code>AccessKey</code></td><td><code>FiscalDocumentKey</code></td><td>Coberto</td></tr>
+    <tr><td><code>model</code></td><td><code>Model</code></td><td>Arquivo fiscal</td><td>Coberto</td></tr>
+    <tr><td><code>identification.number</code>, <code>series</code></td><td><code>DocumentNumber</code>, <code>Series</code></td><td><code>DocumentNumber</code>; série no arquivo fiscal</td><td>Coberto</td></tr>
+    <tr><td><code>identification.emission_date</code></td><td><code>IssueDate</code></td><td><code>FiscalDocumentDate</code></td><td>Coberto</td></tr>
+    <tr><td><code>emission.cnpj</code>, <code>legal_name</code></td><td>Campos <code>Issuer</code> (CNPJ e razão social)</td><td>Arquivo fiscal</td><td>Coberto</td></tr>
+    <tr><td><code>destination.cnpj_cpf</code></td><td>Campos <code>Receiver</code></td><td>Arquivo fiscal</td><td>Coberto</td></tr>
+    <tr><td><code>total.total_note_value</code></td><td><code>TotalAmount</code></td><td>Arquivo fiscal</td><td>Coberto</td></tr>
+    <tr><td><code>v_tot_ibs</code>, <code>v_tot_cbs</code></td><td>Totais de IBS e CBS no XML</td><td>Tributos do arquivo fiscal</td><td>Coberto; validar no ambiente de teste</td></tr>
+    <tr><td><code>v_bc</code> por item</td><td>Base de cálculo do item no XML</td><td>Base de cálculo do arquivo fiscal</td><td>Coberto; validar no ambiente de teste</td></tr>
+    <tr><td><code>c_class_trib</code></td><td><code>ProductCategory</code>, lido do XML desde a 25D</td><td>Arquivo fiscal, classificação do produto ou código de situação</td><td>Coberto; nos emitidos, depende da configuração do cliente</td></tr>
+    <tr><td><code>cst</code></td><td>XML da nota</td><td>Arquivo fiscal, pelo <code>REPORTING_TYPE_CODE</code> do tributo</td><td>Coberto; nos emitidos, depende da configuração do cliente</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Eventos</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Evento</th><th>Fonte no Fusion</th><th>Situação</th></tr></thead>
+    <tbody>
+    <tr><td>Cancelamento de NF-e e CT-e recebidos</td><td>Mensagens Cancel NFe e Cancel CTe; <code>StatusCode</code></td><td>Coberto</td></tr>
+    <tr><td>Validação na SEFAZ e confirmação da NF-e</td><td><code>CMF_FISCAL_DOC_EVENT_LOG</code></td><td>Coberto</td></tr>
+    <tr><td>Autorização, cancelamento e inutilização de emitidos</td><td><code>brazilianFiscalDocuments</code></td><td>Coberto</td></tr>
+    <tr><td>Fatura e pagamento</td><td>Business Events de Payables e Receivables</td><td>Coberto</td></tr>
+    <tr><td>Carta de correção e eventos da Reforma</td><td>Não citados nas páginas consultadas</td><td>Fase 3</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Regras de negócio</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Regra</th></tr></thead>
+    <tbody>
+    <tr><td class="id">RN-01</td><td>A chave de acesso identifica o documento e elimina duplicados</td></tr>
+    <tr><td class="id">RN-02</td><td>Só seguem documentos emitidos que estejam autorizados</td></tr>
+    <tr><td class="id">RN-03</td><td>Quando houver XML, os valores do XML prevalecem sobre os do ERP, por serem os declarados pelo emitente</td></tr>
+    <tr><td class="id">RN-04</td><td>Documento sem IBS ou CBS identificado fica retido no middleware com o motivo. O valor nunca é preenchido com zero</td></tr>
+    <tr><td class="id">RN-05</td><td>O middleware nunca executa o processo <em>Send Fiscal Documents to Tax Authority</em>, que muda a situação da nota no Fusion e alimenta o parceiro fiscal do cliente</td></tr>
+    <tr><td class="id">RN-06</td><td>IBS e CBS são reconhecidos pelos tipos de tributo <code>ORA_IBS</code> e <code>ORA_CBS</code> e seus derivados (monofásico e crédito presumido), conforme a configuração do cliente</td></tr>
+    <tr><td class="id">RN-07</td><td>Só pagamento efetivado vira comprovante de RAD. Agendamento não é enviado, e um comprovante registrado não pode ser substituído pela API</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="cobertura-oracle">
+  <div class="sec-hdr"><span class="sec-num">9</span><span class="sec-title">O que a documentação da Oracle cobre</span></div>
+  <p>A documentação publicada sustenta a construção das fases 1 e 2. Cada item abaixo será validado no ambiente Fusion de teste.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Necessidade</th><th>O que a Oracle documenta</th><th>Uso</th></tr></thead>
+    <tbody>
+    <tr><td>Notas recebidas</td><td>A REST <a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/fasrp/op-inboundfiscaldocuments-get.html">inboundFiscalDocuments</a> devolve chave, emitente, destinatário, valores e itens</td><td>Fase 1</td></tr>
+    <tr><td>XML das notas recebidas</td><td>A REST <a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/fasrp/op-b2bmessagetransactions-action-downloadmessagepayloads-post.html">b2bMessageTransactions</a> baixa o conteúdo original de cada mensagem</td><td>Fase 1</td></tr>
+    <tr><td>Guarda do XML</td><td>A mesma REST informa a <a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/fasrp/op-b2bmessagetransactions-get.html">data final de retenção</a> de cada mensagem</td><td>Fase 1</td></tr>
+    <tr><td>XML enviado por upload</td><td>O cliente envia um ZIP com os XML para uma <a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/fafdc/using-fiscal-document-capture.pdf">conta própria do UCM</a></td><td>Fase 1</td></tr>
+    <tr><td>Cancelamento de recebidos</td><td>Há mensagens de cancelamento de NF-e e de CT-e na <a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/sefaz.html">lista da SEFAZ</a></td><td>Fase 1</td></tr>
+    <tr><td>Tributos das notas emitidas</td><td>O <a href="https://docs.oracle.com/en/cloud/saas/financials/26d/faufa/fiscal-document-extract.html">arquivo fiscal</a> traz alíquota, base e valor dos tributos, em XML e CSV</td><td>Fase 2</td></tr>
+    <tr><td>Ligação com a chave de acesso</td><td>O arquivo fiscal <a href="https://docs.oracle.com/en/cloud/saas/financials/26d/faufa/using-financials-for-the-americas.pdf">indica a chave de 44 dígitos</a> de cada documento</td><td>Fase 2</td></tr>
+    <tr><td>CST e classificação dos emitidos</td><td>O arquivo fiscal traz os códigos de situação tributária e as classificações do produto que o cliente configurou</td><td>Fase 2</td></tr>
+    <tr><td>Notas de crédito e de débito da Reforma</td><td>O arquivo fiscal identifica o tipo, como multa e juros, crédito presumido e pagamento antecipado</td><td>Fase 2</td></tr>
+    <tr><td>Situação dos emitidos</td><td>A REST <a href="https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-brazilianfiscaldocuments-get.html">brazilianFiscalDocuments</a> devolve autorização, cancelamento e inutilização pela chave</td><td>Fase 2</td></tr>
+    <tr><td>Leitura do arquivo fiscal</td><td>A REST <a href="https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-erpintegrations-get.html">erpintegrations</a> localiza e baixa arquivos do UCM</td><td>Fase 2</td></tr>
+    <tr><td>Frequência de carga em lote</td><td>No BICC, a carga de hora em hora <a href="https://docs.oracle.com/en/cloud/saas/applications-common/26b/biacc/create-and-update-data-extract-scheduleschedule-detailsdata.html">não é recomendada</a></td><td>Todas</td></tr>
+    </tbody>
+  </table></div>
+  <p>A Oracle classifica a extração de dados pelo BI Publisher como <a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/faips/business-intelligence-cloud-connector.html">prática não suportada</a>. Por isso, ele não entra neste PRD.</p>
+</div>
+
+<div class="section" id="s10">
+  <div class="sec-hdr"><span class="sec-num">10</span><span class="sec-title">Dependências</span></div>
+  <p><strong>No cliente</strong></p>
+  <ul class="plain">
+    <li>Registrar o middleware como aplicação OAuth e criar o usuário de integração.</li>
+    <li>Liberar o acesso aos XML das notas recebidas e criar no contrato o campo que indica o RAD.</li>
+    <li>Ter IBS e CBS configurados no Fusion e receber os XML pela mensageria.</li>
+    <li>Autorizar o acesso aos dados da Receita Federal e do Comitê Gestor.</li>
+  </ul>
+</div>
+
+<div class="section" id="s11">
+  <div class="sec-hdr"><span class="sec-num">11</span><span class="sec-title">Critérios de aceite</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Critério</th><th>Fase</th></tr></thead>
+    <tbody>
+    <tr><td class="id">CA-01</td><td>Num mês fechado do ambiente de teste, a quantidade de notas recebidas no SplitHub é igual à do Fusion</td><td>1</td></tr>
+    <tr><td class="id">CA-02</td><td>Os totais de IBS e CBS desse mês são iguais aos dos XML</td><td>1</td></tr>
+    <tr><td class="id">CA-03</td><td>Uma nota cancelada depois do envio deixa de contar na apuração</td><td>1</td></tr>
+    <tr><td class="id">CA-04</td><td>Reenviar um lote não cria documento duplicado</td><td>1</td></tr>
+    <tr><td class="id">CA-05</td><td>Toda nota não enviada aparece no controle de cargas com o motivo</td><td>1</td></tr>
+    <tr><td class="id">CA-06</td><td>O usuário de integração não consegue gravar no Fusion</td><td>1</td></tr>
+    <tr><td class="id">CA-07</td><td>Cada nota emitida autorizada chega com chave, IBS e CBS, e nenhuma situação muda no Fusion</td><td>2</td></tr>
+    <tr><td class="id">CA-08</td><td>Cada guia de RAD paga no Fusion aparece no SplitHub com o comprovante e o valor conferido</td><td>4</td></tr>
+    <tr><td class="id">CA-09</td><td>Todo contrato enviado está ligado a um fornecedor cadastrado e informa se admite RAD</td><td>4</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s12">
+  <div class="sec-hdr"><span class="sec-num">12</span><span class="sec-title">Riscos</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risco</th><th>Resposta</th></tr></thead>
+    <tbody>
+    <tr><td>O XML baixado pela REST não traz IBS e CBS ou expira antes da leitura</td><td>Ler o XML antes da data de retenção; se ainda faltar, recebê-lo do cliente ou capturá-lo na SEFAZ</td></tr>
+    <tr><td>IBS e CBS não configurados no Fusion do cliente</td><td>Verificar na preparação, antes de contratar a carga</td></tr>
+    <tr><td>Valor do ERP diferente do XML</td><td>Aplicar a RN-03 e registrar a diferença</td></tr>
+    <tr><td>Sem piloto durante a implementação, problemas de dados reais aparecem tarde</td><td>Validar um mês fechado no ambiente Fusion de teste antes do piloto</td></tr>
+    <tr><td>BICC em substituição pela ferramenta Data Extraction</td><td>Projetar a carga em lote para as duas</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="decisoes">
+  <div class="sec-hdr"><span class="sec-num">13</span><span class="sec-title">Decisões</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Decisão</th><th>Definição</th><th>Situação</th></tr></thead>
+    <tbody>
+    <tr><td class="id">D-01</td><td>Modelo híbrido ou tudo na Oracle</td><td>Tudo na Oracle: middleware e SplitHub na OCI</td><td>Definida</td></tr>
+    <tr><td class="id">D-02</td><td>Fonte de IBS e CBS das notas recebidas</td><td>XML da nota</td><td>Definida</td></tr>
+    <tr><td class="id">D-03</td><td>Usar o Oracle Integration (OIC) ou chamar as interfaces direto</td><td>Usar o OIC, na OCI</td><td>Definida; o custo do OIC entra na estimativa da fase 0</td></tr>
+    <tr><td class="id">D-04</td><td>Frequência das cargas e período histórico</td><td>Frequência a definir com a Oracle</td><td>Em aberto; o período histórico será definido com cada cliente</td></tr>
+    <tr><td class="id">D-05</td><td>Cliente piloto</td><td>Só depois da implementação</td><td>Definida; até lá, a validação usa o ambiente Fusion de teste</td></tr>
+    <tr><td class="id">D-06</td><td>Quem paga a guia de RAD</td><td>O cliente, na plataforma dele (ERP)</td><td>Definida; a forma de levar a guia ao Fusion será definida na fase 4</td></tr>
+    <tr><td class="id">D-07</td><td>Onde fica a indicação de que o contrato admite RAD</td><td>Campo adicional no contrato do Fusion</td><td>Definida</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section" id="s14">
+  <div class="sec-hdr"><span class="sec-num">14</span><span class="sec-title">Próximos passos</span></div>
+  <ul class="plain">
+    <li>Concluir o aceite da parceria, documental e financeiro</li>
+    <li>Obter o ambiente Fusion de teste e fechar as definições técnicas do middleware e do conector Oracle</li>
+    <li>Escolher o cliente piloto, depois da implementação</li>
+  </ul>
+</div>
+
+<div class="section" id="s15">
+  <div class="sec-hdr"><span class="sec-num">15</span><span class="sec-title">Fontes</span></div>
+  <ul class="plain">
+    <li><a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/fasrp/op-inboundfiscaldocuments-get.html">Inbound Fiscal Documents REST (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-brazilianfiscaldocuments-get.html">Brazilian Fiscal Documents REST (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-receivablesinvoices-customertransactionid-child-receivablesinvoicelines-customertransactionlineid-child-receivablesinvoicelinetaxlines-get.html">Linhas de tributo da fatura do Receivables (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/financials/26d/oedmf/jgfscltaxlinesall-9390.html">Tabela JG_FSCL_TAX_LINES_ALL (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/oedsc/cmffiscaldoceventlog-28441.html">Tabela CMF_FISCAL_DOC_EVENT_LOG (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/financials/26d/oadsr/DetailTaxLineExtractPVO.html">DetailTaxLineExtractPVO, BICC (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/financials/26d/faufa/fiscal-document-extract.html">Arquivo fiscal de emitidos (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-erpintegrations-get.html">Leitura de arquivos do UCM (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/sefaz.html">Mensagens SEFAZ (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/readiness/scm/25d/inv25d/25D-inventory-wn-f40574.htm">cClassTrib lido do XML (25D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/applications-common/26d/oaext/configure-oauth.html">OAuth no Fusion (26D)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-adapter-capabilities.html">Business Events no adapter do ERP Cloud</a></li>
+  </ul>
+  <ul class="plain">
+    <li><a href="https://docs.oracle.com/en/cloud/saas/procurement/26c/fapra/op-suppliers-get.html">Fornecedores, suppliers REST (26C)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/procurement/26c/fapra/op-purchaseagreements-get.html">Contratos, purchaseAgreements REST (26C)</a></li>
+    <li><a href="https://docs.oracle.com/en/cloud/saas/financials/26b/farfa/op-payablespayments-post.html">Pagamentos, payablesPayments REST (26B)</a></li>
+    <li><a href="https://split-hubhq.github.io/docs/mapa-integracao.html">Mapa de integração do SplitHub</a></li>
+    <li><a href="https://split-hubhq.github.io/docs/rad.html">RAD na API do SplitHub</a></li>
+  </ul>
+</div>
+
+<div class="foot">SplitHub · tax-rs · Proposta de integração Oracle Fusion · v1.0 · 29/12/2026</div>
+</div>
+</body>
+</html>
